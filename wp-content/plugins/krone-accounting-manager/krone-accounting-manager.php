@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Requires PHP: 7.4
  */
 
@@ -25,6 +25,27 @@ function krone_accounting_prototype_enabled(): bool
         && KRONE_ACCOUNTING_TEST_FIXTURES
         && defined('VBO_ADMIN_PATH');
 }
+
+define('KRONE_ACCOUNTING_VERSION', '0.3.0');
+define('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX', 'TST-2026');
+
+if (function_exists('register_activation_hook')) register_activation_hook(__FILE__, static function () {
+    require_once __DIR__ . '/includes/class-invoice-store.php';
+    (new Krone_Invoice_Store())->ensureTables();
+});
+
+add_action('plugins_loaded', static function () {
+    if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local') {
+        if (!defined('KRONE_ACCOUNTING_ISOLATED_TEST')) {
+            define('KRONE_ACCOUNTING_ISOLATED_TEST', true);
+        }
+    }
+    require_once __DIR__ . '/includes/class-invoice-store.php';
+    require_once __DIR__ . '/includes/class-invoice-admin.php';
+    add_action('admin_menu', static function () {
+        (new Krone_Invoice_Admin(new Krone_Invoice_Store()))->register();
+    });
+}, 20);
 
 add_filter('vikbooking_load_einvoicing_drivers', static function ($drivers) {
     if (!krone_accounting_prototype_enabled()) {
