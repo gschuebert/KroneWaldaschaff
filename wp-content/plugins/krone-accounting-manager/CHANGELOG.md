@@ -1,5 +1,12 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.2 – Admin-PDF-Download
+
+- PDF-Download auf den frühen `admin-post.php`-Handler verlegt.
+- Dadurch werden PDF-Header vor jedem WordPress-Admin-HTML ausgegeben.
+- Download behält nonce, `manage_options`, Integritäts- und Statusprüfung bei.
+- Ausgabe-Puffer werden vor der PDF-Ausgabe geleert.
+
 ## 0.3.1 – Bootstrap-Korrektur
 
 - `Krone_Invoice_Admin` lädt `Krone_Invoice_Integrity` und `Krone_Invoice_Issuer` ausdrücklich vor der Instanziierung.

@@ -20,6 +20,41 @@ final class Krone_Invoice_Admin
     {
         $this->store->ensureTables();
         add_submenu_page('krone-accounting', 'Rechnungen', 'Rechnungen', 'manage_options', 'krone-invoices', [$this, 'render']);
+        add_action('admin_post_krone_invoice_download', [$this, 'download']);
+    }
+
+    public function download(): void
+    {
+        if (!current_user_can('manage_options')) {
+            wp_die('Keine Berechtigung.', '', ['response' => 403]);
+        }
+        $nonce = isset($_GET['_wpnonce']) ? sanitize_text_field(wp_unslash($_GET['_wpnonce'])) : '';
+        if (!wp_verify_nonce($nonce, 'krone_invoice_download')) {
+            wp_die('Ungültiger Sicherheitsnonce.', '', ['response' => 403]);
+        }
+
+        $documentId = (int) ($_GET['document_id'] ?? 0);
+        $document = $this->store->byId($documentId);
+        if (!$document || $document['status'] !== 'issued') {
+            wp_die('Nur festgeschriebene Rechnungen können heruntergeladen werden.', '', ['response' => 409]);
+        }
+
+        $check = $this->integrity->check($document);
+        if (($check['result'] ?? '') !== 'ok' || empty($check['path']) || !is_file($check['path'])) {
+            wp_die('PDF-Integritätsprüfung fehlgeschlagen. Download gesperrt.', '', ['response' => 409]);
+        }
+
+        while (ob_get_level()) {
+            ob_end_clean();
+        }
+        nocache_headers();
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="' . sanitize_file_name($document['invoice_number'] . '.pdf') . '"');
+        header('Content-Length: ' . (string) $document['pdf_bytes']);
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store, no-cache, must-revalidate');
+        readfile($check['path']);
+        exit;
     }
 
     public function render(): void
@@ -59,19 +94,6 @@ final class Krone_Invoice_Admin
             }
         }
 
-        if (isset($_GET['krone_invoice_download'], $_GET['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'krone_invoice_admin')) {
-            $document = $this->store->byId((int) $_GET['krone_invoice_download']);
-            if (!$document || $document['status'] !== 'issued') wp_die('Nur festgeschriebene Rechnungen können heruntergeladen werden.', '', ['response' => 409]);
-            $check = $this->integrity->check($document);
-            if ($check['result'] !== 'ok') wp_die('PDF-Integritätsprüfung fehlgeschlagen. Download gesperrt.', '', ['response' => 409]);
-            nocache_headers();
-            header('Content-Type: application/pdf');
-            header('Content-Disposition: attachment; filename="' . sanitize_file_name($document['invoice_number'] . '.pdf') . '"');
-            header('Content-Length: ' . (string) $document['pdf_bytes']);
-            readfile($check['path']);
-            exit;
-        }
-
         echo '<div class="wrap"><h1>Krone Rechnungsarchiv</h1>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
@@ -82,7 +104,8 @@ final class Krone_Invoice_Admin
             $nonce = wp_create_nonce('krone_invoice_admin');
             $integrityUrl = add_query_arg(['page' => 'krone-invoices', 'krone_invoice_action' => 'integrity', 'document_id' => $document['id'], '_wpnonce' => $nonce]);
             $retryUrl = add_query_arg(['page' => 'krone-invoices', 'krone_invoice_action' => 'retry', 'document_id' => $document['id'], '_wpnonce' => $nonce]);
-            $downloadUrl = add_query_arg(['page' => 'krone-invoices', 'krone_invoice_download' => $document['id'], '_wpnonce' => $nonce]);
+            $downloadNonce = wp_create_nonce('krone_invoice_download');
+            $downloadUrl = admin_url('admin-post.php?action=krone_invoice_download&document_id=' . (int) $document['id'] . '&_wpnonce=' . urlencode($downloadNonce));
             echo '<tr><td>' . (int) $document['id'] . '</td><td>' . (int) $document['booking_id'] . '</td><td>' . esc_html($document['invoice_number']) . '</td><td>' . esc_html($document['status']) . '</td><td>' . esc_html($this->amount((int) $document['original_gross_cents'])) . '</td><td>' . esc_html($document['issue_date']) . '</td><td>';
             echo '<a class="button button-small" href="' . esc_url($integrityUrl) . '">Integrität</a> ';
             if ($document['status'] === 'failed') echo '<a class="button button-small" href="' . esc_url($retryUrl) . '">Wiederholen</a> ';

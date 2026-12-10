@@ -36,7 +36,7 @@ Umgesetzt:
 - MariaDB: 10.4.32-MariaDB
 - VikBooking: 1.8.23
 - Krone Breakfast Manager: 1.1.0
-- Krone Accounting Manager: 0.3.1
+- Krone Accounting Manager: 0.3.2
 - WP-CLI: verfügbar und lokal erfolgreich getestet
 
 ## Datenbank-Sicherungsstand
