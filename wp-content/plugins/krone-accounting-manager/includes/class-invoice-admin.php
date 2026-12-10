@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/class-invoice-integrity.php';
+require_once __DIR__ . '/class-invoice-issuer.php';
+
 final class Krone_Invoice_Admin
 {
     private $store;

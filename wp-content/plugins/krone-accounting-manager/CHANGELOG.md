@@ -1,5 +1,10 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.1 – Bootstrap-Korrektur
+
+- `Krone_Invoice_Admin` lädt `Krone_Invoice_Integrity` und `Krone_Invoice_Issuer` ausdrücklich vor der Instanziierung.
+- Behebt einen Admin-Fatalfehler durch fehlende Klassen-Initialisierung.
+
 ## 0.3.0 – Phase 3a
 
 - Eigene lokale PDF-Rechnungsausgabe aus dem centgenauen Accounting-Draft.
