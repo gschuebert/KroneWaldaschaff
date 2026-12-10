@@ -1,0 +1,834 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: E4jConnect Trial\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2023-11-24 12:59+0000\n"
+"PO-Revision-Date: 2025-04-07 10:01+0000\n"
+"Last-Translator: \n"
+"Language-Team: Italian\n"
+"Language: it_IT\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Loco https://localise.biz/\n"
+"X-Loco-Version: 2.6.6; wp-6.4.1\n"
+"X-Domain: e4jconnecttrial"
+
+#: libraries/Helpers/BookingcomManualActivation.php:115
+msgid "1 day"
+msgid_plural "%d days"
+msgstr[0] "1 giorno"
+msgstr[1] "%d giorni"
+
+#: libraries/Helpers/BookingcomManualActivation.php:101
+msgid "1 hour"
+msgid_plural "%d hours"
+msgstr[0] "1 ora"
+msgstr[1] "%d ore"
+
+#: libraries/Helpers/BookingcomManualActivation.php:84
+msgid "1 minute"
+msgid_plural "%d minutes"
+msgstr[0] "1 minuto"
+msgstr[1] "%d minuti"
+
+#: e4jconnecttrial.php:433
+#| msgid ""
+#| "<h2>Useful Links</h2><p>These pages were built <u>automatically</u> for "
+#| "the <b>public section</b> of your website.</p>"
+msgid ""
+"<h2>Useful Links</h2><p>These pages were built <u>automatically</u> for the "
+"<strong>public section</strong> of your website.</p>"
+msgstr ""
+"<h2>Link utili</h2><p>Queste pagine sono state costruite <u>"
+"automaticamente</u> per la <strong>sezione pubblica</strong> del tuo sito "
+"web.</p>"
+
+#: e4jconnecttrial.php:413
+#, php-format
+msgid ""
+"<h2>Welcome to VikBooking!</h2><p>Rooms, Rates, Reservations, Customers and "
+"any other contents on this software were imported from your <strong>"
+"%s</strong> account through <strong>E4jConnect</strong>.</p><p><br></p><p>"
+"Feel free to play around to see all the <u>functions available</u> in your "
+"Booking Engine, PMS and Channel Manager!<br></p>"
+msgstr ""
+"<h2>Benvenuto su VikBooking!</h2><p>Camere, tariffe, prenotazioni, clienti e "
+"molti altri contenuti di questo software sono stati importati dal tuo "
+"account su <strong>%s</strong> tramite <b>E4jConnect</b>.</p><p><br></p><p>"
+"Sentiti libero di scoprire tutte le <u>funzioni disponibili</u> sul tuo "
+"Booking Engine, PMS e Channel Manager!<br></p>"
+
+#: libraries/Activation/Steps/BackupStatusCheckerStep.php:68
+msgid ""
+"<p>E4jConnect will prepare the data required for the Trial activation to "
+"populate the website with your channel contents (rooms, photos, availability,"
+" rates, reservations and so on).</p><p>The information will be compressed "
+"into a remote archive.</p>"
+msgstr ""
+"<p>E4jConnect preparerà i dati necessari per l'attivazione del periodo di "
+"prova per popolare il sito web con i contenuti del tuo canale (camere, foto, "
+"disponibilità, tariffe, prenotazioni e così via).</p><p>Le informazioni "
+"verranno compresse in un archivio remoto.</p>"
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:67
+msgid ""
+"<p>The data collected by E4jConnect from your channel account will be "
+"temporarily downloaded onto your website for later installation.</p>"
+msgstr ""
+"<p>I dati raccolti da E4jConnect dall'account del tuo canale verranno "
+"temporaneamente scaricati sul tuo sito web per una successiva installazione."
+"</p>"
+
+#: libraries/Activation/Steps/BackupInstallationStep.php:67
+msgid ""
+"<p>The package previously downloaded will be finally installed on your "
+"website.</p><p>This procedure will automatically populate the listings "
+"information on your VikBooking and VikChannelManager plugins. For this "
+"reason, any previously configured value in these plugins will be reset to "
+"their factory settings.</p><p>No other contents or plugins of your WordPress "
+"website will be touched (pages, posts, medias, settings and so on). The data "
+"installation will only affect our plugins.</p>"
+msgstr ""
+"<p>Il pacchetto precedentemente scaricato verrà infine installato sul tuo "
+"sito web.</p><p>Questa procedura popolerà automaticamente le informazioni "
+"degli annunci sui plugin VikBooking e VikChannelManager. Per questo motivo, "
+"qualsiasi cosa precedentemente configurata in questi plugin verrà "
+"ripristinata alle impostazioni di fabbrica.</p><p>Nessun altro contenuto o "
+"plugin del tuo sito WordPress verrà toccato (pagine, post, immagini, "
+"impostazioni e così via). L'installazione dei dati avrà effetto solo sui "
+"nostri plugin.</p>"
+
+#: libraries/Activation/Steps/ProviderConnectionStep.php:62
+msgid ""
+"<p>This step will authorize the Channel Manager to read the information from "
+"your host account. You can only enable the Trial service by connecting a "
+"valid OTA account.</p>"
+msgstr ""
+"<p>Questo passaggio autorizzerà il Channel Manager a leggere le informazioni "
+"dal tuo account host. Puoi abilitare il servizio di prova solo collegando un "
+"account OTA valido.</p>"
+
+#: e4jconnecttrial.php:462
+#, php-format
+msgid ""
+"<p>You can add new ones through the <a href=\"%s\" target=\"_blank\">"
+"Shortcodes</a> page in VikBooking.</p>"
+msgstr ""
+"<p>Puoi aggiungerne di nuovi tramite la pagina <a href=\"%s\" "
+"target=\"_blank\">Shortcode</a> in VikBooking.</p>"
+
+#: libraries/Activation/Steps/APIKeyStep.php:87
+msgid ""
+"<p>Your API key and email address are required to start the Trial activation "
+"process. Make sure to use the same email address as the one provided to "
+"obtain the API key.</p>"
+msgstr ""
+"<p>Una API Key e un indirizzo e-mail sono necessari per avviare il processo "
+"di attivazione del periodo di prova. Assicurati di utilizzare lo stesso "
+"indirizzo email fornito per ottenere la tua API Key.</p>"
+
+#: libraries/Activation/Steps/EndingStep.php:54
+msgid ""
+"<p>Your website is ready and the contents downloaded from your channel "
+"account have been successfully installed on our plugins VikBooking and "
+"VikChannelManager.</p><p>You're ready to start enjoying your Trial period."
+"</p>"
+msgstr ""
+"<p>Il tuo sito web è pronto e i contenuti scaricati dall'account del tuo "
+"canale sono stati installati con successo sui nostri plugin VikBooking e "
+"VikChannelManager.</p><p>Sei pronto per iniziare a goderti il tuo periodo di "
+"prova.</p>"
+
+#. Description of the plugin
+#: e4jconnecttrial.php:726
+msgid "Activate the E4jConnect Channel Manager Trial period."
+msgstr "Attiva il periodo di prova per il channel manager E4jConnect."
+
+#: admin/layouts/steps/backupstatuschecker/prompt.php:47
+msgid ""
+"An error has occurred while collecting the information from your host "
+"account. Please contact us for further details. Don't forget to mention also "
+"the error message you got."
+msgstr ""
+"Si è verificato un errore durante la raccolta delle informazioni dal tuo "
+"account host. Contattaci per ulteriori dettagli. Non dimenticare di "
+"menzionare anche il messaggio di errore che hai ricevuto."
+
+#: libraries/WordPress/System/Installer.php:97
+#| msgid ""
+#| "An error has occurred while trying to download and install <b>"
+#| "VikUpdater</b>, needed to keep this plugin up-to-date."
+msgid ""
+"An error has occurred while trying to download and install <strong>"
+"VikUpdater</strong>, needed to keep this plugin up-to-date."
+msgstr ""
+"Si è verificato un errore durante il tentativo di scaricare e installare "
+"<strong>VikUpdater</strong>, necessario per mantenere aggiornato questo "
+"plugin."
+
+#: libraries/Activation/Steps/APIKeyStep.php:71
+msgid "API Key"
+msgstr "API Key"
+
+#: admin/layouts/steps/providerconnection/null.php:22
+msgid "Change API Key"
+msgstr "Cambia API Key"
+
+#: libraries/Activation/Steps/ProviderConnectionStep.php:54
+msgid "Channel Activation"
+msgstr "Attivazione canale"
+
+#: libraries/Activation/Steps/BackupStatusCheckerStep.php:185
+#: admin/layouts/steps/backupstatuschecker/prompt.php:36
+msgid "Checking the status of your package..."
+msgstr "Sto controllando lo stato del tuo pacchetto..."
+
+#: admin/layouts/plugin/trial/notice.php:111
+#, php-format
+msgid ""
+"Click <a href=\"%s\" target=\"_blank\">HERE</a> to confirm the activation of "
+"the E4jConnect channel manager services by placing a subscription."
+msgstr ""
+"Fai clic <a href=\"%s\" target=\"_blank\">QUI</a> per confermare "
+"l'attivazione dei servizi di channel manager di E4jConnect sottoscrivendo un "
+"abbonamento."
+
+#: admin/layouts/steps/backupinstallation/prompt.php:62
+msgid "Click here to proceed manually otherwise."
+msgstr "Altrimenti fai clic qui per procedere manualmente."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:48
+msgid "Compressing your package..."
+msgstr "Compressione del pacchetto in corso..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:44
+msgid "Configuring your booking restrictions..."
+msgstr "Configurazione delle restrizioni di prenotazione..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:73
+msgid "Configuring your channel settings..."
+msgstr "Configurazione delle impostazioni per il tuo canale..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:69
+msgid "Configuring your general settings..."
+msgstr "Configurazione delle impostazioni generali..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:40
+msgid "Configuring your pricing calendars..."
+msgstr "Configurazione dei prezzi per il tuo calendario..."
+
+#: libraries/WordPress/System/PluginLinks.php:75
+#: admin/layouts/plugin/links/deactivate.php:56
+msgid "Confirm deactivation"
+msgstr "Conferma disattivazione"
+
+#: admin/layouts/steps/providerconnection/bookingcom.php:76
+msgid "Connect with Booking.com"
+msgstr "Connettiti con Booking.com"
+
+#: admin/layouts/steps/backupstatuschecker/prompt.php:50
+msgid "Contact us"
+msgstr "Contattaci"
+
+#: libraries/Activation/Provider/Channels/AirbnbProvider.php:122
+#| msgid ""
+#| "Could not transmit the Airbnb listings information. Please synchronize "
+#| "them manually with Vik Channel Manager."
+msgid ""
+"Could not transmit the Airbnb listings information. Please synchronize them "
+"manually with VikChannelManager."
+msgstr ""
+"Impossibile trasmettere le informazioni sugli annunci Airbnb. Si prega di "
+"sincronizzarli manualmente da VikChannelManager."
+
+#: e4jconnecttrial.php:597
+#: libraries/Activation/Steps/BackupStatusCheckerStep.php:52
+msgid "Data Collection"
+msgstr "Raccolta dati"
+
+#: libraries/Activation/Steps/BackupInstallationStep.php:51
+msgid "Data Installation"
+msgstr "Installazione dati"
+
+#: libraries/Activation/Steps/BackupInstallationStep.php:75
+msgid "Data installed successfully."
+msgstr "Dati installati con successo."
+
+#: admin/layouts/steps/ending/prompt.php:36
+msgid ""
+"DO NOT deactivate or uninstall this plugin unless you want to terminate the "
+"Trial period or stop using our software solution."
+msgstr ""
+"NON disattivare o disinstallare questo plugin, a meno che tu non voglia "
+"terminare il periodo di prova o smettere di utilizzare la nostra soluzione "
+"software."
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:436
+#, php-format
+msgid "Downloaded %s of %s (%d%%)"
+msgstr "Scaricati %s di %s (%d%%)"
+
+#: admin/layouts/steps/backupdownload/prompt.php:30
+msgid "Downloading the generated package..."
+msgstr "Scaricamento del pacchetto generato..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:81
+msgid "Downloading the photos of your listings..."
+msgstr "Scaricamento delle foto dei tuoi annunci..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:93
+msgid "Downloading the reviews written by your guests..."
+msgstr "Scaricamento delle recensioni scritte dai tuoi ospiti..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:101
+msgid "Downloading your fee settings..."
+msgstr "Scaricamento delle impostazioni relative alle tariffe..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:85
+msgid "Downloading your guest messages..."
+msgstr "Scaricamento dei messaggi scritti dai tuoi ospiti..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:77
+msgid "Downloading your listings..."
+msgstr "Scaricamento dei tuoi annunci..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:97
+msgid "Downloading your occupancy pricing settings..."
+msgstr "Scaricamento delle impostazioni dei prezzi per occupazione..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:105
+msgid "Downloading your rate plans..."
+msgstr "Scaricamento dei tuoi piani tariffari..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:89
+msgid "Downloading your reservations and customers..."
+msgstr "Scaricamento delle prenotazioni e dei clienti..."
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:109
+msgid "Downloading your seasonal rate rules..."
+msgstr "Scaricamento delle regole tariffarie stagionali..."
+
+#: admin/layouts/steps/apikey/prompt.php:46
+msgid "E-mail"
+msgstr "E-mail"
+
+#. Author of the plugin
+msgid "E4J s.r.l."
+msgstr "E4J s.r.l."
+
+#. Name of the plugin
+#: e4jconnecttrial.php:714 admin/helpers/helper.php:33
+#: admin/views/welcome/view.html.php:32
+#: admin/layouts/plugin/trial/notice.php:104
+msgid "E4jConnect Trial"
+msgstr "E4jConnect Trial"
+
+#: e4jconnecttrial.php:508
+msgid "E4jConnect Trial - Steps"
+msgstr "E4jConnect Trial - Passaggi"
+
+#: e4jconnecttrial.php:509
+msgid "E4jConnect Trial activation plugin."
+msgstr "Attivazione plugin E4jConnect Trial."
+
+#: admin/layouts/steps/providerconnection/bookingcom.php:42
+msgid ""
+"Enter here all your Hotel IDs separated by a comma or one per line. Make "
+"sure you typed the correct Hotel IDs, because after clicking the connect "
+"button you won't be able to change it."
+msgstr ""
+"Inserisci qui tutti gli ID hotel, separati da una virgola o uno per riga. "
+"Assicurati di aver digitato gli ID hotel corretti, perché dopo aver fatto "
+"clic sul pulsante di connessione non potrai modificarli."
+
+#: e4jconnecttrial.php:259
+msgid "Error"
+msgstr "Errore"
+
+#: libraries/WordPress/System/Installer.php:79
+msgid "Get started!"
+msgstr "Inizia ora!"
+
+#: admin/layouts/steps/providerconnection/bookingcom.php:38
+msgid "Hotel ID"
+msgstr "ID Hotel"
+
+#: e4jconnecttrial.php:728 admin/helpers/helper.php:29
+#: libraries/WordPress/System/Screen.php:71
+msgid "https://e4jconnect.com"
+msgstr "https://e4jconnect.com/it"
+
+#. URI of the plugin
+#. Author URI of the plugin
+msgid "https://vikwp.com"
+msgstr "https://vikwp.com/it"
+
+#: admin/layouts/steps/backupinstallation/prompt.php:44
+msgid ""
+"I confirm that I want to proceed with the data installation in VikBooking."
+msgstr ""
+"Confermo di voler procedere con l'installazione dei dati su VikBooking."
+
+#: admin/layouts/steps/providerconnection/bookingcom.php:63
+msgid ""
+"I confirm to have provided one or more Booking.com Hotel IDs and NOT my "
+"\"Legal Entity ID\"."
+msgstr ""
+"Confermo di aver fornito uno o più Hotel ID di Booking.com e non il mio "
+"\"Legal Entity ID\"."
+
+#: admin/layouts/plugin/links/deactivate.php:95
+msgid ""
+"I want to cancel my subscription and keep using the PRO version of "
+"VikBooking."
+msgstr ""
+"Voglio annullare il mio abbonamento e continuare a utilizzare la versione "
+"PRO di VikBooking."
+
+#: admin/layouts/steps/backupinstallation/prompt.php:50
+msgid "Install"
+msgstr "Installa"
+
+#: admin/layouts/steps/backupinstallation/observer.php:30
+#: admin/layouts/steps/backupinstallation/prompt.php:72
+msgid "Installing the downloaded package..."
+msgstr "Installazione del pacchetto scaricato..."
+
+#: libraries/Activation/Steps/BackupStatusCheckerStep.php:129
+#: libraries/Activation/Steps/APIKeyStep.php:158
+msgid "Invalid response received."
+msgstr "Il responso ricevuto non è valido."
+
+#: admin/layouts/steps/backupinstallation/prompt.php:84
+msgid ""
+"It looks like the downloaded package is corrupted. Please click the button "
+"below to retry the download."
+msgstr ""
+"Sembra che il pacchetto scaricato sia danneggiato. Fai clic sul pulsante in "
+"basso per provare a scaricarlo di nuovo."
+
+#: admin/layouts/steps/backupdownload/prompt.php:42
+#: admin/layouts/steps/backupstatuschecker/prompt.php:55
+msgid ""
+"It looks like the package you requested doesn't exist. Please try to "
+"reconnect your host account."
+msgstr ""
+"Sembra che il pacchetto richiesto non esista. Prova a ricollegare il tuo "
+"account host."
+
+#: admin/layouts/steps/ending/prompt.php:31
+msgid "Let's start"
+msgstr "Iniziamo"
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:113
+msgid "Looking for tax information..."
+msgstr "In cerca di aliquote fiscali..."
+
+#: admin/layouts/steps/providerconnection/bookingcom.php:29
+msgid ""
+"Make sure to connect all the hotel IDs specified in the following textarea, "
+"whether it's just one or more."
+msgstr ""
+"Assicurati di collegare tutti gli ID hotel specificati nella seguente area "
+"di testo, che siano solo uno o più."
+
+#. page title
+#: libraries/WordPress/System/Builder.php:44
+msgctxt "Menu title"
+msgid "E4jConnect Trial"
+msgstr "E4jConnect Trial"
+
+#: libraries/Activation/Provider/Channels/BookingcomProvider.php:82
+msgid "Missing or invalid Hotel ID."
+msgstr "ID Hotel invalido o assente."
+
+#: libraries/Activation/Steps/BackupInstallationStep.php:161
+#: libraries/Activation/Steps/BackupDownloadStep.php:345
+msgid "Missing package file."
+msgstr "File pacchetto mancante."
+
+#: libraries/Activation/Steps/VCMInstallationStep.php:151
+#: libraries/Activation/Steps/APIKeyStep.php:121
+msgid "Missing required fields."
+msgstr "Campi obbligatori mancanti."
+
+#: admin/layouts/steps/providerconnection/null.php:18
+msgid ""
+"No channels available for the Trial activation. Please use a valid Trial API "
+"key."
+msgstr ""
+"Nessun canale disponibile per l'attivazione del periodo di prova. Utilizza "
+"una API Key Trial valida."
+
+#: admin/layouts/steps/backupinstallation/prompt.php:67
+msgid "Note that your WordPress contents won't be touched."
+msgstr "Tieni presente che i tuoi contenuti WordPress non verranno toccati."
+
+#: e4jconnecttrial.php:598
+#: libraries/Activation/Steps/BackupStatusCheckerStep.php:76
+msgid "Package created successfully."
+msgstr "Pacchetto creato con successo."
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:51
+msgid "Package Download"
+msgstr "Download pacchetto"
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:75
+msgid "Package downloaded successfully."
+msgstr "Pacchetto scaricato con successo."
+
+#: libraries/WordPress/System/Builder.php:43
+msgctxt "Page title"
+msgid "E4jConnect Trial"
+msgstr "E4jConnect Trial"
+
+#: admin/layouts/plugin/links/deactivate.php:106
+#, php-format
+#| msgid ""
+#| "Please contact us from <a href=\"%s\" target=\"_blank\">%s</a> to check "
+#| "whether you are eligible to keep using VikBooking PRO, or if you should "
+#| "purchase a license."
+msgid ""
+"Please contact us from <a href=\"%s\" target=\"_blank\">E4jConnect</a> to "
+"check whether you are eligible to keep using VikBooking PRO, or if you "
+"should purchase a license."
+msgstr ""
+"Contattaci da <a href=\"%s\" target=\"_blank\">E4jConnect</a> per verificare "
+"se sei idoneo per continuare ad utilizzare VikBooking PRO o se devi "
+"acquistare una licenza."
+
+#: admin/layouts/plugin/links/deactivate.php:83
+msgid ""
+"Please proceed with the deactivation only if you actually want to deactivate "
+"and/or uninstall VikBooking as well."
+msgstr ""
+"Procedi con la disattivazione solo se desideri effettivamente disattivare "
+"e/o disinstallare anche VikBooking."
+
+#: libraries/Activation/Steps/EndingStep.php:38
+msgid "Ready to go"
+msgstr "Pronto per iniziare"
+
+#: admin/layouts/steps/backupdownload/prompt.php:37
+#: admin/layouts/steps/backupdownload/prompt.php:45
+#: admin/layouts/steps/vboupgrade/prompt.php:37
+#: admin/layouts/steps/backupinstallation/prompt.php:79
+#: admin/layouts/steps/backupinstallation/prompt.php:87
+#: admin/layouts/steps/vcminstallation/prompt.php:55
+#: admin/layouts/steps/backupstatuschecker/prompt.php:58
+msgid "Retry"
+msgstr "Riprova"
+
+#: admin/layouts/steps/backupdownload/prompt.php:34
+#: admin/layouts/steps/vboupgrade/prompt.php:34
+#: admin/layouts/steps/backupinstallation/prompt.php:76
+#: admin/layouts/steps/vcminstallation/prompt.php:52
+msgid ""
+"Something went wrong! If you think it may be due to a temporary error, click "
+"the button below to retry. Otherwise, please contact us."
+msgstr ""
+"Qualcosa è andato storto! Se ritieni che possa essere dovuto a un errore "
+"temporaneo, fai clic sul pulsante in basso per riprovare. Altrimenti "
+"contattaci."
+
+#: libraries/WordPress/System/Installer.php:78
+msgid "Thanks for activating the <strong>E4jConnect Trial</strong> plugin!"
+msgstr "Grazie per aver attivato il plugin <strong>E4jConnect Trial</strong>!"
+
+#: libraries/WordPress/System/Installer.php:91
+#| msgid ""
+#| "The <b>VikUpdater</b> plugin was also installed to keep the <b>E4jConnect "
+#| "Trial</b> plugin up-to-date."
+msgid ""
+"The <strong>VikUpdater</strong> plugin was also installed to keep the "
+"<strong>E4jConnect Trial</strong> plugin up-to-date."
+msgstr ""
+"È stato installato anche il plugin <strong>VikUpdater</strong> per mantenere "
+"aggiornato il plugin <strong>E4jConnect Trial</strong>."
+
+#: libraries/Activation/Steps/VBOUpgradeStep.php:122
+msgid ""
+"The commercial version of VikBooking is required to use all the channel "
+"manager functionalities. This step will activate it for you."
+msgstr ""
+"Per utilizzare tutte le funzionalità del channel manager è necessaria la "
+"versione commerciale di VikBooking. Questo passaggio lo attiverà per te."
+
+#: libraries/Activation/Provider/Channels/BookingcomProvider.php:137
+msgid ""
+"The connection status for the given Hotel ID must be Pending. The selected "
+"property is already connected to the E4jConnect provider."
+msgstr ""
+"Lo stato della connessione per l'ID hotel specificato deve essere in attesa. "
+"La struttura selezionata sembra già essere connessa al provider E4jConnect."
+
+#: libraries/Activation/Steps/BackupInstallationStep.php:59
+msgid ""
+"The data collected from your account is about to be installed on your "
+"website. This action will reset VikBooking to the factory settings. Please "
+"confirm you've got nothing to lose."
+msgstr ""
+"I dati raccolti dal tuo account stanno per essere installati sul tuo sito "
+"web. Questa azione ripristinerà VikBooking alle impostazioni di fabbrica. "
+"Conferma che non hai niente da perdere."
+
+#: admin/views/welcome/tmpl/default.php:40
+msgid "The following steps will help you go through the activation process."
+msgstr ""
+"I seguenti passaggi ti aiuteranno a completare il processo di attivazione."
+
+#: admin/controllers/activation.php:33 admin/controllers/activation.php:88
+msgid ""
+"The most recent request was denied because it had an invalid security token. "
+"Please refresh the page and try again."
+msgstr ""
+"La richiesta più recente è stata respinta perché conteneva un token di "
+"sicurezza non valido. Ricarica la pagina e riprova."
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:374
+#, php-format
+msgid "The package destination folder is not writable: %s."
+msgstr "La cartella di destinazione del pacchetto non è scrivibile: %s."
+
+#: libraries/Activation/Steps/BackupStatusCheckerStep.php:60
+msgid ""
+"The system is collecting data from your account. This process may take "
+"several minutes to complete. Take a break and enjoy your website. You'll "
+"receive a notification once ready."
+msgstr ""
+"Il sistema sta raccogliendo dati dal tuo account. Il completamento di questo "
+"processo potrebbe richiedere diversi minuti. Prenditi una pausa e goditi il "
+"tuo sito web. Riceverai una notifica una volta pronto."
+
+#: libraries/Activation/Steps/EndingStep.php:46
+msgid ""
+"The Trial activation is complete. Enjoy your website, the Booking Engine and "
+"Channel Manager!"
+msgstr ""
+"L'attivazione del periodo di prova è stata completata. Goditi il tuo sito "
+"web, il booking engine e il channel manager!"
+
+#: admin/layouts/plugin/links/deactivate.php:65
+msgid ""
+"The usage of VikBooking is strictly related to this plugin. If you "
+"deactivate it and/or uninstall it, VikBooking might not work as expected."
+msgstr ""
+"L'utilizzo di VikBooking è strettamente correlato a questo plugin. Se lo "
+"disattivi e/o lo disinstalli, VikBooking potrebbe non funzionare come "
+"previsto."
+
+#: admin/layouts/plugin/trial/notice.php:40
+#| msgid "There is <b>%d day</b> left until the trial period expires."
+#| msgid_plural "There are <b>%d days</b> left until the trial period expires."
+msgid "There is <strong>%d day</strong> left until the trial period expires."
+msgid_plural ""
+"There are <strong>%d days</strong> left until the trial period expires."
+msgstr[0] ""
+"Manca <strong>%d giorno</strong> alla scadenza del periodo di prova."
+msgstr[1] ""
+"Mancano <strong>%d giorni</strong> alla scadenza del periodo di prova."
+
+#: admin/layouts/plugin/trial/notice.php:53
+#| msgid "There is <b>%d hour</b> left until the trial period expires."
+#| msgid_plural ""
+#| "There are <b>%d hours</b> left until the trial period expires."
+msgid "There is <strong>%d hour</strong> left until the trial period expires."
+msgid_plural ""
+"There are <strong>%d hours</strong> left until the trial period expires."
+msgstr[0] "Manca <strong>%d ora</strong> alla scadenza del periodo di prova."
+msgstr[1] "Mancano <strong>%d ore</strong> alla scadenza del periodo di prova."
+
+#: admin/layouts/plugin/trial/notice.php:66
+#| msgid "There is <b>%d minute</b> left until the trial period expires."
+#| msgid_plural ""
+#| "There are <b>%d minutes</b> left until the trial period expires."
+msgid ""
+"There is <strong>%d minute</strong> left until the trial period expires."
+msgid_plural ""
+"There are <strong>%d minutes</strong> left until the trial period expires."
+msgstr[0] ""
+"Manca <strong>%d minuto</strong> alla scadenza del periodo di prova."
+msgstr[1] ""
+"Mancano <strong>%d minuti</strong> alla scadenza del periodo di prova."
+
+#: admin/layouts/plugin/trial/notice.php:79
+#| msgid "There is <b>%d second</b> left until the trial period expires."
+#| msgid_plural ""
+#| "There are <b>%d seconds</b> left until the trial period expires."
+msgid ""
+"There is <strong>%d second</strong> left until the trial period expires."
+msgid_plural ""
+"There are <strong>%d seconds</strong> left until the trial period expires."
+msgstr[0] ""
+"Manca <strong>%d secondo</strong> alla scadenza del periodo di prova."
+msgstr[1] ""
+"Mancano <strong>%d secondi</strong> alla scadenza del periodo di prova."
+
+#: admin/layouts/plugin/links/deactivate.php:74
+#| msgid ""
+#| "This plugin is required to keep receiving updates for VikBooking, because "
+#| "your license key was issued by e4jConnect and it is equal to your API Key."
+msgid ""
+"This plugin is required to keep receiving updates for VikBooking, because "
+"your license key was issued by E4jConnect and it is equal to your API Key."
+msgstr ""
+"Questo plugin è necessario per continuare a ricevere aggiornamenti per "
+"VikBooking, poiché la tua chiave di licenza è stata emessa da E4jConnect ed "
+"è uguale alla tua API Key."
+
+#: libraries/Activation/Steps/APIKeyStep.php:179
+msgid "This subscription is not eligible for the trial activation"
+msgstr ""
+"Questo abbonamento non è idoneo per l'attivazione del periodo di prova."
+
+#: e4jconnecttrial.php:614
+msgid "This widget checks in background the status of the package generation."
+msgstr ""
+"Questo widget controlla in background lo stato della generazione del "
+"pacchetto."
+
+#: admin/layouts/steps/apikey/prompt.php:37
+msgid "Trial API Key"
+msgstr "API Key Trial"
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:179
+#, php-format
+msgid "Unable to create the download file on the local machine: %s."
+msgstr "Impossibile creare il file di download sulla macchina locale: %s."
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:363
+#, php-format
+msgid "Unable to create the folder to save the package: %s."
+msgstr "Impossibile creare la cartella in cui salvare il pacchetto: %s."
+
+#: libraries/Activation/Steps/APIKeyStep.php:79
+msgid ""
+"Upon requesting the activation of the Trial period you must have received "
+"your activation key. Enter it here along with your e-mail address."
+msgstr ""
+"Al momento della richiesta del periodo di prova dovresti aver ricevuto la "
+"tua chiave di attivazione. Inseriscila qui insieme al tuo indirizzo email."
+
+#: admin/layouts/steps/apikey/prompt.php:52
+msgid "Validate"
+msgstr "Valida"
+
+#: admin/layouts/steps/vboupgrade/prompt.php:30
+msgid "VikBooking is upgrading to the PRO version..."
+msgstr "VikBooking si sta aggiornando alla versione PRO..."
+
+#: libraries/Activation/Steps/VBOUpgradeStep.php:138
+msgid "VikBooking PRO is installed."
+msgstr "VikBooking PRO è installato."
+
+#: libraries/Activation/Steps/VBOUpgradeStep.php:114
+msgid "VikBooking PRO Upgrade"
+msgstr "Aggiornamento VikBooking PRO"
+
+#: libraries/Activation/Steps/VCMInstallationStep.php:60
+msgid ""
+"VikChannelManager allows the communication with the Booking Engine for your "
+"website as well as the synchronization of availability, rates, reservations "
+"and much more."
+msgstr ""
+"VikChannelManager consente la comunicazione con il tuo booking engine e la "
+"sincronizzazione di disponibilità, tariffe, prenotazioni e molto altro."
+
+#: libraries/Activation/Steps/VCMInstallationStep.php:52
+msgid "VikChannelManager Installation"
+msgstr "Installazione VikChannelManager"
+
+#. VikChannelManager not installed or not active
+#: admin/layouts/steps/vcminstallation/prompt.php:46
+msgid "VikChannelManager is installing..."
+msgstr "Installazione di VikChannelManager..."
+
+#: libraries/Activation/Steps/VCMInstallationStep.php:76
+msgid "VikChannelManager is up and running."
+msgstr "VikChannelManager è attivo e funzionante."
+
+#. VikChannelManager installed and active, but not compliant with the minimum required version
+#: admin/layouts/steps/vcminstallation/prompt.php:41
+msgid "VikChannelManager is updating to the latest version..."
+msgstr "VikChannelManager si sta aggiornando all'ultima versione..."
+
+#: admin/layouts/steps/providerconnection/bookingcom.php:50
+msgid "Waiting for the connection with Booking.com..."
+msgstr "In attesa della connessione con Booking.com..."
+
+#: libraries/Activation/Steps/BackupInstallationStep.php:149
+msgid "We need your explicit consent before to proceed."
+msgstr "Abbiamo bisogno del tuo consenso esplicito prima di procedere."
+
+#: admin/views/welcome/tmpl/default.php:39
+msgid "Welcome to the E4jConnect Channel Manager Trial activation system"
+msgstr ""
+"Benvenuto nel sistema di attivazione del periodo di prova del channel "
+"manager E4jConnect"
+
+#: e4jconnecttrial.php:260
+msgid "You are not authorised to access this resource!"
+msgstr "Non sei autorizzato ad accedere a questa risorsa!"
+
+#: admin/layouts/steps/backupinstallation/prompt.php:167
+msgid ""
+"You should go ahead only if you don't want to lose the contents you have in "
+"VikBooking. The channel manager will have to be manually configured. Do you "
+"want to proceed?"
+msgstr ""
+"Dovresti procedere solo se non vuoi perdere i contenuti che hai su "
+"VikBooking. Il channel manager dovrà essere configurato manualmente. Vuoi "
+"procedere?"
+
+#: libraries/WordPress/Language/BackupStatusHandler.php:52
+#, php-format
+msgid ""
+"Your data has been collected successfully. Please wait for a manual approval "
+"of the connection. This procedure may take a while to complete (%s "
+"approximatively)."
+msgstr ""
+"I tuoi dati sono stati raccolti con successo. Attendi l'approvazione manuale "
+"della connessione. Il completamento di questa procedura potrebbe richiedere "
+"del tempo (%s circa)."
+
+#: libraries/Activation/Steps/BackupDownloadStep.php:59
+msgid ""
+"Your data has been collected successfully. Please wait for the download to "
+"finish."
+msgstr ""
+"I tuoi dati sono stati raccolti con successo. Attendi il completamento del "
+"download."
+
+#: libraries/Activation/Steps/ProviderConnectionStep.php:70
+msgid "Your host account is connected."
+msgstr "Il tuo account host è connesso."
+
+#: admin/layouts/steps/providerconnection/airbnb.php:25
+#| msgid ""
+#| "Your next step is to enable the connection between <b>E4jConnect</b> and "
+#| "<b>Airbnb</b>. Complete the activation with your Hotel/Host account to "
+#| "proceed."
+msgid ""
+"Your next step is to enable the connection between <strong>"
+"E4jConnect</strong> and <strong>Airbnb</strong>. Complete the activation "
+"with your Hotel/Host account to proceed."
+msgstr ""
+"Il prossimo passo è quello di abilitare la connessione tra <strong>"
+"E4jConnect</strong> e <strong>Airbnb</strong>. Completa l'attivazione con il "
+"tuo account Hotel/Host per procedere."
+
+#: admin/layouts/steps/providerconnection/bookingcom.php:26
+#| msgid ""
+#| "Your next step is to enable the connection between <b>E4jConnect</b> and "
+#| "<b>Booking.com</b>. Complete the activation with your Hotel account to "
+#| "proceed."
+msgid ""
+"Your next step is to enable the connection between <strong>"
+"E4jConnect</strong> and <strong>Booking.com</strong>. Complete the "
+"activation with your Hotel account to proceed."
+msgstr ""
+"Il prossimo passo è quello di abilitare la connessione tra <strong>"
+"E4jConnect</strong> e <strong>Booking.com</strong>. Completa l'attivazione "
+"con il tuo account Hotel per procedere."

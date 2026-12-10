@@ -1,0 +1,164 @@
+/**
+ * SAA Admin Menu Controls admin + client dashboard styles.
+ * All rules are scoped under .saamc-wrap or .saamc-client-widget.
+ */
+
+.saamc-wrap {
+        --saamc-accent: #4f46e5;
+        --saamc-accent-2: #7c3aed;
+        --saamc-ink: #1f2937;
+        --saamc-muted: #6b7280;
+        --saamc-border: #e5e7eb;
+        --saamc-bg: #f8f9fc;
+        --saamc-radius: 12px;
+        --saamc-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 10px 26px rgba(79, 70, 229, .07);
+        max-width: 1080px;
+        margin: 20px auto 0;
+        color: var(--saamc-ink);
+}
+
+/* ---------- Hero ---------- */
+.saamc-hero {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px 26px;
+        border-radius: var(--saamc-radius);
+        background: linear-gradient(120deg, var(--saamc-accent), var(--saamc-accent-2));
+        color: #fff;
+        box-shadow: var(--saamc-shadow);
+}
+.saamc-hero__brand { display: flex; align-items: center; gap: 16px; }
+.saamc-hero__logo { width: 48px; height: 48px; border-radius: 10px; background: #fff; padding: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, .25), 0 0 0 1px rgba(255, 255, 255, .3); }
+.saamc-hero__title { margin: 0; font-size: 22px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+.saamc-hero__tagline { margin: 4px 0 0; opacity: .9; font-size: 13px; }
+.saamc-badge { font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, .22); padding: 2px 8px; border-radius: 999px; }
+.saamc-hero__actions { display: flex; align-items: center; gap: 18px; }
+.saamc-hero .button-primary { background: #fff; border-color: #fff; color: var(--saamc-accent); font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); text-shadow: none; }
+.saamc-hero .button-primary:hover, .saamc-hero .button-primary:focus { background: #f8f9fa; border-color: #f8f9fa; color: var(--saamc-accent-2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+.saamc-hero .button-primary:active { transform: translateY(0); }
+
+/* ---------- Toggle switch ---------- */
+.saamc-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.saamc-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.saamc-slider { position: relative; width: 42px; height: 24px; background: rgba(120, 120, 120, .4); border-radius: 999px; transition: background .2s; flex: none; }
+.saamc-slider::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform .2s; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.saamc-switch input:checked + .saamc-slider { background: var(--saamc-accent); }
+.saamc-hero .saamc-switch input:checked + .saamc-slider { background: rgba(255, 255, 255, .95); }
+.saamc-hero .saamc-switch input:checked + .saamc-slider::after { background: var(--saamc-accent); }
+.saamc-switch input:checked + .saamc-slider::after { transform: translateX(18px); }
+.saamc-switch input:focus-visible + .saamc-slider { outline: 2px solid #fff; outline-offset: 2px; }
+.saamc-switch__label { font-size: 13px; font-weight: 600; }
+.saamc-switch--lg .saamc-slider { width: 48px; height: 26px; }
+.saamc-switch--lg .saamc-slider::after { width: 20px; height: 20px; }
+.saamc-switch--lg input:checked + .saamc-slider::after { transform: translateX(22px); }
+
+/* ---------- Tabs ---------- */
+.saamc-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 18px; border-bottom: 2px solid var(--saamc-border); }
+.saamc-tab { display: inline-flex; align-items: center; gap: 7px; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--saamc-muted); cursor: pointer; border-radius: 8px 8px 0 0; transition: color .15s, background .15s; }
+.saamc-tab:hover { color: var(--saamc-accent); background: rgba(79, 70, 229, .05); }
+.saamc-tab[aria-selected="true"] { color: var(--saamc-accent); border-bottom-color: var(--saamc-accent); }
+.saamc-tab .dashicons { font-size: 17px; width: 17px; height: 17px; }
+.saamc-dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; display: inline-block; }
+.saamc-dot.is-on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .18); }
+
+/* ---------- Panels & cards ---------- */
+.saamc-panel { display: none; }
+.saamc-panel.is-active { display: block; animation: saamc-fade .18s ease; }
+@keyframes saamc-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.saamc-card { background: #fff; border: 1px solid var(--saamc-border); border-radius: var(--saamc-radius); padding: 20px 22px; margin: 0 0 16px; box-shadow: var(--saamc-shadow); }
+.saamc-card--accent { border-left: 4px solid var(--saamc-accent); }
+.saamc-card__title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; font-weight: 700; }
+.saamc-card__title .dashicons { color: var(--saamc-accent); }
+.saamc-muted { color: var(--saamc-muted); font-size: 13px; margin: 0 0 12px; }
+
+/* ---------- Callouts ---------- */
+.saamc-callout { display: flex; gap: 12px; padding: 14px 16px; border-radius: 10px; margin-top: 12px; }
+.saamc-callout .dashicons { flex: none; margin-top: 2px; }
+.saamc-callout p { margin: 4px 0 0; font-size: 13px; }
+.saamc-callout--info { background: #eef2ff; color: #3730a3; }
+.saamc-callout--active { background: #ecfdf5; color: #065f46; }
+
+/* ---------- Role header & overview ---------- */
+.saamc-role-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+.saamc-role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.saamc-role-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--saamc-bg); border: 1px solid var(--saamc-border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, transform .1s; }
+.saamc-role-chip:hover { border-color: var(--saamc-accent); transform: translateY(-2px); }
+.saamc-role-chip.is-on { border-color: #22c55e; background: #f0fdf4; }
+.saamc-role-chip__name { font-weight: 700; font-size: 14px; }
+.saamc-role-chip__state { font-size: 12px; color: var(--saamc-muted); }
+
+/* ---------- Segmented mode toggle ---------- */
+.saamc-segmented { display: inline-flex; gap: 4px; padding: 4px; background: var(--saamc-bg); border: 1px solid var(--saamc-border); border-radius: 10px; margin: 0 0 12px; }
+.saamc-seg { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--saamc-muted); cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.saamc-seg input { position: absolute; opacity: 0; width: 0; height: 0; }
+.saamc-seg .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.saamc-seg.is-active { background: linear-gradient(120deg, var(--saamc-accent), var(--saamc-accent-2)); color: #fff; box-shadow: 0 2px 6px rgba(79, 70, 229, .3); }
+.saamc-seg:focus-within { outline: 2px solid var(--saamc-accent); outline-offset: 2px; }
+
+/* ---------- Option chip grid ---------- */
+.saamc-chip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.saamc-optchip { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--saamc-border); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
+.saamc-optchip:hover { border-color: var(--saamc-accent); }
+.saamc-optchip.is-checked { border-color: var(--saamc-accent); background: rgba(79, 70, 229, .06); }
+.saamc-optchip input { margin: 0; }
+.saamc-optchip__name { font-weight: 600; font-size: 13px; }
+.saamc-optchip__slug { margin-left: auto; font-size: 11px; color: var(--saamc-muted); background: var(--saamc-bg); padding: 1px 6px; border-radius: 5px; }
+
+/* ---------- Fields ---------- */
+.saamc-field { margin: 16px 0 0; }
+.saamc-field-row { margin: 16px 0 4px; }
+.saamc-label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.saamc-details { margin: 14px 0; }
+.saamc-details summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--saamc-accent); }
+.saamc-details textarea { margin-top: 8px; }
+.saamc-warning { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #92400e; background: #fffbeb; border-radius: 8px; padding: 8px 10px; margin: 12px 0 0; }
+.saamc-warning .dashicons { color: #d97706; font-size: 16px; width: 16px; height: 16px; }
+
+/* ---------- Quick links ---------- */
+.saamc-links { display: flex; flex-direction: column; gap: 8px; }
+.saamc-link-row { display: flex; align-items: center; gap: 8px; }
+.saamc-link-row__num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--saamc-bg); border: 1px solid var(--saamc-border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--saamc-muted); }
+.saamc-link-label { flex: 1 1 30%; }
+.saamc-link-url { flex: 2 1 45%; }
+.saamc-link-target { flex: 0 0 auto; }
+
+/* ---------- Save bar ---------- */
+.saamc-savebar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 20px; background: #fff; border: 1px solid var(--saamc-border); border-radius: var(--saamc-radius); box-shadow: 0 -4px 16px rgba(0, 0, 0, .06); z-index: 5; }
+.saamc-savebar__text { font-size: 13px; color: var(--saamc-muted); margin-right: auto; }
+.saamc-savebar__hint { color: #22c55e; }
+
+/* ---------- Preview card ---------- */
+.saamc-card--preview { border-top: 4px solid var(--saamc-accent); }
+.saamc-preview-controls { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.saamc-preview-controls select { min-width: 220px; }
+
+/* ---------- Disabled state ---------- */
+.saamc-is-disabled .saamc-tabs, .saamc-is-disabled .saamc-panels { opacity: .55; }
+
+/* ============================================================
+   Client dashboard widget
+   ============================================================ */
+.saamc-client-widget { margin: -12px; }
+.saamc-cw-hero { display: flex; align-items: center; gap: 14px; padding: 20px 22px; background: linear-gradient(120deg, #4f46e5, #7c3aed); color: #fff; }
+.saamc-cw-hero__icon { font-size: 30px; width: 30px; height: 30px; }
+.saamc-cw-hero__title { margin: 0; color: #fff; font-size: 19px; font-weight: 700; }
+.saamc-cw-hero__greeting { margin: 2px 0 0; opacity: .92; font-size: 13px; }
+.saamc-cw-message { padding: 16px 22px 4px; font-size: 14px; line-height: 1.6; color: #374151; }
+.saamc-cw-message p { margin: 0 0 10px; }
+.saamc-cw-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px 22px 18px; }
+.saamc-cw-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-radius: 10px; background: #eef2ff; color: #4338ca; font-weight: 600; text-decoration: none; border: 1px solid #e0e7ff; transition: transform .12s, background .12s, box-shadow .12s; }
+.saamc-cw-link:hover { background: #4f46e5; color: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(79, 70, 229, .3); }
+.saamc-cw-link .dashicons { transition: transform .12s; }
+.saamc-cw-link:hover .dashicons { transform: translateX(3px); }
+.saamc-cw-help { display: flex; gap: 10px; align-items: flex-start; margin: 0 22px 20px; padding: 12px 14px; background: #f0fdf4; border: 1px solid #dcfce7; border-radius: 10px; color: #166534; }
+.saamc-cw-help .dashicons { flex: none; margin-top: 1px; }
+.saamc-cw-help p { margin: 0; font-size: 13px; }
+
+@media (max-width: 782px) {
+        .saamc-hero { flex-direction: column; align-items: flex-start; }
+        .saamc-link-row { flex-wrap: wrap; }
+        .saamc-link-label, .saamc-link-url { flex: 1 1 100%; }
+}
