@@ -1,5 +1,13 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.3 – Phase 3b.1 Rechnungsdesign (lokale Testversion)
+
+- Native Krone-Rechnungsgestaltung mit Logo, Firmenkopf, Empfängerblock, Aufenthaltsdaten, Positions-/Steuerspalten, Steuerzusammenfassung und Firmenfooter übernommen.
+- Centbeträge werden ausschließlich aus dem zentralen Accounting-Draft gerendert; interne Regel- und Diagnoseangaben entfallen.
+- Designversion, Vorlagen-/Logohash, Renderingparameter und Zimmer-/Aufenthaltsdaten werden im unveränderlichen Beleg-Snapshot gesichert.
+- Mehrseitige PDFs mit TCPDF erzeugt und mit synthetischen Testbuchungen geprüft.
+- Keine Versand-, Cron-, Korrektur- oder DATEV-Funktion aktiviert.
+
 ## 0.3.2 – Admin-PDF-Download
 
 - PDF-Download auf den frühen `admin-post.php`-Handler verlegt.

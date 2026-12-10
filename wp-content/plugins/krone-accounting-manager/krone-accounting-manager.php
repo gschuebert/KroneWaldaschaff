@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.2
+ * Version: 0.3.3
  * Requires PHP: 7.4
  */
 
@@ -26,7 +26,7 @@ function krone_accounting_prototype_enabled(): bool
         && defined('VBO_ADMIN_PATH');
 }
 
-define('KRONE_ACCOUNTING_VERSION', '0.3.2');
+define('KRONE_ACCOUNTING_VERSION', '0.3.3');
 define('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX', 'TST-2026');
 
 if (function_exists('register_activation_hook')) register_activation_hook(__FILE__, static function () {

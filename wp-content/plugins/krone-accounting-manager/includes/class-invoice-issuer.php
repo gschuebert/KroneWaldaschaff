@@ -60,6 +60,14 @@ final class Krone_Invoice_Issuer
             }
             if ($previous) throw new RuntimeException('Für diese Buchung besteht bereits ein nicht wiederholbarer Belegstand.');
 
+            $customer = $meta['customer'] ?? ['name' => 'Lokaler Testkunde', 'address' => 'Synthetische Daten'];
+            $this->validateCustomerSnapshot($customer);
+            $invoiceDesign = $this->invoiceDesignSnapshot();
+            $invoiceDetails = $this->invoiceDetailsSnapshot($draft);
+            $snapshot = $draft;
+            $snapshot['invoice_design'] = $invoiceDesign;
+            $snapshot['invoice_details'] = $invoiceDetails;
+
             $prefix = $this->prefix();
             $number = $this->store->reserveNumber($prefix);
             $now = gmdate('Y-m-d H:i:s');
@@ -86,8 +94,8 @@ final class Krone_Invoice_Issuer
                 'net_cents' => (int) $totals['net'],
                 'tax_cents' => (int) $totals['tax'],
                 'booking_gross_cents' => (int) $draft['original_gross'],
-                'customer_snapshot' => wp_json_encode($meta['customer'] ?? ['name' => 'Lokaler Testkunde', 'address' => 'Synthetische Daten']),
-                'draft_snapshot' => wp_json_encode($draft),
+                'customer_snapshot' => wp_json_encode($customer),
+                'draft_snapshot' => wp_json_encode($snapshot),
                 'positions_snapshot' => wp_json_encode($draft['positions']),
                 'tax_snapshot' => wp_json_encode($totals['rates']),
                 'pdf_relative_path' => null,
@@ -228,7 +236,172 @@ final class Krone_Invoice_Issuer
         $custdata = $wpdb->get_var($wpdb->prepare("SELECT custdata FROM {$table} WHERE id = %d", $bookingId));
         $data = is_string($custdata) ? json_decode($custdata, true) : null;
         if (!is_array($data)) $data = [];
-        return ['name' => trim(($data['custname'] ?? '') . ' ' . ($data['custlastname'] ?? '')) ?: 'Lokaler Testkunde', 'address' => (string) ($data['custaddress'] ?? 'Synthetische Daten')];
+
+        $nativeCustomer = [];
+        if (class_exists('VikBooking') && method_exists('VikBooking', 'getCPinInstance')) {
+            $customerProvider = VikBooking::getCPinInstance();
+            if (is_object($customerProvider) && method_exists($customerProvider, 'getCustomerFromBooking')) {
+                $nativeCustomer = $customerProvider->getCustomerFromBooking($bookingId);
+                if (!is_array($nativeCustomer)) $nativeCustomer = [];
+            }
+        }
+
+        $name = trim(implode(' ', array_filter([
+            (string) ($nativeCustomer['first_name'] ?? $data['custname'] ?? ''),
+            (string) ($nativeCustomer['last_name'] ?? $data['custlastname'] ?? ''),
+        ])));
+        $address = trim((string) ($nativeCustomer['address'] ?? $data['custaddress'] ?? ''));
+        if ($address === '' && is_string($custdata)) $address = trim($custdata);
+
+        return [
+            'name' => $name,
+            'company' => (string) ($nativeCustomer['company'] ?? $data['company'] ?? ''),
+            'address' => $address,
+            'zip' => (string) ($nativeCustomer['zip'] ?? $data['zip'] ?? ''),
+            'city' => (string) ($nativeCustomer['city'] ?? $data['city'] ?? ''),
+            'country' => (string) ($nativeCustomer['country_name'] ?? $nativeCustomer['country'] ?? $data['country'] ?? ''),
+            'vat_number' => (string) ($nativeCustomer['vat'] ?? $nativeCustomer['vat_number'] ?? $data['vat_number'] ?? ''),
+        ];
+    }
+
+    private function validateCustomerSnapshot($customer): void
+    {
+        if (!is_array($customer)) {
+            throw new DomainException('Der Rechnungsempfänger-Snapshot ist ungültig.');
+        }
+
+        $hasRecipient = trim((string) ($customer['name'] ?? '')) !== ''
+            || trim((string) ($customer['company'] ?? '')) !== '';
+        $hasAddress = trim((string) ($customer['address'] ?? '')) !== ''
+            || (trim((string) ($customer['zip'] ?? '')) !== '' && trim((string) ($customer['city'] ?? '')) !== '');
+        if (!$hasRecipient || !$hasAddress) {
+            throw new DomainException('Name/Firma und Kundenanschrift fehlen; die Rechnung wird nicht nummeriert.');
+        }
+    }
+
+    private function invoiceDesignSnapshot(): array
+    {
+        global $wpdb;
+        $configTable = $wpdb->prefix . 'vikbooking_config';
+        $rows = $wpdb->get_results(
+            "SELECT param, setting FROM {$configTable} WHERE param IN ('sitelogo', 'invcompanyinfo')",
+            ARRAY_A
+        );
+        if (!is_array($rows) || $wpdb->last_error !== '') {
+            throw new RuntimeException('VikBooking-Rechnungseinstellungen konnten nicht gelesen werden: ' . $wpdb->last_error);
+        }
+
+        $config = [];
+        foreach ($rows as $row) {
+            $config[(string) $row['param']] = (string) $row['setting'];
+        }
+        $logoName = basename(str_replace('\\', '/', $config['sitelogo'] ?? ''));
+        $companyInfo = trim($config['invcompanyinfo'] ?? '');
+        if ($logoName === '' || $companyInfo === '') {
+            throw new RuntimeException('VikBooking-Logo oder Firmenkopf ist nicht konfiguriert.');
+        }
+
+        $logoRelativePath = 'vikbooking/admin/resources/' . $logoName;
+        $logoPath = WP_PLUGIN_DIR . '/' . $logoRelativePath;
+        $templatePath = WP_PLUGIN_DIR . '/vikbooking/site/helpers/invoices/invoice_tmpl.php';
+        $logoRealPath = realpath($logoPath);
+        $templateRealPath = realpath($templatePath);
+        if ($logoRealPath === false || !is_file($logoRealPath) || !is_readable($logoRealPath)
+            || $templateRealPath === false || !is_file($templateRealPath) || !is_readable($templateRealPath)) {
+            throw new RuntimeException('Die native VikBooking-Rechnungsvorlage oder ihr Logo ist nicht lesbar.');
+        }
+
+        $logoHash = hash_file('sha256', $logoRealPath);
+        $templateHash = hash_file('sha256', $templateRealPath);
+        if (!is_string($logoHash) || !is_string($templateHash)) {
+            throw new RuntimeException('Die native Rechnungsvorlage konnte nicht vollständig gehasht werden.');
+        }
+
+        return [
+            'version' => 'krone-native-v1.0',
+            'source_template' => 'vikbooking/site/helpers/invoices/invoice_tmpl.php',
+            'source_template_sha256' => $templateHash,
+            'logo_relative_path' => $logoRelativePath,
+            'logo_sha256' => $logoHash,
+            'company_info' => $companyInfo,
+            'currency_position' => 'after',
+            'date_format' => 'd.m.Y',
+            'locale' => 'de_DE',
+            'page' => [
+                'orientation' => 'P',
+                'format' => 'A4',
+                'margin_left_mm' => 10,
+                'margin_top_mm' => 10,
+                'margin_right_mm' => 10,
+                'margin_bottom_mm' => 25,
+            ],
+            'colors' => [
+                'primary' => '#22485d',
+                'table_header' => '#ece2c2',
+                'panel' => '#fbfbfb',
+                'footer' => '#eeeeee',
+            ],
+            'footer' => [
+                'business' => ['Gasthaus Zur Krone', 'Aschaffenburger Str. 33', '63857 Waldaschaff'],
+                'contact' => ['Kontakt', 'Telefon: 06095/9939951', 'E-Mail: hotel@zur-krone-waldaschaff.de'],
+                'operator' => ['BZ Bau und Gastro GmbH', 'USt-IdNr.: DE221544146'],
+            ],
+        ];
+    }
+
+    private function invoiceDetailsSnapshot(array $draft): array
+    {
+        global $wpdb;
+        $rooms = $draft['rooms'] ?? [];
+        $roomTypeIds = [];
+        foreach ($rooms as $room) {
+            if (empty($room['room_name']) && !empty($room['room_id'])) {
+                $roomTypeIds[] = (int) $room['room_id'];
+            }
+        }
+        $roomTypeIds = array_values(array_unique(array_filter($roomTypeIds)));
+        $roomNames = [];
+        if ($roomTypeIds) {
+            $table = $wpdb->prefix . 'vikbooking_rooms';
+            $placeholders = implode(',', array_fill(0, count($roomTypeIds), '%d'));
+            $query = $wpdb->prepare("SELECT id, name FROM {$table} WHERE id IN ({$placeholders})", $roomTypeIds);
+            $rows = $wpdb->get_results($query, ARRAY_A);
+            if (!is_array($rows) || $wpdb->last_error !== '') {
+                throw new RuntimeException('Zimmerbezeichnungen konnten nicht aus VikBooking gelesen werden: ' . $wpdb->last_error);
+            }
+            foreach ($rows as $row) {
+                $roomNames[(string) $row['id']] = (string) $row['name'];
+            }
+        }
+
+        $snapshotRooms = [];
+        foreach ($rooms as $id => $room) {
+            $typeId = (string) ($room['room_id'] ?? '');
+            $name = trim((string) ($room['room_name'] ?? $roomNames[$typeId] ?? ''));
+            if ($name === '') {
+                throw new DomainException('Die Zimmerbezeichnung fehlt; die Rechnung wird nicht nummeriert.');
+            }
+            $snapshotRooms[(string) $id] = [
+                'name' => $name,
+                'guests' => (int) ($room['guests'] ?? 0),
+                'nights' => (int) ($room['nights'] ?? 0),
+                'first_date' => (string) ($room['first_date'] ?? ''),
+                'last_date' => (string) ($room['last_date'] ?? ''),
+            ];
+        }
+
+        $allGuests = array_sum(array_column($snapshotRooms, 'guests'));
+        $allNights = $snapshotRooms ? max(array_column($snapshotRooms, 'nights')) : 0;
+        $serviceFrom = $snapshotRooms ? min(array_column($snapshotRooms, 'first_date')) : '';
+        $serviceTo = $snapshotRooms ? max(array_column($snapshotRooms, 'last_date')) : '';
+
+        return [
+            'rooms' => $snapshotRooms,
+            'guests' => $allGuests,
+            'nights' => $allNights,
+            'service_from' => $serviceFrom,
+            'service_to' => $serviceTo,
+        ];
     }
 
     private function errorCode(Throwable $exception): string
