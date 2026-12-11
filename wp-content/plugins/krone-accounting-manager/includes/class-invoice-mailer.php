@@ -255,13 +255,16 @@ final class Krone_Invoice_Mailer
         return $job;
     }
 
-    public function retryFailed(int $jobId, int $actorId): array
+    public function retryFailed(int $jobId, int $actorId, int $maximumRetries = 2, int $minimumDelaySeconds = 60): array
     {
         $job = $this->store->mailJobById($jobId);
-        if (!$job || $job['status'] !== 'failed' || (int) $job['attempt_count'] >= 3) {
-            throw new DomainException('Nur eindeutige Fehler mit weniger als drei Versuchen können kontrolliert wiederholt werden.');
+        if ($maximumRetries < 0 || $maximumRetries > 5
+            || $minimumDelaySeconds < 60 || $minimumDelaySeconds > 604800
+            || !$job || $job['status'] !== 'failed'
+            || (int) $job['attempt_count'] >= 1 + $maximumRetries) {
+            throw new DomainException('Nur eindeutige Fehler innerhalb des konfigurierten Wiederholungslimits können kontrolliert wiederholt werden.');
         }
-        if (!$this->store->requeueFailedMailJob($jobId, 60)) {
+        if (!$this->store->requeueFailedMailJob($jobId, $minimumDelaySeconds, $maximumRetries)) {
             throw new DomainException('Der Mindestabstand seit dem letzten eindeutigen Fehler ist noch nicht erreicht.');
         }
         $this->store->audit((int) $job['document_id'], null, 'mail_retry_requested', 'Kontrollierter Versandwiederholungsversuch.', $actorId);
@@ -272,6 +275,88 @@ final class Krone_Invoice_Mailer
     public function recoverExpiredLeases(): int
     {
         return $this->store->markExpiredMailJobsUnknown();
+    }
+
+    public function processQueuedBatch(
+        int $batchLimit,
+        bool $testMode,
+        int $maximumRetries,
+        int $minimumDelaySeconds
+    ): array {
+        if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
+            || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true
+            || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true) {
+            throw new DomainException('Der VikBooking-Versandjob ist ausschließlich lokal mit deaktiviertem WP-Cron zulässig.');
+        }
+        if ($batchLimit < 1 || $batchLimit > 50 || $maximumRetries < 0 || $maximumRetries > 5
+            || $minimumDelaySeconds < 60 || $minimumDelaySeconds > 604800) {
+            throw new DomainException('Ungültige Batch- oder Retry-Parameter für den Versandjob.');
+        }
+
+        $queued = $this->store->mailJobsByStatus('queued', $batchLimit);
+        $failed = $maximumRetries > 0
+            ? $this->store->retryableFailedMailJobs($batchLimit, $maximumRetries, $minimumDelaySeconds)
+            : [];
+        if ($testMode) {
+            return [
+                'mode' => 'dry_run',
+                'queued' => count($queued),
+                'retryable_failed' => count($failed),
+                'processed' => 0,
+                'results' => [],
+            ];
+        }
+
+        $this->recoverExpiredLeases();
+        $results = [];
+        foreach ($queued as $job) {
+            $results[] = $this->processOneQueuedJob((int) $job['id']);
+        }
+
+        $remaining = max(0, $batchLimit - count($queued));
+        if ($remaining > 0 && $maximumRetries > 0) {
+            foreach ($failed as $job) {
+                if ($remaining <= 0) {
+                    break;
+                }
+                try {
+                    $result = $this->retryFailed((int) $job['id'], 0, $maximumRetries, $minimumDelaySeconds);
+                    $results[] = ['job_id' => (int) $job['id'], 'status' => (string) ($result['status'] ?? 'unknown')];
+                } catch (Throwable $exception) {
+                    $current = $this->store->mailJobById((int) $job['id']);
+                    $results[] = [
+                        'job_id' => (int) $job['id'],
+                        'status' => (string) ($current['status'] ?? 'failed'),
+                        'error' => $exception->getMessage(),
+                    ];
+                }
+                $remaining--;
+            }
+        }
+
+        $counts = ['accepted_by_mailer' => 0, 'failed' => 0, 'unknown' => 0, 'blocked' => 0, 'queued' => 0];
+        foreach ($results as $result) {
+            $status = (string) ($result['status'] ?? 'unknown');
+            $counts[$status] = ($counts[$status] ?? 0) + 1;
+        }
+
+        return [
+            'mode' => 'send',
+            'queued' => count($queued),
+            'processed' => count($results),
+            'counts' => $counts,
+            'results' => $results,
+        ];
+    }
+
+    private function processOneQueuedJob(int $jobId): array
+    {
+        try {
+            $result = $this->dispatch($jobId, 0);
+            return ['job_id' => $jobId, 'status' => (string) ($result['status'] ?? 'unknown')];
+        } catch (Throwable $exception) {
+            return ['job_id' => $jobId, 'status' => 'failed', 'error' => $exception->getMessage()];
+        }
     }
 
     private function dispatch(int $jobId, int $actorId): array

@@ -1,5 +1,15 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.6 – Phase 3b.4 lokale VikBooking-Cronjob-Integration
+
+- Eigenständige VikBooking-Cronjob-Typen **Krone – Generate Invoices** und **Krone – Send Invoices** über die native Factory-Erweiterung registriert; keine VikBooking-Core-Änderung und keine automatische Instanzanlage.
+- Generatorjob verwendet ausschließlich den bestehenden zentralen Generator/Issuer, verlangt übereinstimmende freigegebene Regeln und bleibt standardmäßig Dry-Run sowie synthetisch beschränkt.
+- Versandjob verwendet ausschließlich die bestehende Queue, Integritätsprüfung und lokale Mailpit-Allowlist; keine Ausstellung oder PDF-Erzeugung, `unknown` wird nicht automatisch wiederholt.
+- Additive, pro Cronjob-ID getrennte Fortschrittsablage und kontrollierte Retrykandidaten-Abfrage ergänzt.
+- Native VikBooking-Formulare, Parameter-Roundtrip, acht parallele Dry-Run-Dispatches und leerer Versandlauf lokal getestet.
+- Phase-3b.4-Bericht, Testprotokoll und Benutzerhandbuch ergänzt. Keine Cronjob-Instanz veröffentlicht oder aktiviert.
+- Phase 3b.5–3b.8 bleiben gesperrt; das finale E-Mail-Design gehört weiterhin ausschließlich zu 3b.8.
+
 ## 0.3.5 – Phase 3b.3 lokaler Rechnungsgenerator
 
 - Manuelle Adminoberfläche für Dry-Run, Kandidatenvorschau, Batchfortsetzung und ausdrücklich bestätigte lokale Testausstellung ergänzt.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.5
+ * Version: 0.3.6
  * Requires PHP: 7.4
  */
 
@@ -28,8 +28,19 @@ function krone_accounting_prototype_enabled(): bool
         && defined('VBO_ADMIN_PATH');
 }
 
-define('KRONE_ACCOUNTING_VERSION', '0.3.5');
+define('KRONE_ACCOUNTING_VERSION', '0.3.6');
 define('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX', 'TST-2026');
+
+add_action('vikbooking_create_cron_jobs_factory', static function ($factory): void {
+    $jobDirectory = __DIR__ . '/cronjobs';
+    if (!is_object($factory) || !method_exists($factory, 'addIncludePath')) {
+        throw new RuntimeException('VikBooking-Cronjob-Factory ist nicht verfügbar; Krone-Cronjobs wurden nicht registriert.');
+    }
+    if (!is_dir($jobDirectory)) {
+        throw new RuntimeException('Accounting-Manager-Cronjob-Verzeichnis fehlt.');
+    }
+    $factory->addIncludePath($jobDirectory);
+}, 10, 1);
 
 if (function_exists('register_activation_hook')) register_activation_hook(__FILE__, static function () {
     require_once __DIR__ . '/includes/class-invoice-store.php';
@@ -42,6 +53,7 @@ add_action('plugins_loaded', static function () {
             define('KRONE_ACCOUNTING_ISOLATED_TEST', true);
         }
     }
+    require_once __DIR__ . '/includes/class-accounting-rules.php';
     require_once __DIR__ . '/includes/class-invoice-store.php';
     require_once __DIR__ . '/includes/class-invoice-admin.php';
     require_once __DIR__ . '/includes/class-invoice-generator.php';

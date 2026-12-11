@@ -194,3 +194,14 @@ Ein erfolgreicher lokaler Test ist kein Nachweis für externe Zustellung und ert
 Die Analyse bestätigt, dass Phase 3b nicht durch bloßes Aktivieren oder Umkonfigurieren des nativen „Invoices - Generator“-Jobs umgesetzt werden sollte. Erforderlich sind die zwei getrennten Typen **Krone – Generate Invoices** und **Krone – Send Invoices**: der erste ruft nur den zentralen Issuer auf, der zweite nur den Versanddienst. Die technische Umsetzung muss Versandstatus, sicheren Maileraufruf, private Archiv-PDFs, Idempotenz, Parallelitätsschutz, Kandidatenfilter und manuellen Umgang mit unklarem Versandresultat enthalten. Beide Typen sind über den VikBooking-Factory-Hook grundsätzlich integrierbar; bei sämtlichen Tests und bei Migration bleiben sie deaktiviert.
 
 Steuerliche Freigaben, Startdatum/Trigger, Zahlungs- und OTA-Regeln, Inhalt/Empfänger der E-Mail sowie produktive Betriebsart bleiben offene Voraussetzungen. Bis dahin bleiben automatische Rechnungsausstellung, Produktivnummern, externer Versand und DATEV ausdrücklich gesperrt.
+
+## Nachtrag – Phase 3b.4 lokale Verifikation
+
+Die freigegebene Phase 3b.4 ergänzt die oben beschriebene Analyse, ohne ihre Produktionsgrenzen zu ändern:
+
+- In VikBooking 1.8.23 triggert die Factory das Ereignis `onCreateCronJobsFactoryVikBooking`. Der installierte WordPress-Dispatcher mappt es auf den WordPress-Hook `vikbooking_create_cron_jobs_factory`; nur dieser gemappte Hook macht die Plugin-Erweiterung im WordPress-Betrieb wirksam.
+- Die lokale Factory listet beide Plugin-Typen. Native Parameterformulare und Parameter-Roundtrip wurden über VikBookings Renderer und Datenmodell geprüft.
+- Beide Dispatcher wurden mit unveröffentlichten temporären Datensätzen getestet; acht parallele Generator-Dry-Runs sowie Versand-Dry-Run und Send-Lauf mit leerer Queue waren erfolgreich. Alle temporären Instanzen wurden entfernt.
+- Eine nichtleere Queue wurde nicht durch den nativen Send-Cronjob dispatcht. Der zentrale Versanddienst wurde separat in der Phase-3b.2-Mailpit-Regression getestet. Echte Cronaktivierung bleibt aus.
+
+Die Implementierungsdetails und nicht ausgeführten Prüfungen sind in [PHASE-3B4-REPORT.md](./PHASE-3B4-REPORT.md) und [PHASE-3B4-TESTS.md](./PHASE-3B4-TESTS.md) festgehalten. Sämtliche offenen fachlichen Regeln und produktiven Sicherheitsgrenzen bleiben bestehen.

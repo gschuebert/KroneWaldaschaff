@@ -18,6 +18,7 @@ final class Krone_Invoice_Store
         $mailJobs = $wpdb->prefix . 'krone_invoice_mail_jobs';
         $mailAttempts = $wpdb->prefix . 'krone_invoice_mail_attempts';
         $generatorRuns = $wpdb->prefix . 'krone_invoice_generator_runs';
+        $cronState = $wpdb->prefix . 'krone_invoice_cron_state';
 
         dbDelta("CREATE TABLE {$documents} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -194,6 +195,16 @@ final class Krone_Invoice_Store
             PRIMARY KEY (id),
             KEY status_started (status,started_at),
             KEY mode_started (mode,started_at)
+        ) {$charset};");
+
+        dbDelta("CREATE TABLE {$cronState} (
+            cron_id bigint(20) unsigned NOT NULL,
+            job_type varchar(32) NOT NULL,
+            config_hash char(64) NOT NULL,
+            cursor_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            updated_at datetime NOT NULL,
+            PRIMARY KEY (cron_id,job_type),
+            KEY updated_at (updated_at)
         ) {$charset};");
     }
 
@@ -448,6 +459,109 @@ final class Krone_Invoice_Store
         );
     }
 
+    public function mailJobsByStatus(string $status, int $limit): array
+    {
+        if (!in_array($status, ['queued', 'failed'], true)) {
+            throw new DomainException('Ungültiger Versandstatus für die Warteschlangenabfrage.');
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT * FROM {$table} WHERE status=%s ORDER BY id ASC LIMIT %d",
+                $status,
+                max(1, min(100, $limit))
+            ),
+            ARRAY_A
+        );
+        if (!is_array($rows) || $wpdb->last_error !== '') {
+            throw new RuntimeException('Versandwarteschlange konnte nicht gelesen werden: ' . $wpdb->last_error);
+        }
+
+        return $rows;
+    }
+
+    public function retryableFailedMailJobs(int $limit, int $maximumRetries, int $minimumDelaySeconds): array
+    {
+        if ($limit < 1 || $limit > 50 || $maximumRetries < 1 || $maximumRetries > 5
+            || $minimumDelaySeconds < 60 || $minimumDelaySeconds > 604800) {
+            throw new DomainException('Ungültige Parameter für die kontrollierte Wiederholungswarteschlange.');
+        }
+
+        global $wpdb;
+        $jobs = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $attempts = $wpdb->prefix . 'krone_invoice_mail_attempts';
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT job.* FROM {$jobs} AS job
+                 WHERE job.status='failed'
+                   AND job.attempt_count < %d
+                   AND EXISTS (
+                       SELECT 1 FROM {$attempts} AS attempt
+                       WHERE attempt.job_id=job.id
+                         AND attempt.attempt_number=job.attempt_count
+                         AND attempt.finished_at IS NOT NULL
+                         AND attempt.finished_at <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d SECOND)
+                   )
+                 ORDER BY job.id ASC LIMIT %d",
+                1 + $maximumRetries,
+                $minimumDelaySeconds,
+                $limit
+            ),
+            ARRAY_A
+        );
+        if (!is_array($rows) || $wpdb->last_error !== '') {
+            throw new RuntimeException('Wiederholungswarteschlange konnte nicht gelesen werden: ' . $wpdb->last_error);
+        }
+
+        return $rows;
+    }
+
+    public function invoiceCronCursor(int $cronId, string $jobType, string $configHash): int
+    {
+        if ($cronId <= 0 || !in_array($jobType, ['generate', 'send'], true)
+            || !preg_match('/^[a-f0-9]{64}$/D', $configHash)) {
+            throw new DomainException('Ungültiger Cronjob-Cursor-Schlüssel.');
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_cron_state';
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT config_hash,cursor_id FROM {$table} WHERE cron_id=%d AND job_type=%s",
+            $cronId,
+            $jobType
+        ), ARRAY_A);
+        if ($wpdb->last_error !== '') {
+            throw new RuntimeException('Cronjob-Fortschritt konnte nicht gelesen werden: ' . $wpdb->last_error);
+        }
+
+        return $row && hash_equals((string) $row['config_hash'], $configHash) ? (int) $row['cursor_id'] : 0;
+    }
+
+    public function saveInvoiceCronCursor(int $cronId, string $jobType, string $configHash, int $cursor): void
+    {
+        if ($cronId <= 0 || !in_array($jobType, ['generate', 'send'], true)
+            || !preg_match('/^[a-f0-9]{64}$/D', $configHash) || $cursor < 0) {
+            throw new DomainException('Ungültiger Cronjob-Fortschritt.');
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_cron_state';
+        $result = $wpdb->query($wpdb->prepare(
+            "INSERT INTO {$table} (cron_id,job_type,config_hash,cursor_id,updated_at)
+             VALUES (%d,%s,%s,%d,UTC_TIMESTAMP())
+             ON DUPLICATE KEY UPDATE config_hash=VALUES(config_hash),cursor_id=VALUES(cursor_id),updated_at=VALUES(updated_at)",
+            $cronId,
+            $jobType,
+            $configHash,
+            $cursor
+        ));
+        if ($result === false) {
+            throw new RuntimeException('Cronjob-Fortschritt konnte nicht gespeichert werden: ' . $wpdb->last_error);
+        }
+    }
+
     public function mailAttemptsForJob(int $jobId): array
     {
         global $wpdb;
@@ -590,10 +704,14 @@ final class Krone_Invoice_Store
         }
     }
 
-    public function requeueFailedMailJob(int $jobId, int $minimumDelaySeconds): bool
+    public function requeueFailedMailJob(int $jobId, int $minimumDelaySeconds, int $maximumRetries = 2): bool
     {
         $job = $this->mailJobById($jobId);
-        if (!$job || $job['status'] !== 'failed' || (int) $job['attempt_count'] >= 3) return false;
+        if ($maximumRetries < 0 || $maximumRetries > 5
+            || !$job || $job['status'] !== 'failed'
+            || (int) $job['attempt_count'] >= 1 + $maximumRetries) {
+            return false;
+        }
         $attempts = $this->mailAttemptsForJob($jobId);
         $latest = $attempts[0] ?? null;
         if (!$latest || empty($latest['finished_at'])) return false;

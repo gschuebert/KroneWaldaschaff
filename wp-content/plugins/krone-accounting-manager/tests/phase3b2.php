@@ -263,6 +263,8 @@ $baselineCounters = (array) $wpdb->get_results("SELECT invoice_prefix,last_value
 $mailpitBefore = phase3b2ApiJson('/api/v1/info');
 phase3b2Assert(($mailpitBefore['Version'] ?? '') === 'v1.24.1', 'LocalWP Mailpit-Version konnte nicht bestätigt werden.');
 $mailpitAcceptedBefore = (int) ($mailpitBefore['RuntimeStats']['SMTPAccepted'] ?? -1);
+$mailpitMessagesBefore = phase3b2ApiJson('/api/v1/messages?limit=100');
+$mailpitBaselineIds = array_fill_keys(array_map('strval', array_column($mailpitMessagesBefore['messages'] ?? [], 'ID')), true);
 $admin = new Krone_Invoice_Admin($store);
 $originalTemplates = get_option('krone_invoice_mail_templates', false);
 $temporaryDocumentId = 0;
@@ -507,18 +509,25 @@ try {
     phase3b2Assert((int) ($messages['total'] ?? 0) >= 2, 'Mailpit zeigt die beiden Testnachrichten nicht an.');
     $messageRows = $messages['messages'] ?? [];
     foreach ($messageRows as $messageRow) {
+        if (isset($mailpitBaselineIds[(string) ($messageRow['ID'] ?? '')])) {
+            continue;
+        }
         foreach ((array) ($messageRow['To'] ?? []) as $address) {
-            phase3b2Assert(preg_match('/@example\.test$/i', (string) ($address['Address'] ?? '')) === 1, 'Mailpit enthält einen Empfänger außerhalb der lokalen Test-Domain.');
+            phase3b2Assert(preg_match('/@example\.test$/i', (string) ($address['Address'] ?? '')) === 1, 'Ein während des Tests neu angenommener Mailpit-Empfänger liegt außerhalb der lokalen Test-Domain.');
         }
     }
+    $newMessageRows = array_values(array_filter($messageRows, static function (array $messageRow) use ($mailpitBaselineIds): bool {
+        return !isset($mailpitBaselineIds[(string) ($messageRow['ID'] ?? '')]);
+    }));
+    phase3b2Assert(count($newMessageRows) >= 2, 'Die während des Tests neu angenommenen Mailpit-Nachrichten fehlen.');
     $singleEvidence = phase3b2VerifyMail(
-        $messageRows,
+        $newMessageRows,
         'single@example.test',
         'Ihre Rechnung ' . $testDocument['invoice_number'] . ' – Hotel Krone',
         $testDocument
     );
     $parallelEvidence = phase3b2VerifyMail(
-        $messageRows,
+        $newMessageRows,
         'parallel@example.test',
         'Your invoice ' . $testDocument['invoice_number'] . ' – Hotel Krone',
         $testDocument

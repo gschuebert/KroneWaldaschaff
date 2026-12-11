@@ -36,6 +36,7 @@ Neue Tabellen:
 - `krone_invoice_number_counter`
 - `krone_invoice_audit`
 - `krone_invoice_generator_runs`
+- `krone_invoice_cron_state` (Phase 3b.4: cursor pro VikBooking-Cronjob-ID, Jobtyp und Konfigurationshash)
 
 Ausgestellte Dokumente enthalten einen unveränderlichen JSON-Snapshot einschließlich Rechnungsdesign und Belegdaten. Nachträgliche Buchungsänderungen erzeugen eine neue Revision oder einen späteren Korrekturbeleg. Das Original-PDF wird nie überschrieben oder neu gerendert.
 
@@ -51,10 +52,24 @@ Der manuell gestartete Admin-Generator ist in `Krone_Invoice_Generator` getrennt
 
 Direkt-/manuell-/OTA-Klassifikation verwendet ausschließlich lokal beobachtete VikBooking-Felder: OTA setzt `idorderota` und `channel`; Direktbuchung erfordert keine OTA-ID, leeren `channel` und vorhandene `sid`; manuell erfasst erfordert keine OTA-ID, leeren `channel` und leere `sid`. Widersprüchliche Kombinationen werden als `unknown` blockiert. Diese Heuristik ist vor einer produktiven Freigabe mit dem fachlichen VikBooking-Buchungspfad zu bestätigen.
 
-Der Generator hat keinen Cronjob-Hook und wird nur über die Administrationsseite manuell gestartet. Der lokale synthetische Modus filtert bereits in der Datenbankabfrage auf `channel='synthetic-local-test'`; Rechnungen behalten den isolierten `TST-`-Nummernkreis.
+Die Adminoberfläche bleibt der zentrale Ort für die bestätigten Abrechnungsregeln. Seit Phase 3b.4 kann VikBooking den Generator zusätzlich über einen eigenständigen Cronjob-Typ dispatchen. Dieser Wrapper vergleicht seine Parameter strikt mit der freigegebenen Admin-Konfiguration und ändert sie nicht. Der lokale synthetische Modus filtert bereits in der Datenbankabfrage auf `channel='synthetic-local-test'`; Rechnungen behalten den isolierten `TST-`-Nummernkreis.
+
+## Phase 3b.4 – VikBooking-Cronjobs
+
+Der Plugin-Bootstrap erweitert über das VikBooking-Ereignis `onCreateCronJobsFactoryVikBooking` ausschließlich den Include-Pfad der nativen Cronjob-Factory. Der WordPress-Adapter mappt den Ereignisnamen auf `vikbooking_create_cron_jobs_factory`. Daraus lädt VikBooking die plugin-eigenen Klassen `VikBookingCronJobKroneGenerateInvoices` und `VikBookingCronJobKroneSendInvoices`; Core-Dateien bleiben unverändert.
+
+- **Generate Invoices** ist ein Wrapper um den bestehenden Generator. Dry-Run und synthetische Einschränkung sind standardmäßig aktiv. Tatsächliche lokale Ausstellung bleibt `TST-`-/synthetic-only. Optionale Übergabe ruft `queueOnly()` auf; der Job versendet niemals selbst.
+- **Send Invoices** verarbeitet nur bestehende Queuejobs über den Mailer. Es ruft weder Draft, Issuer noch native VikBooking-Rechnungsmethoden auf. Der Sender bleibt auf Mailpit und `@example.test` begrenzt; `unknown` wird nicht automatisch wiederholt.
+- Der native Parameter-Renderer stellt unabhängige deutsch-/englischsprachige Jobparameter dar. Für den Generator sind die freigegebenen manuellen Einstellungen verbindlich; Abweichungen sperren die Ausführung.
+- `krone_invoice_cron_state` speichert einen stabilen, pro Jobinstanz getrennten Generatorcursor. Dry-Run verändert weder Cursor noch Beleg-/Versanddaten.
+- Plugin-Aktivierung und Factory-Registrierung erstellen, veröffentlichen oder terminieren keine Cronjob-Instanzen. Lokale Dispatcher-Tests verwenden ausschließlich temporäre unveröffentlichte Datensätze und entfernen sie nach dem Lauf.
+
+Die Integrations- und Regressionsergebnisse stehen in [PHASE-3B4-TESTS.md](./PHASE-3B4-TESTS.md). Die getestete lokale Integration ist keine Freigabe für echte Rechnungsnummern, externe E-Mail, produktive Cronjobs oder Produktivbetrieb.
 
 ## Sicherheit
 
 Ausstellung und Download benötigen `manage_options` und WordPress-Nonces. Der PDF-Pfad liegt unter `WP_CONTENT_DIR/krone-private-invoices` mit Webschutzdateien. Downloads werden erst nach erneutem SHA-256-, Größen- und PDF-Headercheck ausgeliefert.
 
 Die lokale Ausstellung ist durch `WP_ENVIRONMENT_TYPE=local`, `KRONE_ACCOUNTING_ISOLATED_TEST=true` und einen expliziten Testprefix begrenzt. Phase 3b.1 ruft weder Mail-/SMS-Funktionen noch Cron-, Channel-Manager-, Zahlungs- oder Versandpfade auf. Das Archiv bleibt unter `WP_CONTENT_DIR/krone-private-invoices` mit Webschutzdateien und ohne direkte HTTP-Auslieferung.
+
+Die VikBooking-Cronjob-Wrapper erfordern zusätzlich `DISABLE_WP_CRON=true`. Das verhindert keine manuelle VikBooking-Dispatcher-Ausführung; deshalb bleiben sämtliche angelegten Instanzen bis zu einer gesonderten Freigabe unveröffentlicht.
