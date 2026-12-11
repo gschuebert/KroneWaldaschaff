@@ -1,0 +1,491 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/class-invoice-integrity.php';
+require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
+require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
+require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
+
+interface Krone_Invoice_Mail_Transport
+{
+    public function send(array $message, string $pdfPath, string $expectedHash, int $expectedBytes): array;
+}
+
+final class Krone_Invoice_Mailer
+{
+    private $store;
+    private $integrity;
+    private $transport;
+
+    public function __construct(
+        Krone_Invoice_Store $store,
+        ?Krone_Invoice_Integrity $integrity = null,
+        ?Krone_Invoice_Mail_Transport $transport = null
+    ) {
+        $this->store = $store;
+        $this->integrity = $integrity ?: new Krone_Invoice_Integrity($store);
+        $this->transport = $transport ?: new Krone_Mailpit_Transport();
+    }
+
+    public function settings(): array
+    {
+        $saved = get_option('krone_invoice_mail_templates', []);
+        if (!is_array($saved)) {
+            $saved = [];
+        }
+
+        return [
+            'subject_de' => $this->setting($saved, 'subject_de', 'Ihre Rechnung {invoice_number} – Hotel Krone'),
+            'body_de' => $this->setting($saved, 'body_de', "Guten Tag {customer_name},\n\nanbei erhalten Sie Ihre Rechnung {invoice_number}.\n\nFreundliche Grüße\nHotel Krone"),
+            'subject_en' => $this->setting($saved, 'subject_en', 'Your invoice {invoice_number} – Hotel Krone'),
+            'body_en' => $this->setting($saved, 'body_en', "Hello {customer_name},\n\nplease find your invoice {invoice_number} attached.\n\nKind regards,\nHotel Krone"),
+        ];
+    }
+
+    public function sanitizeSettings(array $values): array
+    {
+        $settings = [];
+        foreach (['subject_de', 'subject_en'] as $key) {
+            $value = sanitize_text_field((string) ($values[$key] ?? ''));
+            if ($value === '' || strlen($value) > 200) {
+                throw new DomainException('Betreffzeilen dürfen nicht leer sein und höchstens 200 Zeichen enthalten.');
+            }
+            $settings[$key] = $value;
+        }
+        foreach (['body_de', 'body_en'] as $key) {
+            $value = sanitize_textarea_field((string) ($values[$key] ?? ''));
+            if ($value === '' || strlen($value) > 4000) {
+                throw new DomainException('Nachrichtentexte dürfen nicht leer sein und höchstens 4.000 Zeichen enthalten.');
+            }
+            $settings[$key] = $value;
+        }
+        foreach ($settings as $value) {
+            if (preg_match('/\{(?!customer_name\}|invoice_number\}|issue_date\})[^{}]*\}/', $value)) {
+                throw new DomainException('Es ist ein nicht unterstützter E-Mail-Platzhalter enthalten.');
+            }
+        }
+
+        return $settings;
+    }
+
+    public function preview(array $document, string $recipient, string $language): array
+    {
+        $language = $language === 'en' ? 'en' : 'de';
+        $settings = $this->settings();
+        $customer = json_decode((string) ($document['customer_snapshot'] ?? ''), true);
+        $customerName = is_array($customer) ? trim((string) ($customer['name'] ?? $customer['company'] ?? '')) : '';
+        if ($customerName === '') {
+            $customerName = $language === 'en' ? 'Guest' : 'Gast';
+        }
+
+        $values = [
+            'customer_name' => $customerName,
+            'invoice_number' => (string) ($document['invoice_number'] ?? ''),
+            'issue_date' => (string) ($document['issue_date'] ?? ''),
+        ];
+        $subject = strtr($settings['subject_' . $language], $this->tokens($values));
+        $body = strtr($settings['body_' . $language], $this->tokens($values));
+        $html = '<!doctype html><html lang="' . esc_attr($language) . '"><body style="margin:0;background:#f4f1eb;color:#28231f;font-family:Arial,sans-serif">'
+            . '<div style="max-width:640px;margin:24px auto;background:#fff;border:1px solid #ded8ce">'
+            . '<div style="padding:20px 28px;background:#563b2d;color:#fff;font-size:20px;font-weight:bold">Hotel Krone</div>'
+            . '<div style="padding:26px 28px;font-size:15px;line-height:1.6">' . wpautop(esc_html($body)) . '</div>'
+            . '<div style="padding:14px 28px;background:#f8f6f2;color:#6b6259;font-size:12px">Hotel Krone · Waldaschaff</div>'
+            . '</div></body></html>';
+        $hashInput = wp_json_encode([
+            'recipient' => trim($recipient),
+            'language' => $language,
+            'subject' => $subject,
+            'body' => $body,
+            'html' => $html,
+            'from_name' => 'Hotel Krone',
+            'from_email' => 'rechnung@example.test',
+            'filename' => sanitize_file_name((string) ($document['invoice_number'] ?? 'invoice') . '.pdf'),
+            'pdf_sha256' => $document['pdf_sha256'] ?? '',
+            'pdf_bytes' => $document['pdf_bytes'] ?? 0,
+        ]);
+        if (!is_string($hashInput)) {
+            throw new RuntimeException('E-Mail-Vorschau konnte nicht sicher serialisiert werden.');
+        }
+
+        return [
+            'recipient' => trim($recipient),
+            'language' => $language,
+            'subject' => $subject,
+            'body' => $body,
+            'html' => $html,
+            'from_name' => 'Hotel Krone',
+            'from_email' => 'rechnung@example.test',
+            'filename' => sanitize_file_name((string) ($document['invoice_number'] ?? 'invoice') . '.pdf'),
+            'content_hash' => hash('sha256', $hashInput),
+        ];
+    }
+
+    public function requestSend(
+        int $documentId,
+        string $recipient,
+        string $language,
+        string $requestToken,
+        int $actorId,
+        bool $deliberateResend = false
+    ): array {
+        $token = trim($requestToken);
+        if ($documentId <= 0 || !preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $token)) {
+            throw new DomainException('Ungültige Versandanforderung.');
+        }
+        $language = $language === 'en' ? 'en' : 'de';
+        $purpose = $deliberateResend ? 'manual_resend' : 'test_send';
+        $key = hash('sha256', $token);
+        $recipient = trim(substr($recipient, 0, 254));
+        $existing = $this->store->mailJobByRequest($documentId, $purpose, $key);
+        if ($existing) {
+            if ($existing['recipient_email'] !== $recipient || $existing['language'] !== $language) {
+                throw new DomainException('Der Idempotenzschlüssel wurde bereits mit anderen Versanddaten verwendet.');
+            }
+            if ($existing['status'] === 'queued') {
+                return $this->dispatch((int) $existing['id'], $actorId);
+            }
+            return $existing;
+        }
+        $latest = $this->store->latestMailJob($documentId);
+        if ($latest && $latest['status'] === 'queued') {
+            if ($latest['recipient_email'] !== $recipient || $latest['language'] !== $language) {
+                throw new DomainException('Für diesen Beleg ist bereits ein Versandauftrag mit anderen Versanddaten eingereiht.');
+            }
+            return $this->dispatch((int) $latest['id'], $actorId);
+        }
+        if ($latest && $latest['status'] === 'sending') {
+            throw new DomainException('Für diesen Beleg läuft bereits ein einzelner Versandversuch.');
+        }
+        if ($latest && in_array($latest['status'], ['accepted_by_mailer', 'unknown'], true) && !$deliberateResend) {
+            throw new DomainException('Ein vorheriger Versand wurde angenommen oder ist unklar. Ein Neuversand muss ausdrücklich bestätigt werden.');
+        }
+        if ($latest && $latest['status'] === 'failed' && !$deliberateResend) {
+            if ((int) $latest['attempt_count'] < 3) {
+                throw new DomainException('Für diesen Fehler ist zuerst der kontrollierte Wiederholungsversuch zu verwenden.');
+            }
+            throw new DomainException('Die Retry-Grenze ist erreicht. Ein weiterer Versand muss ausdrücklich als Neuversand bestätigt werden.');
+        }
+
+        $document = $this->store->byId($documentId);
+        $preview = $document ? $this->preview($document, $recipient, $language) : null;
+        $job = $this->store->createMailJob([
+            'document_id' => $documentId,
+            'purpose' => $purpose,
+            'idempotency_key' => $key,
+            'recipient_email' => $recipient,
+            'recipient_source' => 'manual_test_override',
+            'language' => $language,
+            'subject' => $preview ? $preview['subject'] : '',
+            'message_hash' => $preview ? $preview['content_hash'] : '',
+            'created_by' => max(0, $actorId),
+        ]);
+        if ($job['recipient_email'] !== $recipient || $job['language'] !== $language) {
+            throw new DomainException('Der Idempotenzschlüssel wurde bereits mit anderen Versanddaten verwendet.');
+        }
+        if ($job['status'] !== 'queued') {
+            return $job;
+        }
+
+        if ($document) {
+            $event = $deliberateResend ? 'mail_resend_requested' : 'mail_queued';
+            $description = $deliberateResend ? 'Bewusster Neuversand an ' : 'Testversand an ';
+            $this->store->audit($documentId, (int) $document['booking_id'], $event, $description . $recipient . ' angefordert.', $actorId);
+        }
+
+        return $this->dispatch((int) $job['id'], $actorId);
+    }
+
+    public function retryFailed(int $jobId, int $actorId): array
+    {
+        $job = $this->store->mailJobById($jobId);
+        if (!$job || $job['status'] !== 'failed' || (int) $job['attempt_count'] >= 3) {
+            throw new DomainException('Nur eindeutige Fehler mit weniger als drei Versuchen können kontrolliert wiederholt werden.');
+        }
+        if (!$this->store->requeueFailedMailJob($jobId, 60)) {
+            throw new DomainException('Der Mindestabstand seit dem letzten eindeutigen Fehler ist noch nicht erreicht.');
+        }
+        $this->store->audit((int) $job['document_id'], null, 'mail_retry_requested', 'Kontrollierter Versandwiederholungsversuch.', $actorId);
+
+        return $this->dispatch($jobId, $actorId);
+    }
+
+    public function recoverExpiredLeases(): int
+    {
+        return $this->store->markExpiredMailJobsUnknown();
+    }
+
+    private function dispatch(int $jobId, int $actorId): array
+    {
+        $this->recoverExpiredLeases();
+        $job = $this->store->mailJobById($jobId);
+        if (!$job || $job['status'] !== 'queued') {
+            return $job ?: ['id' => $jobId, 'status' => 'blocked', 'last_error_code' => 'job_missing'];
+        }
+
+        $lease = wp_generate_uuid4();
+        $documentId = (int) $job['document_id'];
+        $document = $this->store->byId($documentId);
+        $claimed = $this->store->claimMailJob($jobId, $lease, $documentId, $document);
+        if (!$claimed) {
+            return $this->store->mailJobById($jobId);
+        }
+        try {
+            $attemptId = (int) $claimed['attempt_id'];
+            if (!$document || $document['status'] !== 'issued' || strpos((string) $document['invoice_number'], 'TST-') !== 0) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'document_not_test_issued', 'Nur ausgestellte lokale Testbelege dürfen versendet werden.', [], $actorId);
+            }
+            if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
+                || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'non_local_environment', 'Versand ist ausschließlich in der isolierten lokalen Umgebung verfügbar.', [], $actorId);
+            }
+            if (!is_email((string) $claimed['recipient_email'])
+                || !preg_match('/^[^@\s]+@example\.test$/iD', (string) $claimed['recipient_email'])) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'recipient_not_allowed', 'Empfänger muss eine gültige Adresse unter example.test sein.', [], $actorId);
+            }
+
+            $check = $this->integrity->check($document);
+            if (($check['result'] ?? '') !== 'ok' || empty($check['path'])) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'pdf_integrity_failed', 'Archiv-PDF fehlt oder Hash/Dateigröße stimmen nicht überein.', [], $actorId);
+            }
+            if (!$this->store->ownsMailJobLease($jobId, $lease)) {
+                return $this->finish($claimed, $attemptId, 'unknown', 'lease_lost', 'Versand-Lease ging vor dem Maileraufruf verloren.', [], $actorId);
+            }
+
+            $message = $this->preview($document, (string) $claimed['recipient_email'], (string) $claimed['language']);
+            if (empty($claimed['message_hash']) || !hash_equals((string) $claimed['message_hash'], $message['content_hash'])) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'message_changed_after_preview', 'E-Mail-Inhalt oder PDF änderte sich nach der Vorschau; bitte erneut prüfen.', [], $actorId);
+            }
+            $result = $this->transport->send($message, $check['path'], (string) $document['pdf_sha256'], (int) $document['pdf_bytes']);
+            $outcome = (string) ($result['status'] ?? 'unknown');
+            if (!in_array($outcome, ['accepted_by_mailer', 'failed', 'unknown', 'blocked'], true)) {
+                $outcome = 'unknown';
+            }
+            $code = $outcome === 'accepted_by_mailer' ? '' : (string) ($result['error_code'] ?? 'transport_unknown');
+            $details = $outcome === 'accepted_by_mailer' ? 'Mailpit hat die Nachricht angenommen; dies bestätigt keine Zustellung.' : (string) ($result['message'] ?? 'Transportergebnis nicht bestätigt.');
+
+            return $this->finish($claimed, $attemptId, $outcome, $code, $details, $result, $actorId);
+        } finally {
+            $this->store->releaseMailDocumentLock($documentId);
+        }
+    }
+
+    private function finish(
+        array $job,
+        int $attemptId,
+        string $status,
+        string $errorCode,
+        string $details,
+        array $transportResult,
+        int $actorId
+    ): array {
+        $updated = $this->store->finishMailJob(
+            (int) $job['id'],
+            $attemptId,
+            (string) $job['lease_token'],
+            $status,
+            $errorCode,
+            $details,
+            (string) ($transportResult['message_id'] ?? ''),
+            (string) ($transportResult['response'] ?? '')
+        );
+        if (!$updated) {
+            throw new RuntimeException('Versandstatus konnte nicht sicher mit dem Lease-Besitzer abgeschlossen werden.');
+        }
+        $this->store->audit(
+            (int) $job['document_id'],
+            null,
+            'mail_' . $status,
+            $status === 'accepted_by_mailer' ? 'Mailpit-Annahme; keine Zustellbestätigung.' : $errorCode . ': ' . $details,
+            $actorId
+        );
+
+        return $this->store->mailJobById((int) $job['id']);
+    }
+
+    private function setting(array $saved, string $key, string $default): string
+    {
+        return isset($saved[$key]) && is_string($saved[$key]) ? $saved[$key] : $default;
+    }
+
+    private function tokens(array $values): array
+    {
+        $tokens = [];
+        foreach ($values as $key => $value) {
+            $tokens['{' . $key . '}'] = $value;
+        }
+        return $tokens;
+    }
+}
+
+final class Krone_Mailpit_SMTP extends PHPMailer\PHPMailer\SMTP
+{
+    private $finalDataAttempted = false;
+    private $finalDataAccepted = false;
+    private $finalDataCode = 0;
+
+    protected function sendCommand($command, $commandstring, $expect)
+    {
+        if ($command === 'DATA END') {
+            $this->finalDataAttempted = true;
+        }
+        $result = parent::sendCommand($command, $commandstring, $expect);
+        if ($command === 'DATA END') {
+            $this->finalDataAccepted = $result;
+            $error = $this->getError();
+            $this->finalDataCode = (int) ($error['smtp_code'] ?? 0);
+        }
+
+        return $result;
+    }
+
+    public function outcome(): string
+    {
+        if ($this->finalDataAccepted) {
+            return 'accepted_by_mailer';
+        }
+        if ($this->finalDataAttempted && $this->finalDataCode >= 400 && $this->finalDataCode <= 599) {
+            return 'failed';
+        }
+        if ($this->finalDataAttempted) {
+            return 'unknown';
+        }
+
+        return 'failed';
+    }
+
+    public function responseCode(): int
+    {
+        return $this->finalDataCode;
+    }
+}
+
+final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
+{
+    private const API_PORT = 10000;
+    private const SMTP_PORT = 10001;
+
+    public function send(array $message, string $pdfPath, string $expectedHash, int $expectedBytes): array
+    {
+        if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local') {
+            return $this->failure('non_local_environment', 'Nicht lokale Umgebung.', 'blocked');
+        }
+        if (!is_file($pdfPath) || filesize($pdfPath) !== $expectedBytes
+            || !hash_equals(strtolower($expectedHash), strtolower((string) hash_file('sha256', $pdfPath)))
+            || file_get_contents($pdfPath, false, null, 0, 5) !== '%PDF-') {
+            return $this->failure('pdf_changed_before_send', 'Archiv-PDF hat sich unmittelbar vor Versand geändert.', 'blocked');
+        }
+
+        $identity = $this->verifyMailpitApi();
+        if (($identity['status'] ?? '') !== 'ok') {
+            return $this->failure('mailpit_unverified', 'Lokaler Mail-Catcher konnte nicht verifiziert werden.', 'failed');
+        }
+        $greeting = $this->verifySmtpGreeting();
+        if (!$greeting) {
+            return $this->failure('mailpit_smtp_unverified', 'Lokaler SMTP-Endpunkt ist nicht als Mailpit verifiziert.', 'failed');
+        }
+
+        require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
+        require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
+        require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
+
+        $smtp = new Krone_Mailpit_SMTP();
+        try {
+            $mailer = new PHPMailer\PHPMailer\PHPMailer(true);
+            $mailer->setSMTPInstance($smtp);
+            $mailer->isSMTP();
+            $mailer->Host = '127.0.0.1';
+            $mailer->Port = self::SMTP_PORT;
+            $mailer->SMTPAuth = false;
+            $mailer->SMTPSecure = '';
+            $mailer->SMTPAutoTLS = false;
+            $mailer->Timeout = 8;
+            $mailer->SMTPDebug = 0;
+            $mailer->CharSet = 'UTF-8';
+            $mailer->isHTML(true);
+            $mailer->setFrom('rechnung@example.test', 'Hotel Krone', false);
+            $mailer->addAddress((string) $message['recipient']);
+            $mailer->Subject = (string) $message['subject'];
+            $mailer->Body = (string) $message['html'];
+            $mailer->AltBody = (string) $message['body'];
+            $mailer->addAttachment($pdfPath, (string) $message['filename'], PHPMailer\PHPMailer\PHPMailer::ENCODING_BASE64, 'application/pdf');
+            if (!is_file($pdfPath) || filesize($pdfPath) !== $expectedBytes
+                || !hash_equals(strtolower($expectedHash), strtolower((string) hash_file('sha256', $pdfPath)))
+                || file_get_contents($pdfPath, false, null, 0, 5) !== '%PDF-') {
+                return $this->failure('pdf_changed_before_send', 'Archiv-PDF hat sich unmittelbar vor Versand geändert.', 'blocked');
+            }
+
+            $sent = $mailer->send();
+            if ($sent && $smtp->outcome() === 'accepted_by_mailer') {
+                return [
+                    'status' => 'accepted_by_mailer',
+                    'message_id' => (string) $mailer->getLastMessageID(),
+                    'response' => 'SMTP 250',
+                    'message' => 'Mailpit hat die Nachricht angenommen.',
+                ];
+            }
+        } catch (Throwable $exception) {
+            $outcome = $smtp->outcome();
+            return $this->failure(
+                $outcome === 'unknown' ? 'smtp_result_unknown' : 'smtp_rejected',
+                $outcome === 'unknown' ? 'SMTP-Annahme konnte nicht festgestellt werden.' : 'Mailpit hat die Nachricht eindeutig abgelehnt.',
+                $outcome,
+                $smtp->responseCode() > 0 ? 'SMTP ' . $smtp->responseCode() : ''
+            );
+        }
+
+        $outcome = $smtp->outcome();
+        return $this->failure(
+            $outcome === 'unknown' ? 'smtp_result_unknown' : 'smtp_rejected',
+            $outcome === 'unknown' ? 'SMTP-Annahme konnte nicht festgestellt werden.' : 'Mailpit hat die Nachricht eindeutig abgelehnt.',
+            $outcome,
+            $smtp->responseCode() > 0 ? 'SMTP ' . $smtp->responseCode() : ''
+        );
+    }
+
+    private function verifyMailpitApi(): array
+    {
+        $socket = @stream_socket_client('tcp://127.0.0.1:' . self::API_PORT, $errno, $error, 2, STREAM_CLIENT_CONNECT);
+        if (!$socket) {
+            return ['status' => 'unavailable'];
+        }
+        stream_set_timeout($socket, 2);
+        fwrite($socket, "GET /api/v1/info HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nAccept: application/json\r\n\r\n");
+        $response = stream_get_contents($socket, 32768);
+        fclose($socket);
+        if (!is_string($response) || strpos($response, "HTTP/1.1 200") !== 0) {
+            return ['status' => 'unavailable'];
+        }
+        $parts = preg_split("/\r\n\r\n/", $response, 2);
+        $info = json_decode((string) ($parts[1] ?? ''), true);
+        if (!is_array($info) || !preg_match('/^v\d+\.\d+\.\d+$/', (string) ($info['Version'] ?? ''))) {
+            return ['status' => 'unverified'];
+        }
+
+        return ['status' => 'ok', 'version' => $info['Version']];
+    }
+
+    private function verifySmtpGreeting(): bool
+    {
+        $socket = @stream_socket_client('tcp://127.0.0.1:' . self::SMTP_PORT, $errno, $error, 2, STREAM_CLIENT_CONNECT);
+        if (!$socket) {
+            return false;
+        }
+        stream_set_timeout($socket, 2);
+        $greeting = fgets($socket, 512);
+        fwrite($socket, "QUIT\r\n");
+        fclose($socket);
+
+        return is_string($greeting) && preg_match('/^220 .*Mailpit ESMTP Service ready\r?\n$/', $greeting) === 1;
+    }
+
+    private function failure(string $code, string $message, string $status, string $response = ''): array
+    {
+        return [
+            'status' => $status,
+            'error_code' => $code,
+            'message' => $message,
+            'response' => $response,
+        ];
+    }
+}

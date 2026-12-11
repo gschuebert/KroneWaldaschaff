@@ -15,6 +15,8 @@ final class Krone_Invoice_Store
         $integrity = $wpdb->prefix . 'krone_invoice_integrity_events';
         $counter = $wpdb->prefix . 'krone_invoice_number_counter';
         $audit = $wpdb->prefix . 'krone_invoice_audit';
+        $mailJobs = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $mailAttempts = $wpdb->prefix . 'krone_invoice_mail_attempts';
 
         dbDelta("CREATE TABLE {$documents} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -123,6 +125,56 @@ final class Krone_Invoice_Store
             KEY document_event (document_id,event_type),
             KEY booking_event (booking_id,event_type)
         ) {$charset};");
+
+        dbDelta("CREATE TABLE {$mailJobs} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            document_id bigint(20) unsigned NOT NULL,
+            purpose varchar(32) NOT NULL,
+            idempotency_key char(64) NOT NULL,
+            status varchar(32) NOT NULL,
+            recipient_email varchar(254) NOT NULL,
+            recipient_source varchar(32) NOT NULL,
+            language char(2) NOT NULL,
+            subject varchar(255) NOT NULL DEFAULT '',
+            message_hash char(64) DEFAULT NULL,
+            created_by bigint(20) unsigned NOT NULL,
+            attempt_count int(10) unsigned NOT NULL DEFAULT 0,
+            lease_token char(36) DEFAULT NULL,
+            lease_expires_at datetime DEFAULT NULL,
+            last_error_code varchar(64) DEFAULT NULL,
+            last_error_message text DEFAULT NULL,
+            created_at datetime NOT NULL,
+            updated_at datetime NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY request_identity (document_id,purpose,idempotency_key),
+            KEY document_status (document_id,status),
+            KEY status_lease (status,lease_expires_at)
+        ) {$charset};");
+
+        dbDelta("CREATE TABLE {$mailAttempts} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            job_id bigint(20) unsigned NOT NULL,
+            attempt_number int(10) unsigned NOT NULL,
+            status varchar(32) NOT NULL,
+            lease_token char(36) NOT NULL,
+            recipient_email varchar(254) NOT NULL,
+            attachment_relative_path varchar(255) DEFAULT NULL,
+            attachment_sha256 char(64) DEFAULT NULL,
+            attachment_bytes bigint(20) unsigned DEFAULT NULL,
+            language char(2) NOT NULL,
+            subject varchar(255) NOT NULL DEFAULT '',
+            message_hash char(64) DEFAULT NULL,
+            mailer_message_id varchar(255) DEFAULT NULL,
+            transport_response varchar(255) DEFAULT NULL,
+            error_code varchar(64) DEFAULT NULL,
+            error_message text DEFAULT NULL,
+            started_at datetime NOT NULL,
+            finished_at datetime DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY job_attempt (job_id,attempt_number),
+            KEY job_started (job_id,started_at),
+            KEY status_started (status,started_at)
+        ) {$charset};");
     }
 
     public function byId(int $id): ?array
@@ -209,7 +261,7 @@ final class Krone_Invoice_Store
     {
         global $wpdb;
         $table = $wpdb->prefix . 'krone_invoice_audit';
-        $wpdb->insert($table, [
+        $ok = $wpdb->insert($table, [
             'document_id' => $documentId,
             'booking_id' => $bookingId,
             'event_type' => $event,
@@ -217,6 +269,348 @@ final class Krone_Invoice_Store
             'actor_id' => $actor ?: get_current_user_id(),
             'created_at' => gmdate('Y-m-d H:i:s'),
         ]);
+        if (!$ok) throw new RuntimeException('Audit-Ereignis konnte nicht gespeichert werden: ' . $wpdb->last_error);
+    }
+
+    public function createMailJob(array $job): array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $documentId = (int) $job['document_id'];
+        $lockName = 'krone_inv_mail_' . $documentId;
+        $lock = (int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', $lockName));
+        if ($wpdb->last_error !== '') throw new RuntimeException('Versandanforderung konnte nicht gesperrt werden: ' . $wpdb->last_error);
+        if ($lock !== 1) throw new DomainException('Für diesen Beleg läuft bereits ein Versandvorgang.');
+
+        try {
+            $this->beginMailTransaction();
+            $existing = $this->mailJobByRequest($documentId, (string) $job['purpose'], (string) $job['idempotency_key']);
+            if ($wpdb->last_error !== '') throw new RuntimeException('Idempotente Versandanforderung konnte nicht geprüft werden: ' . $wpdb->last_error);
+            if ($existing) {
+                $this->commitMailTransaction();
+                return $existing;
+            }
+
+            $active = $wpdb->get_row($wpdb->prepare(
+                "SELECT id,status FROM {$table} WHERE document_id=%d AND status IN ('queued','sending') ORDER BY id DESC LIMIT 1",
+                $documentId
+            ), ARRAY_A);
+            if ($wpdb->last_error !== '') throw new RuntimeException('Aktiver Versandauftrag konnte nicht geprüft werden: ' . $wpdb->last_error);
+            if ($active) throw new DomainException('Für diesen Beleg ist bereits ein Versandauftrag aktiv.');
+
+            $latest = $this->latestMailJob($documentId);
+            if ($wpdb->last_error !== '') throw new RuntimeException('Versandhistorie konnte nicht geprüft werden: ' . $wpdb->last_error);
+            if ($latest && in_array($latest['status'], ['accepted_by_mailer', 'unknown'], true) && $job['purpose'] !== 'manual_resend') {
+                throw new DomainException('Ein vorheriger Versand wurde angenommen oder ist unklar. Ein Neuversand muss ausdrücklich bestätigt werden.');
+            }
+            if ($latest && $latest['status'] === 'failed' && $job['purpose'] !== 'manual_resend') {
+                throw new DomainException('Nach einem eindeutigen Fehler ist ein kontrollierter Retry oder ausdrücklich bestätigter Neuversand erforderlich.');
+            }
+
+            $now = gmdate('Y-m-d H:i:s');
+            $ok = $wpdb->insert($table, [
+                'document_id' => $documentId,
+                'purpose' => (string) $job['purpose'],
+                'idempotency_key' => (string) $job['idempotency_key'],
+                'status' => 'queued',
+                'recipient_email' => (string) $job['recipient_email'],
+                'recipient_source' => (string) $job['recipient_source'],
+                'language' => (string) $job['language'],
+                'subject' => (string) $job['subject'],
+                'message_hash' => !empty($job['message_hash']) ? (string) $job['message_hash'] : null,
+                'created_by' => (int) $job['created_by'],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            if (!$ok) throw new RuntimeException('Versandauftrag konnte nicht gespeichert werden: ' . $wpdb->last_error);
+            $id = (int) $wpdb->insert_id;
+            $row = $this->mailJobById($id);
+            if (!$row) throw new RuntimeException('Der gespeicherte Versandauftrag konnte nicht geladen werden.');
+            $this->commitMailTransaction();
+
+            return $row;
+        } catch (Throwable $exception) {
+            $wpdb->query('ROLLBACK');
+            throw $exception;
+        } finally {
+            $this->releaseMailDocumentLock($documentId);
+        }
+    }
+
+    public function latestMailJob(int $documentId): ?array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE document_id = %d ORDER BY id DESC LIMIT 1", $documentId), ARRAY_A);
+        return $row ?: null;
+    }
+
+    public function mailJobByRequest(int $documentId, string $purpose, string $idempotencyKey): ?array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM {$table} WHERE document_id=%d AND purpose=%s AND idempotency_key=%s LIMIT 1",
+            $documentId,
+            $purpose,
+            $idempotencyKey
+        ), ARRAY_A);
+        return $row ?: null;
+    }
+
+    public function mailJobById(int $jobId): ?array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $jobId), ARRAY_A);
+        return $row ?: null;
+    }
+
+    public function mailJobsForDocument(int $documentId): array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        return (array) $wpdb->get_results(
+            $wpdb->prepare("SELECT * FROM {$table} WHERE document_id = %d ORDER BY id DESC", $documentId),
+            ARRAY_A
+        );
+    }
+
+    public function mailAttemptsForJob(int $jobId): array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_attempts';
+        return (array) $wpdb->get_results(
+            $wpdb->prepare("SELECT * FROM {$table} WHERE job_id = %d ORDER BY attempt_number DESC", $jobId),
+            ARRAY_A
+        );
+    }
+
+    public function claimMailJob(int $jobId, string $leaseToken, int $documentId, ?array $document): ?array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $lockName = 'krone_inv_mail_' . $documentId;
+        $this->beginMailTransaction();
+        try {
+            $lock = (int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $lockName));
+            if ($wpdb->last_error !== '') throw new RuntimeException('Versand-Sperre konnte nicht angefordert werden: ' . $wpdb->last_error);
+            if ($lock !== 1) {
+                $this->commitMailTransaction();
+                return null;
+            }
+            $query = $wpdb->prepare(
+                "UPDATE {$table}
+                 SET status='sending', lease_token=%s, lease_expires_at=DATE_ADD(UTC_TIMESTAMP(), INTERVAL 120 SECOND),
+                     attempt_count=attempt_count+1, updated_at=UTC_TIMESTAMP()
+                 WHERE id=%d AND status='queued'",
+                $leaseToken,
+                $jobId
+            );
+            if ($wpdb->query($query) === false) throw new RuntimeException('Versandauftrag konnte nicht atomar beansprucht werden: ' . $wpdb->last_error);
+            if ((int) $wpdb->rows_affected !== 1) {
+                $this->commitMailTransaction();
+                $this->releaseMailDocumentLock($documentId);
+                return null;
+            }
+
+            $job = $this->mailJobById($jobId);
+            if (!$job) throw new RuntimeException('Beanspruchter Versandauftrag konnte nicht erneut geladen werden.');
+            $job['attempt_id'] = $this->createMailAttempt($job, $leaseToken, $document);
+            $this->commitMailTransaction();
+            return $job;
+        } catch (Throwable $exception) {
+            $wpdb->query('ROLLBACK');
+            if ($documentId > 0) $this->releaseMailDocumentLock($documentId);
+            throw $exception;
+        }
+    }
+
+    public function releaseMailDocumentLock(int $documentId): void
+    {
+        global $wpdb;
+        if ($documentId <= 0) return;
+        $lockName = 'krone_inv_mail_' . $documentId;
+        $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lockName));
+    }
+
+    public function createMailAttempt(array $job, string $leaseToken, ?array $document): int
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_attempts';
+        $ok = $wpdb->insert($table, [
+            'job_id' => (int) $job['id'],
+            'attempt_number' => (int) $job['attempt_count'],
+            'status' => 'sending',
+            'lease_token' => $leaseToken,
+            'recipient_email' => (string) $job['recipient_email'],
+            'attachment_relative_path' => $document ? (string) ($document['pdf_relative_path'] ?? '') : null,
+            'attachment_sha256' => $document ? (string) ($document['pdf_sha256'] ?? '') : null,
+            'attachment_bytes' => $document ? (int) ($document['pdf_bytes'] ?? 0) : null,
+            'language' => (string) $job['language'],
+            'subject' => (string) $job['subject'],
+            'message_hash' => !empty($job['message_hash']) ? (string) $job['message_hash'] : null,
+            'started_at' => gmdate('Y-m-d H:i:s'),
+        ]);
+        if (!$ok) throw new RuntimeException('Versuchshistorie konnte nicht angelegt werden: ' . $wpdb->last_error);
+
+        return (int) $wpdb->insert_id;
+    }
+
+    public function ownsMailJobLease(int $jobId, string $leaseToken): bool
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        return (string) $wpdb->get_var($wpdb->prepare(
+            "SELECT lease_token FROM {$table} WHERE id=%d AND status='sending' AND lease_token=%s",
+            $jobId,
+            $leaseToken
+        )) === $leaseToken;
+    }
+
+    public function finishMailJob(
+        int $jobId,
+        int $attemptId,
+        string $leaseToken,
+        string $status,
+        string $errorCode = '',
+        string $errorMessage = '',
+        string $messageId = '',
+        string $response = ''
+    ): bool
+    {
+        global $wpdb;
+        $jobs = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $attempts = $wpdb->prefix . 'krone_invoice_mail_attempts';
+        $this->beginMailTransaction();
+        try {
+            $attemptOk = $wpdb->update($attempts, [
+                'status' => $status,
+                'error_code' => $errorCode !== '' ? $errorCode : null,
+                'error_message' => $errorMessage,
+                'mailer_message_id' => $messageId !== '' ? $messageId : null,
+                'transport_response' => $response !== '' ? substr($response, 0, 255) : null,
+                'finished_at' => gmdate('Y-m-d H:i:s'),
+            ], ['id' => $attemptId, 'lease_token' => $leaseToken, 'status' => 'sending']);
+            if ($attemptOk === false) throw new RuntimeException('Versuchsstatus konnte nicht aktualisiert werden: ' . $wpdb->last_error);
+            if ($attemptOk !== 1) {
+                $wpdb->query('ROLLBACK');
+                return false;
+            }
+            $jobOk = $wpdb->update($jobs, [
+                'status' => $status,
+                'lease_token' => null,
+                'lease_expires_at' => null,
+                'last_error_code' => $errorCode !== '' ? $errorCode : null,
+                'last_error_message' => $errorMessage,
+                'updated_at' => gmdate('Y-m-d H:i:s'),
+            ], ['id' => $jobId, 'status' => 'sending', 'lease_token' => $leaseToken]);
+            if ($jobOk === false) throw new RuntimeException('Versandauftrag konnte nicht abgeschlossen werden: ' . $wpdb->last_error);
+            if ($jobOk !== 1) {
+                $wpdb->query('ROLLBACK');
+                return false;
+            }
+            $this->commitMailTransaction();
+            return true;
+        } catch (Throwable $exception) {
+            $wpdb->query('ROLLBACK');
+            throw $exception;
+        }
+    }
+
+    public function requeueFailedMailJob(int $jobId, int $minimumDelaySeconds): bool
+    {
+        $job = $this->mailJobById($jobId);
+        if (!$job || $job['status'] !== 'failed' || (int) $job['attempt_count'] >= 3) return false;
+        $attempts = $this->mailAttemptsForJob($jobId);
+        $latest = $attempts[0] ?? null;
+        if (!$latest || empty($latest['finished_at'])) return false;
+        $finishedAt = strtotime((string) $latest['finished_at'] . ' UTC');
+        if ($finishedAt === false || time() - $finishedAt < max(60, $minimumDelaySeconds)) return false;
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $ok = $wpdb->update($table, [
+            'status' => 'queued',
+            'last_error_code' => null,
+            'last_error_message' => null,
+            'updated_at' => gmdate('Y-m-d H:i:s'),
+        ], ['id' => $jobId, 'status' => 'failed']);
+        return $ok === 1;
+    }
+
+    public function markExpiredMailJobsUnknown(): int
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $expired = (array) $wpdb->get_results(
+            "SELECT id,lease_token FROM {$table} WHERE status='sending' AND lease_expires_at < UTC_TIMESTAMP()",
+            ARRAY_A
+        );
+        $changed = 0;
+        foreach ($expired as $job) {
+            $this->beginMailTransaction();
+            try {
+                $ok = $wpdb->query($wpdb->prepare(
+                    "UPDATE {$table}
+                     SET status='unknown', lease_token=NULL, lease_expires_at=NULL,
+                         last_error_code='lease_expired', last_error_message='Versandprozess endete ohne bestätigtes Ergebnis.',
+                         updated_at=UTC_TIMESTAMP()
+                     WHERE id=%d AND status='sending' AND lease_token=%s AND lease_expires_at < UTC_TIMESTAMP()",
+                    (int) $job['id'],
+                    (string) $job['lease_token']
+                ));
+                if ($ok === false) throw new RuntimeException('Abgelaufener Versand-Lease konnte nicht geprüft werden: ' . $wpdb->last_error);
+                if ($ok !== 1) {
+                    $this->commitMailTransaction();
+                    continue;
+                }
+
+                $attempts = $wpdb->prefix . 'krone_invoice_mail_attempts';
+                $attemptOk = $wpdb->update($attempts, [
+                    'status' => 'unknown',
+                    'error_code' => 'lease_expired',
+                    'error_message' => 'Versandprozess endete ohne bestätigtes Ergebnis.',
+                    'finished_at' => gmdate('Y-m-d H:i:s'),
+                ], ['job_id' => (int) $job['id'], 'lease_token' => (string) $job['lease_token'], 'status' => 'sending']);
+                if ($attemptOk === false || $attemptOk !== 1) {
+                    throw new RuntimeException('Abgelaufener Versandversuch konnte nicht protokolliert werden: ' . $wpdb->last_error);
+                }
+                $expiredJob = $this->mailJobById((int) $job['id']);
+                if ($expiredJob) {
+                    $document = $this->byId((int) $expiredJob['document_id']);
+                    $this->audit(
+                        (int) $expiredJob['document_id'],
+                        $document ? (int) $document['booking_id'] : null,
+                        'mail_unknown',
+                        'Abgelaufener Lease wurde als unklar markiert; kein automatischer Neuversand.'
+                    );
+                }
+                $this->commitMailTransaction();
+                $changed++;
+            } catch (Throwable $exception) {
+                $wpdb->query('ROLLBACK');
+                throw $exception;
+            }
+        }
+
+        return $changed;
+    }
+
+    private function beginMailTransaction(): void
+    {
+        global $wpdb;
+        if ($wpdb->query('START TRANSACTION') === false) {
+            throw new RuntimeException('Versanddatenbanktransaktion konnte nicht gestartet werden: ' . $wpdb->last_error);
+        }
+    }
+
+    private function commitMailTransaction(): void
+    {
+        global $wpdb;
+        if ($wpdb->query('COMMIT') === false) {
+            throw new RuntimeException('Versanddatenbanktransaktion konnte nicht abgeschlossen werden: ' . $wpdb->last_error);
+        }
     }
 
     public function reserveNumber(string $prefix): array

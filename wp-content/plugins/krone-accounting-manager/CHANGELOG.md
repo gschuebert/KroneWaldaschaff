@@ -1,5 +1,15 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.4 – Phase 3b.2 lokaler Rechnungsversand
+
+- Zentralen Versanddienst für ausschließlich ausgestellte, archivierte und unmittelbar vor Versand integritätsgeprüfte synthetische Test-PDFs ergänzt.
+- Lokalen Mailpit-Transport ohne `wp_mail()`-Fallback oder externen SMTP-Host; Empfänger nur unter `@example.test`.
+- Getrennte Versandaufträge und Versuchshistorie mit Idempotenz, Dokument-Lock, Lease-Recovery sowie Zuständen `queued`, `sending`, `accepted_by_mailer`, `failed`, `unknown` und `blocked`.
+- Kontrollierte Wiederholungsversuche nur nach eindeutigem Fehler; keine automatische Wiederholung bei `unknown` oder Mailerannahme.
+- Adminvorschau, Deutsch-/Englisch-Vorlagen, bestätigter Testversand, bewusster Neuversand und Versandhistorie ergänzt.
+- Lokale Mailpit-Integrationssuite und Dokumentation in den Phase-3b.2-Berichten ergänzt.
+- Keine Cronjobs, produktiven E-Mails, Produktivnummern oder Arbeitspakete 3b.3–3b.7 aktiviert.
+
 ## 0.3.3 – Phase 3b.1 Rechnungsdesign (lokale Testversion)
 
 - Native Krone-Rechnungsgestaltung mit Logo, Firmenkopf, Empfängerblock, Aufenthaltsdaten, Positions-/Steuerspalten, Steuerzusammenfassung und Firmenfooter übernommen.
