@@ -100,3 +100,28 @@ Die vorhandene Hilfsdatei `tests/phase3a-recovery.php` ist ein Legacy-Smoke-Test
 6. Die Tests haben die Browserdarstellung mit einem angemeldeten Administrator nicht visuell abgenommen, keinen Plugin-Deaktivierungs-/Upgrade-Rollback durchgeführt und keinen Versand einer nichtleeren Queue über den nativen Dispatcher ausgelöst. Diese Einschränkungen sind in der Testdokumentation einzeln aufgeführt.
 
 Nach diesem Bericht wird angehalten und die manuelle Abnahme abgewartet.
+
+## Abschlussprüfung vom 11. Dezember 2026
+
+Die ergänzende Prüfung lief über LocalWP mit VikBooking 1.8.23 und PHP 8.4.28. Die Ausführung war auf synthetische Fixtures, temporäre unveröffentlichte Jobinstanzen, TST-Nummern und Mailpit über IPv4-Loopback begrenzt. `DISABLE_WP_CRON=true` wurde im laufenden CLI-Bootstrap bestätigt. Die Windows-Firewall wurde gemäß der angepassten Freigabe weder verändert noch als Abnahmevoraussetzung behandelt. Die Firewall-Hilfsskripte gehören nicht zum Plugin-Laufzeitpfad.
+
+Vor dem ersten Test wurden Plugin, `wp-config.php` und die vollständige lokale Datenbank unter `%TEMP%\krone-phase3b4-abschluss-20261211-170719` gesichert. Der Datenbankdump umfasst 78.333.755 Bytes und hat SHA-256 `3f8bfce61ab10de5b00799879cab37a24f1723a7a364203f35958d32b53df802`. Das Pluginarchiv umfasst 255.465 Bytes und hat SHA-256 `a2d31ce064ff4e67a94f1b89c5a1d044ced086edbe6851f8bca54926d473a84b`.
+
+Der ursprüngliche Veröffentlichungsstatus der vier VikBooking-Jobs liegt in `cron-publication-before.json`. Job 2 wurde nach der Sicherung von `published=1` auf `published=0` gesetzt und bleibt vorsorglich unveröffentlicht. Für eine spätere Rücknahme genügt es, ausschließlich den Erinnerungsjob ID 2 wieder zu veröffentlichen. Die Jobs 1, 12 und 13 blieben unverändert und unveröffentlicht.
+
+Ein tatsächlicher Generatorlauf über den nativen Dispatcher zeigte einen fehlenden Klassen-Import außerhalb von `admin_menu`. Der Buchungsentwurf lädt die zentrale Entwurfsklasse jetzt selbst. Der Legacy-Recovery-Test erzeugt frische, zunächst fehlgeschlagene Fixtures und deckt Wiederanlauf mit vollständigem Design-Snapshot sowie Ablehnung ohne Design-Snapshot ab. Er greift weder auf einen festen historischen Buchungsschlüssel zu noch setzt er einen ausgestellten Bestandsbeleg zurück.
+
+Die native Kette einschließlich Wiederholung, acht tatsächlichen Generator- und acht tatsächlichen Versand-Dispatches, Retry, `unknown` und nativer Rechnungskollision wurde lokal geprüft. Deaktivierung und Reaktivierung des Accounting Managers sowie der additive Schemawechsel und die Leseverträglichkeit der 0.3.5-Datenzugriffsschicht wurden ebenfalls geprüft. Die Ergebnisse und Grenzen stehen im [Testprotokoll](./PHASE-3B4-TESTS.md). Die Browserabnahme und fachliche Freigabe bleiben offen.
+
+### Technischer Vorschlag für eine zentrale Regelquelle
+
+VikBooking 1.8.23 rendert das Formular aus `getForm()` und den gespeicherten Jobparametern über `VBOParamsRendering`. Gespeicherte Werte haben gegenüber den Formulardefaults Vorrang. Ein automatisches Vorbefüllen würde damit weiterhin Kopien speichern, die nach einer zentralen Änderung veralten können.
+
+Vorschlag nach gesonderter Freigabe:
+
+1. Den freigegebenen zentralen Regelsatz in einem `custom`-Feld des nativen Renderers als HTML-escaped, schreibgeschützte Zusammenfassung anzeigen. Die Zusammenfassung hat keine Eingabefelder für Abrechnungsregeln. Im Job bleiben die Ausführungsoptionen Dry-Run und synthetischer Modus erhalten.
+2. Beim Dispatch für ausdrücklich umgestellte Instanzen den zentralen Regelsatz serverseitig laden und seine Freigabe prüfen. Bei fehlender Freigabe die Ausführung sperren. Der Cursor bleibt an den Hash des wirksamen Regelsatzes gebunden.
+3. Bestehende Jobdatensätze zunächst mit der heutigen strikten Übereinstimmungsprüfung weiterführen. Den Wechsel auf zentrale Regeln pro Instanz bewusst bestätigen. Dadurch kann eine alte abweichende Konfiguration nicht durch ein Upgrade stillschweigend lauffähig werden.
+4. Anschließend die Anzeige nach zentraler Änderung, den Parameter-Roundtrip, manipulierte POST-Felder, Freigabeentzug, Cursorwechsel und die Behandlung alter Jobinstanzen prüfen.
+
+Der Vorschlag wurde nicht implementiert.

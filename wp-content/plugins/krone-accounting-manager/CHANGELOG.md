@@ -2,6 +2,9 @@
 
 ## 0.3.6 – Phase 3b.4 lokale VikBooking-Cronjob-Integration
 
+- Buchungsentwurf lädt seine Entwurfsklasse auch außerhalb von `admin_menu`. Dadurch funktioniert tatsächliche lokale Ausstellung über den nativen VikBooking-Dispatcher.
+- Synthetischen Legacy-Recovery-Test auf das aktuelle Snapshotmodell umgestellt und beide Wiederanlauffälle sowie die ergänzenden Phase-3b.4-Integrationsergebnisse dokumentiert.
+
 - Eigenständige VikBooking-Cronjob-Typen **Krone – Generate Invoices** und **Krone – Send Invoices** über die native Factory-Erweiterung registriert; keine VikBooking-Core-Änderung und keine automatische Instanzanlage.
 - Generatorjob verwendet ausschließlich den bestehenden zentralen Generator/Issuer, verlangt übereinstimmende freigegebene Regeln und bleibt standardmäßig Dry-Run sowie synthetisch beschränkt.
 - Versandjob verwendet ausschließlich die bestehende Queue, Integritätsprüfung und lokale Mailpit-Allowlist; keine Ausstellung oder PDF-Erzeugung, `unknown` wird nicht automatisch wiederholt.

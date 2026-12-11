@@ -59,3 +59,12 @@ Der Versandjob darf keine Rechnung erstellen, Nummer vergeben, PDF rendern oder 
 - Unklare Versandresultate nicht wiederholen. Erst manuell klären, ob der lokale Mailpit-Empfang stattgefunden hat.
 - Ein Wechsel der Regeln oder die Abweichung vom zentral bestätigten Profil blockiert den Generator. Nicht versuchen, dies durch veränderte Cronparameter zu umgehen.
 - Phase 3b.5 bis 3b.8 erfordern jeweils eine separate Implementierungsfreigabe.
+
+## Ausstehende visuelle Abnahme im lokalen Admin-Browser
+
+1. In LocalWP prüfen, dass die Site `krone-local.local` geöffnet ist und `DISABLE_WP_CRON=true` gilt. Als lokaler Administrator anmelden und **VikBooking → Cron Jobs** öffnen.
+2. Die Jobliste prüfen. Der native Rechnungsgenerator, der Erinnerungsjob ID 2 und die Krone-Jobinstanzen 12 und 13 müssen unveröffentlicht sein.
+3. **Krone – Generate Invoices** und **Krone – Send Invoices** nacheinander im Bearbeitungsformular öffnen. Zweisprachige Feldbeschriftungen, Mehrfachauswahl für Status, Zahlungsstatus und Kanäle sowie die Eingaben für Batchlimit, Retrylimit und Mindestabstand prüfen. Bei den vorhandenen Instanzen nur die gespeicherten Werte sichten und das Formular ohne Speichern verlassen.
+4. In einem neuen, ungespeicherten Cronjob-Formular beide Typen auswählen und die Standardoptionen prüfen. Beim Generator sollen Dry-Run und synthetische Beschränkung, beim Sender der Testmodus aktiv sein. Die Seite ohne Speichern verlassen. Keinen Job starten, veröffentlichen oder terminieren.
+5. Als Benutzer ohne `manage_options` oder ohne Anmeldung die Accounting-Admin-Seite und den Download-Endpunkt ohne gültigen Nonce aufrufen. Ablehnung bzw. Weiterleitung zur Anmeldung erwarten. Als Administrator einen Download-Aufruf ohne gültigen Nonce wiederholen und die Ablehnung prüfen.
+6. In der lokalen Mailpit-Weboberfläche nach `phase3b4-fc8f4aefc8c1@example.test` filtern. Betreff, HTML und den PDF-Anhang der drei Testmails visuell prüfen. Keine Release- oder Weiterleitungsfunktion verwenden.

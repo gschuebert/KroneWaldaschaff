@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/class-breakfast-provider.php';
+require_once __DIR__ . '/class-accounting-draft.php';
 
 final class Krone_Accounting_Booking_Draft
 {

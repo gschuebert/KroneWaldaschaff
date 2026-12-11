@@ -69,3 +69,34 @@ Der lokale Mailpit-Inhalt wurde nicht gelöscht. Die Regression prüft seit dies
 - Kein paralleler Versand über Cronjob mit echter Queue; Parallelität des Versanddienstes wurde im 3b.2-Test isoliert geprüft.
 - Kein produktiver Buchungssatz, keine Produktivnummer, kein externes Ziel und keine Verbindung zu einem Produktivsystem wurden verwendet.
 - Für PHP 8.2.29 wurde Syntaxkompatibilität, keine Datenbankintegration, geprüft.
+
+## Ergänzende Abschlussprüfung vom 11. Dezember 2026
+
+| Prüfung | Ergebnis |
+|---|---|
+| Nativer Generator und Queue-only | Bestanden. Synthetische Buchung mit ausdrücklich genehmigter lokaler Regel erzeugte genau eine TST-Rechnung mit Design-Snapshot und integritätsgeprüftem Archiv-PDF. Auftrag stand auf `queued`, Versuche und SMTP-Annahmen blieben bis zum Send-Dispatch unverändert. |
+| Nativer Versand und Wiederholung | Bestanden. Ein Versuch, eine Mailpit-Annahme, genau ein PDF-Anhang. Absender, Empfänger, Betreff, HTML, Dateiname, Größe und SHA-256 geprüft. Zweiter Dispatch beider Jobs ohne doppelten Beleg, Auftrag oder Versand. |
+| Acht parallele tatsächliche Generatorläufe | Bestanden. Acht Prozesse erreichten den Dispatcher, einer stellte aus und reihte genau einen Auftrag ein. Sieben brachen kontrolliert ab, weil sich der gehashte Vorschauzustand während der Beanspruchung geändert hatte. |
+| Acht parallele tatsächliche Versandläufe | Bestanden. Acht abgeschlossene Dispatcher-Aufrufe, ein Versandversuch und eine Mailpit-Annahme für den vorbereiteten Queueauftrag. |
+| Retry und `unknown` | Bestanden. Ein injizierter eindeutiger Transportfehler blieb vor Ablauf der Wartezeit unverändert. Nach kontrollierter Alterung des Fixture-Zeitstempels lieferte der native Dispatcher über Mailpit aus, Versuchszähler 2. Ein injiziertes `unknown` blieb auch danach bei Versuchszähler 1 und löste keine SMTP-Annahme aus. |
+| Native VikBooking-Rechnungskollision | Bestanden. Der konfigurierte unveröffentlichte native Job 1 blieb unverändert und wurde nie dispatcht. Ein synthetischer Eintrag in der nativen Rechnungstabelle blockierte die Krone-Ausstellung der betroffenen Buchung. |
+| Legacy-Recovery | Bestanden. Der vollständige Design-Snapshot erlaubte Wiederanlauf mit derselben reservierten Nummer und archiviertem PDF. Der fehlende Design-Snapshot blockierte kontrolliert ohne Archivdatei oder weitere Reservierung. |
+| Capability und Nonce | Bestanden auf CLI-Handler-Ebene. Ohne Benutzer blockierten Generator, Rechnungsverwaltung und Download mit 403. Als Administrator wurden ungültige bzw. zweckfremde Nonces blockiert. Ein gültiger Download-Nonce erreichte die Belegprüfung mit 409 für eine ungültige Dokument-ID. Der strikte VikBooking-Dispatcher sperrte beide unveröffentlichten Fixture-Jobs. |
+| Plugin-Deaktivierung und Reaktivierung | Bestanden. Die beiden Factory-Typen verschwanden bei Deaktivierung und erschienen nach Aktivierung wieder. Die Hashes von sieben Bestands-, Queue- und Jobtabellen waren vor, während und nach dem Vorgang identisch. |
+| Upgrade und Schema-Rollback | Bestanden im temporären MariaDB-Klon. Die 0.3.5-Datenzugriffsschicht konnte Bestandsbelege lesen. 0.3.6 legte die fehlende Cron-State-Tabelle additiv an. 0.3.5 konnte danach dieselben Belege lesen, die zusätzliche Tabelle blieb erhalten. Die Hashes der Alttabellen blieben gleich. Der Klon wurde gelöscht. Ein vollständiger Paket-Downgrade und ein Restore des Gesamtdumps wurden nicht durchgeführt. |
+| PHP | 33 versionierte PHP-Dateien mit 8.2.29 und 8.4.28 syntaxgeprüft. Die Datenbank- und Mailpit-Integration lief mit 8.4.28. Die bekannte Startwarnung zur fehlenden `php_imagick.dll` blieb bestehen. |
+| Angemeldete visuelle Adminprüfung | Offen. Die konkrete Prüfanleitung steht im [Benutzerhandbuch](./PHASE-3B4-USER-GUIDE.md). |
+
+### Mailpit und Archiv
+
+Der dokumentierte Lauf verwendete `phase3b4-fc8f4aefc8c1@example.test`. Die folgenden SHA-256-Werte wurden jeweils unabhängig vom Mailpit-Anhang ermittelt und gegen den zuvor integritätsgeprüften archivierten Beleg verglichen.
+
+| Testrechnung | SHA-256 |
+|---|---|
+| `TST-3B4-FC8F4AEFC8C1-00000001` | `55fde994f8adbcc66ebbd6e694b1762728cd58b0522497714a24139658db008a` |
+| `TST-3B4-FC8F4AEFC8C1-00000002` | `ed76f137a91b8d972736868f7cdd6fb5c3a1aa22edea68416701f0e2cc29e2df` |
+| `TST-3B4-FC8F4AEFC8C1-00000003` | `fad4e85335313e48b2721e852fc2e374e97c543011fbb921fbe526bcff2eca74` |
+
+Testbuchungen, private Fixture-PDFs, Queueaufträge, Versuche, Jobinstanzen und temporäre Regeln wurden bereinigt bzw. zurückgesetzt. Die ursprünglichen nativen Rechnungszeilen und die Snapshots und Dateihashes der ausgestellten Krone-Bestandsrechnungen waren identisch. Synthetische Mailpit-Nachrichten bleiben als Nachweis im lokalen Postfach.
+
+CLI-Schutz und Testnachweise liegen neben den Sicherungen unter `%TEMP%\krone-phase3b4-abschluss-20261211-170719`. Dazu gehören `wp-cli.yml`, `guard.php`, `phase3b4-e2e.php`, `e2e-verified.log`, `migration.php` und `security.php`. Die CLI-Konfiguration sperrte externe WordPress-HTTP-Ziele und normales `wp_mail()`, übersprang unter anderem Vik Stripe und ließ den separaten Krone-Loopback-Transport zu. Diese Prüfkonfiguration gilt nur für die gestarteten CLI-Prozesse. Der temporär gesetzte, eindeutige TST-Prefix erzeugte eine bekannte PHP-Warnung beim erneuten `define()` im Plugin-Bootstrap. Die Tests prüften den wirksamen Prefix vor jeder Fixture-Verarbeitung.
