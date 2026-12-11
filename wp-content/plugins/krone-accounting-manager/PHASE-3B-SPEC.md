@@ -123,7 +123,7 @@ Der Generator darf nur den zentralen Issuer aufrufen. Direkte Inserts in Rechnun
 
 Konfigurationsfelder je Cronjob:
 
-- **Ausstellungszeitpunkt**: Check-in, Check-out oder Buchungsbestätigung. Keine Option ist fachlich vorausgewählt, bevor die jeweilige Rechnungsfälligkeit freigegeben ist.
+- **Ausstellungszeitpunkt**: Check-in, Check-out oder Buchungsbestätigung. Check-out darf als vorgeschlagener UI-Standard vorausgewählt sein, ist dadurch aber nicht fachlich freigegeben. Ohne ausdrücklich gespeicherte Regelbestätigung und Startdatum bleibt die Ausstellung gesperrt.
 - **Startdatum**: zwingend explizit konfiguriertes Datum inklusive klar definierter Zeitzone. Es wird auf den konfigurierten Auslöser-Zeitpunkt angewendet; Buchungen mit Auslöser vor dem Datum werden ausgeschlossen, auch wenn sie beim Lauf bereits überfällig sind. Kein impliziter Rückgriff auf den gesamten Bestand oder unbegrenzter Backfill. Eine spätere Änderung des Startdatums darf überfällige Fälle nicht stillschweigend nachholen.
 - **Buchungsstatus**: explizite Allowlist. `confirmed` ist ein technischer Startwert für Tests, aber keine fachliche Produktionsfreigabe. Stornierte, geschlossene, abgelehnte und unvollständige Buchungen sind standardmäßig ausgeschlossen.
 - **Zahlungsstatus/Abrechnungsfähigkeit**: explizite Regel-Auswahl nach Freigabe (z.B. unabhängig vom Zahlungseingang, nur bezahlt oder definierte Teilzahlung); nicht bestätigte Auswahl sperrt den Job. Vor Implementierung sind VikBooking-Zahlungsereignisse/-status und deren Bedeutung anhand der installierten Version zu verifizieren. Zahlung und steuerliche Abrechnungsfähigkeit sind getrennte Kriterien.
@@ -176,6 +176,24 @@ Regeln dürfen erst konfiguriert werden, nachdem Fachverantwortliche Ausstellung
 ### 4.4 Lokale Betriebs- und Sicherheitsgrenzen
 
 Die lokale Umgebung muss `DISABLE_WP_CRON=true`, Channel Manager, Zahlungs-/E-Rechnungstreiber und externe Mail-/HTTP-Transporte vor jedem Test erneut nachweislich isolieren. Tests mit Dry-run dürfen keine Nummer und keinen Queueauftrag erzeugen. Ausstellende Integrationstests dürfen nur synthetische Buchungen und einen separaten Testnummernkreis verwenden. Testversand muss an einen lokalen Mail-Catcher gehen. Diese Anforderungen sind keine Produktionsfreigabe.
+
+### 4.5 Finalisierung der E-Mail-Vorlagen (zusätzliches Arbeitspaket 3b.8)
+
+Die Phase-3b.2-E-Mail-Vorlage ist eine funktionale Testvorlage und gilt nicht als fachlich oder gestalterisch abgenommenes finales Krone-E-Mail-Design. Arbeitspaket 3b.8 ist zusätzlich zu 3b.1–3b.7 vorgesehen und bleibt bis zu einer gesonderten Implementierungsfreigabe gesperrt. Die Anforderung an eine endgültige Gestaltung erweitert oder ersetzt nicht die bestehenden Versand-, Integritäts- und Sicherheitsvorgaben.
+
+Vor der Umsetzung muss anhand des installierten VikBooking-Quellcodes und der aktiven lokalen Konfiguration dokumentiert werden, ob und wie das bestehende individuelle Krone-E-Mail-Template des nativen Rechnungsgenerators, dessen Logo und Kontaktangaben sowie die nativen Editor-Komponenten sicher wiederverwendbar sind. Quellcode allein genügt nicht als Nachweis der aktiven Vorlagen- und Datenbankkonfiguration. VikBooking-Core-Dateien werden nicht geändert.
+
+Die finale Lösung muss:
+
+- das bestehende individuelle Krone-E-Mail-Template des nativen VikBooking-Rechnungsgenerators möglichst vollständig übernehmen, einschließlich Logo, Gestaltung/Formatierungen und vorhandener Kontaktinformationen;
+- die tatsächlich verwendeten und relevanten VikBooking-Platzhalter unterstützen, nach einer verifizierten Allowlist auflösen und fehlende, unbekannte oder mehrdeutige Werte vor Versand sichtbar blockieren;
+- konfigurierbare Betreffzeilen und fachlich freigegebene deutsche und englische Betreff-/Nachrichtenversionen anbieten;
+- einen visuellen Editor und einen HTML-Editor, möglichst analog zur nativen VikBooking-Oberfläche, sowie eine Vorschau für beide Sprachversionen bereitstellen;
+- gespeicherte Vorlagen und alle dynamischen Inhalte kontextgerecht bereinigen/escapen; nicht vertrauenswürdiges HTML, Skripte und unzulässige Platzhalter dürfen nicht ausführbar werden;
+- die vor Versand angezeigte Empfänger-, Betreff-, Inhalts- und Anhangsvorschau unverändert an den Versandauftrag binden;
+- die bestehende Loopback-/Mail-Catcher-Allowlist in der lokalen Phase, Capability-/Nonce-Prüfungen, Idempotenz, Historie, Lease-/Parallelitätsschutz, SHA-256-/Größenprüfung und `unknown`-Behandlung beibehalten. Kein Vorlageneditor darf den Transport oder die Integritätsprüfung umgehen.
+
+Das Paket benötigt einen lokalen visuellen Abnahmetest für Deutsch und Englisch einschließlich Logo, Formatierungen, Kontaktangaben, Platzhalterwerten, fehlenden/ungültigen Platzhaltern, Vorschau/gespeicherter Vorlage und Mail-Catcher-Nachricht. Editor-Wiederverwendung und Aufwand sind nach der vorgeschriebenen Quellcode-/Konfigurationsprüfung zu bewerten; die Schätzung für 3b.8 ist bis dahin offen und nicht in der bisherigen Gesamtschätzung 25–42 PT enthalten.
 
 ## 5. Administration und Archiv
 
@@ -287,6 +305,7 @@ Schätzung für lokale Implementierung, Integration und Verifikation. Werte sind
 | **3b.5 Erweiterung des Rechnungsarchivs** | 3b.1; für Versandstatus zusätzlich 3b.2; Grundstruktur für Belegbeziehungen | 2-4 PT | **Zwingend** mindestens in Grundform für Suche, Integrität, Belegzugriff und Audit |
 | **3b.6 Storno- und Korrekturrechnungen** | 3b.1, Archivgrundlage 3b.5; freigegebene Dokument- und Steuerregeln | 5-8 PT | **Zwingend** für regulären Hotelbetrieb; betroffene Fälle bis Abnahme blockiert |
 | **3b.7 Anzahlungs- und Schlussrechnungen** | 3b.1, 3b.5, 3b.6; freigegebene Zahlungs-/Steuerregeln und Zahlungsereignisse | 3-5 PT | **Zwingend**, wenn Anzahlungen/Teilzahlungen angenommen werden; andernfalls vor Start ausdrücklich ausschließen |
+| **3b.8 Finalisierung der E-Mail-Vorlagen (zusätzlich)** | 3b.2; Analyse des installierten VikBooking-Mailtemplates, der aktiven lokalen Konfiguration und wiederverwendbarer Editor-Komponenten | nach Analyse zu schätzen | vor fachlicher Freigabe des finalen E-Mail-Designs; bis gesonderter Freigabe gesperrt |
 | Querschnitt: Integration, Regression, Parallelität, Mail-Catcher, Migration/Rollback und Abnahme | 3b.1-3b.7 | 3-5 PT | **Zwingend** |
 | **Gesamtschätzung** |  | **25-42 PT** |  |
 
@@ -303,6 +322,7 @@ Die Arbeitspakete können teilweise parallelisiert werden, aber ihre Abhängigke
 | 3b.5 | Suche, Filter, Pagination, Autorisierung, Integrität, Download, Original-Unveränderlichkeit und Audit | nur autorisierte, begrenzte Ergebnisse; unveränderte Hashes; nachvollziehbare Vorgänge |
 | 3b.6 | volle Stornierung, Teilkorrektur, Korrekturfolge, geänderte Buchung, Parallel- und Wiederholungsversuch, Rückerstattungstrennung | Original bleibt lesbar/unverändert; Beziehung und Gründe vollständig; nur freigegebene Regelversionen |
 | 3b.7 | Anzahlung, mehrere Anzahlungen, Schlussbeleg, Überzahlung/Unterzahlung, Storno/Refund, Retry und Parallelität | Betragsverknüpfungen stimmen; kein Doppelansatz/keine Doppelnummer; ungeklärte Konstellationen geblockt |
+| 3b.8 | native Vorlage und aktive lokale Einstellungen verglichen; DE/EN, visueller/HTML-Editor, erlaubte VikBooking-Platzhalter, fehlende/ungültige Werte, Vorschau und Mail-Catcher-Nachricht | Logo, Formatierung und Kontaktangaben fachlich visuell abgenommen; Platzhalter sicher aufgelöst; gespeicherte Nachricht entspricht Vorschau; Versand-/Integritätsmechanismen bleiben wirksam |
 
 Nicht enthalten und separat zu schätzen: steuerliche Klärung, E-Rechnung, produktiver Mailprovider, DATEV, umfangreiche Rollen-/Datenschutzprüfung sowie spätere Produktionsfreigabe.
 
@@ -361,7 +381,8 @@ Gesamtabnahme setzt bestandene, für den freizugebenden Umfang relevante Tests a
 5. **3b.5** Archiv um Suche, Filter, Pagination, Belegbeziehungen, Status und Audit erweitern.
 6. **3b.6** Storno-/Korrekturdokumente mit Verknüpfung und unveränderlichem Original umsetzen.
 7. **3b.7** Anzahlungs-/Schlussbelege mit Zahlungsereignissen und Belegverknüpfungen umsetzen.
-8. Querschnittstests, Sicherheitsprüfung, Rollbackprobe, Soll-/Ist-Bericht und formelle Abnahme.
+8. **3b.8** E-Mail-Vorlagen anhand des nativen VikBooking-Templates finalisieren; gesonderte Freigabe und visuelle Abnahme erforderlich.
+9. Querschnittstests, Sicherheitsprüfung, Rollbackprobe, Soll-/Ist-Bericht und formelle Abnahme.
 
 Die technische Reihenfolge lässt unabhängige Arbeiten parallel zu, aber kein produktiver Job wird aktiviert. Alle B01-B37 und fachlichen Abnahmen sind vor einer separaten Freigabe auszuführen.
 

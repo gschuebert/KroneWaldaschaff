@@ -17,6 +17,7 @@ final class Krone_Invoice_Store
         $audit = $wpdb->prefix . 'krone_invoice_audit';
         $mailJobs = $wpdb->prefix . 'krone_invoice_mail_jobs';
         $mailAttempts = $wpdb->prefix . 'krone_invoice_mail_attempts';
+        $generatorRuns = $wpdb->prefix . 'krone_invoice_generator_runs';
 
         dbDelta("CREATE TABLE {$documents} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -175,6 +176,25 @@ final class Krone_Invoice_Store
             KEY job_started (job_id,started_at),
             KEY status_started (status,started_at)
         ) {$charset};");
+
+        dbDelta("CREATE TABLE {$generatorRuns} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            mode varchar(32) NOT NULL,
+            trigger_name varchar(32) NOT NULL,
+            start_date date NOT NULL,
+            cursor_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            config_json longtext NOT NULL,
+            candidate_count int(10) unsigned NOT NULL DEFAULT 0,
+            status varchar(32) NOT NULL,
+            counts_json longtext DEFAULT NULL,
+            results_json longtext DEFAULT NULL,
+            created_by bigint(20) unsigned NOT NULL,
+            started_at datetime NOT NULL,
+            finished_at datetime DEFAULT NULL,
+            PRIMARY KEY (id),
+            KEY status_started (status,started_at),
+            KEY mode_started (mode,started_at)
+        ) {$charset};");
     }
 
     public function byId(int $id): ?array
@@ -270,6 +290,58 @@ final class Krone_Invoice_Store
             'created_at' => gmdate('Y-m-d H:i:s'),
         ]);
         if (!$ok) throw new RuntimeException('Audit-Ereignis konnte nicht gespeichert werden: ' . $wpdb->last_error);
+    }
+
+    public function beginGeneratorRun(array $run): int
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_generator_runs';
+        $config = wp_json_encode($run['config']);
+        if (!is_string($config)) throw new RuntimeException('Generatorregeln konnten nicht sicher protokolliert werden.');
+        $ok = $wpdb->insert($table, [
+            'mode' => (string) $run['mode'],
+            'trigger_name' => (string) $run['trigger'],
+            'start_date' => (string) $run['start_date'],
+            'cursor_id' => (int) $run['cursor'],
+            'config_json' => $config,
+            'candidate_count' => (int) $run['candidate_count'],
+            'status' => 'running',
+            'created_by' => (int) $run['created_by'],
+            'started_at' => gmdate('Y-m-d H:i:s'),
+        ]);
+        if (!$ok) throw new RuntimeException('Generatorlauf konnte nicht protokolliert werden: ' . $wpdb->last_error);
+        return (int) $wpdb->insert_id;
+    }
+
+    public function finishGeneratorRun(int $runId, string $status, array $counts, array $results): void
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_generator_runs';
+        $countsJson = wp_json_encode($counts);
+        $resultsJson = wp_json_encode($results);
+        if (!is_string($countsJson) || !is_string($resultsJson)) {
+            throw new RuntimeException('Generatorlaufergebnis konnte nicht sicher protokolliert werden.');
+        }
+        $ok = $wpdb->update($table, [
+            'status' => $status,
+            'counts_json' => $countsJson,
+            'results_json' => $resultsJson,
+            'finished_at' => gmdate('Y-m-d H:i:s'),
+        ], ['id' => $runId, 'status' => 'running']);
+        if ($ok === false || $ok !== 1) {
+            throw new RuntimeException('Generatorlaufergebnis konnte nicht abgeschlossen werden: ' . $wpdb->last_error);
+        }
+    }
+
+    public function recentGeneratorRuns(int $limit = 20): array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_generator_runs';
+        return (array) $wpdb->get_results(
+            'SELECT id,mode,status,candidate_count,counts_json,results_json,started_at,finished_at FROM ' . $table
+                . ' ORDER BY id DESC LIMIT ' . max(1, min(100, $limit)),
+            ARRAY_A
+        );
     }
 
     public function createMailJob(array $job): array

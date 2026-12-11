@@ -1,5 +1,16 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.5 – Phase 3b.3 lokaler Rechnungsgenerator
+
+- Manuelle Adminoberfläche für Dry-Run, Kandidatenvorschau, Batchfortsetzung und ausdrücklich bestätigte lokale Testausstellung ergänzt.
+- Generator verarbeitet Buchungen nur über den bestehenden Booking-Draft und `Krone_Invoice_Issuer`; keine eigene Berechnung, Nummernvergabe oder PDF-Erzeugung.
+- Fachliche Trigger-, Startdatum-, Status-, Zahlungs-, Kanal- und Batchregeln fail-closed konfigurierbar; Freigabe wird mit Administrator und Zeitpunkt gespeichert.
+- Native VikBooking-Rechnungen, vorhandene Krone-Belege, Refunds, unbekannte Zahlungs-/Kanalkonstellationen und steuerliche Draft-Blocker werden angezeigt und blockiert.
+- Globaler Generator-Lock plus bestehender Issuer-Lock schützen parallele Läufe und doppelte Ausstellung.
+- Lokale synthetische Testläufe bleiben auf `synthetic-local-test` und `TST-` begrenzt; optionale `@example.test`-Übergabe reiht ausschließlich queue-only ein und versendet nicht.
+- Additive Laufhistorie ohne Kundennamen; keine Cronjobs registriert oder aktiviert.
+- Phase 3b.8 wurde ausschließlich in `PHASE-3B-SPEC.md` dokumentiert und bleibt gesperrt; 3b.4–3b.7 bleiben ebenfalls gesperrt.
+
 ## 0.3.4 – Phase 3b.2 lokaler Rechnungsversand
 
 - Zentralen Versanddienst für ausschließlich ausgestellte, archivierte und unmittelbar vor Versand integritätsgeprüfte synthetische Test-PDFs ergänzt.

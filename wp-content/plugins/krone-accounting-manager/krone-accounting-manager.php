@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.4
+ * Version: 0.3.5
  * Requires PHP: 7.4
  */
 
@@ -12,6 +12,8 @@ add_action('admin_menu', static function () {
     require_once __DIR__ . '/includes/class-accounting-draft.php';
     require_once __DIR__ . '/includes/class-accounting-rules.php';
     require_once __DIR__ . '/includes/class-booking-draft.php';
+    require_once __DIR__ . '/includes/class-invoice-store.php';
+    require_once __DIR__ . '/includes/class-invoice-generator.php';
     require_once __DIR__ . '/includes/class-accounting-admin.php';
     (new Krone_Accounting_Admin(new Krone_Accounting_Rules()))->register();
 });
@@ -26,7 +28,7 @@ function krone_accounting_prototype_enabled(): bool
         && defined('VBO_ADMIN_PATH');
 }
 
-define('KRONE_ACCOUNTING_VERSION', '0.3.4');
+define('KRONE_ACCOUNTING_VERSION', '0.3.5');
 define('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX', 'TST-2026');
 
 if (function_exists('register_activation_hook')) register_activation_hook(__FILE__, static function () {
@@ -42,8 +44,11 @@ add_action('plugins_loaded', static function () {
     }
     require_once __DIR__ . '/includes/class-invoice-store.php';
     require_once __DIR__ . '/includes/class-invoice-admin.php';
+    require_once __DIR__ . '/includes/class-invoice-generator.php';
     add_action('admin_menu', static function () {
-        (new Krone_Invoice_Admin(new Krone_Invoice_Store()))->register();
+        $store = new Krone_Invoice_Store();
+        (new Krone_Invoice_Admin($store))->register();
+        (new Krone_Invoice_Generator($store))->register();
     });
 }, 20);
 

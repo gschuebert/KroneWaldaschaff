@@ -196,6 +196,65 @@ final class Krone_Invoice_Mailer
         return $this->dispatch((int) $job['id'], $actorId);
     }
 
+    public function queueOnly(
+        int $documentId,
+        string $recipient,
+        string $language,
+        string $requestToken,
+        int $actorId
+    ): array {
+        if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
+            || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
+            throw new DomainException('Queue-only-Übergabe ist ausschließlich lokal zulässig.');
+        }
+        $token = trim($requestToken);
+        $recipient = trim($recipient);
+        $language = $language === 'en' ? 'en' : 'de';
+        if ($documentId <= 0 || !preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $token)
+            || !is_email($recipient) || !preg_match('/@example\.test$/iD', $recipient)) {
+            throw new DomainException('Ungültige lokale Versandübergabe.');
+        }
+
+        $document = $this->store->byId($documentId);
+        if (!$document || $document['status'] !== 'issued'
+            || !preg_match('/^TST-[A-Z0-9._-]+$/D', (string) $document['invoice_number'])) {
+            throw new DomainException('Nur ausgestellte lokale Testbelege dürfen in die Warteschlange übernommen werden.');
+        }
+        $integrity = $this->integrity->check($document);
+        if (($integrity['result'] ?? '') !== 'ok') {
+            throw new DomainException('Die Versandübergabe wurde wegen fehlgeschlagener PDF-Integrität blockiert.');
+        }
+
+        $preview = $this->preview($document, $recipient, $language);
+        $key = hash('sha256', $token);
+        $existing = $this->store->mailJobByRequest($documentId, 'test_send', $key);
+        $job = $this->store->createMailJob([
+            'document_id' => $documentId,
+            'purpose' => 'test_send',
+            'idempotency_key' => $key,
+            'recipient_email' => $recipient,
+            'recipient_source' => 'generator_handoff',
+            'language' => $language,
+            'subject' => $preview['subject'],
+            'message_hash' => $preview['content_hash'],
+            'created_by' => max(0, $actorId),
+        ]);
+        if ($job['recipient_email'] !== $recipient || $job['language'] !== $language
+            || $job['message_hash'] !== $preview['content_hash']) {
+            throw new DomainException('Der Queue-Idempotenzschlüssel wurde bereits mit anderen Versanddaten verwendet.');
+        }
+        if (!$existing && $job['status'] === 'queued') {
+            $this->store->audit(
+                $documentId,
+                (int) $document['booking_id'],
+                'mail_queued',
+                'Generatorübergabe in lokale Testwarteschlange; kein Maileraufruf.',
+                $actorId
+            );
+        }
+        return $job;
+    }
+
     public function retryFailed(int $jobId, int $actorId): array
     {
         $job = $this->store->mailJobById($jobId);

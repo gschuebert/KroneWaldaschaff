@@ -35,8 +35,23 @@ Neue Tabellen:
 - `krone_invoice_integrity_events`
 - `krone_invoice_number_counter`
 - `krone_invoice_audit`
+- `krone_invoice_generator_runs`
 
 Ausgestellte Dokumente enthalten einen unveränderlichen JSON-Snapshot einschließlich Rechnungsdesign und Belegdaten. Nachträgliche Buchungsänderungen erzeugen eine neue Revision oder einen späteren Korrekturbeleg. Das Original-PDF wird nie überschrieben oder neu gerendert.
+
+## Phase 3b.3 – Rechnungsgenerator
+
+Der manuell gestartete Admin-Generator ist in `Krone_Invoice_Generator` getrennt von Versand und Nummernvergabe implementiert:
+
+1. Konfiguration erfordert Trigger, Startdatum mit gespeicherter WordPress-Zeitzone, explizite Status-/Zahlungs-/Kanal-Allowlists, Batchlimit und eine durch eingeloggten Administrator bestätigte Richtlinienfreigabe.
+2. Der Dry-Run liest Kandidaten, native VikBooking-Rechnungen und zentrale Draft-Ergebnisse. Er schreibt weder Generatorläufe noch Belege, Nummern, Warteschlangeneinträge oder Auditdaten.
+3. Eine Bestätigung bindet die Ausstellung an den gehashten Vorschauzustand. Vor Verarbeitung wird ein globaler MySQL-Advisory-Lock bezogen und die Vorschau darunter erneut berechnet.
+4. Jeder Kandidat wird ausschließlich über `Krone_Invoice_Issuer::issueBooking()` ausgestellt oder wiederaufgenommen. Der Issuer behält Buchungssperre, Nummernreservierung, PDF-Archivierung und Integritätsprüfung.
+5. Generatorläufe speichern Konfigurations-Snapshot, Kandidatenresultate, Fehler und Zähler ohne Kundennamen. Ein optionaler `@example.test`-Handoff verwendet `Krone_Invoice_Mailer::queueOnly()` und ruft keinen Mailer auf.
+
+Direkt-/manuell-/OTA-Klassifikation verwendet ausschließlich lokal beobachtete VikBooking-Felder: OTA setzt `idorderota` und `channel`; Direktbuchung erfordert keine OTA-ID, leeren `channel` und vorhandene `sid`; manuell erfasst erfordert keine OTA-ID, leeren `channel` und leere `sid`. Widersprüchliche Kombinationen werden als `unknown` blockiert. Diese Heuristik ist vor einer produktiven Freigabe mit dem fachlichen VikBooking-Buchungspfad zu bestätigen.
+
+Der Generator hat keinen Cronjob-Hook und wird nur über die Administrationsseite manuell gestartet. Der lokale synthetische Modus filtert bereits in der Datenbankabfrage auf `channel='synthetic-local-test'`; Rechnungen behalten den isolierten `TST-`-Nummernkreis.
 
 ## Sicherheit
 
