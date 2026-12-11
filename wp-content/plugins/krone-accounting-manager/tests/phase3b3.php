@@ -45,6 +45,17 @@ function phase3b3ExpectException(callable $callback, string $message): void
     throw new RuntimeException($message);
 }
 
+final class Phase3b3FailingPdfRenderer
+{
+    public function render(array $document, array $positions, array $taxGroups, string $path): void
+    {
+        if (empty($document['invoice_number']) || !$positions || !$taxGroups || $path === '') {
+            throw new RuntimeException('Simulierter Renderer erhielt keine vollständigen Testdaten.');
+        }
+        throw new RuntimeException('Simulierter PDF-Erstellungsfehler nach Nummernreservierung.');
+    }
+}
+
 function phase3b3CreateBooking(int $bookingId, int $roomRowId, int $roomTypeId, array $overrides = []): void
 {
     global $wpdb;
@@ -242,6 +253,9 @@ try {
     phase3b3CreateBooking($bookingBase + 4, $roomRowBase + 4, $roomTypeId);
     $testBookingIds[] = $bookingBase + 4;
     $testRoomIds[] = $roomRowBase + 4;
+    phase3b3CreateBooking($bookingBase + 5, $roomRowBase + 5, $roomTypeId);
+    $testBookingIds[] = $bookingBase + 5;
+    $testRoomIds[] = $roomRowBase + 5;
     $blockedCases = [
         ['status' => 'cancelled'],
         ['total' => '0.00', 'totpaid' => '0.00'],
@@ -365,6 +379,59 @@ try {
         $generator->execute($stalePreview, $stalePreview['preview_hash'], true, 0);
     }, 'Generator hat eine seit der Vorschau geänderte Buchung nicht gesperrt.');
 
+    $recoveryIssuer = new Krone_Invoice_Issuer($store);
+    $injectPdfRenderer = Closure::bind(
+        static function (Krone_Invoice_Issuer $issuer, object $renderer): void {
+            $issuer->pdf = $renderer;
+        },
+        null,
+        Krone_Invoice_Issuer::class
+    );
+    if (!$injectPdfRenderer) throw new RuntimeException('PDF-Testrenderer konnte nicht eingesetzt werden.');
+    $injectPdfRenderer($recoveryIssuer, new Phase3b3FailingPdfRenderer());
+    $counterBeforeFailure = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT last_value FROM {$counterTable} WHERE invoice_prefix=%s",
+        'TST-2026'
+    ));
+    $pdfFailureMessage = '';
+    try {
+        $recoveryIssuer->issueBooking($testBookingIds[4]);
+    } catch (RuntimeException $exception) {
+        $pdfFailureMessage = $exception->getMessage();
+    }
+    phase3b3Assert(
+        strpos($pdfFailureMessage, 'Simulierter PDF-Erstellungsfehler') !== false,
+        'Simulierter PDF-Erstellungsfehler wurde nicht ausgelöst.'
+    );
+    $failedDocument = $store->findByBooking($testBookingIds[4]);
+    $failureSummary = $failedDocument ? [
+        'status' => $failedDocument['status'],
+        'failure_code' => $failedDocument['failure_code'],
+        'failure_message' => $failedDocument['failure_message'],
+        'invoice_number_value' => $failedDocument['invoice_number_value'],
+        'counter_before_failure' => $counterBeforeFailure,
+    ] : null;
+    phase3b3Assert(
+        $failedDocument
+            && $failedDocument['status'] === 'failed'
+            && strpos($failedDocument['failure_message'], 'Simulierter PDF-Erstellungsfehler') !== false
+            && (int) $failedDocument['invoice_number_value'] === $counterBeforeFailure + 1,
+        'PDF-Fehler hat keinen fehlgeschlagenen Beleg mit reservierter Testnummer hinterlassen: ' . wp_json_encode($failureSummary)
+    );
+    $recovered = (new Krone_Invoice_Issuer($store))->retry((int) $failedDocument['id']);
+    $counterAfterRecovery = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT last_value FROM {$counterTable} WHERE invoice_prefix=%s",
+        'TST-2026'
+    ));
+    phase3b3Assert(
+        $recovered['status'] === 'issued'
+            && $recovered['document']['invoice_number'] === $failedDocument['invoice_number']
+            && is_string($recovered['document']['pdf_sha256'])
+            && $recovered['document']['pdf_sha256'] !== ''
+            && $counterAfterRecovery === $counterBeforeFailure + 1,
+        'Wiederanlauf hat keine verifizierte PDF mit derselben Rechnungsnummer ohne neue Nummernvergabe erstellt.'
+    );
+
     $beforeRepeat = $store->byId((int) $thirdDocument['id']);
     $repeat = (new Krone_Invoice_Issuer($store))->issueBooking($testBookingIds[2]);
     $afterRepeat = $store->byId((int) $thirdDocument['id']);
@@ -393,7 +460,7 @@ try {
     $settings['start_date'] = $future;
     update_option(Krone_Invoice_Generator::OPTION, $settings, false);
     phase3b3Assert($generator->preview($cursor, true)['items'] === [], 'Buchung vor dem Startdatum wurde in den Kandidaten aufgenommen.');
-    echo "Phase 3b.3 generator integration checks passed; synthetic issuance, batch continuation, eight-way exclusion, queue-only, idempotency, stale-preview rejection, blockers, and dry-run verified.\n";
+    echo "Phase 3b.3 generator integration checks passed; synthetic issuance, batch continuation, eight-way exclusion, queue-only, idempotency, stale-preview rejection, PDF failure recovery, blockers, and dry-run verified.\n";
 } finally {
     $idList = $testBookingIds ? implode(',', array_map('intval', $testBookingIds)) : '';
     $roomList = $testRoomIds ? implode(',', array_map('intval', $testRoomIds)) : '';

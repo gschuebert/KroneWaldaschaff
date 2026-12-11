@@ -12,7 +12,7 @@ Phase 3b.3 wurde lokal für Accounting Manager 0.3.5 implementiert. Die Freigabe
 - 3b.4–3b.7: nicht implementiert und weiterhin gesperrt
 - 3b.8: nur in `PHASE-3B-SPEC.md` dokumentiert und weiterhin gesperrt
 
-Die abschließenden Testresultate und ausdrücklich nicht durchgeführten Fälle sind in [PHASE-3B3-TESTS.md](./PHASE-3B3-TESTS.md) protokolliert. Die Generator- und Regressionssuiten liefen unter PHP 8.4.28 erfolgreich. Eine gezielte PDF-Erstellungsfehler-/Wiederanlaufsimulation und ein Browser-Rollentest mit unberechtigtem Benutzer wurden nicht durchgeführt; diese Fälle werden nicht als bestanden ausgewiesen.
+Die abschließenden Testresultate und ausdrücklich nicht durchgeführten Fälle sind in [PHASE-3B3-TESTS.md](./PHASE-3B3-TESTS.md) protokolliert. Die Generator- und Regressionssuiten liefen unter PHP 8.4.28 erfolgreich. Ein Browser-Rollentest mit unberechtigtem Benutzer wurde nicht durchgeführt; die Capability-Prüfung ist implementiert.
 
 ## Vorabprüfung und Sicherungen
 

@@ -29,7 +29,7 @@
 | Noch nicht erreichter Auslöserzeitpunkt | Bestanden | Buchung mit künftigem Bestätigungszeitpunkt wird nicht aufgenommen. |
 | Buchung vor konfiguriertem Startdatum | Bestanden | Vorschau bleibt bei zukünftigem Startdatum leer. |
 | Veraltete Vorschau | Bestanden | Statusänderung nach Vorschau führt beim Ausführen zur Ablehnung. |
-| Fehler bei PDF-Erstellung und Wiederanlauf | Nicht durchgeführt | Kein gezielter Fehler nach Nummernreservierung simuliert. Der bestehende Recovery-Test wurde nicht ausgeführt, weil er bestehende synthetische Testbelege verändert. Daher wird dieser Fall nicht als bestanden behauptet. |
+| Fehler bei PDF-Erstellung und Wiederanlauf | Bestanden | Isolierter synthetischer Beleg: Rendererfehler nach Nummernreservierung erzeugt `failed`; Wiederanlauf stellt das PDF mit derselben Rechnungsnummer her, ohne den Zähler erneut zu erhöhen. Der bestehende Recovery-Test für vorherige Belege wurde nicht ausgeführt. |
 | Unberechtigter Admin-Aufruf | Nicht separat integriert getestet | Die Admin-Renderfunktion prüft `manage_options`; kein angemeldeter Browser-Rollentest wurde durchgeführt. |
 | PHP-8.2-Datenbank-Integration | Nicht durchgeführt | Fehlende gerenderte LocalWP-CLI-Konfiguration für PHP 8.2. |
 
