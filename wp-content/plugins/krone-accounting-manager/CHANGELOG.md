@@ -1,5 +1,13 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.7 – Phase 3b.5 erweitertes Rechnungsarchiv
+
+- Archivübersicht mit vorbereiteten Such- und Filterabfragen, Sortierung, serverseitiger Pagination und filterbezogenen Kennzahlen je Währung.
+- Detailansicht mit eingefrorenen Rechnungsdaten, Belegreferenzen, PDF-Metadaten, Dokument- und Versandhistorie.
+- Geschützter ZIP-Download integritätsgeprüfter Original-PDFs und aktualisierte Registrierung des Einzel-PDF-Endpunkts.
+- Getrennte Archivbereiche für Testbelege und den übrigen Bestand. Phase 3b.6 bis 3b.8 sowie Phase 4 und 5 bleiben gesperrt.
+
+
 ## 0.3.6 – Phase 3b.4 lokale VikBooking-Cronjob-Integration
 
 - Buchungsentwurf lädt seine Entwurfsklasse auch außerhalb von `admin_menu`. Dadurch funktioniert tatsächliche lokale Ausstellung über den nativen VikBooking-Dispatcher.

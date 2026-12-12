@@ -66,6 +66,15 @@ Der Plugin-Bootstrap erweitert über das VikBooking-Ereignis `onCreateCronJobsFa
 
 Die Integrations- und Regressionsergebnisse stehen in [PHASE-3B4-TESTS.md](./PHASE-3B4-TESTS.md). Die getestete lokale Integration ist keine Freigabe für echte Rechnungsnummern, externe E-Mail, produktive Cronjobs oder Produktivbetrieb.
 
+## Phase 3b.5 – Archivabfragen und Downloads
+
+Krone_Invoice_Archive liest aus den bestehenden Beleg-, Versand-, Audit- und Integritätstabellen. Suche und Kanalfilter verwenden die eingefrorenen JSON-Felder. Die Listenabfrage liefert die angeforderte Seite. Eine getrennte SQL-Aggregation berechnet die Kennzahlen für identische Filter. Eine feste Sortier-Allowlist und die Beleg-ID als zweites Sortierkriterium sorgen für eine stabile Reihenfolge. Versand- und Integritätsstatus in der Liste referenzieren den jüngsten Datensatz nach ID.
+
+Testbelege werden anhand des Nummernpräfixes TST- oder des Archivpfads test/ einem getrennten Archivbereich zugeordnet. Kennzahlen aggregieren ausgestellte Beträge je Währung. Die Detailansicht verwendet die eingefrorenen Belegspalten und Snapshots. Die bestehenden Felder document_type und original_document_id erlauben die Darstellung einer Belegfamilie. Erstellung, fachliche Beziehungstypen und Mehrfachreferenzen bleiben Aufgabe späterer Phasen.
+
+Beide Download-Endpunkte werden vor dem WordPress-Admin-Menü auf admin_post registriert. WordPress-Nonce und manage_options schützen die Anforderung. Die ZIP-Erstellung überprüft Status, Archivbereich und Integrität für jeden ausgewählten Beleg, verifiziert auch die eingepackten Bytes und sendet nach erfolgreichem Abschluss Antwortdaten. Die temporäre ZIP-Datei liegt außerhalb des Webroots und wird nach Ausgabe oder Abbruch entfernt.
+
+
 ## Sicherheit
 
 Ausstellung und Download benötigen `manage_options` und WordPress-Nonces. Der PDF-Pfad liegt unter `WP_CONTENT_DIR/krone-private-invoices` mit Webschutzdateien. Downloads werden erst nach erneutem SHA-256-, Größen- und PDF-Headercheck ausgeliefert.

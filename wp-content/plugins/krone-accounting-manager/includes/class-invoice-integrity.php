@@ -42,9 +42,9 @@ final class Krone_Invoice_Integrity
             $details = 'PDF-Pfad liegt außerhalb des Archivs oder existiert nicht.';
             $result = 'failed';
         } else {
-            $calculatedBytes = filesize($real);
-            $calculatedHash = hash_file('sha256', $real);
-            $header = file_get_contents($real, false, null, 0, 5);
+            $calculatedBytes = (int) @filesize($real);
+            $calculatedHash = (string) @hash_file('sha256', $real);
+            $header = @file_get_contents($real, false, null, 0, 5);
             if ($storedHash === '' || $storedHash !== strtolower((string) $calculatedHash)
                 || $storedBytes !== $calculatedBytes || $header !== '%PDF-') {
                 $details = 'Hash, Größe oder PDF-Struktur stimmen nicht überein.';
@@ -68,7 +68,7 @@ final class Krone_Invoice_Integrity
             'checked_by' => get_current_user_id(),
         ]);
         $this->store->audit((int) $document['id'], (int) $document['booking_id'], $result === 'ok' ? 'integrity_ok' : 'integrity_failed', $details);
-        return ['result' => $result, 'path' => $real ?: '', 'sha256' => $calculatedHash, 'bytes' => $calculatedBytes];
+        return ['result' => $result, 'path' => $real ?: '', 'sha256' => $calculatedHash, 'bytes' => $calculatedBytes, 'details' => $details];
     }
 
     public function archive(array $document, string $temporaryPdf): array

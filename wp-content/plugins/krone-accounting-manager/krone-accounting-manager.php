@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.6
+ * Version: 0.3.7
  * Requires PHP: 7.4
  */
 
@@ -28,7 +28,7 @@ function krone_accounting_prototype_enabled(): bool
         && defined('VBO_ADMIN_PATH');
 }
 
-define('KRONE_ACCOUNTING_VERSION', '0.3.6');
+define('KRONE_ACCOUNTING_VERSION', '0.3.7');
 define('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX', 'TST-2026');
 
 add_action('vikbooking_create_cron_jobs_factory', static function ($factory): void {
@@ -56,6 +56,10 @@ add_action('plugins_loaded', static function () {
     require_once __DIR__ . '/includes/class-accounting-rules.php';
     require_once __DIR__ . '/includes/class-invoice-store.php';
     require_once __DIR__ . '/includes/class-invoice-admin.php';
+    $store = new Krone_Invoice_Store();
+    $download = new Krone_Invoice_Download($store, new Krone_Invoice_Integrity($store));
+    add_action('admin_post_krone_invoice_download', [$download, 'single']);
+    add_action('admin_post_krone_invoice_zip', [$download, 'bulk']);
     require_once __DIR__ . '/includes/class-invoice-generator.php';
     add_action('admin_menu', static function () {
         $store = new Krone_Invoice_Store();

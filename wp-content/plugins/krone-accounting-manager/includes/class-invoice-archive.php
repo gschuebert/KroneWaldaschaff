@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+final class Krone_Invoice_Archive
+{
+    public const TYPES = [
+        'invoice' => 'Rechnung', 'cancellation' => 'Stornorechnung', 'correction' => 'Korrekturrechnung',
+        'deposit' => 'Anzahlungsrechnung', 'final' => 'Schlussrechnung',
+    ];
+    public const STATUSES = [
+        'issued' => 'Ausgestellt', 'number_reserved' => 'Nummer reserviert',
+        'rendered_pending_archive' => 'Archivierung ausstehend', 'failed' => 'Fehlgeschlagen',
+    ];
+    public const MAIL = [
+        'not_requested' => 'Kein Auftrag', 'queued' => 'Wartend', 'sending' => 'In Bearbeitung',
+        'accepted_by_mailer' => 'Vom Mailer angenommen', 'failed' => 'Fehlgeschlagen',
+        'unknown' => 'Unklar', 'blocked' => 'Gesperrt',
+    ];
+    public const INTEGRITY = ['unchecked' => 'Ungeprüft', 'ok' => 'Bestätigt', 'failed' => 'Fehlgeschlagen'];
+    public const SCOPES = ['test' => 'Testbelege', 'other' => 'Weitere Belege'];
+    public const SORT = [
+        'number' => 'd.invoice_number', 'date' => 'd.issue_date', 'booking' => 'd.booking_id',
+        'customer' => 'customer', 'gross' => 'd.currency, d.original_gross_cents',
+        'type' => 'd.document_type', 'status' => 'd.status',
+    ];
+
+    public static function input(array $source, string $key): string
+    {
+        return isset($source[$key]) && is_string($source[$key]) ? wp_unslash($source[$key]) : '';
+    }
+
+    public static function id(string $value): int
+    {
+        return (int) filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    }
+
+    public function filters(array $source): array
+    {
+        $filters = [];
+        foreach ([
+            'scope' => self::SCOPES, 'type' => self::TYPES, 'status' => self::STATUSES,
+            'mail' => self::MAIL, 'integrity' => self::INTEGRITY,
+            'sort' => self::SORT, 'direction' => ['asc' => true, 'desc' => true],
+            'size' => [20 => true, 50 => true, 100 => true],
+        ] as $key => $allowed) {
+            $value = self::input($source, $key);
+            $filters[$key] = isset($allowed[$value]) ? $value : '';
+        }
+        foreach (['from', 'to', 'service_from', 'service_to'] as $key) {
+            $value = self::input($source, $key);
+            $date = preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) ? DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+            $filters[$key] = $date && $date->format('Y-m-d') === $value ? $value : '';
+        }
+        foreach (['q', 'channel'] as $key) {
+            $filters[$key] = sanitize_text_field(wp_html_excerpt(self::input($source, $key), 120));
+        }
+        $filters['scope'] = $filters['scope'] ?: 'test';
+        $filters['sort'] = $filters['sort'] ?: 'date';
+        $filters['direction'] = $filters['direction'] ?: 'desc';
+        $filters['size'] = (int) ($filters['size'] ?: 20);
+        $filters['paged'] = max(1, self::id(self::input($source, 'paged')));
+        return $filters;
+    }
+
+    public static function isTest(array $document): bool
+    {
+        return stripos($document['invoice_number'], 'TST-') === 0
+            || stripos((string) $document['pdf_relative_path'], 'test/') === 0;
+    }
+
+    public function page(array $filters): array
+    {
+        global $wpdb;
+        $documents = $wpdb->prefix . 'krone_invoice_documents';
+        $jobs = $wpdb->prefix . 'krone_invoice_mail_jobs';
+        $events = $wpdb->prefix . 'krone_invoice_integrity_events';
+        $mail = "COALESCE((SELECT j.status FROM {$jobs} j WHERE j.document_id = d.id ORDER BY j.id DESC LIMIT 1), 'not_requested')";
+        $integrity = "COALESCE((SELECT i.result FROM {$events} i WHERE i.document_id = d.id ORDER BY i.id DESC LIMIT 1), 'unchecked')";
+        $name = $this->snapshot('customer_snapshot', 'name');
+        $company = $this->snapshot('customer_snapshot', 'company');
+        $channel = "COALESCE(NULLIF(" . $this->snapshot('draft_snapshot', 'channel') . ", ''), 'unknown')";
+        $test = "(LEFT(d.invoice_number, 4) = 'TST-' OR LEFT(COALESCE(d.pdf_relative_path, ''), 5) = 'test/')";
+        $where = [$filters['scope'] === 'test' ? $test : "NOT {$test}"];
+        $args = [];
+        foreach ([
+            'type' => 'd.document_type =', 'status' => 'd.status =', 'mail' => "{$mail} =",
+            'integrity' => "{$integrity} =", 'channel' => "{$channel} =",
+            'from' => 'd.issue_date >=', 'to' => 'd.issue_date <=',
+            'service_from' => 'd.service_to >=', 'service_to' => 'd.service_from <=',
+        ] as $key => $condition) {
+            if ($filters[$key] !== '') {
+                $where[] = "{$condition} %s";
+                $args[] = $filters[$key];
+            }
+        }
+        if ($filters['q'] !== '') {
+            $like = '%' . $wpdb->esc_like($filters['q']) . '%';
+            $where[] = "(d.invoice_number LIKE %s OR CAST(d.booking_id AS CHAR) LIKE %s OR {$name} LIKE %s OR {$company} LIKE %s)";
+            array_push($args, $like, $like, $like, $like);
+        }
+        $from = "FROM {$documents} d WHERE " . implode(' AND ', $where);
+        $totalsSql = "SELECT d.currency, COUNT(*) matched, SUM(d.status = 'issued') issued,
+            SUM(CASE WHEN d.status = 'issued' THEN d.net_cents ELSE 0 END) net,
+            SUM(CASE WHEN d.status = 'issued' THEN d.tax_cents ELSE 0 END) tax,
+            SUM(CASE WHEN d.status = 'issued' THEN d.original_gross_cents ELSE 0 END) gross,
+            SUM((SELECT COUNT(*) FROM {$jobs} j WHERE j.document_id = d.id AND j.status IN ('queued', 'sending'))) pending,
+            SUM((SELECT COUNT(*) FROM {$jobs} j WHERE j.document_id = d.id AND j.status = 'failed')) failed
+            {$from} GROUP BY d.currency ORDER BY d.currency";
+        $totals = $wpdb->get_results($args ? $wpdb->prepare($totalsSql, $args) : $totalsSql, ARRAY_A);
+        if ($wpdb->last_error) {
+            throw new RuntimeException('Die Archivkennzahlen konnten nicht geladen werden.');
+        }
+        $count = array_sum(array_column($totals, 'matched'));
+        $pages = max(1, (int) ceil($count / $filters['size']));
+        $page = min($pages, $filters['paged']);
+        $direction = $filters['direction'] === 'asc' ? 'ASC' : 'DESC';
+        $order = implode(" {$direction}, ", explode(', ', self::SORT[$filters['sort']])) . " {$direction}";
+        $sql = "SELECT d.id, d.booking_id, d.invoice_number, d.issue_date, d.document_type, d.status,
+                d.original_gross_cents, d.currency, COALESCE(NULLIF({$company}, ''), {$name}, '') customer,
+                {$channel} channel, {$mail} mail_status, {$integrity} integrity_status
+            {$from} ORDER BY {$order}, d.id {$direction} LIMIT %d OFFSET %d";
+        $rows = $wpdb->get_results($wpdb->prepare($sql, array_merge($args, [$filters['size'], ($page - 1) * $filters['size']])), ARRAY_A);
+        if ($wpdb->last_error) {
+            throw new RuntimeException('Die Archivübersicht konnte nicht geladen werden.');
+        }
+        return compact('rows', 'totals', 'count', 'page', 'pages');
+    }
+
+    private function snapshot(string $column, string $key): string
+    {
+        return "JSON_UNQUOTE(JSON_EXTRACT(CASE WHEN JSON_VALID(d.{$column}) THEN d.{$column} ELSE '{}' END, '$.{$key}'))";
+    }
+
+    public function history(int $id, bool $integrity = false): array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . ($integrity ? 'krone_invoice_integrity_events' : 'krone_invoice_audit');
+        return $wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} WHERE document_id = %d ORDER BY id DESC", $id), ARRAY_A);
+    }
+
+    public function references(array $document): array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_documents';
+        $root = (int) ($document['original_document_id'] ?: $document['id']);
+        return $wpdb->get_results($wpdb->prepare(
+            "SELECT id, invoice_number, document_type, pdf_relative_path FROM {$table}
+             WHERE (id = %d OR original_document_id = %d) AND id <> %d ORDER BY id",
+            $root, $root, $document['id']
+        ), ARRAY_A);
+    }
+}
