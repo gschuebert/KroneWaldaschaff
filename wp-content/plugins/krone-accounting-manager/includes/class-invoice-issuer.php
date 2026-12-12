@@ -188,7 +188,8 @@ final class Krone_Invoice_Issuer
         $this->validateCustomerSnapshot($customer);
         if ($preview['documents']) {
             $first = $this->store->byId((int) $preview['documents'][0]);
-            if (json_decode($first['customer_snapshot'], true, 512, JSON_THROW_ON_ERROR) !== $customer) {
+            $savedCustomer = json_decode($first['customer_snapshot'], true, 512, JSON_THROW_ON_ERROR);
+            if ($savedCustomer !== array_intersect_key($customer, $savedCustomer)) {
                 throw new DomainException('Der Rechnungsempfänger hat sich seit der ersten Anzahlung geändert.');
             }
         }
@@ -275,7 +276,7 @@ final class Krone_Invoice_Issuer
             return $this->correctionTransaction(function () use ($booking, $document, $id, $service, $saved) {
                 $source = $service->source($booking, true);
                 if (!hash_equals($saved['source_hash'], $source['hash'])
-                    || json_decode($document['customer_snapshot'], true, 512, JSON_THROW_ON_ERROR) !== $this->customerSnapshot($booking)) {
+                    || !$this->matchesFrozenCustomer($document, $booking)) {
                     throw new DomainException('Buchungs-, Empfänger- oder Zahlungsdaten haben sich geändert. Manuelle Klärung erforderlich.');
                 }
                 $now = gmdate('Y-m-d H:i:s');
@@ -834,11 +835,18 @@ final class Krone_Invoice_Issuer
         return $rows;
     }
 
+    private function matchesFrozenCustomer(array $document, int $bookingId): bool
+    {
+        $saved = json_decode($document['customer_snapshot'], true, 512, JSON_THROW_ON_ERROR);
+        return $saved === array_intersect_key($this->customerSnapshot($bookingId), $saved);
+    }
+
     private function customerSnapshot(int $bookingId): array
     {
         global $wpdb;
         $table = $wpdb->prefix . 'vikbooking_orders';
-        $custdata = $wpdb->get_var($wpdb->prepare("SELECT custdata FROM {$table} WHERE id = %d", $bookingId));
+        $bookingCustomer = $wpdb->get_row($wpdb->prepare("SELECT custdata, lang FROM {$table} WHERE id = %d", $bookingId), ARRAY_A);
+        $custdata = $bookingCustomer['custdata'] ?? null;
         $data = is_string($custdata) ? json_decode($custdata, true) : null;
         if (!is_array($data)) $data = [];
 
@@ -866,6 +874,11 @@ final class Krone_Invoice_Issuer
             'city' => (string) ($nativeCustomer['city'] ?? $data['city'] ?? ''),
             'country' => (string) ($nativeCustomer['country_name'] ?? $nativeCustomer['country'] ?? $data['country'] ?? ''),
             'vat_number' => (string) ($nativeCustomer['vat'] ?? $nativeCustomer['vat_number'] ?? $data['vat_number'] ?? ''),
+            'first_name' => (string) ($nativeCustomer['first_name'] ?? $data['custname'] ?? ''),
+            'last_name' => (string) ($nativeCustomer['last_name'] ?? $data['custlastname'] ?? ''),
+            'language' => (string) ($bookingCustomer['lang'] ?? ''),
+            'salutation' => (string) ($data['salutation'] ?? $data['Anrede'] ?? (function_exists('krone_vbo_get_invoice_salutation')
+                ? krone_vbo_get_invoice_salutation((string) $custdata, 'Anrede') : '')),
         ];
     }
 

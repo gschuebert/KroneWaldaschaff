@@ -96,6 +96,11 @@ Booking-Lock, Nummernreservierung und Privatarchiv des zentralen Issuers gelten 
 Der reguläre Generator erkennt die Belegkette vor Ausstellungsentscheidung und unter der Buchungssperre. Das Archiv trennt Anzahlungsvolumen, Zahlung sowie abgeschlossene Leistung und weist verknüpfte Belege eigenständig aus. [Spezifikation](./PHASE-3B7-SPEC.md) · [Umsetzungsbericht](./PHASE-3B7-REPORT.md)
 
 
+## Phase 3b.8 – E-Mail-Vorlagen und eingefrorener Versandinhalt
+
+Krone_Invoice_Mail_Template rendert zentrale DE-/EN-Vorlagen je Belegart. Krone_Invoice_Mail_Admin nutzt wp_editor mit Visual- und HTML-Modus. Der Mailer speichert beim Einreihen einen versionierten Snapshot mit Betreff, Inhalt, Logo und PDF-Identität. Der Dispatcher prüft Hash und Archiv-PDF und verwendet den eingefrorenen Inhalt. Alte Jobs ohne Snapshot nutzen die bisherige hashgebundene Prüfung. Das Krone-Logo wird lokal per CID eingebettet. [Spezifikation](./PHASE-3B8-SPEC.md)
+
+
 ## Sicherheit
 
 Ausstellung und Download benötigen `manage_options` und WordPress-Nonces. Der PDF-Pfad liegt unter `WP_CONTENT_DIR/krone-private-invoices` mit Webschutzdateien. Downloads werden erst nach erneutem SHA-256-, Größen- und PDF-Headercheck ausgeliefert.

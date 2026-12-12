@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/class-invoice-integrity.php';
+require_once __DIR__ . '/class-invoice-mail-template.php';
 require_once ABSPATH . WPINC . '/PHPMailer/Exception.php';
 require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
 require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
@@ -71,6 +72,12 @@ final class Krone_Invoice_Mailer
 
     public function preview(array $document, string $recipient, string $language): array
     {
+        $templates = new Krone_Invoice_Mail_Template();
+        return $templates->render($document, $recipient, $templates->language($document, $language));
+    }
+
+    private function legacyPreview(array $document, string $recipient, string $language): array
+    {
         $language = $language === 'en' ? 'en' : 'de';
         $settings = $this->settings();
         $customer = json_decode((string) ($document['customer_snapshot'] ?? ''), true);
@@ -127,13 +134,14 @@ final class Krone_Invoice_Mailer
         string $language,
         string $requestToken,
         int $actorId,
-        bool $deliberateResend = false
+        bool $deliberateResend = false,
+        ?string $expectedHash = null
     ): array {
         $token = trim($requestToken);
         if ($documentId <= 0 || !preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $token)) {
             throw new DomainException('Ungültige Versandanforderung.');
         }
-        $language = $language === 'en' ? 'en' : 'de';
+        $language = (new Krone_Invoice_Mail_Template())->language($this->store->byId($documentId) ?? [], $language);
         $purpose = $deliberateResend ? 'manual_resend' : 'test_send';
         $key = hash('sha256', $token);
         $recipient = trim(substr($recipient, 0, 254));
@@ -143,6 +151,9 @@ final class Krone_Invoice_Mailer
                 throw new DomainException('Der Idempotenzschlüssel wurde bereits mit anderen Versanddaten verwendet.');
             }
             if ($existing['status'] === 'queued') {
+                if ($expectedHash !== null && !hash_equals((string) $existing['message_hash'], $expectedHash)) {
+                    throw new DomainException('Der bereits eingereihte Auftrag enthält eine andere eingefrorene Vorschau.');
+                }
                 return $this->dispatch((int) $existing['id'], $actorId);
             }
             return $existing;
@@ -151,6 +162,9 @@ final class Krone_Invoice_Mailer
         if ($latest && $latest['status'] === 'queued') {
             if ($latest['recipient_email'] !== $recipient || $latest['language'] !== $language) {
                 throw new DomainException('Für diesen Beleg ist bereits ein Versandauftrag mit anderen Versanddaten eingereiht.');
+            }
+            if ($expectedHash !== null && !hash_equals((string) $latest['message_hash'], $expectedHash)) {
+                throw new DomainException('Der bereits eingereihte Auftrag enthält eine andere eingefrorene Vorschau.');
             }
             return $this->dispatch((int) $latest['id'], $actorId);
         }
@@ -169,6 +183,9 @@ final class Krone_Invoice_Mailer
 
         $document = $this->store->byId($documentId);
         $preview = $document ? $this->preview($document, $recipient, $language) : null;
+        if ($expectedHash !== null && (!$preview || !hash_equals($preview['content_hash'], $expectedHash))) {
+            throw new DomainException('Die Vorlage hat sich seit der Vorschau geändert.');
+        }
         $job = $this->store->createMailJob([
             'document_id' => $documentId,
             'purpose' => $purpose,
@@ -178,6 +195,7 @@ final class Krone_Invoice_Mailer
             'language' => $language,
             'subject' => $preview ? $preview['subject'] : '',
             'message_hash' => $preview ? $preview['content_hash'] : '',
+            'message_snapshot' => $preview ? wp_json_encode($preview, JSON_THROW_ON_ERROR) : null,
             'created_by' => max(0, $actorId),
         ]);
         if ($job['recipient_email'] !== $recipient || $job['language'] !== $language) {
@@ -209,7 +227,7 @@ final class Krone_Invoice_Mailer
         }
         $token = trim($requestToken);
         $recipient = trim($recipient);
-        $language = $language === 'en' ? 'en' : 'de';
+
         if ($documentId <= 0 || !preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $token)
             || !is_email($recipient) || !preg_match('/@example\.test$/iD', $recipient)) {
             throw new DomainException('Ungültige lokale Versandübergabe.');
@@ -225,9 +243,16 @@ final class Krone_Invoice_Mailer
             throw new DomainException('Die Versandübergabe wurde wegen fehlgeschlagener PDF-Integrität blockiert.');
         }
 
-        $preview = $this->preview($document, $recipient, $language);
+        $language = (new Krone_Invoice_Mail_Template())->language($document, $language);
         $key = hash('sha256', $token);
         $existing = $this->store->mailJobByRequest($documentId, 'test_send', $key);
+        if ($existing) {
+            if ($existing['recipient_email'] !== $recipient || $existing['language'] !== $language) {
+                throw new DomainException('Der Queue-Idempotenzschlüssel wurde bereits mit anderen Versanddaten verwendet.');
+            }
+            return $existing;
+        }
+        $preview = $this->preview($document, $recipient, $language);
         $job = $this->store->createMailJob([
             'document_id' => $documentId,
             'purpose' => 'test_send',
@@ -237,6 +262,7 @@ final class Krone_Invoice_Mailer
             'language' => $language,
             'subject' => $preview['subject'],
             'message_hash' => $preview['content_hash'],
+            'message_snapshot' => wp_json_encode($preview, JSON_THROW_ON_ERROR),
             'created_by' => max(0, $actorId),
         ]);
         if ($job['recipient_email'] !== $recipient || $job['language'] !== $language
@@ -401,7 +427,18 @@ final class Krone_Invoice_Mailer
                 return $this->finish($claimed, $attemptId, 'unknown', 'lease_lost', 'Versand-Lease ging vor dem Maileraufruf verloren.', [], $actorId);
             }
 
-            $message = $this->preview($document, (string) $claimed['recipient_email'], (string) $claimed['language']);
+            if (!empty($claimed['message_snapshot'])) {
+                $message = json_decode($claimed['message_snapshot'], true);
+                if (!is_array($message) || ($message['recipient'] ?? null) !== $claimed['recipient_email']
+                    || ($message['language'] ?? null) !== $claimed['language'] || ($message['pdf_sha256'] ?? null) !== $document['pdf_sha256']
+                    || ($message['pdf_bytes'] ?? null) !== (int) $document['pdf_bytes']) {
+                    return $this->finish($claimed, $attemptId, 'blocked', 'invalid_message_snapshot',
+                        'Versandinhalt oder PDF stimmt nicht mit dem eingefrorenen Auftrag überein.', [], $actorId);
+                }
+                $message['content_hash'] = Krone_Invoice_Mail_Template::hash($message);
+            } else {
+                $message = $this->legacyPreview($document, (string) $claimed['recipient_email'], (string) $claimed['language']);
+            }
             if (empty($claimed['message_hash']) || !hash_equals((string) $claimed['message_hash'], $message['content_hash'])) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'message_changed_after_preview', 'E-Mail-Inhalt oder PDF änderte sich nach der Vorschau; bitte erneut prüfen.', [], $actorId);
             }
@@ -557,6 +594,13 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
             $mailer->Subject = (string) $message['subject'];
             $mailer->Body = (string) $message['html'];
             $mailer->AltBody = (string) $message['body'];
+            if (!empty($message['logo'])) {
+                $logo = base64_decode($message['logo'], true);
+                if (!$logo || substr($logo, 0, 8) !== "\x89PNG\r\n\x1a\n" || strlen($logo) > 262144) {
+                    return $this->failure('invalid_logo', 'Eingefrorenes Logo ist ungültig.', 'blocked');
+                }
+                $mailer->addStringEmbeddedImage($logo, 'krone-hotel-logo', 'krone-logo.png', 'base64', 'image/png');
+            }
             $mailer->addAttachment($pdfPath, (string) $message['filename'], PHPMailer\PHPMailer\PHPMailer::ENCODING_BASE64, 'application/pdf');
             if (!is_file($pdfPath) || filesize($pdfPath) !== $expectedBytes
                 || !hash_equals(strtolower($expectedHash), strtolower((string) hash_file('sha256', $pdfPath)))

@@ -158,6 +158,12 @@ final class Krone_Invoice_Advance_Admin
                 }
             }
         }
+        if (wp_date('Y-m-d') >= wp_date('Y-m-d', (int) $source['booking']['checkout'])) {
+            if (!$docs) {
+                echo '<p>Der Aufenthalt ist abgeschlossen. Eine Anzahlungsrechnung kann nur vor dem Abreisetag vorbereitet werden.</p>';
+            }
+            return;
+        }
         $this->form($booking, 'deposit');
         echo '<h3>Anzahlungsrechnung vorbereiten</h3>';
         $this->input('rate_id', 'Ratenreferenz, z. B. A1', 'deposit');

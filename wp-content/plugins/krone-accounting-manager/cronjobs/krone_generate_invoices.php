@@ -112,7 +112,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
                 'type' => 'select',
                 'label' => 'E-Mail-Sprache / Email language',
                 'default' => (string) ($settings['handoff_language'] ?? 'de'),
-                'options' => ['de' => 'Deutsch / German', 'en' => 'Englisch / English'],
+                'options' => ['auto' => 'Automatisch / Automatic', 'de' => 'Deutsch / German', 'en' => 'Englisch / English'],
             ],
         ];
     }

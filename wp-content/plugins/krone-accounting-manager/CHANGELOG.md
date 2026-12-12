@@ -1,5 +1,13 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.11 – Phase 3b.8 Krone-E-Mail-Vorlagen
+
+- Zentrale WordPress-Editorverwaltung für fünf Belegarten in Deutsch und Englisch, mit Platzhaltern, Vorschau und explizitem Mailpit-Testversand.
+- Lokales Krone-Logo per CID und gemeinsames E-Mail-Layout. Sprachautomatik aus dem Kundensnapshot oder der Standardsprache.
+- Eingereihte Nachrichten behalten Version, Inhalt und PDF-Identität über Vorlagenänderungen und Retries hinweg.
+- Anpassungen aus der 3b.7-Abnahme im lokalen Anzahlungs- und Schlussrechnungsformular übernommen.
+
+
 ## 0.3.10 – Phase 3b.7 lokale Anzahlungs- und Schlussrechnungen
 
 - Feste und prozentuale Anzahlungen sowie mehrere Raten mit eigener TST-Nummer. Der zentrale Issuer speichert die Belegkette und übernimmt den Wiederanlauf.

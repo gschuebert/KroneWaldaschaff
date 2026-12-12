@@ -99,8 +99,11 @@ final class Krone_Invoice_Advance
             'documents' => array_column($documents, 'id'),
         ];
         if ($kind === 'deposit') {
-            if ($frozen !== $current || $date >= $to) {
-                throw new DomainException('Die Anzahlungsrechnung erfordert den unveränderten Plan vor Leistungserbringung.');
+            if ($date >= $to) {
+                throw new DomainException('Weitere Anzahlungsrechnungen sind ab dem Abreisetag gesperrt. Bei vorhandenen Anzahlungen bitte die Schlussrechnung prüfen.');
+            }
+            if ($frozen !== $current) {
+                throw new DomainException('Der Buchungsplan hat sich seit der ersten Anzahlung geändert.');
             }
             $preview += $this->deposit($request, $plan['rates'], $documents);
         } else {

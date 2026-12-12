@@ -65,7 +65,7 @@ final class Krone_Invoice_Generator
         }
         $recipient = sanitize_email((string) ($input['handoff_recipient'] ?? ''));
         $language = sanitize_key((string) ($input['handoff_language'] ?? 'de'));
-        if (!in_array($language, ['de', 'en'], true)) {
+        if (!in_array($language, ['de', 'en', 'auto'], true)) {
             throw new DomainException('Ungültige Sprache für die Versandübergabe.');
         }
         if ($queueHandoff === 'local_test_queue' && (
@@ -369,7 +369,7 @@ final class Krone_Invoice_Generator
             ? 'freigegeben durch Administrator #' . (int) ($settings['policy_approved_by'] ?? 0) . ' am ' . (string) ($settings['policy_approved_at'] ?? '')
             : 'nicht freigegeben';
         echo '<tr><th>Fachliche Freigabe</th><td><p>Die Status-, Zahlungs- und Kanalauswahl ist kein Ersatz für die fachliche Freigabe. Ungeklärte Steuerfälle werden weiterhin durch den zentralen Draft blockiert.</p><label>Bestätigungsphrase <input type="text" name="settings[approval_phrase]" value="" autocomplete="off" placeholder="' . esc_attr(self::APPROVAL_PHRASE) . '"></label><p>Aktueller Freigabestatus: <strong>' . esc_html($approval) . '</strong></p></td></tr>';
-        echo '<tr><th>Übergabe an Versandwarteschlange</th><td><select name="settings[queue_handoff]"><option value="disabled"' . selected($settings['queue_handoff'], 'disabled', false) . '>Deaktiviert</option><option value="local_test_queue"' . selected($settings['queue_handoff'], 'local_test_queue', false) . '>Nur lokale Testwarteschlange (@example.test)</option></select><p><label>Testempfänger <input type="email" name="settings[handoff_recipient]" value="' . esc_attr($settings['handoff_recipient']) . '"></label> <label>Sprache <select name="settings[handoff_language]"><option value="de"' . selected($settings['handoff_language'], 'de', false) . '>Deutsch</option><option value="en"' . selected($settings['handoff_language'], 'en', false) . '>English</option></select></label></p><p class="description">Queue-only: kein Maileraufruf und kein automatischer Versand.</p></td></tr>';
+        echo '<tr><th>Übergabe an Versandwarteschlange</th><td><select name="settings[queue_handoff]"><option value="disabled"' . selected($settings['queue_handoff'], 'disabled', false) . '>Deaktiviert</option><option value="local_test_queue"' . selected($settings['queue_handoff'], 'local_test_queue', false) . '>Nur lokale Testwarteschlange (@example.test)</option></select><p><label>Testempfänger <input type="email" name="settings[handoff_recipient]" value="' . esc_attr($settings['handoff_recipient']) . '"></label> <label>Sprache <select name="settings[handoff_language]"><option value="auto"' . selected($settings['handoff_language'], 'auto', false) . '>Automatisch</option><option value="de"' . selected($settings['handoff_language'], 'de', false) . '>Deutsch</option><option value="en"' . selected($settings['handoff_language'], 'en', false) . '>English</option></select></label></p><p class="description">Queue-only: kein Maileraufruf und kein automatischer Versand.</p></td></tr>';
         echo '</tbody></table><p><button class="button button-primary">Regeln speichern</button></p></form>';
     }
 
