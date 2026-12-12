@@ -6,6 +6,8 @@ final class Krone_Invoice_Correction_Admin
 {
     private $store;
     private $preview;
+    private $formDocumentId;
+    private $formInputs = [];
 
     public function __construct(Krone_Invoice_Store $store)
     {
@@ -53,6 +55,8 @@ final class Krone_Invoice_Correction_Admin
             $value = Krone_Invoice_Archive::input($post, $field);
             $inputs[$field] = $field === 'reason' ? sanitize_textarea_field($value) : sanitize_text_field($value);
         }
+        $this->formDocumentId = $id;
+        $this->formInputs = $inputs;
         if ($action === 'preview') {
             if ($this->store->correctionBlockReason((int) $document['booking_id']) !== '') {
                 throw new DomainException('Für die Buchung ist bereits ein Storno- oder Korrekturvorgang vorhanden.');
@@ -96,26 +100,30 @@ final class Krone_Invoice_Correction_Admin
         echo '<p><label><input type="checkbox" name="confirmed" value="1" required> Bestätigtes synthetisches Zahlungsereignis</label> ';
         echo '<button class="button">Zahlung erfassen</button></p></form>';
 
+        $inputs = $this->formDocumentId === (int) $document['id'] ? $this->formInputs : [];
         $this->openForm('preview', (int) $document['id']);
         echo '<p><label>Fallart <select name="type">';
         foreach (Krone_Invoice_Correction_Case::TYPES as $key => $label) {
-            echo '<option value="' . esc_attr($key) . '">' . esc_html($label) . '</option>';
+            echo '<option value="' . esc_attr($key) . '"' . selected($inputs['type'] ?? '', $key, false) . '>'
+                . esc_html($label) . '</option>';
         }
         echo '</select></label></p>';
-        $this->field('reason', 'Korrekturgrund', 'text', true);
-        $this->field('evidence', 'Nachweisreferenz für Anspruchsaufhebung oder genehmigte Änderung', 'text', true);
-        echo '<p><label><input type="checkbox" name="claim_cancelled" value="1"> Bei Vollstorno ohne Ersatz ist der gesamte Anspruch aufgehoben</label></p>';
-        echo '<details><summary>Angaben je Ersatzfall</summary>';
+        $this->field('reason', 'Korrekturgrund', 'text', true, $inputs);
+        $this->field('evidence', 'Nachweisreferenz für Anspruchsaufhebung oder genehmigte Änderung', 'text', true, $inputs);
+        $this->checkbox('claim_cancelled', 'Bei Vollstorno ohne Ersatz ist der gesamte Anspruch aufgehoben', $inputs);
+        $showDetails = $inputs && !in_array($inputs['type'], ['paid', 'part_paid'], true);
+        echo '<details' . ($showDetails ? ' open' : '') . '><summary>Angaben je Ersatzfall</summary>';
         foreach (['street' => 'Straße', 'house' => 'Hausnummer', 'zip' => 'Postleitzahl', 'city' => 'Ort', 'country' => 'Land'] as $key => $label) {
-            $this->field($key, $label);
+            $this->field($key, $label, 'text', false, $inputs);
         }
-        echo '<p><label><input type="checkbox" name="same_recipient" value="1"> Unveränderter Leistungsempfänger geprüft</label></p>';
-        echo '<p><label><input type="checkbox" name="no_fee" value="1"> Keine Restvergütung für die entfallene Nacht</label></p>';
-        $this->field('position', 'Positionsindex für Nachlass, beginnend bei 0', 'number');
-        $this->field('gross_cents', 'Bruttocent für Nachlass, zusätzliche Nacht oder Zusatzleistung', 'number');
-        $this->field('label', 'Bezeichnung der Zusatzleistung');
-        $this->field('service_on', 'Datum der erbrachten Zusatzleistung', 'date');
-        echo '<p><label><input type="checkbox" name="not_billed" value="1"> Zusatzleistung wurde noch nicht abgerechnet</label></p></details>';
+        $this->checkbox('same_recipient', 'Unveränderter Leistungsempfänger geprüft', $inputs);
+        $this->checkbox('no_fee', 'Keine Restvergütung für die entfallene Nacht', $inputs);
+        $this->field('position', 'Positionsindex für Nachlass, beginnend bei 0', 'number', false, $inputs);
+        $this->field('gross_cents', 'Bruttocent für Nachlass, zusätzliche Nacht oder Zusatzleistung', 'number', false, $inputs);
+        $this->field('label', 'Bezeichnung der Zusatzleistung', 'text', false, $inputs);
+        $this->field('service_on', 'Datum der erbrachten Zusatzleistung', 'date', false, $inputs);
+        $this->checkbox('not_billed', 'Zusatzleistung wurde noch nicht abgerechnet', $inputs);
+        echo '</details>';
         echo '<p><button class="button">Korrektur prüfen</button></p></form>';
 
         if ($this->preview && $this->preview['original_id'] === (int) $document['id']) {
@@ -219,9 +227,15 @@ final class Krone_Invoice_Correction_Admin
         echo '<input type="hidden" name="krone_case_action" value="' . esc_attr($action) . '">';
     }
 
-    private function field(string $key, string $label, string $type = 'text', bool $required = false): void
+    private function field(string $key, string $label, string $type = 'text', bool $required = false, array $inputs = []): void
     {
         echo '<p><label>' . esc_html($label) . ' <input name="' . esc_attr($key) . '" type="' . esc_attr($type) . '"'
-            . ($required ? ' required' : '') . '></label></p>';
+            . ' value="' . esc_attr($inputs[$key] ?? '') . '"' . ($required ? ' required' : '') . '></label></p>';
+    }
+
+    private function checkbox(string $key, string $label, array $inputs): void
+    {
+        echo '<p><label><input type="checkbox" name="' . esc_attr($key) . '" value="1"'
+            . checked($inputs[$key] ?? '', '1', false) . '> ' . esc_html($label) . '</label></p>';
     }
 }
