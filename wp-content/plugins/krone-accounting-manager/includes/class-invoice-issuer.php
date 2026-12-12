@@ -7,6 +7,7 @@ require_once __DIR__ . '/class-invoice-pdf.php';
 require_once __DIR__ . '/class-invoice-integrity.php';
 
 require_once __DIR__ . '/class-invoice-correction.php';
+require_once __DIR__ . '/class-invoice-correction-case.php';
 
 final class Krone_Invoice_Issuer
 {
@@ -25,7 +26,7 @@ final class Krone_Invoice_Issuer
     {
         $this->guard();
         if ($bookingId <= 0) throw new DomainException('Ungültige VikBooking-Buchungsnummer.');
-        $existing = $this->store->findIssuedByBooking($bookingId);
+        $existing = $this->activeInvoiceForIssue($bookingId);
         if ($existing) return ['status' => 'issued', 'document' => $existing, 'repeated' => true];
 
         $draft = (new Krone_Accounting_Booking_Draft())->read($bookingId, new Krone_Accounting_Rules());
@@ -44,7 +45,7 @@ final class Krone_Invoice_Issuer
         $bookingId = (int) ($draft['booking_id'] ?? 0);
         if ($bookingId <= 0) throw new DomainException('Der synthetische oder reale Beleg benötigt eine positive Buchungs-ID.');
 
-        $existing = $this->store->findIssuedByBooking($bookingId);
+        $existing = $this->activeInvoiceForIssue($bookingId);
         if ($existing) return ['status' => 'issued', 'document' => $existing, 'repeated' => true];
 
         $lockName = 'krone_invoice_issue_' . $bookingId;
@@ -53,7 +54,7 @@ final class Krone_Invoice_Issuer
         if ($lock !== 1) throw new RuntimeException('Die parallele Rechnungsausstellung ist gesperrt: lock_timeout');
 
         try {
-            $existing = $this->store->findIssuedByBooking($bookingId);
+            $existing = $this->activeInvoiceForIssue($bookingId);
             if ($existing) return ['status' => 'issued', 'document' => $existing, 'repeated' => true];
 
             $previous = $this->store->findByBooking($bookingId);
@@ -162,6 +163,238 @@ final class Krone_Invoice_Issuer
         }
     }
 
+    private function activeInvoiceForIssue(int $bookingId): ?array
+    {
+        $case = $this->store->correctionCase($bookingId);
+        if ($case && $case['state'] === 'issued' && $case['replacement_id']) {
+            return $this->store->byId((int) $case['replacement_id']);
+        }
+        $block = $this->store->correctionBlockReason($bookingId);
+        if ($block !== '') {
+            throw new DomainException($block . '. Reguläre Ausstellung gesperrt.');
+        }
+        return $this->store->findIssuedByBooking($bookingId);
+    }
+
+    public function issueCorrectionCase(int $id, string $type, string $reason, string $evidence, array $change, string $hash): array
+    {
+        Krone_Invoice_Correction_Case::authorize();
+        $original = $this->store->byId($id);
+        if (!$original) {
+            throw new DomainException('Originalrechnung fehlt.');
+        }
+        return $this->withBookingLock((int) $original['booking_id'], function () use ($id, $type, $reason, $evidence, $change, $hash) {
+            $original = $this->store->byId($id);
+            $case = $this->store->correctionCase((int) $original['booking_id']);
+            if ($case) {
+                $confirmed = json_decode($case['snapshot'], true, 512, JSON_THROW_ON_ERROR);
+                ksort($change);
+                if ((int) $case['original_id'] !== $id || !hash_equals($case['preview_hash'], $hash)
+                    || $confirmed['type'] !== $type || $confirmed['reason'] !== $reason || $confirmed['evidence'] !== $evidence
+                    || ($confirmed['request'] ?? null) !== $change) {
+                    throw new DomainException('Für die Buchung besteht bereits ein anderer Korrekturvorgang.');
+                }
+                return $this->completeCorrectionCase($case);
+            }
+
+            if ($this->integrity->check($original)['result'] !== 'ok') {
+                throw new DomainException('Integritätsprüfung der Originalrechnung fehlgeschlagen.');
+            }
+            $case = $this->correctionTransaction(function () use ($original, $type, $reason, $evidence, $change, $hash) {
+                global $wpdb;
+                $service = new Krone_Invoice_Correction_Case($this->store);
+                $preview = $service->preview($original, $type, $reason, $evidence, $change, true);
+                if (!hash_equals($preview['hash'], $hash)) {
+                    throw new DomainException('Die Vorschau ist veraltet. Bitte erneut prüfen.');
+                }
+                $now = gmdate('Y-m-d H:i:s');
+                $actor = get_current_user_id();
+                $cancellation = $this->reserveCorrectionDocument($original, $preview, null, $actor, $now);
+                $replacement = $preview['replacement']
+                    ? $this->reserveCorrectionDocument($original, $preview, $cancellation, $actor, $now) : null;
+                $case = [
+                    'booking_id' => (int) $original['booking_id'], 'original_id' => (int) $original['id'],
+                    'cancellation_id' => $cancellation['id'], 'replacement_id' => $replacement['id'] ?? null,
+                    'preview_hash' => $hash, 'state' => 'reserved', 'snapshot' => wp_json_encode($preview, JSON_THROW_ON_ERROR),
+                    'approved_by' => $actor, 'approved_at' => $now,
+                ];
+                if (!$wpdb->insert($wpdb->prefix . 'krone_invoice_correction_cases', $case)) {
+                    throw new RuntimeException('Korrekturvorgang konnte nicht reserviert werden.');
+                }
+                $case['id'] = (int) $wpdb->insert_id;
+                return $case;
+            });
+            return $this->completeCorrectionCase($case);
+        });
+    }
+
+    public function resumeCorrectionCase(int $bookingId): array
+    {
+        Krone_Invoice_Correction_Case::authorize();
+        return $this->withBookingLock($bookingId, function () use ($bookingId) {
+            $case = $this->store->correctionCase($bookingId);
+            if (!$case) {
+                throw new DomainException('Korrekturvorgang fehlt.');
+            }
+            return $this->completeCorrectionCase($case);
+        });
+    }
+
+    private function reserveCorrectionDocument(array $original, array $preview, ?array $cancellation, int $actor, string $now): array
+    {
+        $replacement = $cancellation ? $preview['replacement'] : null;
+        $amounts = $replacement ?? $preview['reversal'];
+        $totals = $amounts['totals'];
+        $taxes = $replacement ? $totals['rates'] : $amounts['taxes'];
+        $number = $this->store->reserveNumber($replacement ? 'TST-ERSATZ' : Krone_Invoice_Correction::PREFIX, false);
+        $draft = json_decode($original['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
+        $draft['positions'] = $amounts['positions'];
+        $draft['original_gross'] = $totals['gross'];
+        $draft['totals'] = $totals + ['rates' => $taxes];
+        unset($draft['totals_before_adjustments']);
+        $draft['correction'] = [
+            'rule' => $preview['rule'], 'reason' => $preview['reason'], 'evidence' => $preview['evidence'],
+            'original_number' => $original['invoice_number'], 'original_issue_date' => $original['issue_date'],
+            'original_pdf_sha256' => $original['pdf_sha256'], 'preview_hash' => $preview['hash'],
+        ];
+        if ($replacement) {
+            $draft['invoice_details'] = $replacement['details'];
+            $draft['correction']['cancellation_number'] = $cancellation['invoice_number'];
+            $draft['correction']['payment'] = array_intersect_key($preview, array_flip(['paid', 'allocated', 'due', 'excess']));
+        } else {
+            $draft['cancellation'] = $draft['correction'];
+        }
+        $document = array_replace($original, [
+            'document_type' => $replacement ? 'invoice' : 'cancellation', 'status' => 'number_reserved',
+            'invoice_number' => $number['number'], 'invoice_number_prefix' => $number['prefix'],
+            'invoice_number_value' => $number['value'], 'issue_date' => $preview['issue_date'],
+            'service_from' => $replacement['from'] ?? $original['service_from'],
+            'service_to' => $replacement['to'] ?? $original['service_to'],
+            'original_gross_cents' => $totals['gross'], 'net_cents' => $totals['net'], 'tax_cents' => $totals['tax'],
+            'customer_snapshot' => $replacement ? wp_json_encode($replacement['customer'], JSON_THROW_ON_ERROR) : $original['customer_snapshot'],
+            'draft_snapshot' => wp_json_encode($draft, JSON_THROW_ON_ERROR),
+            'positions_snapshot' => wp_json_encode($amounts['positions'], JSON_THROW_ON_ERROR),
+            'tax_snapshot' => wp_json_encode($taxes, JSON_THROW_ON_ERROR),
+            'pdf_relative_path' => null, 'pdf_sha256' => null, 'pdf_bytes' => null, 'pdf_generated_at' => null,
+            'original_document_id' => $original['id'], 'failure_code' => null, 'failure_message' => null,
+            'attempt_count' => 1, 'created_by' => $actor, 'created_at' => $now, 'finalized_at' => null, 'updated_at' => $now,
+        ]);
+        unset($document['id']);
+        $id = $this->store->insertDocument($document);
+        $this->store->insertPositions($id, $amounts['positions']);
+        $this->store->insertTaxGroups($id, $taxes);
+        $this->store->addCancellationRelation($id, (int) $original['id'], $actor, $now, $replacement ? 'replaces' : 'reverses');
+        if ($replacement) {
+            $this->store->addCancellationRelation($id, (int) $cancellation['id'], $actor, $now, 'follows_cancellation');
+        }
+        return ['id' => $id, 'invoice_number' => $number['number']];
+    }
+
+    private function completeCorrectionCase(array $case): array
+    {
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_correction_cases';
+        if ($case['state'] === 'issued') {
+            return $case;
+        }
+        $preview = json_decode($case['snapshot'], true, 512, JSON_THROW_ON_ERROR);
+        $ids = array_filter([(int) $case['cancellation_id'], (int) $case['replacement_id']]);
+        try {
+            do_action('krone_correction_case_checkpoint', 'reserved', $case);
+            foreach ($ids as $id) {
+                $this->archiveCorrectionCandidate($id);
+                do_action('krone_correction_case_checkpoint', 'pdf_ready', $case, $id);
+            }
+            do_action('krone_correction_case_checkpoint', 'before_commit', $case);
+            return $this->correctionTransaction(function () use ($case, $preview, $ids, $table) {
+                global $wpdb;
+                $original = $this->store->byId((int) $case['original_id']);
+                (new Krone_Invoice_Correction_Case($this->store))->assertCurrent($original, $preview);
+                $now = gmdate('Y-m-d H:i:s');
+                foreach ($ids as $id) {
+                    $this->store->updateDocument($id, ['status' => 'issued', 'updated_at' => $now, 'finalized_at' => $now]);
+                }
+                $values = ['state' => 'issued', 'completed_at' => $now, 'last_error' => null];
+                if ($wpdb->update($table, $values, ['id' => $case['id']]) !== 1) {
+                    throw new RuntimeException('Korrekturvorgang konnte nicht festgeschrieben werden.');
+                }
+                return array_replace($case, $values);
+            });
+        } catch (Throwable $error) {
+            $wpdb->update($table, ['last_error' => $error->getMessage()], ['id' => $case['id']]);
+            throw $error;
+        }
+    }
+
+    private function archiveCorrectionCandidate(int $id): void
+    {
+        $document = $this->store->byId($id);
+        if (!$document || !in_array($document['status'], ['number_reserved', 'rendered_pending_archive'], true)) {
+            throw new RuntimeException('Reservierter Beleg fehlt oder ist nicht im erwarteten Status.');
+        }
+        $root = $this->integrity->archiveRoot();
+        if (!empty($document['pdf_relative_path']) && is_file($root . '/' . $document['pdf_relative_path'])) {
+            if ($this->integrity->check($document)['result'] !== 'ok') {
+                throw new RuntimeException('Bereits archivierter Korrekturbeleg ist beschädigt.');
+            }
+            return;
+        }
+
+        $pending = $root . '/pending';
+        wp_mkdir_p($pending);
+        $file = $pending . '/' . $document['invoice_number'] . '.pdf';
+        if (empty($document['pdf_sha256'])) {
+            if (!is_file($file)) {
+                $part = $file . '.part';
+                try {
+                    $positions = json_decode($document['positions_snapshot'], true, 512, JSON_THROW_ON_ERROR);
+                    $taxes = json_decode($document['tax_snapshot'], true, 512, JSON_THROW_ON_ERROR);
+                    $this->pdf->render($document, $positions, $this->taxGroupRows($taxes), $part);
+                    if (!@rename($part, $file)) {
+                        throw new RuntimeException('Staging-Datei konnte nicht festgeschrieben werden.');
+                    }
+                } finally {
+                    if (is_file($part)) {
+                        @unlink($part);
+                    }
+                }
+            }
+            $hash = hash_file('sha256', $file);
+            $metadata = [
+                'status' => 'rendered_pending_archive', 'pdf_sha256' => $hash, 'pdf_bytes' => filesize($file),
+                'pdf_relative_path' => 'test/' . $document['invoice_number'] . '-' . substr($hash, 0, 12) . '.pdf',
+                'pdf_generated_at' => gmdate('Y-m-d H:i:s'),
+            ];
+            $this->store->updateDocument($id, $metadata);
+            $document = array_replace($document, $metadata);
+        }
+        if (!is_file($file) || !hash_equals($document['pdf_sha256'], hash_file('sha256', $file))) {
+            throw new RuntimeException('Die erwartete Staging-Datei fehlt oder wurde verändert.');
+        }
+        $this->integrity->archive($document, $file);
+        if ($this->integrity->check($document)['result'] !== 'ok') {
+            throw new RuntimeException('Integritätsprüfung des Korrektur-PDF fehlgeschlagen.');
+        }
+    }
+
+    private function correctionTransaction(callable $work): array
+    {
+        global $wpdb;
+        if ($wpdb->query('START TRANSACTION') === false) {
+            throw new RuntimeException('Korrekturtransaktion konnte nicht gestartet werden.');
+        }
+        try {
+            $result = $work();
+            if ($wpdb->query('COMMIT') === false) {
+                throw new RuntimeException('Korrekturtransaktion konnte nicht abgeschlossen werden.');
+            }
+            return $result;
+        } catch (Throwable $error) {
+            $wpdb->query('ROLLBACK');
+            throw $error;
+        }
+    }
+
     public function issueCancellation(int $originalId, string $reason, string $expectedHash): array
     {
         $this->guard();
@@ -170,7 +403,7 @@ final class Krone_Invoice_Issuer
             throw new DomainException('Keine Berechtigung oder Originalrechnung fehlt.');
         }
         $bookingId = (int) $original['booking_id'];
-        return $this->withCancellationLock($bookingId, function () use ($originalId, $reason, $expectedHash) {
+        return $this->withBookingLock($bookingId, function () use ($originalId, $reason, $expectedHash) {
             global $wpdb;
             $service = new Krone_Invoice_Correction();
             if ($wpdb->query('START TRANSACTION') === false) {
@@ -244,7 +477,7 @@ final class Krone_Invoice_Issuer
         });
     }
 
-    private function withCancellationLock(int $bookingId, callable $work): array
+    public function withBookingLock(int $bookingId, callable $work): array
     {
         global $wpdb;
         $lockName = 'krone_invoice_issue_' . $bookingId;
@@ -279,8 +512,15 @@ final class Krone_Invoice_Issuer
     {
         $this->guard();
         $document = $this->store->byId($documentId);
+        if ($document) {
+            $case = $this->store->correctionCase((int) $document['booking_id']);
+            if ($case && in_array($documentId, [(int) $case['cancellation_id'], (int) $case['replacement_id']], true)) {
+                $this->resumeCorrectionCase((int) $document['booking_id']);
+                return ['status' => 'issued', 'document' => $this->store->byId($documentId), 'repeated' => true];
+            }
+        }
         if ($document && $document['document_type'] === 'cancellation') {
-            return $this->withCancellationLock((int) $document['booking_id'], function () use ($documentId) {
+            return $this->withBookingLock((int) $document['booking_id'], function () use ($documentId) {
                 return $this->retryCancellation($documentId);
             });
         }

@@ -122,6 +122,14 @@ final class Krone_Invoice_Correction
             throw new DomainException('VikBooking muss eine synthetische Buchung ohne Zahlung oder Rückerstattung ausweisen.');
         }
 
+        $payment = $wpdb->get_var($wpdb->prepare(
+            "SELECT id FROM {$wpdb->prefix}krone_invoice_test_payments WHERE booking_id = %d LIMIT 1",
+            $document['booking_id']
+        ));
+        if ($wpdb->last_error || $payment !== null) {
+            throw new DomainException('Synthetische Zahlung vorhanden oder unklar. Bitte den Korrekturvorgang verwenden.');
+        }
+
         $table = $wpdb->prefix . 'krone_invoice_documents';
         $other = $wpdb->get_var($wpdb->prepare(
             "SELECT id FROM {$table} WHERE booking_id = %d AND document_type IN ('deposit','refund_record','final') LIMIT 1",

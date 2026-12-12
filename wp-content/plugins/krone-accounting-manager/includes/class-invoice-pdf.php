@@ -48,7 +48,8 @@ final class Krone_Invoice_Pdf
         if (($document['document_type'] ?? 'invoice') === 'cancellation' && !is_array($cancellation)) {
             throw new RuntimeException('Die eingefrorenen Stornodaten fehlen.');
         }
-        $title = $cancellation ? 'Stornorechnung' : 'Rechnung';
+        $replacement = $cancellation ? null : ($snapshot['correction'] ?? null);
+        $title = $cancellation ? 'Stornorechnung' : ($replacement ? 'Ersatzrechnung' : 'Rechnung');
         $pdf->SetTitle($title . ' ' . (string) $document['invoice_number']);
         $pdf->SetMargins(
             (float) ($page['margin_left_mm'] ?? 10),
@@ -95,6 +96,21 @@ final class Krone_Invoice_Pdf
                 . '<br />Korrekturgrund: ' . nl2br(esc_html($cancellation['reason'])) . '</p>';
         }
 
+        if ($replacement) {
+            $currency = $document['currency'];
+            $payment = $replacement['payment'];
+            $html .= '<h1>Ersatzrechnung</h1><p>Originalrechnung ' . esc_html($replacement['original_number'])
+                . ' · Stornorechnung ' . esc_html($replacement['cancellation_number'])
+                . '<br />Korrekturgrund: ' . nl2br(esc_html($replacement['reason'])) . '</p>';
+            $html .= '<p>Rechnungsbetrag: ' . $this->money((int) $document['original_gross_cents'], $currency)
+                . '<br />Bereits geleistete Zahlungen: ' . $this->money($payment['paid'], $currency)
+                . '<br />Verbleibender Zahlbetrag: ' . $this->money($payment['due'], $currency);
+            if ($payment['excess'] > 0) {
+                $html .= '<br />Überzahlung – manuelle Klärung erforderlich: ' . $this->money($payment['excess'], $currency);
+            }
+            $html .= '</p>';
+        }
+
         $html .= '<table width="100%" border="0" cellspacing="1" cellpadding="3">';
         $html .= '<tr bgcolor="' . $panel . '"><td colspan="2"><strong>' . esc_html__('Aufenthalt', 'krone-accounting-manager') . '</strong></td></tr>';
         $html .= '<tr bgcolor="' . $panel . '"><td width="35%">' . esc_html__('Zeitraum', 'krone-accounting-manager') . '</td><td width="65%">' . esc_html($serviceFrom . ' – ' . $serviceTo) . '</td></tr>';
@@ -118,6 +134,12 @@ final class Krone_Invoice_Pdf
             $name = trim((string) ($position['name'] ?? ''));
             if (!empty($room['name'])) {
                 $name .= ' – ' . (string) $room['name'];
+            }
+            if ($replacement && isset($position['service_from'], $position['service_to'])) {
+                $name .= ' · ' . $this->date($position['service_from']);
+                if ($position['service_from'] !== $position['service_to']) {
+                    $name .= ' – ' . $this->date($position['service_to']);
+                }
             }
             $gross = (int) ($position['gross_cents'] ?? $position['gross'] ?? 0);
             $net = (int) ($position['net_cents'] ?? $position['net'] ?? 0);

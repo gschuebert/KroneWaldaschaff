@@ -462,6 +462,11 @@ final class Krone_Invoice_Generator
             'action' => 'blockiert',
         ];
 
+        $correctionBlock = $this->store->correctionBlockReason($id);
+        if ($correctionBlock !== '') {
+            $item['reason'] = $correctionBlock;
+            return $item;
+        }
         if ($existing && $existing['status'] === 'issued') {
             $item['outcome'] = 'already_issued';
             $item['reason'] = 'Krone-Rechnung ist bereits ausgestellt; keine Änderung.';

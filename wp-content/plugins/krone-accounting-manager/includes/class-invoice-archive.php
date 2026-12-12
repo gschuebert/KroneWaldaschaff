@@ -104,7 +104,8 @@ final class Krone_Invoice_Archive
             SUM(CASE WHEN d.status = 'issued' THEN d.net_cents ELSE 0 END) net,
             SUM(CASE WHEN d.status = 'issued' THEN d.tax_cents ELSE 0 END) tax,
             SUM(CASE WHEN d.status = 'issued' THEN d.original_gross_cents ELSE 0 END) gross,
-            SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'invoice' THEN d.original_gross_cents ELSE 0 END) invoice_gross,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'invoice' AND d.original_document_id IS NULL THEN d.original_gross_cents ELSE 0 END) invoice_gross,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'invoice' AND d.original_document_id IS NOT NULL THEN d.original_gross_cents ELSE 0 END) replacement_gross,
             SUM(CASE WHEN d.status = 'issued' AND d.document_type IN ('cancellation','correction') THEN d.original_gross_cents ELSE 0 END) correction_gross,
             SUM((SELECT COUNT(*) FROM {$jobs} j WHERE j.document_id = d.id AND j.status IN ('queued', 'sending'))) pending,
             SUM((SELECT COUNT(*) FROM {$jobs} j WHERE j.document_id = d.id AND j.status = 'failed')) failed
@@ -118,7 +119,7 @@ final class Krone_Invoice_Archive
         $page = min($pages, $filters['paged']);
         $direction = $filters['direction'] === 'asc' ? 'ASC' : 'DESC';
         $order = implode(" {$direction}, ", explode(', ', self::SORT[$filters['sort']])) . " {$direction}";
-        $sql = "SELECT d.id, d.booking_id, d.invoice_number, d.issue_date, d.document_type, d.status,
+        $sql = "SELECT d.id, d.booking_id, d.invoice_number, d.issue_date, d.document_type, d.original_document_id, d.status,
                 d.original_gross_cents, d.currency, COALESCE(NULLIF({$company}, ''), {$name}, '') customer,
                 {$channel} channel, {$mail} mail_status, {$integrity} integrity_status
             {$from} ORDER BY {$order}, d.id {$direction} LIMIT %d OFFSET %d";
@@ -147,7 +148,7 @@ final class Krone_Invoice_Archive
         $table = $wpdb->prefix . 'krone_invoice_documents';
         $root = (int) ($document['original_document_id'] ?: $document['id']);
         return $wpdb->get_results($wpdb->prepare(
-            "SELECT id, invoice_number, document_type, status, currency, original_gross_cents, pdf_relative_path FROM {$table}
+            "SELECT id, invoice_number, document_type, original_document_id, status, currency, original_gross_cents, pdf_relative_path FROM {$table}
              WHERE (id = %d OR original_document_id = %d) AND id <> %d ORDER BY id",
             $root, $root, $document['id']
         ), ARRAY_A);

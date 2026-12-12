@@ -82,6 +82,13 @@ Krone_Invoice_Correction prüft den unveränderlichen Ursprung und die lokale Fr
 Versand und Download bleiben belegeigene Aktionen. Der Saldo im Archiv wird aus ausgestellten Original- und Folgebelegen gebildet. Die ursprüngliche Rechnung bleibt unverändert. Weitere Fallgruppen und fachliche Freigaben stehen im [Bericht](./PHASE-3B6-REPORT.md).
 
 
+## Phase 3b.6b – Lokaler Korrekturvorgang
+
+Der Korrekturvorgang verbindet Original, Storno und optionalen Ersatz. Krone_Invoice_Correction_Case berechnet die eingefrorene Vorschau, prüft die sieben lokalen Fallregeln und stimmt synthetische Einzelzahlungen mit VikBooking ab. Fall, Einzelereignisse und die Zuordnungen bleiben getrennt gespeichert. Der Vorgang aktiviert die neue Zuordnung erst gemeinsam mit der Ausstellung.
+
+Der zentrale Issuer reserviert Nummern und gerichtete Referenzen unter dem Buchungslock. Aus den eingefrorenen Snapshots erzeugte PDF-Dateien werden privat archiviert und geprüft. Erst danach setzt er beide Belege und den Korrekturvorgang transaktional auf ausgestellt. Generator und reguläre Ausstellung benutzen den Korrekturzustand für ihre Sperren. Historische Belegzeilen und PDF-Dateien bleiben unverändert. [Spezifikation](./PHASE-3B6B-SPEC.md) · [Umsetzungsbericht](./PHASE-3B6B-REPORT.md)
+
+
 ## Sicherheit
 
 Ausstellung und Download benötigen `manage_options` und WordPress-Nonces. Der PDF-Pfad liegt unter `WP_CONTENT_DIR/krone-private-invoices` mit Webschutzdateien. Downloads werden erst nach erneutem SHA-256-, Größen- und PDF-Headercheck ausgeliefert.

@@ -379,6 +379,11 @@ final class Krone_Invoice_Mailer
             if (!$document || $document['status'] !== 'issued' || strpos((string) $document['invoice_number'], 'TST-') !== 0) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'document_not_test_issued', 'Nur ausgestellte lokale Testbelege dürfen versendet werden.', [], $actorId);
             }
+            $correction = $this->store->correctionCase((int) $document['booking_id']);
+            if ($correction && (int) $correction['original_id'] === $documentId) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'original_under_correction',
+                    'Die aktive Korrektur sperrt den Versand der ursprünglichen Rechnung.', [], $actorId);
+            }
             if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
                 || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'non_local_environment', 'Versand ist ausschließlich in der isolierten lokalen Umgebung verfügbar.', [], $actorId);

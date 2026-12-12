@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/class-invoice-integrity.php';
 require_once __DIR__ . '/class-invoice-archive.php';
 require_once __DIR__ . '/class-invoice-correction.php';
+require_once __DIR__ . '/class-invoice-correction-admin.php';
 require_once __DIR__ . '/class-invoice-download.php';
 require_once __DIR__ . '/class-invoice-archive-view.php';
 require_once __DIR__ . '/class-invoice-issuer.php';
@@ -170,6 +171,18 @@ final class Krone_Invoice_Admin
             }
         }
 
+        $correctionAdmin = new Krone_Invoice_Correction_Admin($this->store);
+        try {
+            $correctionMessage = $correctionAdmin->handle($_GET, $_POST);
+            if ($correctionMessage !== '') {
+                $message = $correctionMessage;
+            }
+        } catch (DomainException $exception) {
+            $error = $exception->getMessage();
+        } catch (RuntimeException $exception) {
+            $error = $exception->getMessage();
+        }
+
         echo '<div class="wrap"><h1>Krone Rechnungsarchiv</h1>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
@@ -189,6 +202,7 @@ final class Krone_Invoice_Admin
                 echo '<p>Beleg nicht gefunden.</p><p><a href="' . esc_url($view->url()) . '">Zur Archivübersicht</a></p>';
             } else {
                 $view->detail($document);
+                $correctionAdmin->render($document);
                 $this->renderDocumentActions($document);
             }
         } else {

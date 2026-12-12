@@ -73,7 +73,7 @@ final class Krone_Invoice_Archive_View
                 . esc_html($row['invoice_number']) . '</a></strong></td>';
             foreach ([
                 $row['issue_date'], $row['booking_id'], $row['customer'] ?: '—',
-                Krone_Invoice_Archive::TYPES[$row['document_type']] ?? $row['document_type'],
+                $this->documentType($row),
                 $this->amount($row['original_gross_cents']) . ' ' . $row['currency'],
                 Krone_Invoice_Archive::STATUSES[$row['status']] ?? $row['status'],
                 Krone_Invoice_Archive::MAIL[$row['mail_status']] ?? $row['mail_status'],
@@ -147,6 +147,7 @@ final class Krone_Invoice_Archive_View
                 . ' · Umsatzsteuer ' . esc_html($this->amount($total['tax']))
                 . ' · Bruttosaldo ' . esc_html($this->amount($total['gross']))
                 . ' · Ursprüngliches Brutto ' . esc_html($this->amount($total['invoice_gross']))
+                . ' · Ersatzbrutto ' . esc_html($this->amount($total['replacement_gross']))
                 . ' · Storno und Korrektur brutto ' . esc_html($this->amount($total['correction_gross'])) . '</p>';
         }
         echo '<p class="description">Archivkennzahlen ohne steuerliche Auswertung. Der Versandfilter verwendet den letzten Auftrag je Beleg.</p>';
@@ -162,7 +163,7 @@ final class Krone_Invoice_Archive_View
         $integrity = $checks[0]['result'] ?? 'unchecked';
         $bookingUrl = admin_url('admin.php?option=com_vikbooking&task=editorder&cid[]=' . (int) $document['booking_id']);
         echo '<p><a href="' . esc_url($this->url($filters)) . '">← Archivübersicht</a></p>';
-        echo '<h2>' . esc_html($document['invoice_number']) . ' · ' . esc_html(Krone_Invoice_Archive::TYPES[$document['document_type']] ?? $document['document_type']) . '</h2>';
+        echo '<h2>' . esc_html($document['invoice_number']) . ' · ' . esc_html($this->documentType($document)) . '</h2>';
         echo '<p><a href="' . esc_url($bookingUrl) . '">VikBooking-Buchung ' . (int) $document['booking_id'] . ' öffnen</a></p>';
         $this->facts([
             'Archivbereich' => Krone_Invoice_Archive::SCOPES[$filters['scope']],
@@ -186,7 +187,7 @@ final class Krone_Invoice_Archive_View
         }
         foreach ($references as $reference) {
             echo '<p><a href="' . esc_url($this->url(['document_id' => $reference['id']])) . '">' . esc_html($reference['invoice_number']) . '</a> · '
-                . esc_html(Krone_Invoice_Archive::TYPES[$reference['document_type']] ?? $reference['document_type']) . ' · '
+                . esc_html($this->documentType($reference)) . ' · '
                                 . esc_html(Krone_Invoice_Archive::STATUSES[$reference['status']] ?? $reference['status']) . ' · '
                 . esc_html($this->amount($reference['original_gross_cents']) . ' ' . $reference['currency']) . '</p>';
         }
@@ -360,6 +361,15 @@ final class Krone_Invoice_Archive_View
         }
         echo '<details><summary>' . esc_html($label) . '</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'
             . esc_html((string) wp_json_encode($snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '</pre></details>';
+    }
+
+    private function documentType(array $document): string
+    {
+        $type = $document['document_type'];
+        if ($type === 'invoice' && !empty($document['original_document_id'])) {
+            return 'Ersatzrechnung';
+        }
+        return Krone_Invoice_Archive::TYPES[$type] ?? $type;
     }
 
     private function amount($cents): string

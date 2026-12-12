@@ -20,6 +20,43 @@ final class Krone_Invoice_Store
         $generatorRuns = $wpdb->prefix . 'krone_invoice_generator_runs';
         $cronState = $wpdb->prefix . 'krone_invoice_cron_state';
 
+        dbDelta("CREATE TABLE {$wpdb->prefix}krone_invoice_correction_cases (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            booking_id bigint(20) unsigned NOT NULL,
+            original_id bigint(20) unsigned NOT NULL,
+            cancellation_id bigint(20) unsigned NOT NULL,
+            replacement_id bigint(20) unsigned DEFAULT NULL,
+            preview_hash char(64) NOT NULL,
+            state varchar(16) NOT NULL,
+            snapshot longtext NOT NULL,
+            approved_by bigint(20) unsigned NOT NULL,
+            approved_at datetime NOT NULL,
+            completed_at datetime DEFAULT NULL,
+            last_error text DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY booking_id (booking_id),
+            UNIQUE KEY original_id (original_id),
+            UNIQUE KEY cancellation_id (cancellation_id),
+            UNIQUE KEY replacement_id (replacement_id)
+        ) {$charset};");
+
+        dbDelta("CREATE TABLE {$wpdb->prefix}krone_invoice_test_payments (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            reference varchar(80) NOT NULL,
+            booking_id bigint(20) unsigned NOT NULL,
+            original_id bigint(20) unsigned NOT NULL,
+            amount_cents bigint(20) unsigned NOT NULL,
+            currency char(3) NOT NULL,
+            paid_on date NOT NULL,
+            source varchar(32) NOT NULL,
+            status varchar(16) NOT NULL,
+            confirmed_by bigint(20) unsigned NOT NULL,
+            confirmed_at datetime NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY reference (reference),
+            KEY booking_id (booking_id)
+        ) {$charset};");
+
         dbDelta("CREATE TABLE {$documents} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             booking_id bigint(20) unsigned NOT NULL,
@@ -814,12 +851,44 @@ final class Krone_Invoice_Store
         }
     }
 
-    public function addCancellationRelation(int $source, int $target, int $actor, string $createdAt): void
+    public function correctionCase(int $bookingId): ?array
+    {
+        global $wpdb;
+        $row = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM {$wpdb->prefix}krone_invoice_correction_cases WHERE booking_id = %d", $bookingId
+        ), ARRAY_A);
+        if ($wpdb->last_error) {
+            throw new RuntimeException('Korrekturstatus konnte nicht gelesen werden.');
+        }
+        return $row ?: null;
+    }
+
+    public function correctionBlockReason(int $bookingId): string
+    {
+        $case = $this->correctionCase($bookingId);
+        if ($case) {
+            if ($case['state'] !== 'issued') {
+                return 'Korrekturvorgang in Bearbeitung';
+            }
+            return $case['replacement_id'] ? 'Aktive Ersatzrechnung vorhanden' : 'Rechnung vollständig storniert';
+        }
+        global $wpdb;
+        $table = $wpdb->prefix . 'krone_invoice_documents';
+        $status = $wpdb->get_var($wpdb->prepare(
+            "SELECT status FROM {$table} WHERE booking_id = %d AND document_type = 'cancellation' ORDER BY id DESC LIMIT 1", $bookingId
+        ));
+        if ($wpdb->last_error) {
+            throw new RuntimeException('Stornostatus konnte nicht gelesen werden.');
+        }
+        return $status === 'issued' ? 'Rechnung vollständig storniert' : ($status ? 'Stornovorgang in Bearbeitung' : '');
+    }
+
+    public function addCancellationRelation(int $source, int $target, int $actor, string $createdAt, string $type = 'reverses'): void
     {
         global $wpdb;
         if (!$wpdb->insert($wpdb->prefix . 'krone_invoice_relations', [
             'source_document_id' => $source, 'target_document_id' => $target,
-            'relation_type' => 'reverses', 'created_by' => $actor, 'created_at' => $createdAt,
+            'relation_type' => $type, 'created_by' => $actor, 'created_at' => $createdAt,
         ])) {
             throw new RuntimeException('Stornoreferenz konnte nicht gespeichert werden.');
         }

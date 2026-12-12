@@ -1,5 +1,13 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.9 – Phase 3b.6b lokale Storno- und Ersatzrechnungen
+
+- Sieben freigegebene synthetische Fälle mit bestätigter Vorschau, dokumentbezogener Zahlungszuordnung und eigener Ersatznummer ergänzt.
+- Storno und Ersatz werden gemeinsam festgeschrieben. Wiederanlauf verwendet dieselben Nummern, Snapshots und bereits gültigen PDF-Dateien.
+- Archiv zeigt Belegkette, Vorzeichen und Zahlungsaufteilung. Der Generator berücksichtigt reservierte und abgeschlossene Korrekturen.
+- Die Korrektur löst keine Zahlungsanforderungen oder Rückerstattungen aus. Phase 3b.6c und die späteren Phasen bleiben gesperrt.
+
+
 ## 0.3.8 – Phase 3b.6 lokaler Vollstorno
 
 - Freigegebenes Vollstorno für unbezahlte synthetische Testrechnungen mit bestätigter Vorschau, eigenem TST-STORNO-Nummernkreis und unverändertem Original.
