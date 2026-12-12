@@ -75,6 +75,13 @@ Testbelege werden anhand des Nummernpräfixes TST- oder des Archivpfads test/ ei
 Beide Download-Endpunkte werden vor dem WordPress-Admin-Menü auf admin_post registriert. WordPress-Nonce und manage_options schützen die Anforderung. Die ZIP-Erstellung überprüft Status, Archivbereich und Integrität für jeden ausgewählten Beleg, verifiziert auch die eingepackten Bytes und sendet nach erfolgreichem Abschluss Antwortdaten. Die temporäre ZIP-Datei liegt außerhalb des Webroots und wird nach Ausgabe oder Abbruch entfernt.
 
 
+## Phase 3b.6 – Lokaler Vollstorno
+
+Krone_Invoice_Correction prüft den unveränderlichen Ursprung und die lokale Freigabe local-unpaid-full-reversal-v1. Der zentrale Issuer verifiziert die Vorschau unter dem vorhandenen Buchungslock. Die gemeinsame Datenbanktransaktion reserviert die TST-STORNO-Nummer und speichert Beleg, Positionen, Steuern und die gerichtete reverses-Relation in krone_invoice_relations. Vorzeichenfähige Betragsspalten unterstützen den negativen Beleg. Der Wiederanlauf verwendet den reservierten Beleg mit demselben Snapshot und derselben Nummer. Der Renderer verwendet die Krone-Gestaltung mit eigenem Stornotitel und den eingefrorenen Referenzangaben.
+
+Versand und Download bleiben belegeigene Aktionen. Der Saldo im Archiv wird aus ausgestellten Original- und Folgebelegen gebildet. Die ursprüngliche Rechnung bleibt unverändert. Weitere Fallgruppen und fachliche Freigaben stehen im [Bericht](./PHASE-3B6-REPORT.md).
+
+
 ## Sicherheit
 
 Ausstellung und Download benötigen `manage_options` und WordPress-Nonces. Der PDF-Pfad liegt unter `WP_CONTENT_DIR/krone-private-invoices` mit Webschutzdateien. Downloads werden erst nach erneutem SHA-256-, Größen- und PDF-Headercheck ausgeliefert.

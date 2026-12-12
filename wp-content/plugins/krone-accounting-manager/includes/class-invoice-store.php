@@ -35,9 +35,9 @@ final class Krone_Invoice_Store
             currency char(3) NOT NULL,
             rule_version varchar(40) NOT NULL,
             rule_valid_from date NOT NULL,
-            original_gross_cents bigint(20) unsigned NOT NULL,
-            net_cents bigint(20) unsigned NOT NULL,
-            tax_cents bigint(20) unsigned NOT NULL,
+            original_gross_cents bigint(20) NOT NULL,
+            net_cents bigint(20) NOT NULL,
+            tax_cents bigint(20) NOT NULL,
             booking_gross_cents bigint(20) unsigned NOT NULL,
             customer_snapshot longtext NOT NULL,
             draft_snapshot longtext NOT NULL,
@@ -63,6 +63,17 @@ final class Krone_Invoice_Store
             KEY original_document (original_document_id)
         ) {$charset};");
 
+        $relations = $wpdb->prefix . 'krone_invoice_relations';
+        dbDelta("CREATE TABLE {$relations} (
+            source_document_id bigint(20) unsigned NOT NULL,
+            target_document_id bigint(20) unsigned NOT NULL,
+            relation_type varchar(32) NOT NULL,
+            created_by bigint(20) unsigned NOT NULL,
+            created_at datetime NOT NULL,
+            PRIMARY KEY (source_document_id,target_document_id,relation_type),
+            KEY target_document (target_document_id)
+        ) {$charset};");
+
         dbDelta("CREATE TABLE {$positions} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             document_id bigint(20) unsigned NOT NULL,
@@ -70,9 +81,9 @@ final class Krone_Invoice_Store
             room_id varchar(64) DEFAULT NULL,
             kind varchar(32) NOT NULL,
             name varchar(255) NOT NULL,
-            gross_cents bigint(20) unsigned NOT NULL,
-            net_cents bigint(20) unsigned NOT NULL,
-            tax_cents bigint(20) unsigned NOT NULL,
+            gross_cents bigint(20) NOT NULL,
+            net_cents bigint(20) NOT NULL,
+            tax_cents bigint(20) NOT NULL,
             tax_rate_basis_points int(10) unsigned NOT NULL,
             tax_id int(10) unsigned DEFAULT NULL,
             PRIMARY KEY (id),
@@ -84,9 +95,9 @@ final class Krone_Invoice_Store
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             document_id bigint(20) unsigned NOT NULL,
             tax_rate_basis_points int(10) unsigned NOT NULL,
-            net_cents bigint(20) unsigned NOT NULL,
-            tax_cents bigint(20) unsigned NOT NULL,
-            gross_cents bigint(20) unsigned NOT NULL,
+            net_cents bigint(20) NOT NULL,
+            tax_cents bigint(20) NOT NULL,
+            gross_cents bigint(20) NOT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY document_rate (document_id,tax_rate_basis_points),
             KEY document_id (document_id)
@@ -803,25 +814,42 @@ final class Krone_Invoice_Store
         }
     }
 
-    public function reserveNumber(string $prefix): array
+    public function addCancellationRelation(int $source, int $target, int $actor, string $createdAt): void
+    {
+        global $wpdb;
+        if (!$wpdb->insert($wpdb->prefix . 'krone_invoice_relations', [
+            'source_document_id' => $source, 'target_document_id' => $target,
+            'relation_type' => 'reverses', 'created_by' => $actor, 'created_at' => $createdAt,
+        ])) {
+            throw new RuntimeException('Stornoreferenz konnte nicht gespeichert werden.');
+        }
+    }
+
+    public function reserveNumber(string $prefix, bool $transaction = true): array
     {
         global $wpdb;
         if (!preg_match('/^[A-Z0-9._-]{1,32}$/D', $prefix)) throw new DomainException('Ungültiger lokaler Rechnungsnummern-Prefix.');
         $table = $wpdb->prefix . 'krone_invoice_number_counter';
-        $wpdb->query('START TRANSACTION');
-        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE invoice_prefix = %s FOR UPDATE", $prefix), ARRAY_A);
-        $next = $row ? ((int) $row['last_value'] + 1) : 1;
-        if ($row) {
-            $ok = $wpdb->update($table, ['last_value' => $next, 'updated_at' => gmdate('Y-m-d H:i:s')], ['invoice_prefix' => $prefix]);
-        } else {
-            $ok = $wpdb->insert($table, ['invoice_prefix' => $prefix, 'last_value' => $next, 'updated_at' => gmdate('Y-m-d H:i:s')]);
+        if ($transaction && $wpdb->query('START TRANSACTION') === false) {
+            throw new RuntimeException('Nummerntransaktion konnte nicht gestartet werden.');
         }
-        if (!$ok) {
-            $wpdb->query('ROLLBACK');
-            throw new RuntimeException('Rechnungsnummer konnte nicht reserviert werden: ' . $wpdb->last_error);
+        try {
+            $ok = $wpdb->query($wpdb->prepare(
+                "INSERT INTO {$table} (invoice_prefix, last_value, updated_at) VALUES (%s, 1, %s)
+                 ON DUPLICATE KEY UPDATE last_value = last_value + 1, updated_at = VALUES(updated_at)",
+                $prefix, gmdate('Y-m-d H:i:s')
+            ));
+            $next = $ok ? (int) $wpdb->get_var($wpdb->prepare("SELECT last_value FROM {$table} WHERE invoice_prefix = %s", $prefix)) : 0;
+            if ($next <= 0 || ($transaction && $wpdb->query('COMMIT') === false)) {
+                throw new RuntimeException('Rechnungsnummer konnte nicht reserviert werden.');
+            }
+            return ['prefix' => $prefix, 'value' => $next, 'number' => $prefix . '-' . str_pad((string) $next, 8, '0', STR_PAD_LEFT)];
+        } catch (Throwable $exception) {
+            if ($transaction) {
+                $wpdb->query('ROLLBACK');
+            }
+            throw $exception;
         }
-        $wpdb->query('COMMIT');
-        return ['prefix' => $prefix, 'value' => $next, 'number' => $prefix . '-' . str_pad((string) $next, 8, '0', STR_PAD_LEFT)];
     }
 
     public function listDocuments(int $limit = 100): array

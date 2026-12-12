@@ -145,7 +145,9 @@ final class Krone_Invoice_Archive_View
         foreach ($totals as $total) {
             echo '<p><strong>' . esc_html($total['currency']) . '</strong> · Netto ' . esc_html($this->amount($total['net']))
                 . ' · Umsatzsteuer ' . esc_html($this->amount($total['tax']))
-                . ' · Brutto ' . esc_html($this->amount($total['gross'])) . '</p>';
+                . ' · Bruttosaldo ' . esc_html($this->amount($total['gross']))
+                . ' · Ursprüngliches Brutto ' . esc_html($this->amount($total['invoice_gross']))
+                . ' · Storno und Korrektur brutto ' . esc_html($this->amount($total['correction_gross'])) . '</p>';
         }
         echo '<p class="description">Archivkennzahlen ohne steuerliche Auswertung. Der Versandfilter verwendet den letzten Auftrag je Beleg.</p>';
     }
@@ -185,7 +187,30 @@ final class Krone_Invoice_Archive_View
         foreach ($references as $reference) {
             echo '<p><a href="' . esc_url($this->url(['document_id' => $reference['id']])) . '">' . esc_html($reference['invoice_number']) . '</a> · '
                 . esc_html(Krone_Invoice_Archive::TYPES[$reference['document_type']] ?? $reference['document_type']) . ' · '
-                . esc_html(Krone_Invoice_Archive::SCOPES[Krone_Invoice_Archive::isTest($reference) ? 'test' : 'other']) . '</p>';
+                                . esc_html(Krone_Invoice_Archive::STATUSES[$reference['status']] ?? $reference['status']) . ' · '
+                . esc_html($this->amount($reference['original_gross_cents']) . ' ' . $reference['currency']) . '</p>';
+        }
+
+        if ($references) {
+            $balances = [];
+            foreach (array_merge([$document], $references) as $member) {
+                if ($member['status'] !== 'issued') {
+                    continue;
+                }
+                $currency = $member['currency'];
+                $balances[$currency] = ($balances[$currency] ?? 0) + (int) $member['original_gross_cents'];
+            }
+            foreach ($balances as $currency => $balance) {
+                echo '<p>Bruttosaldo der ausgestellten Belegkette <strong>'
+                    . esc_html($this->amount($balance) . ' ' . $currency) . '</strong></p>';
+            }
+        }
+        if ($document['document_type'] === 'cancellation' && is_array($draft['cancellation'] ?? null)) {
+            $this->facts([
+                'Originalrechnung' => $draft['cancellation']['original_number'] . ' · ' . $draft['cancellation']['original_issue_date'],
+                'Korrekturgrund' => $draft['cancellation']['reason'],
+                'Freigegebene lokale Korrekturregel' => $draft['cancellation']['rule'],
+            ]);
         }
 
         echo '<h3>Eingefrorene Rechnungsdaten</h3>';
@@ -224,6 +249,66 @@ final class Krone_Invoice_Archive_View
             echo '<p>' . esc_html($event['created_at'] . ' UTC · ' . $event['event_type'] . ' · ' . $event['event_message'])
                 . ' <small>' . esc_html('Benutzer-ID ' . $event['actor_id']) . '</small></p>';
         }
+        $this->correctionPreview($document, $references);
+    }
+
+    private function correctionPreview(array $document, array $references): void
+    {
+        if (wp_get_environment_type() !== 'local' || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true
+            || $document['status'] !== 'issued' || $document['document_type'] !== 'invoice'
+            || !empty($document['original_document_id']) || !preg_match('/^TST-[A-Z0-9._-]+$/D', $document['invoice_number'])) {
+            return;
+        }
+
+        echo '<h3>Storno und Korrektur</h3>';
+        if ($references) {
+            echo '<p>Eine weitere Stornoausstellung ist bei vorhandenen Folgebelegen gesperrt.</p>';
+            return;
+        }
+        echo '<p>Die lokale Regel erlaubt das vollständige Storno unbezahlter synthetischer Rechnungen. Weitere Korrekturarten benötigen eine fachliche Freigabe.</p>';
+        $reason = sanitize_textarea_field(Krone_Invoice_Archive::input($_POST, 'correction_reason'));
+        echo '<form method="post" action="' . esc_url($this->url(['document_id' => (int) $document['id']])) . '">';
+        wp_nonce_field('krone_cancellation_preview');
+        echo '<p><label for="krone-correction-reason">Korrekturgrund</label><br><textarea id="krone-correction-reason" name="correction_reason" rows="2" cols="55" maxlength="1000" required>'
+            . esc_textarea($reason) . '</textarea></p>';
+        echo '<p><button class="button" name="krone_cancellation_preview" value="1">Vollständiges Storno prüfen</button></p></form>';
+        if (!isset($_POST['krone_cancellation_preview'])) {
+            return;
+        }
+
+        try {
+            $service = new Krone_Invoice_Correction();
+            $preview = $service->previewCancellation($document, $references, $reason);
+        } catch (DomainException $exception) {
+            echo '<div class="notice notice-error inline"><p>' . esc_html($exception->getMessage()) . '</p></div>';
+            return;
+        }
+
+        echo '<h4>Stornovorschau · ' . esc_html($preview['invoice_number']) . '</h4>';
+        $this->facts(['Korrekturgrund' => $preview['reason'], 'Ursprüngliche Regelversion' => $preview['rule_version']]);
+        $this->amountTable([
+            ['name' => 'Original'] + $preview['original'],
+            ['name' => 'Vorhandene Korrekturen', 'net' => 0, 'tax' => 0, 'gross' => 0],
+            ['name' => 'Geplante Gegenbuchung'] + $preview['totals'],
+            ['name' => 'Rechnerischer Restsaldo'] + $preview['remaining'],
+        ], $preview['currency'], true);
+        echo '<h4>Geplante Gegenbuchung je Position</h4>';
+        $this->amountTable($preview['positions'], $preview['currency'], true);
+        echo '<h4>Geplante Gegenbuchung je Steuersatz</h4>';
+        $this->amountTable($preview['taxes'], $preview['currency'], false);
+        try {
+            $approved = $service->approvedPreview($document, $references, $reason);
+        } catch (DomainException $exception) {
+            echo '<p>' . esc_html($exception->getMessage()) . '</p>';
+            return;
+        }
+
+        echo '<form method="post" action="' . esc_url($this->url(['document_id' => (int) $document['id']])) . '">';
+        wp_nonce_field('krone_cancellation_issue');
+        echo '<textarea name="correction_reason" hidden>' . esc_textarea($reason) . '</textarea>';
+        echo '<input type="hidden" name="preview_hash" value="' . esc_attr($approved['hash']) . '">';
+        echo '<p><label><input type="checkbox" name="confirm_cancellation" value="1" required> Stornorechnung verbindlich ausstellen</label> ';
+        echo '<button class="button button-primary" name="krone_cancellation_issue" value="1">Stornorechnung ausstellen</button></p></form>';
     }
 
     private function amountTable(array $rows, string $currency, bool $positions): void
@@ -279,7 +364,9 @@ final class Krone_Invoice_Archive_View
 
     private function amount($cents): string
     {
-        $amount = str_pad((string) $cents, 3, '0', STR_PAD_LEFT);
-        return substr($amount, 0, -2) . ',' . substr($amount, -2);
+        $value = (string) $cents;
+        $negative = substr($value, 0, 1) === '-';
+        $amount = str_pad($negative ? substr($value, 1) : $value, 3, '0', STR_PAD_LEFT);
+        return ($negative ? '-' : '') . substr($amount, 0, -2) . ',' . substr($amount, -2);
     }
 }

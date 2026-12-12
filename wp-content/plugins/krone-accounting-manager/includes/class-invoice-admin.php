@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/class-invoice-integrity.php';
 require_once __DIR__ . '/class-invoice-archive.php';
+require_once __DIR__ . '/class-invoice-correction.php';
 require_once __DIR__ . '/class-invoice-download.php';
 require_once __DIR__ . '/class-invoice-archive-view.php';
 require_once __DIR__ . '/class-invoice-issuer.php';
@@ -143,6 +144,32 @@ final class Krone_Invoice_Admin
             }
         }
 
+        if (isset($_POST['krone_cancellation_preview'], $_POST['krone_cancellation_issue'])) {
+            wp_die('Ungültige Stornoaktion.', '', ['response' => 400]);
+        }
+        if (isset($_POST['krone_cancellation_preview'])
+            && !wp_verify_nonce(Krone_Invoice_Archive::input($_POST, '_wpnonce'), 'krone_cancellation_preview')) {
+            wp_die('Ungültiger Sicherheitsnonce.', '', ['response' => 403]);
+        }
+        if (isset($_POST['krone_cancellation_issue'])) {
+            if (!wp_verify_nonce(Krone_Invoice_Archive::input($_POST, '_wpnonce'), 'krone_cancellation_issue')) {
+                wp_die('Ungültiger Sicherheitsnonce.', '', ['response' => 403]);
+            }
+            try {
+                if (Krone_Invoice_Archive::input($_POST, 'confirm_cancellation') !== '1') {
+                    throw new DomainException('Bitte die Stornoausstellung ausdrücklich bestätigen.');
+                }
+                $result = (new Krone_Invoice_Issuer($this->store))->issueCancellation(
+                    Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_GET, 'document_id')),
+                    sanitize_textarea_field(Krone_Invoice_Archive::input($_POST, 'correction_reason')),
+                    Krone_Invoice_Archive::input($_POST, 'preview_hash')
+                );
+                $message = 'Stornorechnung ausgestellt: ' . $result['document']['invoice_number'];
+            } catch (Throwable $exception) {
+                $error = $exception->getMessage();
+            }
+        }
+
         echo '<div class="wrap"><h1>Krone Rechnungsarchiv</h1>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
@@ -203,7 +230,8 @@ final class Krone_Invoice_Admin
             echo ' <a class="button" href="' . esc_url(Krone_Invoice_Archive_View::downloadUrl($document)) . '">Original-PDF laden</a>';
         }
         echo '</p>';
-        if ($document['status'] === 'failed') {
+        if ($document['status'] === 'failed' || ($document['document_type'] === 'cancellation'
+            && in_array($document['status'], ['number_reserved', 'rendered_pending_archive'], true))) {
             echo '<form method="post"><input type="hidden" name="document_id" value="' . (int) $document['id'] . '">';
             wp_nonce_field('krone_invoice_admin');
             echo '<button class="button" name="krone_invoice_retry" value="1">Archivausstellung wiederaufnehmen</button></form>';

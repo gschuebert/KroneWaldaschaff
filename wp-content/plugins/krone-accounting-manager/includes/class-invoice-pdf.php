@@ -44,7 +44,12 @@ final class Krone_Invoice_Pdf
         );
         $pdf->SetCreator('Krone Accounting Manager');
         $pdf->SetAuthor('Gasthaus Zur Krone');
-        $pdf->SetTitle('Rechnung ' . (string) $document['invoice_number']);
+        $cancellation = ($document['document_type'] ?? 'invoice') === 'cancellation' ? ($snapshot['cancellation'] ?? null) : null;
+        if (($document['document_type'] ?? 'invoice') === 'cancellation' && !is_array($cancellation)) {
+            throw new RuntimeException('Die eingefrorenen Stornodaten fehlen.');
+        }
+        $title = $cancellation ? 'Stornorechnung' : 'Rechnung';
+        $pdf->SetTitle($title . ' ' . (string) $document['invoice_number']);
         $pdf->SetMargins(
             (float) ($page['margin_left_mm'] ?? 10),
             (float) ($page['margin_top_mm'] ?? 10),
@@ -83,6 +88,12 @@ final class Krone_Invoice_Pdf
         $html .= '<tr><td align="right">' . esc_html__('Rechnungsnummer', 'krone-accounting-manager') . ': <strong>' . esc_html((string) $document['invoice_number']) . '</strong></td></tr>';
         $html .= '<tr><td align="right">' . esc_html__('Datum', 'krone-accounting-manager') . ': <strong>' . esc_html($issueDate) . '</strong></td></tr>';
         $html .= '</table></td></tr></table><br />';
+
+        if ($cancellation) {
+            $html .= '<h1>Stornorechnung</h1><p>Originalrechnung ' . esc_html($cancellation['original_number'])
+                . ' vom ' . esc_html($this->date($cancellation['original_issue_date']))
+                . '<br />Korrekturgrund: ' . nl2br(esc_html($cancellation['reason'])) . '</p>';
+        }
 
         $html .= '<table width="100%" border="0" cellspacing="1" cellpadding="3">';
         $html .= '<tr bgcolor="' . $panel . '"><td colspan="2"><strong>' . esc_html__('Aufenthalt', 'krone-accounting-manager') . '</strong></td></tr>';

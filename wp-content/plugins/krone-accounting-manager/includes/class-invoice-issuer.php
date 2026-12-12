@@ -6,6 +6,8 @@ require_once __DIR__ . '/class-invoice-store.php';
 require_once __DIR__ . '/class-invoice-pdf.php';
 require_once __DIR__ . '/class-invoice-integrity.php';
 
+require_once __DIR__ . '/class-invoice-correction.php';
+
 final class Krone_Invoice_Issuer
 {
     private $store;
@@ -160,7 +162,132 @@ final class Krone_Invoice_Issuer
         }
     }
 
+    public function issueCancellation(int $originalId, string $reason, string $expectedHash): array
+    {
+        $this->guard();
+        $original = $this->store->byId($originalId);
+        if (!$original || !current_user_can('manage_options')) {
+            throw new DomainException('Keine Berechtigung oder Originalrechnung fehlt.');
+        }
+        $bookingId = (int) $original['booking_id'];
+        return $this->withCancellationLock($bookingId, function () use ($originalId, $reason, $expectedHash) {
+            global $wpdb;
+            $service = new Krone_Invoice_Correction();
+            if ($wpdb->query('START TRANSACTION') === false) {
+                throw new RuntimeException('Stornotransaktion konnte nicht gestartet werden.');
+            }
+            try {
+                $original = $this->store->byId($originalId);
+                $table = $wpdb->prefix . 'krone_invoice_documents';
+                $references = $wpdb->get_results($wpdb->prepare(
+                    "SELECT id, document_type, draft_snapshot FROM {$table} WHERE original_document_id = %d",
+                    $originalId
+                ), ARRAY_A);
+                if (!$original || $wpdb->last_error) {
+                    throw new RuntimeException('Die Belegkette konnte nicht gelesen werden.');
+                }
+                if (count($references) === 1 && $references[0]['document_type'] === 'cancellation') {
+                    $previous = json_decode($references[0]['draft_snapshot'], true);
+                    if ($expectedHash !== '' && hash_equals($previous['cancellation']['preview_hash'] ?? '', $expectedHash)
+                        && ($previous['cancellation']['reason'] ?? '') === $reason) {
+                        $wpdb->query('ROLLBACK');
+                        return $this->retryCancellation((int) $references[0]['id']);
+                    }
+                }
+                $preview = $service->approvedPreview($original, $references, $reason, true);
+                if (!hash_equals($preview['hash'], $expectedHash)) {
+                    throw new DomainException('Die Stornovorschau ist veraltet. Bitte erneut prüfen.');
+                }
+
+                $snapshot = json_decode($original['draft_snapshot'], true);
+                $snapshot['positions'] = $preview['positions'];
+                $snapshot['original_gross'] = $preview['totals']['gross'];
+                $snapshot['totals'] = $preview['totals'] + ['rates' => $preview['taxes']];
+                unset($snapshot['totals_before_adjustments']);
+                $snapshot['cancellation'] = [
+                    'rule' => Krone_Invoice_Correction::RULE, 'reason' => $reason, 'preview_hash' => $expectedHash,
+                    'original_number' => $original['invoice_number'], 'original_issue_date' => $original['issue_date'],
+                    'original_pdf_sha256' => $original['pdf_sha256'],
+                ];
+                $number = $this->store->reserveNumber(Krone_Invoice_Correction::PREFIX, false);
+                $now = gmdate('Y-m-d H:i:s');
+                $actor = get_current_user_id();
+                $document = array_replace($original, [
+                    'document_type' => 'cancellation', 'status' => 'number_reserved',
+                    'invoice_number' => $number['number'], 'invoice_number_prefix' => $number['prefix'],
+                    'invoice_number_value' => $number['value'], 'issue_date' => $preview['issue_date'],
+                    'original_gross_cents' => $preview['totals']['gross'], 'net_cents' => $preview['totals']['net'],
+                    'tax_cents' => $preview['totals']['tax'], 'draft_snapshot' => wp_json_encode($snapshot, JSON_THROW_ON_ERROR),
+                    'positions_snapshot' => wp_json_encode($preview['positions'], JSON_THROW_ON_ERROR),
+                    'tax_snapshot' => wp_json_encode($preview['taxes'], JSON_THROW_ON_ERROR),
+                    'pdf_relative_path' => null, 'pdf_sha256' => null, 'pdf_bytes' => null, 'pdf_generated_at' => null,
+                    'original_document_id' => $originalId, 'failure_code' => null, 'failure_message' => null,
+                    'attempt_count' => 1, 'created_by' => $actor, 'created_at' => $now, 'finalized_at' => null, 'updated_at' => $now,
+                ]);
+                unset($document['id']);
+                $id = $this->store->insertDocument($document);
+                $this->store->insertPositions($id, $preview['positions']);
+                $this->store->insertTaxGroups($id, $preview['taxes']);
+                $this->store->addCancellationRelation($id, $originalId, $actor, $now);
+                $this->store->audit($id, (int) $original['booking_id'], 'cancellation_reserved', $reason, $actor);
+                if ($wpdb->query('COMMIT') === false) {
+                    throw new RuntimeException('Stornotransaktion konnte nicht festgeschrieben werden.');
+                }
+            } catch (Throwable $exception) {
+                $wpdb->query('ROLLBACK');
+                throw $exception;
+            }
+
+            $result = $this->retryCancellation($id);
+            $result['repeated'] = false;
+            return $result;
+        });
+    }
+
+    private function withCancellationLock(int $bookingId, callable $work): array
+    {
+        global $wpdb;
+        $lockName = 'krone_invoice_issue_' . $bookingId;
+        if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 10)', $lockName)) !== 1) {
+            throw new RuntimeException('Die parallele Stornoausstellung ist gesperrt: lock_timeout');
+        }
+        try {
+            return $work();
+        } finally {
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lockName));
+        }
+    }
+
+    private function retryCancellation(int $id): array
+    {
+        $document = $this->store->byId($id);
+        if (!$document || !current_user_can('manage_options') || wp_get_environment_type() !== 'local'
+            || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true) {
+            throw new DomainException('Stornobeleg fehlt oder Zugriff gesperrt.');
+        }
+        if ($document['status'] !== 'issued') {
+            $original = $this->store->byId((int) $document['original_document_id']);
+            if (!$original || $original['status'] !== 'issued') {
+                throw new DomainException('Die ausgestellte Originalrechnung fehlt.');
+            }
+            (new Krone_Invoice_Correction())->assertUnpaidSyntheticOriginal($original, false);
+        }
+        return $this->retryDocument($id);
+    }
+
     public function retry(int $documentId): array
+    {
+        $this->guard();
+        $document = $this->store->byId($documentId);
+        if ($document && $document['document_type'] === 'cancellation') {
+            return $this->withCancellationLock((int) $document['booking_id'], function () use ($documentId) {
+                return $this->retryCancellation($documentId);
+            });
+        }
+        return $this->retryDocument($documentId);
+    }
+
+    private function retryDocument(int $documentId): array
     {
         $this->guard();
         $document = $this->store->byId($documentId);
@@ -175,7 +302,7 @@ final class Krone_Invoice_Issuer
 
         if (!empty($document['pdf_relative_path']) && is_array($check = $this->integrity->check($document))) {
             if (($check['result'] ?? '') === 'ok') {
-                $this->store->updateDocument($documentId, ['status' => 'issued', 'failure_code' => null, 'failure_message' => null, 'updated_at' => gmdate('Y-m-d H:i:s')]);
+                $this->finalizeRecoveredDocument($document);
                 $document = $this->store->byId($documentId);
                 return ['status' => 'issued', 'document' => $document, 'repeated' => true];
             }
@@ -189,18 +316,56 @@ final class Krone_Invoice_Issuer
             $archived = $this->integrity->archive($document, $temp);
             $now = gmdate('Y-m-d H:i:s');
             $this->store->updateDocument($documentId, [
-                'status' => 'issued', 'pdf_relative_path' => $archived['relative'], 'pdf_sha256' => $archived['sha256'],
-                'pdf_bytes' => $archived['bytes'], 'pdf_generated_at' => $now, 'finalized_at' => $now,
+                'status' => 'rendered_pending_archive', 'pdf_relative_path' => $archived['relative'], 'pdf_sha256' => $archived['sha256'],
+                'pdf_bytes' => $archived['bytes'], 'pdf_generated_at' => $now,
                 'failure_code' => null, 'failure_message' => null, 'updated_at' => $now,
             ]);
             $document = $this->store->byId($documentId);
             $check = $this->integrity->check($document);
             if (($check['result'] ?? '') !== 'ok') throw new RuntimeException('Integritätsprüfung beim Wiederanlauf fehlgeschlagen.');
+            $this->finalizeRecoveredDocument($document);
+            $document = $this->store->byId($documentId);
             $this->store->audit($documentId, (int) $document['booking_id'], 'retry', 'Beleg erfolgreich wiederholt.');
             return ['status' => 'issued', 'document' => $document, 'repeated' => true];
         } catch (Throwable $exception) {
+            if (is_file($temp)) {
+                @unlink($temp);
+            }
             $this->store->updateDocument($documentId, ['status' => 'failed', 'failure_code' => $this->errorCode($exception), 'failure_message' => $exception->getMessage(), 'updated_at' => gmdate('Y-m-d H:i:s')]);
             $this->store->audit($documentId, (int) $document['booking_id'], 'failed', $exception->getMessage());
+            throw $exception;
+        }
+    }
+
+    private function finalizeRecoveredDocument(array $document): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+        $state = [
+            'status' => 'issued', 'failure_code' => null, 'failure_message' => null,
+            'updated_at' => $now, 'finalized_at' => $now,
+        ];
+        $id = (int) $document['id'];
+        if ($document['document_type'] !== 'cancellation') {
+            $this->store->updateDocument($id, $state);
+            return;
+        }
+
+        global $wpdb;
+        if ($wpdb->query('START TRANSACTION') === false) {
+            throw new RuntimeException('Stornoabschluss konnte nicht gestartet werden.');
+        }
+        try {
+            $original = $this->store->byId((int) $document['original_document_id']);
+            if (!$original || $original['status'] !== 'issued') {
+                throw new DomainException('Die ausgestellte Originalrechnung fehlt.');
+            }
+            (new Krone_Invoice_Correction())->assertUnpaidSyntheticOriginal($original, true);
+            $this->store->updateDocument($id, $state);
+            if ($wpdb->query('COMMIT') === false) {
+                throw new RuntimeException('Stornoabschluss konnte nicht festgeschrieben werden.');
+            }
+        } catch (Throwable $exception) {
+            $wpdb->query('ROLLBACK');
             throw $exception;
         }
     }

@@ -1,5 +1,13 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.8 – Phase 3b.6 lokaler Vollstorno
+
+- Freigegebenes Vollstorno für unbezahlte synthetische Testrechnungen mit bestätigter Vorschau, eigenem TST-STORNO-Nummernkreis und unverändertem Original.
+- Zentraler Issuer mit atomarer Belegreservierung, Originalreferenz und Wiederanlauf. Das Krone-PDF enthält Stornotitel, Originalbezug und Korrekturgrund.
+- Vorzeichenrichtige Beträge, Archiveinträge und Salden. Bestehende Download- und lokale Mailpit-Versandpfade unterstützen den neuen Beleg.
+- Teilkorrekturen, Betragskorrekturen, formelle Korrekturen und Neuausstellung warten auf fachliche Regeln. Phase 3b.7, 3b.8 sowie Phase 4 und 5 bleiben gesperrt.
+
+
 ## 0.3.7 – Phase 3b.5 erweitertes Rechnungsarchiv
 
 - Archivübersicht mit vorbereiteten Such- und Filterabfragen, Sortierung, serverseitiger Pagination und filterbezogenen Kennzahlen je Währung.
