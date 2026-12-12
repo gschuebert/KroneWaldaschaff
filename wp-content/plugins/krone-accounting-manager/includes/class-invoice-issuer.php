@@ -9,6 +9,8 @@ require_once __DIR__ . '/class-invoice-integrity.php';
 require_once __DIR__ . '/class-invoice-correction.php';
 require_once __DIR__ . '/class-invoice-correction-case.php';
 
+require_once __DIR__ . '/class-invoice-advance.php';
+
 final class Krone_Invoice_Issuer
 {
     private $store;
@@ -174,6 +176,198 @@ final class Krone_Invoice_Issuer
             throw new DomainException($block . '. Reguläre Ausstellung gesperrt.');
         }
         return $this->store->findIssuedByBooking($bookingId);
+    }
+
+    public function previewAdvance(int $bookingId, string $kind, array $request, bool $lock = false): array
+    {
+        $service = new Krone_Invoice_Advance($this->store);
+        $source = $service->source($bookingId, $lock);
+        $draft = (new Krone_Accounting_Booking_Draft())->read($bookingId, new Krone_Accounting_Rules());
+        $preview = $service->preview($bookingId, $kind, $request, $draft, $source);
+        $customer = $this->customerSnapshot($bookingId);
+        $this->validateCustomerSnapshot($customer);
+        if ($preview['documents']) {
+            $first = $this->store->byId((int) $preview['documents'][0]);
+            if (json_decode($first['customer_snapshot'], true, 512, JSON_THROW_ON_ERROR) !== $customer) {
+                throw new DomainException('Der Rechnungsempfänger hat sich seit der ersten Anzahlung geändert.');
+            }
+        }
+        $preview['customer'] = $customer;
+        $preview['hash'] = hash('sha256', serialize($preview));
+        return $preview;
+    }
+
+    public function issueAdvance(int $bookingId, string $kind, array $request, string $hash): array
+    {
+        Krone_Invoice_Correction_Case::authorize();
+        return $this->withBookingLock($bookingId, function () use ($bookingId, $kind, $request, $hash) {
+            $service = new Krone_Invoice_Advance($this->store);
+            ksort($request);
+            foreach ($this->store->advanceDocuments($bookingId) as $doc) {
+                $saved = $service->snapshot($doc);
+                if ($doc['document_type'] === $kind && $saved['request'] === $request && hash_equals($saved['hash'], $hash)) {
+                    return $this->completeAdvance((int) $doc['id']);
+                }
+            }
+            $id = $this->correctionTransaction(function () use ($bookingId, $kind, $request, $hash) {
+                $preview = $this->previewAdvance($bookingId, $kind, $request, true);
+                if (!hash_equals($preview['hash'], $hash)) {
+                    throw new DomainException('Die Vorschau ist veraltet. Bitte erneut prüfen.');
+                }
+                return ['id' => $this->reserveAdvance($bookingId, $kind, $preview)];
+            })['id'];
+            return $this->completeAdvance($id);
+        });
+    }
+
+    private function reserveAdvance(int $bookingId, string $kind, array $preview): int
+    {
+        $draft = $preview['draft'];
+        $draft['invoice_details'] = $this->invoiceDetailsSnapshot($draft);
+        $draft['invoice_design'] = $this->invoiceDesignSnapshot();
+        $draft['positions'] = $preview['positions'];
+        $draft['totals'] = $preview['totals'];
+        unset($draft['totals_before_adjustments']);
+        $draft['original_gross'] = $preview['totals']['gross'];
+        $draft['advance'] = array_diff_key($preview, array_flip(['draft', 'positions', 'customer']));
+        $number = $this->store->reserveNumber($kind === 'deposit' ? 'TST-ANZ' : 'TST-SCHLUSS', false);
+        $totals = $preview['totals'];
+        $now = gmdate('Y-m-d H:i:s');
+        $actor = get_current_user_id();
+        $id = $this->store->insertDocument([
+            'booking_id' => $bookingId, 'booking_revision' => (string) $draft['booking_revision'],
+            'document_type' => $kind, 'status' => 'number_reserved',
+            'invoice_number' => $number['number'], 'invoice_number_prefix' => $number['prefix'],
+            'invoice_number_value' => $number['value'], 'issue_date' => $preview['date'],
+            'service_from' => $preview['revision']['from'], 'service_to' => $preview['revision']['to'],
+            'currency' => 'EUR', 'rule_version' => (string) $draft['rule']['version'], 'rule_valid_from' => (string) $draft['rule']['valid_from'],
+            'original_gross_cents' => $totals['gross'], 'net_cents' => $totals['net'], 'tax_cents' => $totals['tax'],
+            'booking_gross_cents' => $preview['draft']['original_gross'],
+            'customer_snapshot' => wp_json_encode($preview['customer'], JSON_THROW_ON_ERROR),
+            'draft_snapshot' => wp_json_encode($draft, JSON_THROW_ON_ERROR),
+            'positions_snapshot' => wp_json_encode($preview['positions'], JSON_THROW_ON_ERROR),
+            'tax_snapshot' => wp_json_encode($totals['rates'], JSON_THROW_ON_ERROR),
+            'attempt_count' => 1, 'created_by' => $actor, 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        $this->store->insertPositions($id, $preview['positions']);
+        $this->store->insertTaxGroups($id, $totals['rates']);
+        foreach ($preview['documents'] as $related) {
+            $this->store->addCancellationRelation($id, (int) $related, $actor, $now, $kind === 'final' ? 'settles_deposit' : 'follows_deposit');
+        }
+        $this->store->audit($id, $bookingId, 'advance_approved', $preview['hash'], $actor);
+        return $id;
+    }
+
+    private function completeAdvance(int $id): array
+    {
+        $document = $this->store->byId($id);
+        if ($document['status'] === 'issued') {
+            return $document;
+        }
+        $booking = (int) $document['booking_id'];
+        $service = new Krone_Invoice_Advance($this->store);
+        $saved = $service->snapshot($document);
+        try {
+            do_action('krone_advance_checkpoint', 'reserved', $id);
+            $this->archiveCorrectionCandidate($id);
+            do_action('krone_advance_checkpoint', 'pdf_ready', $id);
+            do_action('krone_advance_checkpoint', 'before_commit', $id);
+            return $this->correctionTransaction(function () use ($booking, $document, $id, $service, $saved) {
+                $source = $service->source($booking, true);
+                if (!hash_equals($saved['source_hash'], $source['hash'])
+                    || json_decode($document['customer_snapshot'], true, 512, JSON_THROW_ON_ERROR) !== $this->customerSnapshot($booking)) {
+                    throw new DomainException('Buchungs-, Empfänger- oder Zahlungsdaten haben sich geändert. Manuelle Klärung erforderlich.');
+                }
+                $now = gmdate('Y-m-d H:i:s');
+                $this->store->updateDocument($id, [
+                    'status' => 'issued', 'updated_at' => $now, 'finalized_at' => $now, 'failure_message' => null,
+                ]);
+                $this->store->audit($id, $booking, 'advance_issued', '', get_current_user_id());
+                return $this->store->byId($id);
+            });
+        } catch (Throwable $error) {
+            $this->store->updateDocument($id, ['failure_message' => $error->getMessage()]);
+            throw $error;
+        }
+    }
+
+    public function advancePayment(int $bookingId, array $request): array
+    {
+        Krone_Invoice_Correction_Case::authorize();
+        return $this->withBookingLock($bookingId, function () use ($bookingId, $request) {
+            return $this->correctionTransaction(function () use ($bookingId, $request) {
+                global $wpdb;
+                $service = new Krone_Invoice_Advance($this->store);
+                $source = $service->source($bookingId, true);
+                $docs = $this->store->advanceDocuments($bookingId);
+                if (!$docs || $source['booking']['status'] !== 'confirmed') {
+                    throw new DomainException('Die Zahlungszuordnung benötigt eine offene Anzahlungsbelegkette.');
+                }
+                foreach ($docs as $doc) {
+                    if ($doc['status'] !== 'issued' || $doc['document_type'] === 'final') {
+                        throw new DomainException('Ein reservierter Beleg oder eine Schlussrechnung sperrt Zahlungsänderungen.');
+                    }
+                }
+                $id = $service->integer($request['payment'] ?? '0', 0, PHP_INT_MAX);
+                $actor = get_current_user_id();
+                $now = gmdate('Y-m-d H:i:s');
+                if (!$id) {
+                    $reference = $request['reference'] ?? '';
+                    $day = $request['paid_on'] ?? '';
+                    $date = preg_match('/^\d{4}-\d{2}-\d{2}$/D', $day) ? DateTimeImmutable::createFromFormat('!Y-m-d', $day) : false;
+                    $amount = $service->integer($request['amount'] ?? '', 1, 100000000);
+                    if (!preg_match('/^TST-[A-Za-z0-9._-]{4,76}$/D', $reference) || !$date
+                        || $date->format('Y-m-d') !== $day || $day > wp_date('Y-m-d')) {
+                        throw new DomainException('Gültige TST-Zahlungsreferenz und tatsächliches synthetisches Eingangsdatum angeben.');
+                    }
+                    $table = $wpdb->prefix . 'krone_invoice_test_payments';
+                    if ($wpdb->query($wpdb->prepare(
+                        "INSERT INTO {$table} (reference, booking_id, original_id, amount_cents, currency, paid_on, source, status, confirmed_by, confirmed_at)
+                         VALUES (%s, %d, 0, %d, 'EUR', %s, 'synthetic-admin', 'confirmed', %d, %s)
+                         ON DUPLICATE KEY UPDATE id = id",
+                        $reference, $bookingId, $amount, $day, $actor, $now
+                    )) !== 1) {
+                        throw new DomainException('Die Zahlungsreferenz ist bereits erfasst oder konnte nicht gespeichert werden.');
+                    }
+                    $id = (int) $wpdb->insert_id;
+                    $source['payments'][$id] = ['id' => $id, 'amount_cents' => $amount, 'paid_on' => $day];
+                }
+                $event = $source['payments'][$id] ?? null;
+                if (!$event) {
+                    throw new DomainException('Zahlung wurde für diese Buchung nicht gefunden.');
+                }
+                $target = $service->integer($request['target'] ?? '', 0, PHP_INT_MAX);
+                $cents = $service->integer($request['allocated'] ?? (string) $event['amount_cents'], 0, (int) $event['amount_cents']);
+                $doc = array_column($docs, null, 'id')[$target] ?? null;
+                if ($target && !$doc) {
+                    throw new DomainException('Anzahlungsbeleg gehört nicht zu dieser Buchung.');
+                }
+                $taxes = $doc ? json_decode($doc['tax_snapshot'], true, 512, JSON_THROW_ON_ERROR) : [];
+                $rate = !$target ? 0 : (count($taxes) === 1 ? array_key_first($taxes) : $service->integer($request['tax_rate'] ?? '', 0, 10000));
+                $checkout = wp_date('Y-m-d', (int) $source['booking']['checkout']);
+                if ($cents && ($target ? (!isset($taxes[$rate]) || $event['paid_on'] >= $checkout) : $event['paid_on'] <= $checkout)) {
+                    throw new DomainException('Zahlungsdatum oder Steuergruppe passt nicht zur gewählten Zuordnung.');
+                }
+                $used = $assigned = 0;
+                foreach ($service->active($source['revisions']) as $row) {
+                    $sameGroup = (int) $row['target_id'] === $target && (int) $row['rate'] === $rate;
+                    $samePayment = (int) $row['payment_id'] === $id;
+                    if ($sameGroup && $samePayment) continue;
+                    if ($samePayment) $used += (int) $row['amount_cents'];
+                    if ($sameGroup) $assigned += (int) $row['amount_cents'];
+                }
+                if ($used + $cents > (int) $event['amount_cents'] || ($target && $assigned + $cents > ($taxes[$rate]['gross'] ?? 0))) {
+                    throw new DomainException('Der Zuordnungsbetrag überschreitet Zahlung oder Anzahlungsbeleg.');
+                }
+                if (!$wpdb->insert($wpdb->prefix . 'krone_invoice_payment_allocations', [
+                    'booking_id' => $bookingId, 'payment_id' => $id, 'target_id' => $target, 'rate' => $rate,
+                    'amount_cents' => $cents, 'created_by' => $actor, 'created_at' => $now,
+                ])) {
+                    throw new RuntimeException('Zahlungszuordnung konnte nicht gespeichert werden.');
+                }
+                return ['payment_id' => $id];
+            });
+        });
     }
 
     public function issueCorrectionCase(int $id, string $type, string $reason, string $evidence, array $change, string $hash): array
@@ -512,6 +706,12 @@ final class Krone_Invoice_Issuer
     {
         $this->guard();
         $document = $this->store->byId($documentId);
+        if ($document && in_array($document['document_type'], ['deposit', 'final'], true)) {
+            Krone_Invoice_Correction_Case::authorize();
+            return $this->withBookingLock((int) $document['booking_id'], function () use ($documentId) {
+                return ['status' => 'issued', 'document' => $this->completeAdvance($documentId), 'repeated' => true];
+            });
+        }
         if ($document) {
             $case = $this->store->correctionCase((int) $document['booking_id']);
             if ($case && in_array($documentId, [(int) $case['cancellation_id'], (int) $case['replacement_id']], true)) {

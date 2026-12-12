@@ -100,13 +100,32 @@ final class Krone_Invoice_Archive
             array_push($args, $like, $like, $like, $like);
         }
         $from = "FROM {$documents} d WHERE " . implode(' AND ', $where);
+        $allocations = $wpdb->prefix . 'krone_invoice_payment_allocations';
+        $payments = $wpdb->prefix . 'krone_invoice_test_payments';
+        $unsettled = "d.document_type = 'deposit' AND NOT EXISTS (
+            SELECT 1 FROM {$documents} f WHERE f.booking_id = d.booking_id AND f.document_type = 'final' AND f.status = 'issued'
+        )";
+        $depositPaid = "COALESCE((SELECT SUM(a.amount_cents) FROM {$allocations} a WHERE a.target_id = d.id
+            AND a.id = (SELECT MAX(revision.id) FROM {$allocations} revision
+                        WHERE revision.payment_id = a.payment_id AND revision.target_id = a.target_id AND revision.rate = a.rate)), 0)";
+        $due = $this->snapshot('draft_snapshot', 'advance.due');
+        $excess = $this->snapshot('draft_snapshot', 'advance.excess');
+        $residual = $this->snapshot('draft_snapshot', 'advance.residual.gross');
         $totalsSql = "SELECT d.currency, COUNT(*) matched, SUM(d.status = 'issued') issued,
-            SUM(CASE WHEN d.status = 'issued' THEN d.net_cents ELSE 0 END) net,
-            SUM(CASE WHEN d.status = 'issued' THEN d.tax_cents ELSE 0 END) tax,
-            SUM(CASE WHEN d.status = 'issued' THEN d.original_gross_cents ELSE 0 END) gross,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type <> 'deposit' THEN d.net_cents ELSE 0 END) net,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type <> 'deposit' THEN d.tax_cents ELSE 0 END) tax,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type <> 'deposit' THEN d.original_gross_cents ELSE 0 END) gross,
             SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'invoice' AND d.original_document_id IS NULL THEN d.original_gross_cents ELSE 0 END) invoice_gross,
             SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'invoice' AND d.original_document_id IS NOT NULL THEN d.original_gross_cents ELSE 0 END) replacement_gross,
             SUM(CASE WHEN d.status = 'issued' AND d.document_type IN ('cancellation','correction') THEN d.original_gross_cents ELSE 0 END) correction_gross,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'deposit' THEN d.original_gross_cents ELSE 0 END) advance_volume,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'final' THEN d.original_gross_cents ELSE 0 END) final_volume,
+            SUM(CASE WHEN d.status <> 'issued' THEN 0 WHEN {$unsettled} THEN d.original_gross_cents - {$depositPaid}
+                WHEN d.document_type = 'final' THEN CAST(COALESCE({$due}, '0') AS SIGNED) ELSE 0 END) advance_due,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'final' THEN CAST(COALESCE({$excess}, '0') AS SIGNED)
+                ELSE 0 END) advance_excess,
+            SUM(CASE WHEN d.status = 'issued' AND d.document_type = 'final' THEN d.original_gross_cents - CAST(COALESCE({$residual}, d.original_gross_cents) AS SIGNED)
+                ELSE 0 END) advance_settled,
             SUM((SELECT COUNT(*) FROM {$jobs} j WHERE j.document_id = d.id AND j.status IN ('queued', 'sending'))) pending,
             SUM((SELECT COUNT(*) FROM {$jobs} j WHERE j.document_id = d.id AND j.status = 'failed')) failed
             {$from} GROUP BY d.currency ORDER BY d.currency";
@@ -114,6 +133,20 @@ final class Krone_Invoice_Archive
         if ($wpdb->last_error) {
             throw new RuntimeException('Die Archivkennzahlen konnten nicht geladen werden.');
         }
+        $paidSql = "SELECT matched.currency, SUM(p.amount_cents) paid
+            FROM (SELECT DISTINCT d.booking_id, d.currency {$from}
+                  AND d.status = 'issued' AND d.document_type IN ('deposit','final')) matched
+            JOIN {$payments} p ON p.booking_id = matched.booking_id AND p.currency = matched.currency
+                AND p.original_id = 0 AND p.source = 'synthetic-admin' AND p.status = 'confirmed'
+            GROUP BY matched.currency";
+        $paid = array_column($wpdb->get_results($args ? $wpdb->prepare($paidSql, $args) : $paidSql, ARRAY_A), 'paid', 'currency');
+        if ($wpdb->last_error) {
+            throw new RuntimeException('Bestätigte Zahlungen konnten nicht ausgewertet werden.');
+        }
+        foreach ($totals as &$total) {
+            $total['advance_paid'] = $paid[$total['currency']] ?? 0;
+        }
+        unset($total);
         $count = array_sum(array_column($totals, 'matched'));
         $pages = max(1, (int) ceil($count / $filters['size']));
         $page = min($pages, $filters['paged']);
@@ -146,6 +179,13 @@ final class Krone_Invoice_Archive
     {
         global $wpdb;
         $table = $wpdb->prefix . 'krone_invoice_documents';
+        if (in_array($document['document_type'], ['deposit', 'final'], true)) {
+            return $wpdb->get_results($wpdb->prepare(
+                "SELECT id, invoice_number, document_type, original_document_id, status, currency, original_gross_cents, pdf_relative_path
+                 FROM {$table} WHERE booking_id = %d AND document_type IN ('deposit','final') AND id <> %d ORDER BY id",
+                $document['booking_id'], $document['id']
+            ), ARRAY_A);
+        }
         $root = (int) ($document['original_document_id'] ?: $document['id']);
         return $wpdb->get_results($wpdb->prepare(
             "SELECT id, invoice_number, document_type, original_document_id, status, currency, original_gross_cents, pdf_relative_path FROM {$table}

@@ -11,6 +11,8 @@ require_once __DIR__ . '/class-invoice-archive-view.php';
 require_once __DIR__ . '/class-invoice-issuer.php';
 require_once __DIR__ . '/class-invoice-mailer.php';
 
+require_once __DIR__ . '/class-invoice-advance-admin.php';
+
 final class Krone_Invoice_Admin
 {
     private $store;
@@ -183,9 +185,29 @@ final class Krone_Invoice_Admin
             $error = $exception->getMessage();
         }
 
+        $advanceBooking = Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_GET, 'advance_booking'));
+        $advance = new Krone_Invoice_Advance_Admin($this->store);
+        if ($advanceBooking && isset($_POST['krone_advance_action'])) {
+            try {
+                $message = $advance->handle($advanceBooking, $_POST);
+            } catch (DomainException | RuntimeException $exception) {
+                $error = $exception->getMessage();
+            }
+        }
+
         echo '<div class="wrap"><h1>Krone Rechnungsarchiv</h1>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
+        if (wp_get_environment_type() === 'local' && defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) {
+            echo '<form method="get" action="' . esc_url(admin_url('admin.php')) . '"><input type="hidden" name="page" value="krone-invoices">';
+            echo '<p><label>Anzahlungen und Schlussrechnung für Buchung <input type="number" min="1" name="advance_booking" required value="'
+                . ($advanceBooking ?: '') . '"></label> <button class="button">Buchung öffnen</button></p></form>';
+            if ($advanceBooking) {
+                $advance->render($advanceBooking);
+                echo '</div>';
+                return;
+            }
+        }
         echo '<details style="margin:12px 0"><summary>Lokale Testausstellung und Versandvorlagen</summary><p><strong>Lokaler Testversand:</strong> ausschließlich lokale Testzustellung an den verifizierten Mailpit-Catcher. Empfänger sind auf <code>@example.test</code> begrenzt; Mailerannahme ist keine Zustellbestätigung.</p>';
         echo '<form method="post" style="margin:12px 0"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_issue')) . '"><input type="hidden" name="krone_invoice_issue" value="1"><label>Buchungs-ID <input name="booking_id" type="number" min="1" required></label> <button class="button button-primary">Testrechnung festschreiben</button></form>';
         $this->renderMailSettings();
@@ -202,6 +224,10 @@ final class Krone_Invoice_Admin
                 echo '<p>Beleg nicht gefunden.</p><p><a href="' . esc_url($view->url()) . '">Zur Archivübersicht</a></p>';
             } else {
                 $view->detail($document);
+                if (in_array($document['document_type'], ['deposit', 'final'], true)) {
+                    $url = admin_url('admin.php?page=krone-invoices&advance_booking=' . (int) $document['booking_id']);
+                    echo '<p><a class="button" href="' . esc_url($url) . '">Anzahlungen und Schlussrechnung öffnen</a></p>';
+                }
                 $correctionAdmin->render($document);
                 $this->renderDocumentActions($document);
             }

@@ -49,7 +49,9 @@ final class Krone_Invoice_Pdf
             throw new RuntimeException('Die eingefrorenen Stornodaten fehlen.');
         }
         $replacement = $cancellation ? null : ($snapshot['correction'] ?? null);
-        $title = $cancellation ? 'Stornorechnung' : ($replacement ? 'Ersatzrechnung' : 'Rechnung');
+        $advance = $snapshot['advance'] ?? null;
+        $title = $advance ? ($document['document_type'] === 'final' ? 'Schlussrechnung' : 'Anzahlungsrechnung')
+            : ($cancellation ? 'Stornorechnung' : ($replacement ? 'Ersatzrechnung' : 'Rechnung'));
         $pdf->SetTitle($title . ' ' . (string) $document['invoice_number']);
         $pdf->SetMargins(
             (float) ($page['margin_left_mm'] ?? 10),
@@ -111,6 +113,13 @@ final class Krone_Invoice_Pdf
             $html .= '</p>';
         }
 
+        if ($advance) {
+            $html .= '<h1>' . esc_html($title) . '</h1>';
+            if ($document['document_type'] === 'deposit') {
+                $html .= '<p>Voraussichtlicher Leistungszeitraum · Anzahlung ' . esc_html($advance['request']['rate_id']) . '</p>';
+            }
+        }
+
         $html .= '<table width="100%" border="0" cellspacing="1" cellpadding="3">';
         $html .= '<tr bgcolor="' . $panel . '"><td colspan="2"><strong>' . esc_html__('Aufenthalt', 'krone-accounting-manager') . '</strong></td></tr>';
         $html .= '<tr bgcolor="' . $panel . '"><td width="35%">' . esc_html__('Zeitraum', 'krone-accounting-manager') . '</td><td width="65%">' . esc_html($serviceFrom . ' – ' . $serviceTo) . '</td></tr>';
@@ -122,7 +131,7 @@ final class Krone_Invoice_Pdf
         $html .= '<thead><tr bgcolor="' . $tableHeader . '">';
         $html .= '<td width="31%"><strong>' . esc_html__('Leistung', 'krone-accounting-manager') . '</strong></td>';
         $html .= '<td width="7%" align="right"><strong>' . esc_html__('Menge', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="15%" align="right"><strong>' . esc_html__('Einzelpreis', 'krone-accounting-manager') . '</strong></td>';
+        $html .= '<td width="15%" align="right"><strong>' . esc_html__($advance ? 'Brutto-Einzelpreis' : 'Einzelpreis', 'krone-accounting-manager') . '</strong></td>';
         $html .= '<td width="14%" align="right"><strong>' . esc_html__('Netto', 'krone-accounting-manager') . '</strong></td>';
         $html .= '<td width="9%" align="right"><strong>' . esc_html__('USt-Satz', 'krone-accounting-manager') . '</strong></td>';
         $html .= '<td width="11%" align="right"><strong>' . esc_html__('Steuer', 'krone-accounting-manager') . '</strong></td>';
@@ -146,12 +155,22 @@ final class Krone_Invoice_Pdf
             $tax = (int) ($position['tax_cents'] ?? $position['tax'] ?? 0);
             $rate = (int) ($position['tax_rate_basis_points'] ?? $position['rate'] ?? 0);
             $html .= '<tr>';
-            $html .= '<td>' . esc_html($name) . '</td><td align="right">1</td>';
-            $html .= '<td align="right">' . $this->money($gross, (string) $document['currency']) . '</td>';
-            $html .= '<td align="right">' . $this->money($net, (string) $document['currency']) . '</td>';
-            $html .= '<td align="right">' . esc_html($this->rate($rate)) . '</td>';
-            $html .= '<td align="right">' . $this->money($tax, (string) $document['currency']) . '</td>';
-            $html .= '<td align="right">' . $this->money($gross, (string) $document['currency']) . '</td>';
+            if ($advance) {
+                foreach ([
+                    ['31%', $name], ['7%', '1'], ['15%', $this->money($gross, $document['currency'])],
+                    ['14%', $this->money($net, $document['currency'])], ['9%', $this->rate($rate)],
+                    ['11%', $this->money($tax, $document['currency'])], ['13%', $this->money($gross, $document['currency'])],
+                ] as $column => [$width, $value]) {
+                    $html .= '<td width="' . $width . '" align="' . ($column ? 'right' : 'left') . '">' . esc_html($value) . '</td>';
+                }
+            } else {
+                $html .= '<td>' . esc_html($name) . '</td><td align="right">1</td>';
+                $html .= '<td align="right">' . $this->money($gross, (string) $document['currency']) . '</td>';
+                $html .= '<td align="right">' . $this->money($net, (string) $document['currency']) . '</td>';
+                $html .= '<td align="right">' . esc_html($this->rate($rate)) . '</td>';
+                $html .= '<td align="right">' . $this->money($tax, (string) $document['currency']) . '</td>';
+                $html .= '<td align="right">' . $this->money($gross, (string) $document['currency']) . '</td>';
+            }
             $html .= '</tr>';
         }
         $html .= '</tbody></table><br />';
@@ -163,6 +182,12 @@ final class Krone_Invoice_Pdf
         $html .= '<td width="13%" align="right"><strong>' . esc_html__('Steuer', 'krone-accounting-manager') . '</strong></td>';
         $html .= '<td width="13%" align="right"><strong>' . esc_html__('Brutto', 'krone-accounting-manager') . '</strong></td></tr></thead><tbody>';
         foreach ($taxGroups as $group) {
+            if ($advance) {
+                $html .= $this->advanceTaxRow('', $this->rate((int) $group['tax_rate_basis_points']), [
+                    'net' => (int) $group['net_cents'], 'tax' => (int) $group['tax_cents'], 'gross' => (int) $group['gross_cents'],
+                ], $document['currency']);
+                continue;
+            }
             $html .= '<tr><td></td><td>' . esc_html($this->rate((int) $group['tax_rate_basis_points'])) . '</td>';
             $html .= '<td align="right">' . $this->money((int) $group['net_cents'], (string) $document['currency']) . '</td>';
             $html .= '<td align="right">' . $this->money((int) $group['tax_cents'], (string) $document['currency']) . '</td>';
@@ -170,6 +195,9 @@ final class Krone_Invoice_Pdf
         }
         $html .= '</tbody></table><br />';
 
+        if ($advance && $document['document_type'] === 'final') {
+            $html .= $this->advanceSettlement($advance, $document['currency']);
+        }
         $html .= '<table width="100%" border="0" cellspacing="1" cellpadding="3"><tr>';
         $html .= '<td width="55%" valign="top"><strong>' . esc_html__('Zimmer', 'krone-accounting-manager') . '</strong><br />';
         foreach ($details['rooms'] ?? [] as $room) {
@@ -206,6 +234,38 @@ final class Krone_Invoice_Pdf
         if ($header !== '%PDF-') {
             throw new RuntimeException('Die gerenderte Datei hat keinen gültigen PDF-Header.');
         }
+    }
+
+    private function advanceSettlement(array $advance, string $currency): string
+    {
+        $html = '<h3>Steuerlich verrechnete Anzahlungen</h3><table cellpadding="3"><thead><tr>'
+            . '<th width="40%">Anzahlungsbeleg und Zahlungseingang</th><th width="20%">Steuersatz</th>'
+            . '<th width="14%" align="right">Netto</th><th width="13%" align="right">Steuer</th>'
+            . '<th width="13%" align="right">Brutto</th></tr></thead><tbody>';
+        foreach ($advance['deductions'] as $entry) {
+            $negative = array_map(static function (int $value): int { return -$value; }, $entry['amounts']);
+            $html .= $this->advanceTaxRow($entry['number'] . ' · ' . $this->date($entry['date']), $this->rate($entry['rate']), $negative, $currency);
+        }
+        foreach ($advance['rest_rates'] as $rate => $group) {
+            $html .= $this->advanceTaxRow('Steuerlicher Rest', $this->rate((int) $rate), $group, $currency);
+        }
+        $html .= $this->advanceTaxRow('Steuerlicher Rest gesamt', '', $advance['residual'], $currency) . '</tbody></table>';
+        $html .= '<p>Bereits geleistete Zahlungen: ' . $this->money($advance['paid'], $currency)
+            . '<br />Davon bereits steuerlich abgesetzt: ' . $this->money($advance['paid'] - $advance['other'], $currency)
+            . '<br />Weitere bestätigte Zahlungen: ' . $this->money($advance['other'], $currency)
+            . '<br /><strong>Verbleibender Zahlbetrag: ' . $this->money($advance['due'], $currency) . '</strong>';
+        if ($advance['excess'] > 0) {
+            $html .= '<br />Überzahlung · manuelle Klärung erforderlich: ' . $this->money($advance['excess'], $currency);
+        }
+        return $html . '</p>';
+    }
+
+    private function advanceTaxRow(string $label, string $rate, array $amounts, string $currency): string
+    {
+        return '<tr><td width="40%">' . esc_html($label) . '</td><td width="20%">' . esc_html($rate) . '</td>'
+            . '<td width="14%" align="right">' . $this->money($amounts['net'], $currency) . '</td>'
+            . '<td width="13%" align="right">' . $this->money($amounts['tax'], $currency) . '</td>'
+            . '<td width="13%" align="right">' . $this->money($amounts['gross'], $currency) . '</td></tr>';
     }
 
     private function customerHtml(array $customer): string

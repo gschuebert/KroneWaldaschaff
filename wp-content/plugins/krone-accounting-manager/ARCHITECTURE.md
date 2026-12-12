@@ -89,6 +89,13 @@ Der Korrekturvorgang verbindet Original, Storno und optionalen Ersatz. Krone_Inv
 Der zentrale Issuer reserviert Nummern und gerichtete Referenzen unter dem Buchungslock. Aus den eingefrorenen Snapshots erzeugte PDF-Dateien werden privat archiviert und geprüft. Erst danach setzt er beide Belege und den Korrekturvorgang transaktional auf ausgestellt. Generator und reguläre Ausstellung benutzen den Korrekturzustand für ihre Sperren. Historische Belegzeilen und PDF-Dateien bleiben unverändert. [Spezifikation](./PHASE-3B6B-SPEC.md) · [Umsetzungsbericht](./PHASE-3B6B-REPORT.md)
 
 
+## Phase 3b.7 – Anzahlungen und Schlussrechnung
+
+Booking-Lock, Nummernreservierung und Privatarchiv des zentralen Issuers gelten für deposit und final. Krone_Invoice_Advance prüft eingefrorene Pläne, Zahlungszuordnungen und Steuergruppen. Die vorhandene Testzahlungstabelle bleibt das Ereignisregister. Buchungsbezogene Ereignisse referenzieren über Zahlungszuordnungsrevisionen die Anzahlung oder den Zahlungsblock der Schlussrechnung. Erst ein ausgestellter Schlussbeleg aktiviert die darin gespeicherten Verrechnungsrelationen und löst offene Anzahlungsforderungen ab.
+
+Der reguläre Generator erkennt die Belegkette vor Ausstellungsentscheidung und unter der Buchungssperre. Das Archiv trennt Anzahlungsvolumen, Zahlung sowie abgeschlossene Leistung und weist verknüpfte Belege eigenständig aus. [Spezifikation](./PHASE-3B7-SPEC.md) · [Umsetzungsbericht](./PHASE-3B7-REPORT.md)
+
+
 ## Sicherheit
 
 Ausstellung und Download benötigen `manage_options` und WordPress-Nonces. Der PDF-Pfad liegt unter `WP_CONTENT_DIR/krone-private-invoices` mit Webschutzdateien. Downloads werden erst nach erneutem SHA-256-, Größen- und PDF-Headercheck ausgeliefert.

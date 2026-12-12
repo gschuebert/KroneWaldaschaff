@@ -149,6 +149,14 @@ final class Krone_Invoice_Archive_View
                 . ' · Ursprüngliches Brutto ' . esc_html($this->amount($total['invoice_gross']))
                 . ' · Ersatzbrutto ' . esc_html($this->amount($total['replacement_gross']))
                 . ' · Storno und Korrektur brutto ' . esc_html($this->amount($total['correction_gross'])) . '</p>';
+            if ($total['advance_volume'] || $total['final_volume']) {
+                echo '<p>' . esc_html('Anzahlungsbelegvolumen ' . $this->amount($total['advance_volume'])
+                    . ' · Bestätigte Eingänge der gefundenen Anzahlungsbuchungen ' . $this->amount($total['advance_paid'])
+                    . ' · Abgeschlossene Leistungen ' . $this->amount($total['final_volume'])
+                    . ' · Offene Forderungen der gefundenen Anzahlungs-/Schlussbelege ' . $this->amount($total['advance_due'])
+                    . ' · Überzahlungen ' . $this->amount($total['advance_excess'])
+                    . ' · Steuerlich verrechnet ' . $this->amount($total['advance_settled']) . ' ' . $total['currency']) . '</p>';
+            }
         }
         echo '<p class="description">Archivkennzahlen ohne steuerliche Auswertung. Der Versandfilter verwendet den letzten Auftrag je Beleg.</p>';
     }
@@ -195,7 +203,7 @@ final class Krone_Invoice_Archive_View
         if ($references) {
             $balances = [];
             foreach (array_merge([$document], $references) as $member) {
-                if ($member['status'] !== 'issued') {
+                if ($member['status'] !== 'issued' || $member['document_type'] === 'deposit') {
                     continue;
                 }
                 $currency = $member['currency'];

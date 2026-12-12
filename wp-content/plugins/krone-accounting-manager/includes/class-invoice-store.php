@@ -57,6 +57,20 @@ final class Krone_Invoice_Store
             KEY booking_id (booking_id)
         ) {$charset};");
 
+        dbDelta("CREATE TABLE {$wpdb->prefix}krone_invoice_payment_allocations (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            booking_id bigint(20) unsigned NOT NULL,
+            payment_id bigint(20) unsigned NOT NULL,
+            target_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            rate int(10) unsigned NOT NULL,
+            amount_cents bigint(20) unsigned NOT NULL,
+            created_by bigint(20) unsigned NOT NULL,
+            created_at datetime NOT NULL,
+            PRIMARY KEY (id),
+            KEY booking_id (booking_id,id),
+            KEY payment_id (payment_id,target_id,rate,id)
+        ) {$charset};");
+
         dbDelta("CREATE TABLE {$documents} (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             booking_id bigint(20) unsigned NOT NULL,
@@ -863,8 +877,30 @@ final class Krone_Invoice_Store
         return $row ?: null;
     }
 
+    public function advanceDocuments(int $bookingId): array
+    {
+        global $wpdb;
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM {$wpdb->prefix}krone_invoice_documents
+             WHERE booking_id = %d AND document_type IN ('deposit','final') ORDER BY id", $bookingId
+        ), ARRAY_A);
+        if ($wpdb->last_error) {
+            throw new RuntimeException('Anzahlungsbelege konnten nicht gelesen werden.');
+        }
+        return $rows;
+    }
+
     public function correctionBlockReason(int $bookingId): string
     {
+        $advances = $this->advanceDocuments($bookingId);
+        if ($advances) {
+            foreach ($advances as $document) {
+                if ($document['document_type'] === 'final') {
+                    return $document['status'] === 'issued' ? 'Schlussrechnung bereits ausgestellt' : 'Schlussrechnung reserviert';
+                }
+            }
+            return 'Anzahlungsbeleg vorhanden';
+        }
         $case = $this->correctionCase($bookingId);
         if ($case) {
             if ($case['state'] !== 'issued') {

@@ -1,5 +1,13 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.10 – Phase 3b.7 lokale Anzahlungs- und Schlussrechnungen
+
+- Feste und prozentuale Anzahlungen sowie mehrere Raten mit eigener TST-Nummer. Der zentrale Issuer speichert die Belegkette und übernimmt den Wiederanlauf.
+- Synthetische Zahlungseingänge und deren Zuordnungen sowie steuerliche Verrechnung ohne doppelten Abzug in der Schlussrechnung.
+- Getrennte Archivkennzahlen, gesperrte Stornoprüfung bei vereinnahmter Anzahlung und Sperren für reguläre Vollrechnungen.
+- Vorhandene Formularerhaltung aus 3b.6b separat übernommen. Die späteren Phasen bleiben gesperrt.
+
+
 ## 0.3.9 – Phase 3b.6b lokale Storno- und Ersatzrechnungen
 
 - Sieben freigegebene synthetische Fälle mit bestätigter Vorschau, dokumentbezogener Zahlungszuordnung und eigener Ersatznummer ergänzt.
