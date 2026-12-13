@@ -1,5 +1,13 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.14 – Phase 3c.3 · PDF-Spalten
+
+Bei TST-2026-00000129 und TST-2026-00000130 übernahm TCPDF die Breiten aus dem Tabellenkopf nicht für die Datenzellen. Nur der Anzahlungszweig wiederholte sie seit 3b.7 explizit. Das colspan im Aufenthaltsblock war unabhängig davon.
+
+Alle Belegarten nutzen nun dieselbe Zellenausgabe mit expliziten Prozentbreiten für Kopf und Daten. Die Positionen behalten 31/7/15/14/9/11/13, die Steuerübersicht und die Anzahlungsverrechnung 40/20/14/13/13. Alle Zahlen einschließlich der Steuersätze sind rechtsbündig. Berechnung und archivierte Originale bleiben unverändert.
+
+Sichtprüfung der gerenderten Tabellen und Messung der rechten Kanten in Positionen und Steuerübersicht mit `python tests/phase3c3-layout.py DATEI.pdf [...]` (PyMuPDF, deutsche EUR-Testbelege mit beiden Tabellen auf Seite eins, Toleranz 0,5 Punkt). Bestanden für TST-2026-00000131, TST-2026-00000142, TST-STORNO-00000120, TST-ERSATZ-00000060, TST-ANZ-00000124 und TST-SCHLUSS-00000067. Die Gegenprobe mit TST-2026-00000129 erkennt den Versatz bei Menge.
+
 ## 0.3.13 – Phase 3c.3 · Native Festpreise
 
 - Lokale Übernahme geprüfter VBO-Festpreise mit historischem Preis- und Steuernachweis in die bestehende Rechnungskette.

@@ -129,13 +129,15 @@ final class Krone_Invoice_Pdf
 
         $html .= '<table width="100%" bgcolor="' . $panel . '" border="0" cellspacing="1" cellpadding="3">';
         $html .= '<thead><tr bgcolor="' . $tableHeader . '">';
-        $html .= '<td width="31%"><strong>' . esc_html__('Leistung', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="7%" align="right"><strong>' . esc_html__('Menge', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="15%" align="right"><strong>' . esc_html__($advance ? 'Brutto-Einzelpreis' : 'Einzelpreis', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="14%" align="right"><strong>' . esc_html__('Netto', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="9%" align="right"><strong>' . esc_html__('USt-Satz', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="11%" align="right"><strong>' . esc_html__('Steuer', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="13%" align="right"><strong>' . esc_html__('Brutto', 'krone-accounting-manager') . '</strong></td>';
+        $html .= $this->cells(self::POSITION_WIDTHS, [
+            __('Leistung', 'krone-accounting-manager'),
+            __('Menge', 'krone-accounting-manager'),
+            __($advance ? 'Brutto-Einzelpreis' : 'Einzelpreis', 'krone-accounting-manager'),
+            __('Netto', 'krone-accounting-manager'),
+            __('USt-Satz', 'krone-accounting-manager'),
+            __('Steuer', 'krone-accounting-manager'),
+            __('Brutto', 'krone-accounting-manager'),
+        ], true);
         $html .= '</tr></thead><tbody>';
         foreach ($positions as $position) {
             $roomId = (string) ($position['room_id'] ?? '');
@@ -154,44 +156,28 @@ final class Krone_Invoice_Pdf
             $net = (int) ($position['net_cents'] ?? $position['net'] ?? 0);
             $tax = (int) ($position['tax_cents'] ?? $position['tax'] ?? 0);
             $rate = (int) ($position['tax_rate_basis_points'] ?? $position['rate'] ?? 0);
-            $html .= '<tr>';
-            if ($advance) {
-                foreach ([
-                    ['31%', $name], ['7%', '1'], ['15%', $this->money($gross, $document['currency'])],
-                    ['14%', $this->money($net, $document['currency'])], ['9%', $this->rate($rate)],
-                    ['11%', $this->money($tax, $document['currency'])], ['13%', $this->money($gross, $document['currency'])],
-                ] as $column => [$width, $value]) {
-                    $html .= '<td width="' . $width . '" align="' . ($column ? 'right' : 'left') . '">' . esc_html($value) . '</td>';
-                }
-            } else {
-                $html .= '<td>' . esc_html($name) . '</td><td align="right">1</td>';
-                $html .= '<td align="right">' . $this->money($gross, (string) $document['currency']) . '</td>';
-                $html .= '<td align="right">' . $this->money($net, (string) $document['currency']) . '</td>';
-                $html .= '<td align="right">' . esc_html($this->rate($rate)) . '</td>';
-                $html .= '<td align="right">' . $this->money($tax, (string) $document['currency']) . '</td>';
-                $html .= '<td align="right">' . $this->money($gross, (string) $document['currency']) . '</td>';
-            }
-            $html .= '</tr>';
+            $currency = (string) $document['currency'];
+            $html .= '<tr>' . $this->cells(self::POSITION_WIDTHS, [
+                $name, '1', $this->money($gross, $currency), $this->money($net, $currency),
+                $this->rate($rate), $this->money($tax, $currency), $this->money($gross, $currency),
+            ]) . '</tr>';
         }
         $html .= '</tbody></table><br />';
 
         $html .= '<table width="100%" bgcolor="' . $panel . '" border="0" cellspacing="1" cellpadding="3">';
-        $html .= '<thead><tr bgcolor="' . $tableHeader . '"><td width="40%"><strong>' . esc_html__('Steuerzusammenfassung', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="20%"><strong>' . esc_html__('Steuersatz', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="14%" align="right"><strong>' . esc_html__('Netto', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="13%" align="right"><strong>' . esc_html__('Steuer', 'krone-accounting-manager') . '</strong></td>';
-        $html .= '<td width="13%" align="right"><strong>' . esc_html__('Brutto', 'krone-accounting-manager') . '</strong></td></tr></thead><tbody>';
+        $html .= '<thead><tr bgcolor="' . $tableHeader . '">';
+        $html .= $this->cells(self::TAX_WIDTHS, [
+            __('Steuerzusammenfassung', 'krone-accounting-manager'),
+            __('Steuersatz', 'krone-accounting-manager'),
+            __('Netto', 'krone-accounting-manager'),
+            __('Steuer', 'krone-accounting-manager'),
+            __('Brutto', 'krone-accounting-manager'),
+        ], true);
+        $html .= '</tr></thead><tbody>';
         foreach ($taxGroups as $group) {
-            if ($advance) {
-                $html .= $this->advanceTaxRow('', $this->rate((int) $group['tax_rate_basis_points']), [
-                    'net' => (int) $group['net_cents'], 'tax' => (int) $group['tax_cents'], 'gross' => (int) $group['gross_cents'],
-                ], $document['currency']);
-                continue;
-            }
-            $html .= '<tr><td></td><td>' . esc_html($this->rate((int) $group['tax_rate_basis_points'])) . '</td>';
-            $html .= '<td align="right">' . $this->money((int) $group['net_cents'], (string) $document['currency']) . '</td>';
-            $html .= '<td align="right">' . $this->money((int) $group['tax_cents'], (string) $document['currency']) . '</td>';
-            $html .= '<td align="right">' . $this->money((int) $group['gross_cents'], (string) $document['currency']) . '</td></tr>';
+            $html .= $this->taxRow('', $this->rate((int) $group['tax_rate_basis_points']), [
+                'net' => (int) $group['net_cents'], 'tax' => (int) $group['tax_cents'], 'gross' => (int) $group['gross_cents'],
+            ], $document['currency']);
         }
         $html .= '</tbody></table><br />';
 
@@ -239,17 +225,17 @@ final class Krone_Invoice_Pdf
     private function advanceSettlement(array $advance, string $currency): string
     {
         $html = '<h3>Steuerlich verrechnete Anzahlungen</h3><table cellpadding="3"><thead><tr>'
-            . '<th width="40%">Anzahlungsbeleg und Zahlungseingang</th><th width="20%">Steuersatz</th>'
-            . '<th width="14%" align="right">Netto</th><th width="13%" align="right">Steuer</th>'
-            . '<th width="13%" align="right">Brutto</th></tr></thead><tbody>';
+            . $this->cells(self::TAX_WIDTHS, [
+                'Anzahlungsbeleg und Zahlungseingang', 'Steuersatz', 'Netto', 'Steuer', 'Brutto',
+            ], true) . '</tr></thead><tbody>';
         foreach ($advance['deductions'] as $entry) {
             $negative = array_map(static function (int $value): int { return -$value; }, $entry['amounts']);
-            $html .= $this->advanceTaxRow($entry['number'] . ' · ' . $this->date($entry['date']), $this->rate($entry['rate']), $negative, $currency);
+            $html .= $this->taxRow($entry['number'] . ' · ' . $this->date($entry['date']), $this->rate($entry['rate']), $negative, $currency);
         }
         foreach ($advance['rest_rates'] as $rate => $group) {
-            $html .= $this->advanceTaxRow('Steuerlicher Rest', $this->rate((int) $rate), $group, $currency);
+            $html .= $this->taxRow('Steuerlicher Rest', $this->rate((int) $rate), $group, $currency);
         }
-        $html .= $this->advanceTaxRow('Steuerlicher Rest gesamt', '', $advance['residual'], $currency) . '</tbody></table>';
+        $html .= $this->taxRow('Steuerlicher Rest gesamt', '', $advance['residual'], $currency) . '</tbody></table>';
         $html .= '<p>Bereits geleistete Zahlungen: ' . $this->money($advance['paid'], $currency)
             . '<br />Davon bereits steuerlich abgesetzt: ' . $this->money($advance['paid'] - $advance['other'], $currency)
             . '<br />Weitere bestätigte Zahlungen: ' . $this->money($advance['other'], $currency)
@@ -260,12 +246,27 @@ final class Krone_Invoice_Pdf
         return $html . '</p>';
     }
 
-    private function advanceTaxRow(string $label, string $rate, array $amounts, string $currency): string
+    private const POSITION_WIDTHS = [31, 7, 15, 14, 9, 11, 13];
+    private const TAX_WIDTHS = [40, 20, 14, 13, 13];
+
+    // TCPDF does not reliably inherit cell widths from a separate thead.
+    private function cells(array $widths, array $values, bool $heading = false): string
     {
-        return '<tr><td width="40%">' . esc_html($label) . '</td><td width="20%">' . esc_html($rate) . '</td>'
-            . '<td width="14%" align="right">' . $this->money($amounts['net'], $currency) . '</td>'
-            . '<td width="13%" align="right">' . $this->money($amounts['tax'], $currency) . '</td>'
-            . '<td width="13%" align="right">' . $this->money($amounts['gross'], $currency) . '</td></tr>';
+        $html = '';
+        foreach ($widths as $column => $width) {
+            $value = esc_html($values[$column]);
+            $html .= '<td width="' . $width . '%" align="' . ($column ? 'right' : 'left') . '">'
+                . ($heading ? '<strong>' . $value . '</strong>' : $value) . '</td>';
+        }
+        return $html;
+    }
+
+    private function taxRow(string $label, string $rate, array $amounts, string $currency): string
+    {
+        return '<tr>' . $this->cells(self::TAX_WIDTHS, [
+            $label, $rate, $this->money($amounts['net'], $currency),
+            $this->money($amounts['tax'], $currency), $this->money($amounts['gross'], $currency),
+        ]) . '</tr>';
     }
 
     private function customerHtml(array $customer): string
