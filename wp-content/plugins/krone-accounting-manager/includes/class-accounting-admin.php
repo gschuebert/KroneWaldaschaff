@@ -24,6 +24,7 @@ final class Krone_Accounting_Admin
         Krone_Accounting_Profile::display();
         $input = [];
         $draft = null;
+        $refund = null;
         $message = '';
         $error = '';
         $action = '';
@@ -39,6 +40,15 @@ final class Krone_Accounting_Admin
                     $message = 'Regelstand gespeichert.';
                 } elseif ($action === 'preview') {
                     $draft = $this->preview($input);
+                } elseif (in_array($action, ['refund','decision','refund_view'], true)) {
+                    Krone_Invoice_Correction_Case::authorize();
+                    $id = (int) ($input['booking_id'] ?? 0);
+                    $refund = Krone_Refund_Review::state($id);
+                    if ($action !== 'refund_view') {
+                        $input['rule'] = $action === 'decision' ? (($input['decision'] ?? '') ?: 'blocked') : '';
+                        $input['evidence'] = $input['rule_evidence'] ?? '';
+                        $refund = Krone_Refund_Review::save($id,$input);
+                    }
                 } elseif ($action === 'payment') {
                     $draft = Krone_Payment_Review::review((int) ($input['booking_id'] ?? 0), $input);
                     $draft['test_mode'] = true;
@@ -67,7 +77,9 @@ final class Krone_Accounting_Admin
         $this->input('booking_id', 'Interne VikBooking-Buchungsnummer', $action === 'booking' ? ($input['booking_id'] ?? '') : '', 'number');
         echo '</tbody></table>';
         submit_button('Buchungsentwurf berechnen', 'secondary');
+        echo '<button class="button" name="krone_accounting_action" value="refund_view">Storno und Rückfluss prüfen</button>';
         echo '</form>';
+        if ($refund) Krone_Refund_Review::form($refund);
         if ($draft !== null) {
             $this->renderDraft($draft);
         }

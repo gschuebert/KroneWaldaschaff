@@ -79,6 +79,7 @@ function blocked(int $id): void {
     global $issuer,$read;
     a4blocked(fn()=>$issuer->issueDraft($read($id)), 'Zahlungsprüfung');
 }
+if (defined('KRONE_A5_FIXTURES')) return;
 $worker = (int) getenv('KRONE_A4_WORKER');
 if ($worker) {
     fixture('200.00','P0',[],'200.00',$worker);

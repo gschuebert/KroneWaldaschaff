@@ -98,6 +98,7 @@ final class Krone_Invoice_Correction
 
     public function assertUnpaidSyntheticOriginal(array $document, bool $lockBooking): void
     {
+        if (Krone_Payment_Review::active()) throw new DomainException('Vollstorno über den geprüften Korrekturvorgang ausstellen.');
         if (wp_get_environment_type() !== 'local' || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true
             || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true
             || !current_user_can('manage_options')) {

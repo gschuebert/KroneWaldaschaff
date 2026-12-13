@@ -1,5 +1,11 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.5 · Storno und Rückfluss
+
+VBO führt die Buchung. Das A4-Register führt den Eingang. krone_invoice_refunds referenziert diesen über payment_id und hält je eindeutiger Referenz den letzten Status. Statuswechsel und Prüfvermerke liegen im bestehenden Audit. Die Buchungssperre und eine Transaktion mit Zeilensperren schützen die Zuordnung. Nur ein ausstehender Vorgang kann in einen Endstatus wechseln.
+
+Krone_Refund_Review prüft VBO, Historie, Zimmer, A4 und Rückflüsse. Die gemeinsame payment_review bindet die Anspruchsentscheidung an diesen Stand. Der bestehende Correction Case invertiert die eingefrorenen Positionen und rechnet nur den verbleibenden Eingang auf den Ersatz an. Vor Festschreibung und Testversand wird erneut geprüft. [A5-Bericht](PHASE-3C5-REPORT.md)
+
 ## 3c.4 · Zahlungsabgleich
 
 Im Profil krone ergänzt Krone_Payment_Review den Booking-Draft um einen separaten Prüfstand. Der Hash umfasst den steuerlichen Entwurf, die VBO-Buchung und deren Historie. Die Revision bindet zusätzlich die letzte Prüfung. Eine Buchungssperre serialisiert Bestätigung und Ausstellung. Das Register erzwingt eindeutige Referenzen. Eine Intent-Sperre schützt die zusätzliche Prüfung im Audit. Register und Audit werden gemeinsam transaktional geschrieben. original_id ordnet den Eingang nach Reservierung dem Standardbeleg zu. Die Aufteilung für Anzahlungen bleibt gesperrt.

@@ -1,3 +1,7 @@
+## Stand 13.12.2026 · Phase 3c.5
+
+A4 ist manuell abgenommen. A5 wurde lokal mit synthetischen Nachweisen geprüft. [Manuelle Abnahme ausstehend](PHASE-3C5-USER-GUIDE.md). Vor Betriebsbeginn sind reale Zahlungs- und Rückflussnachweise, Zuständigkeiten und die fachlichen Regeln für Anspruch, Gebühren, Nichtantritt und Periode zu klären. Die 15-Minuten-Grenze ist mit A7/A8 zu überprüfen. [Restgrenzen](PHASE-3C5-REPORT.md). A6 bis A9 und Produktion bleiben gesperrt.
+
 ## Stand 13.12.2026 · Phase 3c.4
 
 A3 einschließlich PDF-Korrektur ist manuell abgenommen. A4 ist in 0.3.15 lokal mit synthetischen Nachweisen getestet. Die [Abnahme](PHASE-3C4-USER-GUIDE.md) steht aus. Vor einem Start sind der reale Stripe-Bericht, der eindeutige VBO-Bezug auch ohne Browserrückkehr, vollständige Tagesabschlüsse, die Zeitgrenze und Zuständigkeiten zu prüfen. [Restgrenzen](PHASE-3C4-REPORT.md). A1 bleibt fachlich offen. A5 bis A9 und Produktion bleiben gesperrt.

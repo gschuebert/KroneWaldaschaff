@@ -145,6 +145,10 @@ final class Krone_Invoice_Mail_Template
         ];
         $subject = $this->replace($safe['subject'], $values, false, $img);
         $bodyHtml = $this->replace($safe['body'], $values, true, $img);
+        if (in_array($type,['cancellation','replacement'],true) && Krone_Payment_Review::active()
+            && preg_match('/erstatt|rückzahl|refund|reimburs|zurückgezahlt/iu', $subject.' '.wp_strip_all_tags($bodyHtml).' '.($profile['plain'] ?? ''))) {
+            throw new DomainException('Korrekturmail ohne Rückzahlungsaussage erforderlich.');
+        }
         $paymentLocked = isset($draft['payment_review']) || $type === 'cancellation' || ($type === 'final' && ($due === 0 || !empty($payment['excess'])));
         if ($paymentLocked && preg_match('/\b(überweisen|zahlungsaufforderung|zahlen\s+sie|bitte\s+zahl\w*|pay\s+now|please\s+pay|payment\s+(required|due))\b/iu', $subject . ' ' . html_entity_decode(wp_strip_all_tags($bodyHtml)))) {
             throw new DomainException('Diese Belegkonstellation erlaubt keine Zahlungsaufforderung.');

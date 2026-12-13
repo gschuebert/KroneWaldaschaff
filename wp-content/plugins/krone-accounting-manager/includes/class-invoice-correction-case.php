@@ -9,6 +9,7 @@ final class Krone_Invoice_Correction_Case
 {
     public const RULE = 'local-synthetic-correction-2026-12-v1';
     public const TYPES = [
+        'unpaid' => 'Vollstorno · unbezahlt',
         'paid' => 'Vollstorno · vollständig bezahlt',
         'part_paid' => 'Vollstorno · teilweise bezahlt',
         'address' => 'Ersatz · Rechnungsanschrift',
@@ -43,26 +44,34 @@ final class Krone_Invoice_Correction_Case
             || !preg_match('/^[A-Za-z0-9._-]{3,80}$/D', $evidence)) {
             throw new DomainException('Fallart, Pflichtgrund und eindeutige Nachweisreferenz sind erforderlich.');
         }
-        if (in_array($type, ['paid', 'part_paid'], true) && ($change['claim_cancelled'] ?? '') !== '1') {
+        $full = in_array($type, ['unpaid','paid','part_paid'], true);
+        if (Krone_Payment_Review::active() && preg_match('/erstatt|rückzahl|refund|reimburs|zurückgezahlt/iu', $reason)) {
+            throw new DomainException('Bitte den Leistungsgrund ohne Aussage zum Rückfluss angeben.');
+        }
+        if ($full && ($change['claim_cancelled'] ?? '') !== '1') {
             throw new DomainException('Die vollständige Aufhebung des Anspruchs muss bestätigt werden.');
         }
         $this->assertOriginal($original, $draft);
-        if (!in_array($type, ['paid', 'part_paid'], true)) {
+        if (!$full) {
             Krone_Native_Services::assertUnchanged($original);
             if (!empty($draft['native_services'])) throw new DomainException('Ersatz mit nativen Zusatzleistungen erfordert manuelle Prüfung.');
         }
         $source = $this->source($original, $lock);
+        if (isset($source['rule']) && $source['rule'] !== ($full ? 'free' : 'replacement')) {
+            throw new DomainException('Anspruch und Fallart widersprechen sich.');
+        }
         $references = (new Krone_Invoice_Archive())->references($original);
         $reversal = (new Krone_Invoice_Correction())->previewCancellation($original, $references, $reason);
-        $paid = array_sum(array_map('intval', array_column($source['events'], 'amount_cents')));
+        $received = array_sum(array_map('intval', array_column($source['events'], 'amount_cents')));
+        $paid = $received - ($source['returned'] ?? 0);
         $gross = (int) $original['original_gross_cents'];
-        if (($type === 'paid' && ($gross <= 0 || $paid !== $gross))
-            || ($type === 'part_paid' && ($paid <= 0 || $paid >= $gross)) || $paid > $gross) {
+        if (($type === 'paid' && ($gross <= 0 || $received !== $gross)) || ($type==='unpaid' && $received)
+            || ($type === 'part_paid' && ($received <= 0 || $received >= $gross)) || $received > $gross) {
             throw new DomainException('Die bestätigte Zahlung stimmt nicht mit dem freigegebenen Ausgangsfall überein.');
         }
 
         $replacement = null;
-        if (!in_array($type, ['paid', 'part_paid'], true)) {
+        if (!$full) {
             $replacement = $this->replacement($original, $draft, $type, $evidence, $change);
         }
         $dueGross = $replacement['totals']['gross'] ?? 0;
@@ -74,7 +83,8 @@ final class Krone_Invoice_Correction_Case
             $assignments[] = [
                 'payment_id' => (int) $event['id'], 'reference' => $event['reference'],
                 'from_document_id' => (int) $event['original_id'], 'credited' => $credit,
-                'unassigned' => (int) $event['amount_cents'] - $credit,
+                'returned' => $source['returned'] ?? 0,
+                'unassigned' => (int) $event['amount_cents'] - ($source['returned'] ?? 0) - $credit,
             ];
             $remaining -= $credit;
         }
@@ -86,6 +96,7 @@ final class Krone_Invoice_Correction_Case
             'original_id' => (int) $original['id'], 'original_number' => $original['invoice_number'],
             'currency' => $original['currency'], 'reversal' => $reversal, 'replacement' => $replacement,
             'payments' => $source['events'], 'assignments' => $assignments,
+            'received'=>$received, 'returned'=>$source['returned'] ?? 0,
             'paid' => $paid, 'allocated' => $allocated, 'due' => $dueGross - $allocated, 'excess' => $paid - $allocated,
         ];
         $preview['hash'] = hash('sha256', serialize($preview));
@@ -104,6 +115,7 @@ final class Krone_Invoice_Correction_Case
 
     public function recordPayment(array $original, string $reference, int $cents, string $paidOn): void
     {
+        if (Krone_Payment_Review::active()) throw new DomainException('Zahlungen über den A4-Abgleich prüfen.');
         self::authorize();
         $draft = json_decode($original['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
         $this->assertOriginal($original, $draft);
@@ -151,8 +163,10 @@ final class Krone_Invoice_Correction_Case
             "SELECT id, status, channel, totpaid, refund, chcurrency, total, checkin, checkout, custdata, coupon, pkg, split_stay
              FROM {$wpdb->prefix}vikbooking_orders WHERE id = %d{$tail}", $bookingId
         ), ARRAY_A);
+        $review = Krone_Payment_Review::active() ? Krone_Refund_Review::state($bookingId,$lock) : null;
+        if ($review && !$review['approved']) throw new DomainException($review['stop'] ?: 'Storno und Rückfluss erneut prüfen.');
         if (!$booking || $booking['channel'] !== 'synthetic-local-test' || !is_numeric($booking['refund'])
-            || Krone_Accounting_Rules::decimal((string) $booking['refund']) !== 0
+            || (!$review && Krone_Accounting_Rules::decimal((string) $booking['refund']) !== 0)
             || !is_numeric($booking['totpaid']) || !in_array($booking['chcurrency'], ['', 'EUR'], true)
             || !empty($booking['coupon']) || !empty($booking['pkg']) || !empty($booking['split_stay'])) {
             throw new DomainException('Die synthetische Buchung enthält unklare Zahlungsdaten oder einen gesperrten Sonderfall.');
@@ -178,10 +192,12 @@ final class Krone_Invoice_Correction_Case
         }
         foreach ($events as $event) {
             if ((int) $event['original_id'] !== (int) $document['id'] || $event['currency'] !== $document['currency']
-                || $event['status'] !== 'confirmed' || $event['source'] !== 'synthetic-admin') {
+                || $event['status'] !== 'confirmed' || (!$review && $event['source'] !== 'synthetic-admin')) {
                 throw new DomainException('Ein Zahlungsereignis ist nicht eindeutig dem Original zugeordnet.');
             }
         }
+        if ($review) return ['events'=>$events,'returned'=>$review['returned'],'rule'=>$review['rule'],
+            'hash'=>hash('sha256', serialize([$review['hash'],$review['rule'],$rooms]))];
         if ($reconcile && array_sum(array_map('intval', array_column($events, 'amount_cents')))
             !== Krone_Accounting_Rules::decimal((string) $booking['totpaid'])) {
             throw new DomainException('Bestätigte Einzelzahlungen und VikBooking-Zahlungssumme widersprechen sich.');

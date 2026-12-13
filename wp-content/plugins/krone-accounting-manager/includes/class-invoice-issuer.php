@@ -496,7 +496,7 @@ final class Krone_Invoice_Issuer
         $draft['positions'] = $amounts['positions'];
         $draft['original_gross'] = $totals['gross'];
         $draft['totals'] = $totals + ['rates' => $taxes];
-        unset($draft['totals_before_adjustments']);
+        unset($draft['totals_before_adjustments'], $draft['payment_review']);
         $draft['correction'] = [
             'rule' => $preview['rule'], 'reason' => $preview['reason'], 'evidence' => $preview['evidence'],
             'original_number' => $original['invoice_number'], 'original_issue_date' => $original['issue_date'],

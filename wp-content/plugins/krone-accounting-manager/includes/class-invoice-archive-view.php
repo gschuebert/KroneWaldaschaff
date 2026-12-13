@@ -258,7 +258,7 @@ final class Krone_Invoice_Archive_View
             echo '<p>' . esc_html($event['created_at'] . ' UTC · ' . $event['event_type'] . ' · ' . $event['event_message'])
                 . ' <small>' . esc_html('Benutzer-ID ' . $event['actor_id']) . '</small></p>';
         }
-        $this->correctionPreview($document, $references);
+        if (Krone_Accounting_Profile::name() !== 'krone') $this->correctionPreview($document, $references);
     }
 
     private function correctionPreview(array $document, array $references): void

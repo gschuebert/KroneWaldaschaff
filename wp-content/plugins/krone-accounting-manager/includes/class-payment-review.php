@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class Krone_Payment_Review
 {
-    private const LIMIT = 900;
+    public const LIMIT = 900;
     private const STOP = [
         'failed'=>'Zahlung fehlgeschlagen', 'requires_payment_method'=>'Zahlung fehlgeschlagen',
         'pending'=>'Zahlung ausstehend', 'processing'=>'Zahlung ausstehend',
@@ -33,6 +33,7 @@ final class Krone_Payment_Review
         $order = self::rows("SELECT * FROM {$base}vikbooking_orders WHERE id=%d", $id)[0] ?? null;
         if (!$order) throw new DomainException('Buchung fehlt.');
         $history = self::rows("SELECT * FROM {$base}vikbooking_orderhistory WHERE idorder=%d ORDER BY id", $id);
+        $refunds = self::rows("SELECT id FROM {$base}krone_invoice_refunds WHERE booking_id=%d", $id);
         $payments = self::rows("SELECT * FROM {$base}krone_invoice_test_payments WHERE booking_id=%d ORDER BY id", $id);
         $audit = self::rows("SELECT * FROM {$base}krone_invoice_audit WHERE booking_id=%d AND event_type='payment_review' ORDER BY id DESC LIMIT 1", $id)[0] ?? [];
         $last = json_decode($audit['event_message'] ?? '{}', true);
@@ -40,7 +41,7 @@ final class Krone_Payment_Review
         $paid = $draft['paid_observed'];
         $stop = '';
         $events = [];
-        $refund = (float) $order['refund'] != 0;
+        $refund = $refunds || (float) $order['refund'] != 0;
         foreach ($history as $row) {
             if (in_array($row['type'], ['RF','RU'], true)) $refund = true;
             if (in_array($row['type'], ['P0','PN','PU'], true)) $events[] = $row;
@@ -90,6 +91,7 @@ final class Krone_Payment_Review
             $stop = 'Nullstand widersprüchlich';
         }
         if ($refund || !empty($data['refunded']) || !empty($data['amount_refunded'])) $stop = self::STOP['refunded'];
+        if ((int)$order['checked'] === -1) $stop = 'Nichtantritt fachlich klären.';
         $payment = $payments[0] ?? [];
         if (!empty($payment['original_id'])) {
             $document = (new Krone_Invoice_Store())->findByBooking($id);
@@ -266,7 +268,8 @@ final class Krone_Payment_Review
 
     public static function mail(array $document): int
     {
-        if (!self::active() || $document['document_type'] !== 'invoice') return 0;
+        if (!self::active()) return 0;
+        if ($document['document_type'] !== 'invoice' || !empty($document['original_document_id'])) return Krone_Refund_Review::mail($document);
         $saved = json_decode($document['draft_snapshot'], true);
         $draft = self::read((int) $document['booking_id']);
         self::guard($draft);

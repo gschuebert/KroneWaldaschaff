@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.15
+ * Version: 0.3.16
  * Requires PHP: 7.4
  */
 
@@ -28,7 +28,8 @@ function krone_accounting_prototype_enabled(): bool
         && defined('VBO_ADMIN_PATH');
 }
 
-define('KRONE_ACCOUNTING_VERSION', '0.3.15');
+define('KRONE_ACCOUNTING_VERSION', '0.3.16');
+require_once __DIR__ . '/includes/class-refund-review.php';
 require_once __DIR__ . '/includes/class-payment-review.php';
 require_once __DIR__ . '/includes/class-accounting-profile.php';
 require_once __DIR__ . '/includes/class-native-services.php';
@@ -57,6 +58,11 @@ add_action('plugins_loaded', static function () {
     require_once __DIR__ . '/includes/class-invoice-store.php';
     require_once __DIR__ . '/includes/class-invoice-admin.php';
     $store = new Krone_Invoice_Store();
+    if (wp_get_environment_type() === 'local' && defined('KRONE_ACCOUNTING_ISOLATED_TEST') && KRONE_ACCOUNTING_ISOLATED_TEST
+        && defined('DISABLE_WP_CRON') && DISABLE_WP_CRON && !get_option('krone_a5_register')) {
+        $store->ensureTables();
+        if (!$GLOBALS['wpdb']->last_error) update_option('krone_a5_register', 1, false);
+    }
     $download = new Krone_Invoice_Download($store, new Krone_Invoice_Integrity($store));
     add_action('admin_post_krone_invoice_download', [$download, 'single']);
     add_action('admin_post_krone_invoice_zip', [$download, 'bulk']);

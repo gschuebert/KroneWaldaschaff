@@ -80,6 +80,7 @@ final class Krone_Invoice_Correction_Admin
             return;
         }
         $case = $this->store->correctionCase((int) $document['booking_id']);
+        if (Krone_Payment_Review::active()) Krone_Refund_Review::archive((int) $document['booking_id']);
         if ($case) {
             $this->renderCase($case, (int) $document['id']);
             return;
@@ -93,12 +94,14 @@ final class Krone_Invoice_Correction_Admin
         }
 
         echo '<h3>Lokaler Korrekturvorgang</h3>';
-        $this->openForm('payment', (int) $document['id']);
-        $this->field('reference', 'Synthetische Zahlungsreferenz (TST-)', 'text', true);
-        $this->field('amount_cents', 'Betrag in Cent', 'number', true);
-        $this->field('paid_on', 'Zahlungsdatum', 'date', true);
-        echo '<p><label><input type="checkbox" name="confirmed" value="1" required> Bestätigtes synthetisches Zahlungsereignis</label> ';
-        echo '<button class="button">Zahlung erfassen</button></p></form>';
+        if (!Krone_Payment_Review::active()) {
+            $this->openForm('payment', (int) $document['id']);
+            $this->field('reference', 'Synthetische Zahlungsreferenz (TST-)', 'text', true);
+            $this->field('amount_cents', 'Betrag in Cent', 'number', true);
+            $this->field('paid_on', 'Zahlungsdatum', 'date', true);
+            echo '<p><label><input type="checkbox" name="confirmed" value="1" required> Bestätigtes synthetisches Zahlungsereignis</label> ';
+            echo '<button class="button">Zahlung erfassen</button></p></form>';
+        }
 
         $inputs = $this->formDocumentId === (int) $document['id'] ? $this->formInputs : [];
         $this->openForm('preview', (int) $document['id']);
@@ -196,7 +199,7 @@ final class Krone_Invoice_Correction_Admin
 
     private function paymentSummary(array $preview): void
     {
-        foreach (['paid' => 'Bestätigte Zahlungen', 'allocated' => 'Dem Ersatz zugeordnet', 'due' => 'Verbleibender Zahlbetrag',
+        foreach (['paid' => 'Zahlungssaldo bei Korrektur', 'allocated' => 'Dem Ersatz zugeordnet', 'due' => 'Verbleibender Zahlbetrag',
             'excess' => 'Überzahlung zur manuellen Klärung'] as $key => $label) {
             echo '<p>' . esc_html($label . ' · ' . $this->money($preview[$key], $preview['currency'])) . '</p>';
         }

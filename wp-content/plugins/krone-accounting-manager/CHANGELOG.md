@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.16 – Phase 3c.5 · A5
+
+Lokaler Rückflussabgleich für synthetische A4-Eingänge, Vollstorno und Ersatz über die bestehende Belegkette. Standprüfung für Korrektur und Versand, getrennte Darstellung von Rückfluss und Vormerkung. [Abnahme](PHASE-3C5-USER-GUIDE.md) · [Tests](PHASE-3C5-TESTS.md)
+
 ## 0.3.15 – Phase 3c.4 · A4
 
 Lokaler Zahlungsabgleich für Stripe, Bank, Kasse und externes Terminal. Prüfvermerke, Einzelzuordnung, Salden mit Stichtag und Sperren bei Ausstellung und Testversand. [Tests](PHASE-3C4-TESTS.md) · [Bedienung](PHASE-3C4-USER-GUIDE.md)

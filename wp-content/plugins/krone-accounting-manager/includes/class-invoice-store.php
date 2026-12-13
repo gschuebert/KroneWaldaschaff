@@ -59,6 +59,23 @@ final class Krone_Invoice_Store
             KEY booking_id (booking_id)
         ) {$charset};");
 
+        dbDelta("CREATE TABLE {$wpdb->prefix}krone_invoice_refunds (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            booking_id bigint(20) unsigned NOT NULL,
+            payment_id bigint(20) unsigned NOT NULL,
+            reference varchar(80) NOT NULL,
+            amount_cents bigint(20) unsigned NOT NULL,
+            currency char(3) NOT NULL,
+            source varchar(24) NOT NULL,
+            status varchar(16) NOT NULL,
+            occurred_at datetime NOT NULL,
+            checked_by bigint(20) unsigned NOT NULL,
+            checked_at datetime NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY reference (reference),
+            KEY booking_id (booking_id,payment_id)
+        ) {$charset};");
+
         dbDelta("CREATE TABLE {$wpdb->prefix}krone_invoice_payment_allocations (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             booking_id bigint(20) unsigned NOT NULL,
