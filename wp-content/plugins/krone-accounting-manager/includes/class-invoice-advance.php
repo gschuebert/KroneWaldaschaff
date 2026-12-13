@@ -17,6 +17,7 @@ final class Krone_Invoice_Advance
 
     public function source(int $bookingId, bool $lock = false): array
     {
+        Krone_Accounting_Profile::check('deposit');
         Krone_Invoice_Correction_Case::authorize();
         global $wpdb;
         $tail = $lock ? ' FOR UPDATE' : '';
@@ -59,6 +60,7 @@ final class Krone_Invoice_Advance
 
     public function preview(int $bookingId, string $kind, array $request, array $draft, array $source): array
     {
+        Krone_Accounting_Profile::check('deposit');
         if (!in_array($kind, ['deposit', 'final'], true) || $source['booking']['status'] !== 'confirmed'
             || (int) ($draft['booking_id'] ?? 0) !== $bookingId || ($draft['currency'] ?? '') !== 'EUR'
             || ($draft['status'] ?? '') !== 'calculated' || ($draft['adjustments'] ?? null) !== []
@@ -148,6 +150,7 @@ final class Krone_Invoice_Advance
 
     public function deposit(array $request, array $rates, array $documents): array
     {
+        Krone_Accounting_Profile::check('deposit');
         $rateId = $request['rate_id'] ?? '';
         if (!preg_match('/^[A-Za-z0-9._-]{1,32}$/D', $rateId)) {
             throw new DomainException('Eine eindeutige Ratenreferenz ist erforderlich.');
@@ -202,6 +205,7 @@ final class Krone_Invoice_Advance
 
     public function finalAmounts(array $documents, array $totals, array $source, string $cutoff): array
     {
+        Krone_Accounting_Profile::check('final');
         $this->reconcile($source);
         $events = $source['payments'];
         $active = $this->active($source['revisions']);

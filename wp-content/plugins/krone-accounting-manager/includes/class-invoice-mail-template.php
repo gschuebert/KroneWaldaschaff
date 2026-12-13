@@ -102,6 +102,7 @@ final class Krone_Invoice_Mail_Template
 
     public function render(array $document, string $recipient, string $lang): array
     {
+        Krone_Accounting_Profile::document($document);
         $type = self::kind($document);
         if (!isset(self::TYPES[$type])) {
             throw new DomainException('Für diese Belegart fehlt eine E-Mail-Vorlage.');
@@ -173,6 +174,7 @@ final class Krone_Invoice_Mail_Template
             'document_type' => self::TYPES[$type][$en ? 1 : 0], 'invoice_number' => $document['invoice_number'],
             'pdf_sha256' => (string) ($document['pdf_sha256'] ?? ''), 'pdf_bytes' => (int) ($document['pdf_bytes'] ?? 0),
         ];
+        $message['profile'] = Krone_Accounting_Profile::name();
         $message['content_hash'] = self::hash($message);
         return $message;
     }

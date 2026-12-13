@@ -24,6 +24,7 @@ final class Krone_Invoice_Generator
 
     public function register(): void
     {
+        if (Krone_Accounting_Profile::reason('generator') !== '') return;
         add_submenu_page(
             'krone-accounting',
             'Automatische Rechnungen',
@@ -91,6 +92,7 @@ final class Krone_Invoice_Generator
 
     public function preview(int $afterBookingId = 0, bool $syntheticOnly = false): array
     {
+        Krone_Accounting_Profile::check('generator');
         $this->assertLocalOnly();
         $settings = $this->validatedSettings();
         if (!$settings['policy_approved']) {
@@ -165,7 +167,7 @@ final class Krone_Invoice_Generator
             'after_booking_id' => max(0, $afterBookingId),
             'next_cursor' => $nextCursor,
             'synthetic_only' => $syntheticOnly,
-            'preview_hash' => hash('sha256', $encoded),
+            'preview_hash' => hash('sha256', Krone_Accounting_Profile::name() . ':' . $encoded),
             'eligible_count' => count(array_filter($items, static function (array $item): bool {
                 return in_array($item['outcome'], ['issue', 'resume'], true);
             })),
@@ -174,6 +176,7 @@ final class Krone_Invoice_Generator
 
     public function execute(array $preview, string $expectedHash, bool $confirmed, int $actorId): array
     {
+        Krone_Accounting_Profile::check('generator');
         if (!$confirmed) {
             throw new DomainException('Die Rechnungsausstellung wurde nicht ausdrücklich bestätigt.');
         }
@@ -303,6 +306,7 @@ final class Krone_Invoice_Generator
                     $settings = $this->sanitizeSettings($input);
                     $settings['policy_approved_by'] = $settings['policy_approved'] ? get_current_user_id() : 0;
                     $settings['policy_approved_at'] = $settings['policy_approved'] ? current_time('mysql', true) : '';
+                    Krone_Accounting_Profile::check('settings');
                     update_option(self::OPTION, $settings, false);
                     $message = 'Generatorregeln gespeichert. Eine Ausstellung bleibt separat bestätigungspflichtig.';
                 } elseif ($action === 'preview' || $action === 'execute') {
@@ -462,7 +466,7 @@ final class Krone_Invoice_Generator
             'action' => 'blockiert',
         ];
 
-        $correctionBlock = $this->store->correctionBlockReason($id);
+        $correctionBlock = Krone_Accounting_Profile::standardBlock($this->store, $id);
         if ($correctionBlock !== '') {
             $item['reason'] = $correctionBlock;
             return $item;

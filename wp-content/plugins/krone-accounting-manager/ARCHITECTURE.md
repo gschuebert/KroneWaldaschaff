@@ -1,5 +1,13 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.2 · Zentrale Zulassung
+
+`Krone_Accounting_Profile` trennt das Leserecht für das Archiv von lokalen Schreibaktionen. Vor jeder lokalen Aktion müssen WordPress-Umgebung, explizite Isolation, abgeschalteter WP-Cron, Profil und Identität zusammenpassen. Das Plugin setzt die Isolation nicht selbst. Nur das Profil `krone` ist standardmäßig aktiv. `regression` erfordert zusätzlich den ausdrücklich markierten CLI-Prozess. Es gibt keinen produktiven Modus. Die Aktionsliste ist geschlossen. Generator und Korrektur hängen von der Standardausstellung ab, Schluss und Zuordnung vom Anzahlungsweg.
+
+Der Issuer und der Generator verwenden weiterhin `correctionBlockReason()` als gemeinsame Kettenprüfung. Die Sperre gilt unabhängig davon, ob die historische Belegart im Profil aktiv ist. Buchungssperre, Nonces, Rollenprüfungen, Integritätsprüfung und Versand-Leases bleiben bestehen. Die Profilkennung fließt in Vorschauhashes und Nachrichten ein. Der Versand prüft die Belegart vor Übernahme und erneut vor dem Transport. Gesperrte Belegarten belegen keine Batchplätze. Kein bestehender Snapshot wird umgeschrieben.
+
+Vollstorno eines bereits teilbezahlten Originals ist kein Teilstorno. Die Zulassung trennt Zahlungsplanung, Belegart und späteren Rückfluss. A2 implementiert keine Zahlungs- oder Erstattungsschnittstelle. Siehe [Abnahme](PHASE-3C2-TESTS.md).
+
 ## Ausgabepfad
 
 `Krone_Accounting_Draft` bleibt die einzige fachliche Centberechnung. Der Draft liefert Positionen, Steuergruppen und Blockerstatus. Der `Krone_Invoice_Issuer` akzeptiert nur einen status `calculated`-Draft.

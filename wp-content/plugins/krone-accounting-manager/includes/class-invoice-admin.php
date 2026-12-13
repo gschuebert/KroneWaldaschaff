@@ -208,7 +208,7 @@ final class Krone_Invoice_Admin
         echo '<div class="wrap"><h1>Krone Rechnungsarchiv</h1>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
-        if (wp_get_environment_type() === 'local' && defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) {
+        if (Krone_Accounting_Profile::reason('deposit') === '') {
             echo '<form method="get" action="' . esc_url(admin_url('admin.php')) . '"><input type="hidden" name="page" value="krone-invoices">';
             echo '<p><label>Anzahlungen und Schlussrechnung für Buchung <input type="number" min="1" name="advance_booking" required value="'
                 . ($advanceBooking ?: '') . '"></label> <button class="button">Buchung öffnen</button></p></form>';
@@ -218,10 +218,12 @@ final class Krone_Invoice_Admin
                 return;
             }
         }
-        echo '<details style="margin:12px 0"><summary>Lokale Testausstellung und Versandvorlagen</summary><p><strong>Lokaler Testversand:</strong> ausschließlich lokale Testzustellung an den verifizierten Mailpit-Catcher. Empfänger sind auf <code>@example.test</code> begrenzt; Mailerannahme ist keine Zustellbestätigung.</p>';
-        echo '<form method="post" style="margin:12px 0"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_issue')) . '"><input type="hidden" name="krone_invoice_issue" value="1"><label>Buchungs-ID <input name="booking_id" type="number" min="1" required></label> <button class="button button-primary">Testrechnung festschreiben</button></form>';
-        echo '<p><a href="' . esc_url(admin_url('admin.php?page=krone-email-templates')) . '">E-Mail-Vorlagen verwalten</a></p>';
-        echo '</details>';
+        if (Krone_Accounting_Profile::reason('invoice') === '') {
+            echo '<details style="margin:12px 0"><summary>Lokale Testausstellung und Versandvorlagen</summary><p><strong>Lokaler Testversand:</strong> ausschließlich lokale Testzustellung an den verifizierten Mailpit-Catcher. Empfänger sind auf <code>@example.test</code> begrenzt; Mailerannahme ist keine Zustellbestätigung.</p>';
+            echo '<form method="post" style="margin:12px 0"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_issue')) . '"><input type="hidden" name="krone_invoice_issue" value="1"><label>Buchungs-ID <input name="booking_id" type="number" min="1" required></label> <button class="button button-primary">Testrechnung festschreiben</button></form>';
+            echo '<p><a href="' . esc_url(admin_url('admin.php?page=krone-email-templates')) . '">E-Mail-Vorlagen verwalten</a></p>';
+            echo '</details>';
+        }
         if ($preview) {
             echo '<section class="notice notice-info" style="padding:12px"><h2>E-Mail-Vorschau</h2><p><strong>Absender:</strong> Hotel Krone &lt;rechnung@example.test&gt; · <strong>Empfänger:</strong> ' . esc_html($preview['recipient']) . '</p><p><strong>Betreff:</strong> ' . esc_html($preview['subject']) . '</p><div style="max-width:640px;border:1px solid #ded8ce">' . Krone_Invoice_Mail_Template::previewFrame($preview) . '</div><p>PDF-Anlage: ' . esc_html($preview['filename']) . '<br>SHA-256: <code>' . esc_html($preview['pdf_sha256']) . '</code> (' . (int) $preview['pdf_bytes'] . ' Bytes)</p>';
             echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="document_id" value="' . $previewDocumentId . '"><input type="hidden" name="recipient" value="' . esc_attr($preview['recipient']) . '"><input type="hidden" name="language" value="' . esc_attr($preview['language']) . '"><input type="hidden" name="request_token" value="' . esc_attr($preview['request_token']) . '"><input type="hidden" name="preview_hash" value="' . esc_attr($preview['content_hash']) . '"><p><label><input type="checkbox" name="send_confirm" value="1"> Einzelnen Testversand ausdrücklich anfordern</label> <button class="button button-primary" name="krone_mail_action" value="send">Testversand</button></p><p><label><input type="checkbox" name="resend_confirm" value="1"> Bewusster Neuversand (kann eine bereits angenommene Nachricht duplizieren)</label> <button class="button" name="krone_mail_action" value="resend">Neuversand anfordern</button></p></form></section>';
@@ -234,11 +236,11 @@ final class Krone_Invoice_Admin
                 echo '<p>Beleg nicht gefunden.</p><p><a href="' . esc_url($view->url()) . '">Zur Archivübersicht</a></p>';
             } else {
                 $view->detail($document);
-                if (in_array($document['document_type'], ['deposit', 'final'], true)) {
+                if (Krone_Accounting_Profile::reason('deposit') === '' && in_array($document['document_type'], ['deposit', 'final'], true)) {
                     $url = admin_url('admin.php?page=krone-invoices&advance_booking=' . (int) $document['booking_id']);
                     echo '<p><a class="button" href="' . esc_url($url) . '">Anzahlungen und Schlussrechnung öffnen</a></p>';
                 }
-                $correctionAdmin->render($document);
+                if (Krone_Accounting_Profile::reason('correction') === '') $correctionAdmin->render($document);
                 $this->renderDocumentActions($document);
             }
         } else {
@@ -249,6 +251,8 @@ final class Krone_Invoice_Admin
 
     private function renderDocumentActions(array $document): void
     {
+        $enabled = Krone_Accounting_Profile::reason('mail') === ''
+            && (!in_array($document['document_type'], ['deposit', 'final'], true) || Krone_Accounting_Profile::reason('deposit') === '');
         $jobs = $this->store->mailJobsForDocument((int) $document['id']);
         echo '<h2>Versandhistorie</h2>';
         if (!$jobs) {
@@ -266,7 +270,7 @@ final class Krone_Invoice_Admin
                     if (!empty($attempt['error_message'])) echo '<br>' . esc_html($attempt['error_code'] . ': ' . $attempt['error_message']);
                     echo '</small></p>';
                 }
-                if ($job['status'] === 'failed' && (int) $job['attempt_count'] < 3) {
+                if ($enabled && $job['status'] === 'failed' && (int) $job['attempt_count'] < 3) {
                     echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="krone_mail_action" value="retry"><input type="hidden" name="job_id" value="' . (int) $job['id'] . '"><button class="button button-small">Kontrolliert wiederholen</button></form>';
                 }
             }
@@ -280,6 +284,7 @@ final class Krone_Invoice_Admin
             echo ' <a class="button" href="' . esc_url(Krone_Invoice_Archive_View::downloadUrl($document)) . '">Original-PDF laden</a>';
         }
         echo '</p>';
+        if (!$enabled) return;
         if ($document['status'] === 'failed' || ($document['document_type'] === 'cancellation'
             && in_array($document['status'], ['number_reserved', 'rendered_pending_archive'], true))) {
             echo '<form method="post"><input type="hidden" name="document_id" value="' . (int) $document['id'] . '">';

@@ -72,6 +72,7 @@ final class Krone_Invoice_Mailer
 
     public function preview(array $document, string $recipient, string $language): array
     {
+        Krone_Accounting_Profile::check('mail');
         $templates = new Krone_Invoice_Mail_Template();
         return $templates->render($document, $recipient, $templates->language($document, $language));
     }
@@ -137,11 +138,14 @@ final class Krone_Invoice_Mailer
         bool $deliberateResend = false,
         ?string $expectedHash = null
     ): array {
+        Krone_Accounting_Profile::check('mail');
         $token = trim($requestToken);
         if ($documentId <= 0 || !preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $token)) {
             throw new DomainException('Ungültige Versandanforderung.');
         }
-        $language = (new Krone_Invoice_Mail_Template())->language($this->store->byId($documentId) ?? [], $language);
+        $target = $this->store->byId($documentId) ?? [];
+        Krone_Accounting_Profile::document($target);
+        $language = (new Krone_Invoice_Mail_Template())->language($target, $language);
         $purpose = $deliberateResend ? 'manual_resend' : 'test_send';
         $key = hash('sha256', $token);
         $recipient = trim(substr($recipient, 0, 254));
@@ -221,6 +225,7 @@ final class Krone_Invoice_Mailer
         string $requestToken,
         int $actorId
     ): array {
+        Krone_Accounting_Profile::check('mail');
         if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
             || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
             throw new DomainException('Queue-only-Übergabe ist ausschließlich lokal zulässig.');
@@ -238,6 +243,7 @@ final class Krone_Invoice_Mailer
             || !preg_match('/^TST-[A-Z0-9._-]+$/D', (string) $document['invoice_number'])) {
             throw new DomainException('Nur ausgestellte lokale Testbelege dürfen in die Warteschlange übernommen werden.');
         }
+        Krone_Accounting_Profile::document($document);
         $integrity = $this->integrity->check($document);
         if (($integrity['result'] ?? '') !== 'ok') {
             throw new DomainException('Die Versandübergabe wurde wegen fehlgeschlagener PDF-Integrität blockiert.');
@@ -283,6 +289,7 @@ final class Krone_Invoice_Mailer
 
     public function retryFailed(int $jobId, int $actorId, int $maximumRetries = 2, int $minimumDelaySeconds = 60): array
     {
+        Krone_Accounting_Profile::check('mail');
         $job = $this->store->mailJobById($jobId);
         if ($maximumRetries < 0 || $maximumRetries > 5
             || $minimumDelaySeconds < 60 || $minimumDelaySeconds > 604800
@@ -290,6 +297,7 @@ final class Krone_Invoice_Mailer
             || (int) $job['attempt_count'] >= 1 + $maximumRetries) {
             throw new DomainException('Nur eindeutige Fehler innerhalb des konfigurierten Wiederholungslimits können kontrolliert wiederholt werden.');
         }
+        Krone_Accounting_Profile::document($this->store->byId((int) $job['document_id']) ?? []);
         if (!$this->store->requeueFailedMailJob($jobId, $minimumDelaySeconds, $maximumRetries)) {
             throw new DomainException('Der Mindestabstand seit dem letzten eindeutigen Fehler ist noch nicht erreicht.');
         }
@@ -300,6 +308,7 @@ final class Krone_Invoice_Mailer
 
     public function recoverExpiredLeases(): int
     {
+        Krone_Accounting_Profile::check('mail');
         return $this->store->markExpiredMailJobsUnknown();
     }
 
@@ -309,6 +318,7 @@ final class Krone_Invoice_Mailer
         int $maximumRetries,
         int $minimumDelaySeconds
     ): array {
+        Krone_Accounting_Profile::check('mail');
         if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
             || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true
             || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true) {
@@ -387,6 +397,7 @@ final class Krone_Invoice_Mailer
 
     private function dispatch(int $jobId, int $actorId): array
     {
+        Krone_Accounting_Profile::check('mail');
         $this->recoverExpiredLeases();
         $job = $this->store->mailJobById($jobId);
         if (!$job || $job['status'] !== 'queued') {
@@ -396,6 +407,7 @@ final class Krone_Invoice_Mailer
         $lease = wp_generate_uuid4();
         $documentId = (int) $job['document_id'];
         $document = $this->store->byId($documentId);
+        if ($document) Krone_Accounting_Profile::document($document);
         $claimed = $this->store->claimMailJob($jobId, $lease, $documentId, $document);
         if (!$claimed) {
             return $this->store->mailJobById($jobId);
@@ -429,7 +441,8 @@ final class Krone_Invoice_Mailer
 
             if (!empty($claimed['message_snapshot'])) {
                 $message = json_decode($claimed['message_snapshot'], true);
-                if (!is_array($message) || ($message['recipient'] ?? null) !== $claimed['recipient_email']
+                if (!is_array($message) || ($message['profile'] ?? '') !== Krone_Accounting_Profile::name()
+                    || ($message['recipient'] ?? null) !== $claimed['recipient_email']
                     || ($message['language'] ?? null) !== $claimed['language'] || ($message['pdf_sha256'] ?? null) !== $document['pdf_sha256']
                     || ($message['pdf_bytes'] ?? null) !== (int) $document['pdf_bytes']) {
                     return $this->finish($claimed, $attemptId, 'blocked', 'invalid_message_snapshot',
@@ -442,6 +455,7 @@ final class Krone_Invoice_Mailer
             if (empty($claimed['message_hash']) || !hash_equals((string) $claimed['message_hash'], $message['content_hash'])) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'message_changed_after_preview', 'E-Mail-Inhalt oder PDF änderte sich nach der Vorschau; bitte erneut prüfen.', [], $actorId);
             }
+            Krone_Accounting_Profile::document($document);
             $result = $this->transport->send($message, $check['path'], (string) $document['pdf_sha256'], (int) $document['pdf_bytes']);
             $outcome = (string) ($result['status'] ?? 'unknown');
             if (!in_array($outcome, ['accepted_by_mailer', 'failed', 'unknown', 'blocked'], true)) {
@@ -553,6 +567,10 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
 
     public function send(array $message, string $pdfPath, string $expectedHash, int $expectedBytes): array
     {
+        Krone_Accounting_Profile::check('mail');
+        if (($message['profile'] ?? '') !== Krone_Accounting_Profile::name()) {
+            return $this->failure('profile_mismatch', 'Aktuelle Versandvorschau erforderlich.', 'blocked');
+        }
         if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local') {
             return $this->failure('non_local_environment', 'Nicht lokale Umgebung.', 'blocked');
         }

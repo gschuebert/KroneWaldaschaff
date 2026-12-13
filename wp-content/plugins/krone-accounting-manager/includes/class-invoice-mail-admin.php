@@ -14,6 +14,7 @@ final class Krone_Invoice_Mail_Admin
 
     public function register(): void
     {
+        if (Krone_Accounting_Profile::reason('settings') !== '') return;
         $page = add_submenu_page('krone-accounting', 'E-Mail-Vorlagen', 'E-Mail-Vorlagen', 'manage_options',
             'krone-email-templates', [$this, 'render']);
         if ($page) {
@@ -36,8 +37,12 @@ final class Krone_Invoice_Mail_Admin
         $mailer = new Krone_Invoice_Mailer($this->store);
         $lang = Krone_Invoice_Archive::input($_GET, 'language') === 'en' ? 'en' : 'de';
         $type = Krone_Invoice_Archive::input($_GET, 'kind');
-        $type = isset(Krone_Invoice_Mail_Template::TYPES[$type]) ? $type : 'invoice';
+        if ($type === '' && !isset($_GET['kind'])) $type = 'invoice';
         $url = add_query_arg(['page' => 'krone-email-templates', 'language' => $lang, 'kind' => $type], admin_url('admin.php'));
+        if (!isset(Krone_Invoice_Mail_Template::TYPES[$type]) || Krone_Accounting_Profile::reason('settings') !== ''
+            || (in_array($type, ['deposit', 'final'], true) && Krone_Accounting_Profile::reason($type) !== '')) {
+            wp_die('Vorlage im Profil gesperrt.', '', ['response' => 403]);
+        }
         $action = Krone_Invoice_Archive::input($_POST, 'mail_template_action');
         $preview = null;
         $notice = '';
@@ -95,7 +100,9 @@ final class Krone_Invoice_Mail_Admin
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         echo '<form method="get" action="' . esc_url(admin_url('admin.php')) . '"><input type="hidden" name="page" value="krone-email-templates">';
         $this->select('language', 'Sprache', ['de' => 'Deutsch', 'en' => 'English'], $lang);
-        $this->select('kind', 'Belegart', array_map(static function (array $labels): string { return $labels[0]; }, Krone_Invoice_Mail_Template::TYPES), $type);
+        $this->select('kind', 'Belegart', array_map(static function (array $labels): string { return $labels[0]; }, array_filter(Krone_Invoice_Mail_Template::TYPES, static function ($kind) {
+            return !in_array($kind, ['deposit', 'final'], true) || Krone_Accounting_Profile::reason($kind) === '';
+        }, ARRAY_FILTER_USE_KEY)), $type);
         echo '<button class="button">Vorlage öffnen</button></form>';
         echo '<form method="post" action="' . esc_url($url) . '">';
         wp_nonce_field('krone_mail_template_' . $lang . '_' . $type);

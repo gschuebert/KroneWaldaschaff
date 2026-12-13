@@ -5,6 +5,8 @@ if (PHP_SAPI !== 'cli' || !defined('ABSPATH')) {
 }
 
 // Model WordPress and SQL reads without opening a database connection.
+define('DISABLE_WP_CRON', true);
+function current_user_can($permission) { return $permission === 'manage_options'; }
 function wp_get_environment_type() { return $GLOBALS['prototype_environment']; }
 function wp_timezone() { return new DateTimeZone('Europe/Berlin'); }
 function get_option($key, $default = false) { return $GLOBALS['prototype_options'][$key] ?? $default; }

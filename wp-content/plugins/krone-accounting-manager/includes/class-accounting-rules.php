@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/class-accounting-profile.php';
+
 final class Krone_Accounting_Rules
 {
     public const OPTION = 'krone_accounting_rules';
@@ -38,6 +40,7 @@ final class Krone_Accounting_Rules
 
     public function save(array $input): void
     {
+        Krone_Accounting_Profile::check('settings');
         $state = $this->state();
         $version = trim((string) ($input['version'] ?? ''));
         $date = (string) ($input['valid_from'] ?? '');

@@ -45,6 +45,7 @@ final class Krone_Invoice_Download
 
     public function buildZip($selection, string $scope): string
     {
+        Krone_Accounting_Profile::check('archive');
         if (!is_array($selection) || !$selection || count($selection) > 100 || !isset(Krone_Invoice_Archive::SCOPES[$scope])) {
             throw new RuntimeException('Bitte wählen Sie 1 bis 100 Belege aus einem Archivbereich aus.');
         }
@@ -149,7 +150,7 @@ final class Krone_Invoice_Download
 
     private function authorize(array $source, string $action): void
     {
-        if (!current_user_can('manage_options') || !wp_verify_nonce(Krone_Invoice_Archive::input($source, '_wpnonce'), $action)) {
+        if (Krone_Accounting_Profile::reason('archive') !== '' || !wp_verify_nonce(Krone_Invoice_Archive::input($source, '_wpnonce'), $action)) {
             wp_die('Keine Berechtigung oder ungültiger Sicherheitsnonce.', '', ['response' => 403]);
         }
     }

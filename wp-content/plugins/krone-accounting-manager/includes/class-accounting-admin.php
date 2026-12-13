@@ -21,6 +21,7 @@ final class Krone_Accounting_Admin
         if (!current_user_can('manage_options')) {
             wp_die('Keine Berechtigung.', '', ['response' => 403]);
         }
+        Krone_Accounting_Profile::display();
         $input = [];
         $draft = null;
         $message = '';

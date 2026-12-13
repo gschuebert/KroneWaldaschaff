@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.11
+ * Version: 0.3.12
  * Requires PHP: 7.4
  */
 
@@ -20,7 +20,7 @@ add_action('admin_menu', static function () {
 
 function krone_accounting_prototype_enabled(): bool
 {
-    return defined('WP_CLI') && WP_CLI === true
+    return Krone_Accounting_Profile::reason('invoice') === '' && defined('WP_CLI') && WP_CLI === true
         && function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local'
         && defined('KRONE_ACCOUNTING_ISOLATED_TEST') && KRONE_ACCOUNTING_ISOLATED_TEST === true
         && defined('KRONE_ACCOUNTING_TEST_FIXTURES') && is_array(KRONE_ACCOUNTING_TEST_FIXTURES)
@@ -28,7 +28,8 @@ function krone_accounting_prototype_enabled(): bool
         && defined('VBO_ADMIN_PATH');
 }
 
-define('KRONE_ACCOUNTING_VERSION', '0.3.11');
+define('KRONE_ACCOUNTING_VERSION', '0.3.12');
+require_once __DIR__ . '/includes/class-accounting-profile.php';
 define('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX', 'TST-2026');
 
 add_action('vikbooking_create_cron_jobs_factory', static function ($factory): void {
@@ -48,11 +49,6 @@ if (function_exists('register_activation_hook')) register_activation_hook(__FILE
 });
 
 add_action('plugins_loaded', static function () {
-    if (function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local') {
-        if (!defined('KRONE_ACCOUNTING_ISOLATED_TEST')) {
-            define('KRONE_ACCOUNTING_ISOLATED_TEST', true);
-        }
-    }
     require_once __DIR__ . '/includes/class-accounting-rules.php';
     require_once __DIR__ . '/includes/class-invoice-store.php';
     require_once __DIR__ . '/includes/class-invoice-admin.php';

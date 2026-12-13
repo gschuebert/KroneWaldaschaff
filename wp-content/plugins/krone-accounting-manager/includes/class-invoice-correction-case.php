@@ -27,6 +27,7 @@ final class Krone_Invoice_Correction_Case
 
     public static function authorize(): void
     {
+        Krone_Accounting_Profile::check('correction');
         if (wp_get_environment_type() !== 'local' || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true
             || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true
             || !current_user_can('manage_options')) {
@@ -75,7 +76,7 @@ final class Krone_Invoice_Correction_Case
         }
         ksort($change);
         $preview = [
-            'rule' => self::RULE, 'type' => $type, 'reason' => $reason, 'evidence' => $evidence, 'request' => $change,
+            'profile' => Krone_Accounting_Profile::name(), 'rule' => self::RULE, 'type' => $type, 'reason' => $reason, 'evidence' => $evidence, 'request' => $change,
             'issue_date' => wp_date('Y-m-d'), 'source_hash' => $source['hash'],
             'original_hash' => hash('sha256', serialize($original)),
             'original_id' => (int) $original['id'], 'original_number' => $original['invoice_number'],
@@ -90,7 +91,8 @@ final class Krone_Invoice_Correction_Case
     public function assertCurrent(array $original, array $preview): void
     {
         self::authorize();
-        if (!hash_equals($preview['original_hash'], hash('sha256', serialize($original)))
+        if (($preview['profile'] ?? null) !== Krone_Accounting_Profile::name()
+            || !hash_equals($preview['original_hash'], hash('sha256', serialize($original)))
             || !hash_equals($preview['source_hash'], $this->source($original, true)['hash'])) {
             throw new DomainException('Buchungs- oder Zahlungsdaten haben sich geändert. Die Festschreibung bleibt zur manuellen Klärung gesperrt.');
         }

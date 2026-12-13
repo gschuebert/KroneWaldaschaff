@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/class-accounting-profile.php';
+
 final class Krone_Invoice_Store
 {
     public function ensureTables(): void
@@ -297,6 +299,15 @@ final class Krone_Invoice_Store
 
     public function insertDocument(array $document): int
     {
+        $type = $document['document_type'] ?? '';
+        $actions = [
+            'invoice' => empty($document['original_document_id']) ? 'invoice' : 'correction',
+            'cancellation' => 'correction', 'deposit' => 'deposit', 'final' => 'final',
+            // Legacy archive fixture (3b.5), never an issuable correction type.
+            'correction' => 'archive_fixture',
+        ];
+        if (!isset($actions[$type])) throw new DomainException('Unbekannte Belegart.');
+        Krone_Accounting_Profile::check($actions[$type]);
         global $wpdb;
         $table = $wpdb->prefix . 'krone_invoice_documents';
         $ok = $wpdb->insert($table, $document);
@@ -523,6 +534,15 @@ final class Krone_Invoice_Store
         );
     }
 
+    // Exclude disabled kinds before LIMIT so a paused job cannot starve the batch.
+    private function mailProfileFilter(): string
+    {
+        global $wpdb;
+        if (Krone_Accounting_Profile::reason('deposit') === '') return '';
+        return " AND NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents d
+            WHERE d.id=job.document_id AND d.document_type IN ('deposit','final'))";
+    }
+
     public function mailJobsByStatus(string $status, int $limit): array
     {
         if (!in_array($status, ['queued', 'failed'], true)) {
@@ -533,7 +553,7 @@ final class Krone_Invoice_Store
         $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT * FROM {$table} WHERE status=%s ORDER BY id ASC LIMIT %d",
+                "SELECT job.* FROM {$table} job WHERE job.status=%s" . $this->mailProfileFilter() . " ORDER BY job.id ASC LIMIT %d",
                 $status,
                 max(1, min(100, $limit))
             ),
@@ -559,7 +579,7 @@ final class Krone_Invoice_Store
         $rows = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT job.* FROM {$jobs} AS job
-                 WHERE job.status='failed'
+                 WHERE job.status='failed'" . $this->mailProfileFilter() . "
                    AND job.attempt_count < %d
                    AND EXISTS (
                        SELECT 1 FROM {$attempts} AS attempt
@@ -934,6 +954,8 @@ final class Krone_Invoice_Store
 
     public function reserveNumber(string $prefix, bool $transaction = true): array
     {
+        $actions = ['TST-ANZ' => 'deposit', 'TST-SCHLUSS' => 'final', 'TST-STORNO' => 'correction', 'TST-ERSATZ' => 'correction'];
+        Krone_Accounting_Profile::check($actions[$prefix] ?? 'invoice');
         global $wpdb;
         if (!preg_match('/^[A-Z0-9._-]{1,32}$/D', $prefix)) throw new DomainException('Ungültiger lokaler Rechnungsnummern-Prefix.');
         $table = $wpdb->prefix . 'krone_invoice_number_counter';

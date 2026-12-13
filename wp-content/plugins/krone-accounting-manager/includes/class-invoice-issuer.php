@@ -41,6 +41,10 @@ final class Krone_Invoice_Issuer
     public function issueDraft(array $draft, array $meta = []): array
     {
         $this->guard();
+        if (isset($draft['advance']) || isset($draft['correction']) || isset($draft['cancellation'])
+            || ($draft['document_type'] ?? 'invoice') !== 'invoice') {
+            throw new DomainException('Sonderbeleg im Standardpfad gesperrt.');
+        }
         if (($draft['status'] ?? '') !== 'calculated' || !is_array($draft['totals'] ?? null)) {
             throw new DomainException('Nicht bestätigte steuerliche Abrechnungsfälle dürfen nicht ausgestellt werden.');
         }
@@ -74,6 +78,7 @@ final class Krone_Invoice_Issuer
             $snapshot['invoice_details'] = $invoiceDetails;
 
             $prefix = $this->prefix();
+            $this->guard();
             $number = $this->store->reserveNumber($prefix);
             $now = gmdate('Y-m-d H:i:s');
             $rooms = array_values($draft['rooms']);
@@ -133,6 +138,7 @@ final class Krone_Invoice_Issuer
 
             $archived = $this->integrity->archive($document, $temp);
             $now = gmdate('Y-m-d H:i:s');
+            $this->guard();
             $this->store->updateDocument($documentId, [
                 'status' => 'issued',
                 'pdf_relative_path' => $archived['relative'],
@@ -171,7 +177,7 @@ final class Krone_Invoice_Issuer
         if ($case && $case['state'] === 'issued' && $case['replacement_id']) {
             return $this->store->byId((int) $case['replacement_id']);
         }
-        $block = $this->store->correctionBlockReason($bookingId);
+        $block = Krone_Accounting_Profile::standardBlock($this->store, $bookingId);
         if ($block !== '') {
             throw new DomainException($block . '. Reguläre Ausstellung gesperrt.');
         }
@@ -180,6 +186,7 @@ final class Krone_Invoice_Issuer
 
     public function previewAdvance(int $bookingId, string $kind, array $request, bool $lock = false): array
     {
+        Krone_Accounting_Profile::check('deposit');
         $service = new Krone_Invoice_Advance($this->store);
         $source = $service->source($bookingId, $lock);
         $draft = (new Krone_Accounting_Booking_Draft())->read($bookingId, new Krone_Accounting_Rules());
@@ -194,12 +201,14 @@ final class Krone_Invoice_Issuer
             }
         }
         $preview['customer'] = $customer;
+        $preview['profile'] = Krone_Accounting_Profile::name();
         $preview['hash'] = hash('sha256', serialize($preview));
         return $preview;
     }
 
     public function issueAdvance(int $bookingId, string $kind, array $request, string $hash): array
     {
+        Krone_Accounting_Profile::check('deposit');
         Krone_Invoice_Correction_Case::authorize();
         return $this->withBookingLock($bookingId, function () use ($bookingId, $kind, $request, $hash) {
             $service = new Krone_Invoice_Advance($this->store);
@@ -261,6 +270,7 @@ final class Krone_Invoice_Issuer
 
     private function completeAdvance(int $id): array
     {
+        Krone_Accounting_Profile::check('deposit');
         $document = $this->store->byId($id);
         if ($document['status'] === 'issued') {
             return $document;
@@ -294,6 +304,7 @@ final class Krone_Invoice_Issuer
 
     public function advancePayment(int $bookingId, array $request): array
     {
+        Krone_Accounting_Profile::check('advance_payment');
         Krone_Invoice_Correction_Case::authorize();
         return $this->withBookingLock($bookingId, function () use ($bookingId, $request) {
             return $this->correctionTransaction(function () use ($bookingId, $request) {
@@ -592,6 +603,7 @@ final class Krone_Invoice_Issuer
 
     public function issueCancellation(int $originalId, string $reason, string $expectedHash): array
     {
+        Krone_Accounting_Profile::check('correction');
         $this->guard();
         $original = $this->store->byId($originalId);
         if (!$original || !current_user_can('manage_options')) {
@@ -633,6 +645,7 @@ final class Krone_Invoice_Issuer
                 $snapshot['totals'] = $preview['totals'] + ['rates' => $preview['taxes']];
                 unset($snapshot['totals_before_adjustments']);
                 $snapshot['cancellation'] = [
+                    'profile' => Krone_Accounting_Profile::name(),
                     'rule' => Krone_Invoice_Correction::RULE, 'reason' => $reason, 'preview_hash' => $expectedHash,
                     'original_number' => $original['invoice_number'], 'original_issue_date' => $original['issue_date'],
                     'original_pdf_sha256' => $original['pdf_sha256'],
@@ -658,6 +671,7 @@ final class Krone_Invoice_Issuer
                 $this->store->insertTaxGroups($id, $preview['taxes']);
                 $this->store->addCancellationRelation($id, $originalId, $actor, $now);
                 $this->store->audit($id, (int) $original['booking_id'], 'cancellation_reserved', $reason, $actor);
+                Krone_Accounting_Profile::check('correction');
                 if ($wpdb->query('COMMIT') === false) {
                     throw new RuntimeException('Stornotransaktion konnte nicht festgeschrieben werden.');
                 }
@@ -708,6 +722,7 @@ final class Krone_Invoice_Issuer
         $this->guard();
         $document = $this->store->byId($documentId);
         if ($document && in_array($document['document_type'], ['deposit', 'final'], true)) {
+            Krone_Accounting_Profile::check('deposit');
             Krone_Invoice_Correction_Case::authorize();
             return $this->withBookingLock((int) $document['booking_id'], function () use ($documentId) {
                 return ['status' => 'issued', 'document' => $this->completeAdvance($documentId), 'repeated' => true];
@@ -725,7 +740,12 @@ final class Krone_Invoice_Issuer
                 return $this->retryCancellation($documentId);
             });
         }
-        return $this->retryDocument($documentId);
+        if (!$document || $document['document_type'] !== 'invoice') throw new DomainException('Unbekannter Beleg.');
+        return $this->withBookingLock((int) $document['booking_id'], function () use ($documentId, $document) {
+            $block = Krone_Accounting_Profile::standardBlock($this->store, (int) $document['booking_id']);
+            if ($block !== '') throw new DomainException($block);
+            return $this->retryDocument($documentId);
+        });
     }
 
     private function retryDocument(int $documentId): array
@@ -786,6 +806,14 @@ final class Krone_Invoice_Issuer
             'updated_at' => $now, 'finalized_at' => $now,
         ];
         $id = (int) $document['id'];
+        $this->guard();
+        if ($document['document_type'] === 'cancellation') {
+            Krone_Accounting_Profile::check('correction');
+            $snapshot = json_decode($document['draft_snapshot'], true);
+            if (($snapshot['cancellation']['profile'] ?? null) !== Krone_Accounting_Profile::name()) {
+                throw new DomainException('Profil der Stornofreigabe prüfen.');
+            }
+        }
         if ($document['document_type'] !== 'cancellation') {
             $this->store->updateDocument($id, $state);
             return;
@@ -813,10 +841,7 @@ final class Krone_Invoice_Issuer
 
     private function guard(): void
     {
-        if (wp_get_environment_type() !== 'local') throw new DomainException('Phase 3a erlaubt ausschließlich die lokale Umgebung.');
-        if (!defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
-            throw new DomainException('Lokales Testisolationskennzeichen fehlt.');
-        }
+        Krone_Accounting_Profile::check('invoice');
     }
 
     private function prefix(): string

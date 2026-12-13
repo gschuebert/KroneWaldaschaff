@@ -87,11 +87,12 @@ final class Krone_Invoice_Correction
 
     public function approvedPreview(array $document, array $references, string $reason, bool $lockBooking = false): array
     {
+        Krone_Accounting_Profile::check('correction');
         $preview = $this->previewCancellation($document, $references, $reason);
         $this->assertUnpaidSyntheticOriginal($document, $lockBooking);
         $preview['status'] = 'ready_for_issue';
         $preview['issue_date'] = wp_date('Y-m-d');
-        $preview['hash'] = hash('sha256', serialize([self::RULE, $preview['issue_date'], $document, $reason]));
+        $preview['hash'] = hash('sha256', serialize([Krone_Accounting_Profile::name(), self::RULE, $preview['issue_date'], $document, $reason]));
         return $preview;
     }
 

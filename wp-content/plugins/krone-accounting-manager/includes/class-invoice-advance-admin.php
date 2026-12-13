@@ -26,6 +26,7 @@ final class Krone_Invoice_Advance_Admin
             || !wp_verify_nonce(Krone_Invoice_Archive::input($post, '_wpnonce'), 'krone_advance_' . $action)) {
             wp_die('Keine Berechtigung oder ungültiger Sicherheitsnonce.', '', ['response' => 403]);
         }
+        Krone_Accounting_Profile::check('deposit');
         Krone_Invoice_Correction_Case::authorize();
         $this->action = $action;
         foreach (['rate_id', 'mode', 'cents', 'basis', 'tax_rate', 'performed', 'extension', 'evidence', 'payment',
@@ -71,6 +72,7 @@ final class Krone_Invoice_Advance_Admin
 
     public function render(int $booking): void
     {
+        Krone_Accounting_Profile::check('deposit');
         $service = new Krone_Invoice_Advance($this->store);
         try {
             $source = $service->source($booking);

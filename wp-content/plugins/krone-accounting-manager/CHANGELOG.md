@@ -1,5 +1,11 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.12 – Phase 3c.2 · Lokales Krone-Startprofil
+
+- Zentrale Aktionsprüfung, Profilanzeige und expliziter isolierter CLI-Regressionskontext. Die lokale Isolation muss außerhalb des Plugins definiert sein.
+- Anzahlungen, Schlussrechnungen, Teilzahlungsplanung und Teil-/Differenzkorrekturen im Startprofil gesperrt. Berechtigte historische Downloads bleiben verfügbar.
+- Profilgebundene Vorschauen und Versandaufträge, erneute Prüfung im Wiederanlauf und unter Buchungssperre. Keine Produktivfreigabe.
+
 ## 0.3.11 – Phase 3b.8 Krone-E-Mail-Vorlagen
 
 - Zentrale WordPress-Editorverwaltung für fünf Belegarten in Deutsch und Englisch, mit Platzhaltern, Vorschau und explizitem Mailpit-Testversand.

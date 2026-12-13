@@ -6,6 +6,9 @@ if (PHP_SAPI !== 'cli' || defined('ABSPATH')) {
     exit(1);
 }
 define('ABSPATH', __DIR__);
+define('DISABLE_WP_CRON', true);
+define('KRONE_ACCOUNTING_ISOLATED_TEST', true);
+function wp_get_environment_type() { return 'local'; }
 define('ARRAY_A', 'ARRAY_A');
 
 function get_option($key, $default = false) { return $GLOBALS['options'][$key] ?? $default; }
