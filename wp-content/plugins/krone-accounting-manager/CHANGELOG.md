@@ -1,5 +1,11 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.13 – Phase 3c.3 · Native Festpreise
+
+- Lokale Übernahme geprüfter VBO-Festpreise mit historischem Preis- und Steuernachweis in die bestehende Rechnungskette.
+- Sperren für Frühstücksüberschneidungen, fehlende Nachweise, Preisvarianten, Dubletten und Änderungen. Keine automatische Neubewertung ausgestellter Belege.
+- T04 und Regression lokal geprüft. Keine Freigabe der zwei vorhandenen Frühstücksoptionen als separate Extras.
+
 ## 0.3.12 – Phase 3c.2 · Lokales Krone-Startprofil
 
 - Zentrale Aktionsprüfung, Profilanzeige und expliziter isolierter CLI-Regressionskontext. Die lokale Isolation muss außerhalb des Plugins definiert sein.

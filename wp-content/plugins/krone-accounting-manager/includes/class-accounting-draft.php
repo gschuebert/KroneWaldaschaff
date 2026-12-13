@@ -65,7 +65,7 @@ final class Krone_Accounting_Draft
                 $lines[] = [
                     'name' => $extra['name'], 'gross' => $extra['gross'], 'rate' => $extra['rate'],
                     'room_id' => $id, 'kind' => 'separate_service',
-                ];
+                ] + array_intersect_key($extra, array_flip(['tax_id','option_id','quantity','unit_cents','history_id']));
             }
             $roomsById[$id] = $room;
         }

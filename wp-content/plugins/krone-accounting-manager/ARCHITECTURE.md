@@ -1,5 +1,11 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.3 · Native Festpreise
+
+VBO bleibt Quelle für Buchungszeile, Menge, Preis und Steuerzuordnung. Krone_Native_Services beobachtet in der isolierten Umgebung die native Historienanlage. Nur für freigegebene Festpreise mit Menge eins wird ein zum Ereignis passender Nachweis gesichert. Die Liste KRONE_ACCOUNTING_FIXED_OPTIONS enthält ausschließlich ID und Bezeichnung. Fehlende Nachweise lassen sich nicht durch heutige Stammdaten ersetzen.
+
+Der Booking Draft prüft die gespeicherten Werte und ordnet sie der jeweiligen Zimmerreservierung zu. Der zentrale Accounting Draft verarbeitet sie nach der Frühstücksaufteilung als separate_service. Generator, Issuer, Archiv und PDF teilen dieselben Positionen. Geänderte Zuordnungen erfordern eine neue Vorschau bzw. nach Ausstellung manuelle Prüfung. [Datenherkunft und Grenzen](PHASE-3C3-REPORT.md).
+
 ## 3c.2 · Zentrale Zulassung
 
 `Krone_Accounting_Profile` trennt das Leserecht für das Archiv von lokalen Schreibaktionen. Vor jeder lokalen Aktion müssen WordPress-Umgebung, explizite Isolation, abgeschalteter WP-Cron, Profil und Identität zusammenpassen. Das Plugin setzt die Isolation nicht selbst. Nur das Profil `krone` ist standardmäßig aktiv. `regression` erfordert zusätzlich den ausdrücklich markierten CLI-Prozess. Es gibt keinen produktiven Modus. Die Aktionsliste ist geschlossen. Generator und Korrektur hängen von der Standardausstellung ab, Schluss und Zuordnung vom Anzahlungsweg.

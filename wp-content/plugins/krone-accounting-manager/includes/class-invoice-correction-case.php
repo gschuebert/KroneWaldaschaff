@@ -47,6 +47,10 @@ final class Krone_Invoice_Correction_Case
             throw new DomainException('Die vollständige Aufhebung des Anspruchs muss bestätigt werden.');
         }
         $this->assertOriginal($original, $draft);
+        if (!in_array($type, ['paid', 'part_paid'], true)) {
+            Krone_Native_Services::assertUnchanged($original);
+            if (!empty($draft['native_services'])) throw new DomainException('Ersatz mit nativen Zusatzleistungen erfordert manuelle Prüfung.');
+        }
         $source = $this->source($original, $lock);
         $references = (new Krone_Invoice_Archive())->references($original);
         $reversal = (new Krone_Invoice_Correction())->previewCancellation($original, $references, $reason);

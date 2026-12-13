@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/class-breakfast-provider.php';
 require_once __DIR__ . '/class-accounting-draft.php';
+require_once __DIR__ . '/class-native-services.php';
 
 final class Krone_Accounting_Booking_Draft
 {
@@ -49,12 +50,10 @@ final class Krone_Accounting_Booking_Draft
             $issues[] = 'booking_fees_unreconciled';
         }
         $provider = new Krone_Accounting_Breakfast_Provider();
+        $extras = Krone_Native_Services::read($booking, $records);
         $normalized = [];
         foreach ($records as $room) {
             $breakfast = $provider->resolve($booking, $room, false);
-            if (!empty($room['optionals']) || !empty($room['extracosts'])) {
-                $issues[] = 'existing_services_unreconciled:' . $room['id'];
-            }
             if (!empty($room['children']) && $breakfast['included'] !== false) {
                 $issues[] = 'child_eligibility_unconfirmed:' . $room['id'];
             }
@@ -63,6 +62,7 @@ final class Krone_Accounting_Booking_Draft
                 'guests' => (int) $room['adults'] + (int) $room['children'], 'nights' => (int) $booking['days'],
                 'gross' => Krone_Accounting_Rules::decimal((string) ((float) $room['cust_cost'] > 0 ? $room['cust_cost'] : $room['room_cost'])),
                 'first_date' => $first, 'last_date' => $last, 'breakfast' => $breakfast,
+                'extras' => $extras[$room['id']] ?? [],
             ];
         }
         $adjustments = [];
@@ -74,7 +74,7 @@ final class Krone_Accounting_Booking_Draft
             $adjustments[] = ['kind' => 'refund', 'cents' => Krone_Accounting_Rules::decimal((string) $booking['refund'])];
         }
         unset($booking['custdata']);
-        return (new Krone_Accounting_Draft())->build([
+        $draft = (new Krone_Accounting_Draft())->build([
             'id' => $id,
             'revision' => hash('sha256', serialize([$booking, $records, $normalized])),
             'currency' => $currency,
@@ -84,5 +84,10 @@ final class Krone_Accounting_Booking_Draft
             'adjustments' => $adjustments,
             'issues' => $issues,
         ], $normalized, $rule);
+        $draft['native_services'] = $extras;
+        if ($extras && in_array('original_gross_mismatch', $draft['issues'], true)) {
+            throw new DomainException('Zimmer und Zusatzleistungen stimmen nicht mit dem VBO-Gesamtbetrag überein.');
+        }
+        return $draft;
     }
 }

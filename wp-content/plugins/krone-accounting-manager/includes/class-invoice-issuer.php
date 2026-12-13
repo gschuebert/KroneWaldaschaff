@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/class-invoice-store.php';
+require_once __DIR__ . '/class-native-services.php';
 require_once __DIR__ . '/class-invoice-pdf.php';
 require_once __DIR__ . '/class-invoice-integrity.php';
 
@@ -24,7 +25,7 @@ final class Krone_Invoice_Issuer
         $this->integrity = new Krone_Invoice_Integrity($this->store);
     }
 
-    public function issueBooking(int $bookingId): array
+    public function issueBooking(int $bookingId, ?string $expectedRevision = null): array
     {
         $this->guard();
         if ($bookingId <= 0) throw new DomainException('Ungültige VikBooking-Buchungsnummer.');
@@ -32,8 +33,11 @@ final class Krone_Invoice_Issuer
         if ($existing) return ['status' => 'issued', 'document' => $existing, 'repeated' => true];
 
         $draft = (new Krone_Accounting_Booking_Draft())->read($bookingId, new Krone_Accounting_Rules());
+        if ($expectedRevision !== null && $expectedRevision !== $draft['booking_revision']) {
+            throw new DomainException('Buchung seit der Vorschau geändert. Bitte erneut prüfen.');
+        }
         if (($draft['status'] ?? '') !== 'calculated' || !is_array($draft['totals'] ?? null)) {
-            throw new DomainException('Nicht bestätigte oder fehlerhafte steuerliche Buchungsdaten blockieren die Ausstellung.');
+            throw new DomainException('Ausstellung gesperrt. ' . implode(', ', $draft['issues']));
         }
         return $this->issueDraft($draft, ['customer' => $this->customerSnapshot($bookingId)]);
     }
@@ -63,6 +67,7 @@ final class Krone_Invoice_Issuer
             $existing = $this->activeInvoiceForIssue($bookingId);
             if ($existing) return ['status' => 'issued', 'document' => $existing, 'repeated' => true];
 
+            $this->checkNativeDraft($draft);
             $previous = $this->store->findByBooking($bookingId);
             if ($previous && in_array($previous['status'], ['failed', 'rendered_pending_archive', 'number_reserved'], true)) {
                 return $this->retry((int) $previous['id']);
@@ -136,6 +141,7 @@ final class Krone_Invoice_Issuer
             $temp = $tempDir . '/' . uniqid('krone-', true) . '.pdf';
             $this->pdf->render($document, $draft['positions'], $this->taxGroupRows($totals['rates']), $temp);
 
+            $this->checkNativeDraft($draft);
             $archived = $this->integrity->archive($document, $temp);
             $now = gmdate('Y-m-d H:i:s');
             $this->guard();
@@ -171,6 +177,23 @@ final class Krone_Invoice_Issuer
         }
     }
 
+    private function checkNativeDraft(array $draft): void
+    {
+        global $wpdb;
+        $bookingId = (int) $draft['booking_id'];
+        if (!isset($draft['native_services'])) {
+            // Legacy isolated calculation fixtures have no VBO booking.
+            $exists = $wpdb->get_var($wpdb->prepare(
+                "SELECT id FROM {$wpdb->prefix}vikbooking_ordersrooms WHERE idorder=%d LIMIT 1", $bookingId
+            ));
+            if ($wpdb->last_error || $exists !== null) throw new DomainException('VBO-Leistungen bitte neu einlesen.');
+            return;
+        }
+        unset($draft['test_mode']);
+        $fresh = (new Krone_Accounting_Booking_Draft())->read($bookingId, new Krone_Accounting_Rules());
+        if ($fresh !== $draft) throw new DomainException('Buchung oder Leistungen seit der Vorschau geändert.');
+    }
+
     private function activeInvoiceForIssue(int $bookingId): ?array
     {
         $case = $this->store->correctionCase($bookingId);
@@ -181,7 +204,9 @@ final class Krone_Invoice_Issuer
         if ($block !== '') {
             throw new DomainException($block . '. Reguläre Ausstellung gesperrt.');
         }
-        return $this->store->findIssuedByBooking($bookingId);
+        $issued = $this->store->findIssuedByBooking($bookingId);
+        if ($issued) Krone_Native_Services::assertUnchanged($issued);
+        return $issued;
     }
 
     public function previewAdvance(int $bookingId, string $kind, array $request, bool $lock = false): array
@@ -744,6 +769,12 @@ final class Krone_Invoice_Issuer
         return $this->withBookingLock((int) $document['booking_id'], function () use ($documentId, $document) {
             $block = Krone_Accounting_Profile::standardBlock($this->store, (int) $document['booking_id']);
             if ($block !== '') throw new DomainException($block);
+            Krone_Native_Services::assertUnchanged($document);
+            $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
+            if (!empty($saved['native_services'])) {
+                unset($saved['invoice_details'], $saved['invoice_design']);
+                $this->checkNativeDraft($saved);
+            }
             return $this->retryDocument($documentId);
         });
     }

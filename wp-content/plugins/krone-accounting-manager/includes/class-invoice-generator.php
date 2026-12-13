@@ -235,7 +235,7 @@ final class Krone_Invoice_Generator
                 continue;
             }
             try {
-                $issued = (new Krone_Invoice_Issuer($this->store))->issueBooking((int) $item['booking_id']);
+                $issued = (new Krone_Invoice_Issuer($this->store))->issueBooking((int) $item['booking_id'], $item['draft_revision']);
                 $counts[$issued['repeated'] ? 'repeated' : 'issued']++;
                 $result = [
                     'booking_id' => (int) $item['booking_id'],
@@ -472,6 +472,12 @@ final class Krone_Invoice_Generator
             return $item;
         }
         if ($existing && $existing['status'] === 'issued') {
+            try {
+                Krone_Native_Services::assertUnchanged($existing);
+            } catch (DomainException $error) {
+                $item['reason'] = $error->getMessage();
+                return $item;
+            }
             $item['outcome'] = 'already_issued';
             $item['reason'] = 'Krone-Rechnung ist bereits ausgestellt; keine Änderung.';
             $item['action'] = 'Überspringen';

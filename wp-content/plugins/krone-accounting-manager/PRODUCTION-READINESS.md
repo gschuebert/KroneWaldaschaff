@@ -1,6 +1,6 @@
-## Stand 13.12.2026 · Phase 3c.2
+## Stand 13.12.2026 · Phase 3c.3
 
-Der reduzierte Fahrplan 3c.1b ist freigegeben. A2 ist in 0.3.12 lokal umgesetzt und wartet auf [manuelle Abnahme](PHASE-3C2-USER-GUIDE.md). [Testnachweise](PHASE-3C2-TESTS.md) und [Bericht](PHASE-3C2-REPORT.md) dokumentieren die Grenzen. A1 bleibt fachlich zu bestätigen. A3–A9 bleiben bis zur jeweiligen Freigabe gesperrt. Keine Produktionsfreigabe.
+Der reduzierte Fahrplan 3c.1b ist freigegeben, A2 manuell abgenommen. A3 ist in 0.3.13 lokal umgesetzt. [T04](PHASE-3C3-TESTS.md) ist für synthetische Festpreise bestanden. Die [manuelle Abnahme](PHASE-3C3-USER-GUIDE.md) steht aus. Es gibt lokal nur Frühstücksoptionen. Vor dem Start historische Zuordnungen klären und jede tatsächlich angebotene separate Variante mit echtem Nachweis abnehmen oder aus der Automatik aussteuern. [Grenzen](PHASE-3C3-REPORT.md). A1 bleibt fachlich zu bestätigen. A4–A9 bleiben bis zur jeweiligen Freigabe gesperrt. Keine Produktionsfreigabe.
 
 ## Planungsstand · Phase 3c.1b · 13.12.2026
 
