@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/class-accounting-profile.php';
+require_once __DIR__ . '/class-production.php';
 
 final class Krone_Invoice_Store
 {
@@ -325,13 +326,36 @@ final class Krone_Invoice_Store
         ];
         if (!isset($actions[$type])) throw new DomainException('Unbekannte Belegart.');
         Krone_Accounting_Profile::check($actions[$type]);
+        if (Krone_Accounting_Profile::mode()==='local'
+            && (strpos($document['invoice_number'] ?? '', 'TST-')!==0 || strpos($document['invoice_number_prefix'] ?? '', 'TST-')!==0)) {
+            throw new DomainException('Lokaler Beleg benötigt einen TST-Nummernkreis.');
+        }
+        if (Krone_Accounting_Profile::mode()==='production' && (strpos($document['invoice_number'] ?? '', 'TST')===0
+            || (json_decode($document['draft_snapshot'] ?? '{}',true)['issuance_mode'] ?? '')!=='production')) {
+            throw new DomainException('Testdaten im Produktivpfad gesperrt.');
+        }
         global $wpdb;
         $table = $wpdb->prefix . 'krone_invoice_documents';
         $ok = $wpdb->insert($table, $document);
         if (!$ok) {
             throw new RuntimeException('Dokument konnte nicht gespeichert werden: ' . $wpdb->last_error);
         }
-        return (int) $wpdb->insert_id;
+        $id=(int)$wpdb->insert_id;
+        if (Krone_Accounting_Profile::mode()!=='regression') {
+            $this->audit($id,(int)$document['booking_id'],'snapshot_sha256',self::dataHash($document));
+        }
+        return $id;
+    }
+
+    public static function dataHash(array $document): string
+    {
+        $values=[];
+        foreach (['booking_id','booking_revision','invoice_number','document_type','issue_date','service_from','service_to',
+            'currency','original_gross_cents','net_cents','tax_cents','customer_snapshot','draft_snapshot',
+            'positions_snapshot','tax_snapshot','original_document_id'] as $key) {
+            $values[$key]=(string)($document[$key] ?? '');
+        }
+        return hash('sha256',serialize($values));
     }
 
     public function insertPositions(int $documentId, array $positions): void
@@ -971,6 +995,30 @@ final class Krone_Invoice_Store
 
     public function reserveNumber(string $prefix, bool $transaction = true): array
     {
+        if (strpos($prefix,'TST-')!==0) throw new DomainException('Nur TST-Nummern im Testbetrieb.');
+        return $this->reserveSequence($prefix,$transaction,1,8,0);
+    }
+
+    public function reservePlanned(array $plan,string $type,int $year,int $booking): array
+    {
+        global $wpdb;
+        Krone_Accounting_Profile::check($type==='invoice' ? 'invoice' : 'correction');
+        $isolated = Krone_Accounting_Profile::mode()==='regression' && defined('KRONE_A6_TABLE_PREFIX')
+            && $wpdb->prefix===KRONE_A6_TABLE_PREFIX && $wpdb->prefix!==$wpdb->base_prefix
+            && preg_match('/^kam_a6_[a-f0-9]{16}_$/D',$wpdb->prefix);
+        if (!$isolated) {
+            if (Krone_Accounting_Profile::mode()!=='production' || $plan!==Krone_Production::plan()
+                || $year!==(int)wp_date('Y') || !(int)$wpdb->get_var('SELECT @@in_transaction')) {
+                throw new DomainException('Produktionsnahe Nummern nur im isolierten A6-Test.');
+            }
+        }
+        if ($booking<=0) throw new DomainException('Buchung fehlt.');
+        $series=Krone_Production::series($plan,$type,$year);
+        return $this->reserveSequence($series['prefix'],$isolated,$series['start'],$series['width'],$booking);
+    }
+
+    private function reserveSequence(string $prefix,bool $transaction,int $start,int $width,int $booking): array
+    {
         $actions = ['TST-ANZ' => 'deposit', 'TST-SCHLUSS' => 'final', 'TST-STORNO' => 'correction', 'TST-ERSATZ' => 'correction'];
         Krone_Accounting_Profile::check($actions[$prefix] ?? 'invoice');
         global $wpdb;
@@ -981,15 +1029,36 @@ final class Krone_Invoice_Store
         }
         try {
             $ok = $wpdb->query($wpdb->prepare(
-                "INSERT INTO {$table} (invoice_prefix, last_value, updated_at) VALUES (%s, 1, %s)
+                "INSERT INTO {$table} (invoice_prefix, last_value, updated_at) VALUES (%s, %d, %s)
                  ON DUPLICATE KEY UPDATE last_value = last_value + 1, updated_at = VALUES(updated_at)",
-                $prefix, gmdate('Y-m-d H:i:s')
+                $prefix, $start, gmdate('Y-m-d H:i:s')
             ));
             $next = $ok ? (int) $wpdb->get_var($wpdb->prepare("SELECT last_value FROM {$table} WHERE invoice_prefix = %s", $prefix)) : 0;
+            $number=$prefix.'-'.str_pad((string)$next,$width,'0',STR_PAD_LEFT);
+            if ($booking) {
+                $previous=$wpdb->get_row($wpdb->prepare(
+                    "SELECT event_message FROM {$wpdb->prefix}krone_invoice_audit WHERE event_type='series_reserved'
+                     AND event_message LIKE %s ORDER BY id DESC LIMIT 1 FOR UPDATE", $wpdb->esc_like($prefix.'|').'%'
+                ),ARRAY_A);
+                if ($wpdb->last_error) throw new DomainException('Reservierungsjournal nicht lesbar.');
+                $last=explode('|',$previous['event_message'] ?? '');
+                if (($previous && ((int)$last[1]!==$start || (int)$last[2]+1!==$next))
+                    || (!$previous && $next!==$start) || strlen((string)$next)>$width) {
+                    throw new DomainException('Startwert geändert, Zähler zurückgesetzt oder Kreis ausgeschöpft.');
+                }
+                $max=$wpdb->get_var($wpdb->prepare("SELECT MAX(invoice_number_value) FROM {$wpdb->prefix}krone_invoice_documents WHERE invoice_number_prefix=%s",$prefix));
+                if ($wpdb->last_error || (int)$max>=$next) throw new DomainException('Kollision mit Krone-Altbestand.');
+                $native=$wpdb->get_var($wpdb->prepare("SELECT number FROM {$wpdb->prefix}vikbooking_invoices WHERE number REGEXP %s ORDER BY number DESC LIMIT 1",
+                    '^'.$prefix.'-[0-9]{6}$'));
+                if ($wpdb->last_error || ($native && strcmp($native,$number)>=0) || Krone_Production::nativeConflict($booking,$number)) {
+                    throw new DomainException('Kollision mit nativer Rechnung.');
+                }
+                $this->audit(null,$booking,'series_reserved',implode('|',[$prefix,$start,$next,$number]));
+            }
             if ($next <= 0 || ($transaction && $wpdb->query('COMMIT') === false)) {
                 throw new RuntimeException('Rechnungsnummer konnte nicht reserviert werden.');
             }
-            return ['prefix' => $prefix, 'value' => $next, 'number' => $prefix . '-' . str_pad((string) $next, 8, '0', STR_PAD_LEFT)];
+            return ['prefix'=>$prefix,'value'=>$next,'number'=>$number];
         } catch (Throwable $exception) {
             if ($transaction) {
                 $wpdb->query('ROLLBACK');

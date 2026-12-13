@@ -1,5 +1,11 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.6 · Produktionsvorbereitung
+
+Das Profil unterscheidet lokalen Test, CLI-Regression und gesperrte Produktion. Krone_Production kapselt den Planungsentwurf, Unternehmensdaten, Zeitregeln, Jahreskreise und die native Konfliktprüfung. Die bestehende Zählertransaktion ist mit der Standardreservierung verbunden. Das Journal der Jahreskreise prüft Start und Fortschritt. Der Issuer friert das Logo ein. Die Integritätsprüfung vergleicht bei neuen lokalen Belegen zusätzlich den Datenhash im Audit. Neue temporäre PDFs liegen unter pending im geschützten Archiv.
+
+Die drei Produktivfreigaben bleiben geschlossen. Ein gemeinsamer atomarer Ausschluss mit VBO ist nicht vorhanden. [Konfiguration und Betriebsprozess](PRODUCTION-CONFIGURATION.md).
+
 ## 3c.5 · Storno und Rückfluss
 
 VBO führt die Buchung. Das A4-Register führt den Eingang. krone_invoice_refunds referenziert diesen über payment_id und hält je eindeutiger Referenz den letzten Status. Statuswechsel und Prüfvermerke liegen im bestehenden Audit. Die Buchungssperre und eine Transaktion mit Zeilensperren schützen die Zuordnung. Nur ein ausstehender Vorgang kann in einen Endstatus wechseln.

@@ -180,6 +180,7 @@ try {
     $out = $generator->execute($preview, $preview['preview_hash'], true, $admin);
     a3($out['counts']['issued'] === 1, 'Ausstellung ' . $out['results'][0]['reason']);
     $doc = $store->findIssuedByBooking($bid);
+    a3(json_decode($doc['customer_snapshot'],true)['address']==='Testweg 1','Anschrift ohne JSON-Rohdaten');
     $saved = json_decode($doc['draft_snapshot'], true);
     $rows = $store->positions((int) $doc['id']);
     $pdf = file_get_contents($integrity->archiveRoot() . '/' . $doc['pdf_relative_path']);

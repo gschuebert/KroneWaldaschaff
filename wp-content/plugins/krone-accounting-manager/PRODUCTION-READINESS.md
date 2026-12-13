@@ -1,3 +1,7 @@
+## Stand 13.12.2026 · Phase 3c.6
+
+A5 ist manuell abgenommen. A6 ist lokal vorbereitet. [T12](PHASE-3C6-TESTS.md) wurde isoliert geprüft. [Manuelle Abnahme ausstehend](PHASE-3C6-USER-GUIDE.md). Offen bleiben insbesondere A1, echte Nachweise, Ausschluss der parallelen VBO-Rechnungserstellung, Jahresstartwerte, Betriebsrechte und Hostingprüfung. [Entscheidungsblatt](PRODUCTION-CONFIGURATION.md). Produktion sowie A7 bis A9 bleiben gesperrt.
+
 ## Stand 13.12.2026 · Phase 3c.5
 
 A4 ist manuell abgenommen. A5 wurde lokal mit synthetischen Nachweisen geprüft. [Manuelle Abnahme ausstehend](PHASE-3C5-USER-GUIDE.md). Vor Betriebsbeginn sind reale Zahlungs- und Rückflussnachweise, Zuständigkeiten und die fachlichen Regeln für Anspruch, Gebühren, Nichtantritt und Periode zu klären. Die 15-Minuten-Grenze ist mit A7/A8 zu überprüfen. [Restgrenzen](PHASE-3C5-REPORT.md). A6 bis A9 und Produktion bleiben gesperrt.

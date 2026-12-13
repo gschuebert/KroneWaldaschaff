@@ -503,6 +503,7 @@ final class Krone_Invoice_Generator
 
         try {
             $draft = $this->bookingDraft->read($id, $this->rules);
+            Krone_Production::preflight($draft);
             Krone_Payment_Review::guard($draft);
             $item['draft_revision'] = (string) ($draft['booking_revision'] ?? '');
             if (($draft['status'] ?? '') !== 'calculated' || !is_array($draft['totals'] ?? null)) {
@@ -567,7 +568,7 @@ final class Krone_Invoice_Generator
             (string) ($native['last_name'] ?? $data['custlastname'] ?? ''),
         ])));
         $company = trim((string) ($native['company'] ?? $data['company'] ?? ''));
-        $address = trim((string) ($native['address'] ?? $data['address'] ?? ''));
+        $address = trim((string) ($native['address'] ?? $data['custaddress'] ?? $data['address'] ?? ''));
         $zip = trim((string) ($native['zip'] ?? $data['zip'] ?? ''));
         $city = trim((string) ($native['city'] ?? $data['city'] ?? ''));
         return [
@@ -579,14 +580,7 @@ final class Krone_Invoice_Generator
 
     private function nativeInvoiceExists(int $bookingId): bool
     {
-        global $wpdb;
-        $table = $wpdb->prefix . 'vikbooking_invoices';
-        $wpdb->last_error = '';
-        $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$table} WHERE idorder = %d", $bookingId));
-        if ($wpdb->last_error !== '') {
-            throw new RuntimeException('Vorhandene VikBooking-Rechnungen konnten nicht geprüft werden: ' . $wpdb->last_error);
-        }
-        return (int) $count > 0;
+        return Krone_Production::nativeConflict($bookingId);
     }
 
     private function validatedSettings(): array

@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.17 – Phase 3c.6 · A6
+
+Produktionsplanung mit getrennten Sperren, Jahreskreisen und Stichtagsprüfung. Gemeinsame Reservierung von Standardnummer und Beleg, zusätzliche native Konfliktprüfung, geschützte Zwischenablage, Logo im Snapshot und Datenhash. Empfängeranschrift aus strukturierten Feldern. [Tests](PHASE-3C6-TESTS.md) · [Abnahme](PHASE-3C6-USER-GUIDE.md)
+
 ## 0.3.16 – Phase 3c.5 · A5
 
 Lokaler Rückflussabgleich für synthetische A4-Eingänge, Vollstorno und Ersatz über die bestehende Belegkette. Standprüfung für Korrektur und Versand, getrennte Darstellung von Rückfluss und Vormerkung. [Abnahme](PHASE-3C5-USER-GUIDE.md) · [Tests](PHASE-3C5-TESTS.md)

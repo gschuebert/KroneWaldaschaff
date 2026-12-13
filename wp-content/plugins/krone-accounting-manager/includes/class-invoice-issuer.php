@@ -68,6 +68,7 @@ final class Krone_Invoice_Issuer
             if ($existing) return ['status' => 'issued', 'document' => $existing, 'repeated' => true];
 
             $this->checkNativeDraft($draft);
+            Krone_Production::preflight($draft);
             $previous = $this->store->findByBooking($bookingId);
             if ($previous && in_array($previous['status'], ['failed', 'rendered_pending_archive', 'number_reserved'], true)) {
                 return $this->retry((int) $previous['id']);
@@ -81,10 +82,13 @@ final class Krone_Invoice_Issuer
             $snapshot = $draft;
             $snapshot['invoice_design'] = $invoiceDesign;
             $snapshot['invoice_details'] = $invoiceDetails;
+            $snapshot['issuance_mode'] = Krone_Accounting_Profile::mode();
 
-            $prefix = $this->prefix();
             $this->guard();
-            $number = $this->store->reserveNumber($prefix);
+            if ($wpdb->query('START TRANSACTION')===false) throw new RuntimeException('Reservierung gesperrt.');
+            $reserving=true;
+            $number = $this->reserveFor('invoice',$bookingId);
+            $prefix = $number['prefix'];
             $now = gmdate('Y-m-d H:i:s');
             $rooms = array_values($draft['rooms']);
             $serviceFrom = $rooms ? min(array_column($rooms, 'first_date')) : gmdate('Y-m-d');
@@ -131,18 +135,19 @@ final class Krone_Invoice_Issuer
             Krone_Payment_Review::bind($bookingId, $documentId);
             $this->store->insertPositions($documentId, $draft['positions']);
             $this->store->insertTaxGroups($documentId, $totals['rates']);
-            $this->store->audit($documentId, $bookingId, 'number_assigned', 'Lokale Testnummer reserviert.');
+            $this->store->audit($documentId, $bookingId, 'number_assigned', $number['number']);
+            if ($wpdb->query('COMMIT')===false) throw new RuntimeException('Reservierung nicht abgeschlossen.');
+            $reserving=false;
             $document['id'] = $documentId;
 
             $this->store->updateDocument($documentId, ['status' => 'rendered_pending_archive', 'updated_at' => gmdate('Y-m-d H:i:s')]);
             $this->store->audit($documentId, $bookingId, 'render_started');
 
-            $tempDir = trailingslashit(WP_CONTENT_DIR) . 'krone-invoice-tmp';
-            wp_mkdir_p($tempDir);
-            $temp = $tempDir . '/' . uniqid('krone-', true) . '.pdf';
+            $temp = $this->integrity->directory('pending') . '/' . bin2hex(random_bytes(16)) . '.pdf';
             $this->pdf->render($document, $draft['positions'], $this->taxGroupRows($totals['rates']), $temp);
 
             $this->checkNativeDraft($draft);
+            $this->assertNoNative($bookingId,$number['number']);
             $archived = $this->integrity->archive($document, $temp);
             $now = gmdate('Y-m-d H:i:s');
             $this->guard();
@@ -163,7 +168,9 @@ final class Krone_Invoice_Issuer
             $this->store->audit($documentId, $bookingId, 'issued', 'Beleg festgeschrieben.');
             return ['status' => 'issued', 'document' => $issued, 'repeated' => false];
         } catch (Throwable $exception) {
-            if (isset($documentId)) {
+            if (!empty($reserving)) {
+                $wpdb->query('ROLLBACK');
+            } elseif (isset($documentId)) {
                 $this->store->updateDocument($documentId, [
                     'status' => 'failed',
                     'failure_code' => $this->errorCode($exception),
@@ -174,8 +181,26 @@ final class Krone_Invoice_Issuer
             }
             throw $exception;
         } finally {
+            if (isset($temp) && is_file($temp)) @unlink($temp);
             $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lockName));
         }
+    }
+
+    private function assertNoNative(int $booking,string $number=''): void
+    {
+        if (Krone_Production::nativeConflict($booking,$number)) throw new DomainException('Native VikBooking-Rechnung oder Nummer vorhanden.');
+    }
+
+    private function reserveFor(string $type,int $booking): array
+    {
+        $this->assertNoNative($booking);
+        if (Krone_Accounting_Profile::mode()==='production') {
+            return $this->store->reservePlanned(Krone_Production::plan(),$type,(int)wp_date('Y'),$booking);
+        }
+        $prefix=['invoice'=>$this->prefix(),'cancellation'=>Krone_Invoice_Correction::PREFIX,'replacement'=>'TST-ERSATZ'][$type];
+        $number=$this->store->reserveNumber($prefix,false);
+        $this->assertNoNative($booking,$number['number']);
+        return $number;
     }
 
     private function checkNativeDraft(array $draft, bool $recovery = false): void
@@ -491,7 +516,7 @@ final class Krone_Invoice_Issuer
         $amounts = $replacement ?? $preview['reversal'];
         $totals = $amounts['totals'];
         $taxes = $replacement ? $totals['rates'] : $amounts['taxes'];
-        $number = $this->store->reserveNumber($replacement ? 'TST-ERSATZ' : Krone_Invoice_Correction::PREFIX, false);
+        $number = $this->reserveFor($replacement ? 'replacement' : 'cancellation',(int)$original['booking_id']);
         $draft = json_decode($original['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
         $draft['positions'] = $amounts['positions'];
         $draft['original_gross'] = $totals['gross'];
@@ -554,6 +579,9 @@ final class Krone_Invoice_Issuer
             return $this->correctionTransaction(function () use ($case, $preview, $ids, $table) {
                 global $wpdb;
                 $original = $this->store->byId((int) $case['original_id']);
+                foreach ($ids as $candidate) {
+                    $this->assertNoNative((int)$original['booking_id'],$this->store->byId($candidate)['invoice_number']);
+                }
                 (new Krone_Invoice_Correction_Case($this->store))->assertCurrent($original, $preview);
                 $now = gmdate('Y-m-d H:i:s');
                 foreach ($ids as $id) {
@@ -585,8 +613,7 @@ final class Krone_Invoice_Issuer
             return;
         }
 
-        $pending = $root . '/pending';
-        wp_mkdir_p($pending);
+        $pending = $this->integrity->directory('pending');
         $file = $pending . '/' . $document['invoice_number'] . '.pdf';
         if (empty($document['pdf_sha256'])) {
             if (!is_file($file)) {
@@ -607,7 +634,7 @@ final class Krone_Invoice_Issuer
             $hash = hash_file('sha256', $file);
             $metadata = [
                 'status' => 'rendered_pending_archive', 'pdf_sha256' => $hash, 'pdf_bytes' => filesize($file),
-                'pdf_relative_path' => 'test/' . $document['invoice_number'] . '-' . substr($hash, 0, 12) . '.pdf',
+                'pdf_relative_path' => (Krone_Accounting_Profile::mode()==='production' ? 'production/' : 'test/') . $document['invoice_number'] . '-' . substr($hash, 0, 12) . '.pdf',
                 'pdf_generated_at' => gmdate('Y-m-d H:i:s'),
             ];
             $this->store->updateDocument($id, $metadata);
@@ -786,7 +813,7 @@ final class Krone_Invoice_Issuer
             Krone_Native_Services::assertUnchanged($document);
             $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
             if (Krone_Payment_Review::active() || !empty($saved['native_services'])) {
-                unset($saved['invoice_details'], $saved['invoice_design']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode']);
                 $this->checkNativeDraft($saved, true);
                 Krone_Payment_Review::bind((int) $document['booking_id'], $documentId);
             }
@@ -815,9 +842,8 @@ final class Krone_Invoice_Issuer
             }
         }
 
-        $tempDir = trailingslashit(WP_CONTENT_DIR) . 'krone-invoice-tmp';
-        wp_mkdir_p($tempDir);
-        $temp = $tempDir . '/' . uniqid('krone-retry-', true) . '.pdf';
+        $this->assertNoNative((int)$document['booking_id'],$document['invoice_number']);
+        $temp = $this->integrity->directory('pending') . '/' . bin2hex(random_bytes(16)) . '.pdf';
         try {
             $this->pdf->render($document, $positions, $taxGroups, $temp);
             $archived = $this->integrity->archive($document, $temp);
@@ -846,6 +872,7 @@ final class Krone_Invoice_Issuer
 
     private function finalizeRecoveredDocument(array $document): void
     {
+        $this->assertNoNative((int)$document['booking_id'],$document['invoice_number']);
         $now = gmdate('Y-m-d H:i:s');
         $state = [
             'status' => 'issued', 'failure_code' => null, 'failure_message' => null,
@@ -863,7 +890,7 @@ final class Krone_Invoice_Issuer
         if ($document['document_type'] !== 'cancellation') {
             if ($document['document_type'] === 'invoice' && Krone_Payment_Review::active()) {
                 $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
-                unset($saved['invoice_details'], $saved['invoice_design']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode']);
                 $this->checkNativeDraft($saved, true);
             }
             $this->store->updateDocument($id, $state);
@@ -939,8 +966,7 @@ final class Krone_Invoice_Issuer
             (string) ($nativeCustomer['first_name'] ?? $data['custname'] ?? ''),
             (string) ($nativeCustomer['last_name'] ?? $data['custlastname'] ?? ''),
         ])));
-        $address = trim((string) ($nativeCustomer['address'] ?? $data['custaddress'] ?? ''));
-        if ($address === '' && is_string($custdata)) $address = trim($custdata);
+        $address = trim((string) ($nativeCustomer['address'] ?? $data['custaddress'] ?? $data['address'] ?? ''));
 
         return [
             'name' => $name,
@@ -1011,8 +1037,11 @@ final class Krone_Invoice_Issuer
             throw new RuntimeException('Die native Rechnungsvorlage konnte nicht vollständig gehasht werden.');
         }
 
-        return [
+        $logoBytes=file_get_contents($logoRealPath);
+        if (!$logoBytes || hash('sha256',$logoBytes)!==$logoHash) throw new RuntimeException('Logo während der Prüfung geändert.');
+        $design = [
             'version' => 'krone-native-v1.0',
+            'logo_base64' => base64_encode($logoBytes),
             'source_template' => 'vikbooking/site/helpers/invoices/invoice_tmpl.php',
             'source_template_sha256' => $templateHash,
             'logo_relative_path' => $logoRelativePath,
@@ -1041,6 +1070,10 @@ final class Krone_Invoice_Issuer
                 'operator' => ['BZ Bau und Gastro GmbH', 'USt-IdNr.: DE221544146'],
             ],
         ];
+        if (Krone_Accounting_Profile::mode()==='production') {
+            return Krone_Production::design($design,Krone_Production::identity(Krone_Production::plan(),Krone_Production::native()));
+        }
+        return $design;
     }
 
     private function invoiceDetailsSnapshot(array $draft): array

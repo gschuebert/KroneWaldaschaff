@@ -35,7 +35,10 @@ final class Krone_Accounting_Admin
             }, $_POST);
             $action = $input['krone_accounting_action'];
             try {
-                if ($action === 'save') {
+                if ($action === 'plan') {
+                    Krone_Production::save($input);
+                    $message = 'Planungsentwurf gespeichert. Produktion bleibt gesperrt.';
+                } elseif ($action === 'save') {
                     $this->rules->save($input);
                     $message = 'Regelstand gespeichert.';
                 } elseif ($action === 'preview') {
@@ -69,6 +72,7 @@ final class Krone_Accounting_Admin
         if ($message !== '') {
             echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
         }
+        if (defined('KRONE_ACCOUNTING_VERSION')) Krone_Production::display($this->rules);
         $this->renderRules($action === 'save' ? $input : []);
         $this->renderPreview($action === 'preview' ? $input : []);
         echo '<h2>Vorhandene Buchung prüfen</h2><form method="post">';

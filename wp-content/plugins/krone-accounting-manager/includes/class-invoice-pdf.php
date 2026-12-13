@@ -21,14 +21,21 @@ final class Krone_Invoice_Pdf
             throw new RuntimeException('Der unveränderliche Rechnungsdesign-Snapshot fehlt.');
         }
 
-        $pluginRoot = realpath(WP_PLUGIN_DIR);
-        $logoPath = realpath(WP_PLUGIN_DIR . '/' . (string) ($design['logo_relative_path'] ?? ''));
-        if ($pluginRoot === false || $logoPath === false
-            || strpos($logoPath, $pluginRoot . DIRECTORY_SEPARATOR) !== 0
-            || !is_file($logoPath) || !is_readable($logoPath)) {
-            throw new RuntimeException('Das im Rechnungs-Snapshot festgeschriebene Logo ist nicht verfügbar.');
+        if (isset($design['logo_base64'])) {
+            $bytes=base64_decode($design['logo_base64'],true);
+            if (!$bytes) throw new RuntimeException('Logo im Snapshot unlesbar.');
+            $logoHash=hash('sha256',$bytes);
+            $logoPath='@'.$design['logo_base64'];
+        } else {
+            $pluginRoot = realpath(WP_PLUGIN_DIR);
+            $logoPath = realpath(WP_PLUGIN_DIR . '/' . (string) ($design['logo_relative_path'] ?? ''));
+            if ($pluginRoot === false || $logoPath === false
+                || strpos($logoPath, $pluginRoot . DIRECTORY_SEPARATOR) !== 0
+                || !is_file($logoPath) || !is_readable($logoPath)) {
+                throw new RuntimeException('Das im Rechnungs-Snapshot festgeschriebene Logo ist nicht verfügbar.');
+            }
+            $logoHash = hash_file('sha256', $logoPath);
         }
-        $logoHash = hash_file('sha256', $logoPath);
         if (!is_string($logoHash) || !hash_equals((string) ($design['logo_sha256'] ?? ''), $logoHash)) {
             throw new RuntimeException('Das VikBooking-Logo hat sich seit der Snapshot-Erstellung geändert.');
         }
@@ -43,7 +50,7 @@ final class Krone_Invoice_Pdf
             false
         );
         $pdf->SetCreator('Krone Accounting Manager');
-        $pdf->SetAuthor('Gasthaus Zur Krone');
+        $pdf->SetAuthor($design['identity']['legal'] ?? 'Gasthaus Zur Krone');
         $cancellation = ($document['document_type'] ?? 'invoice') === 'cancellation' ? ($snapshot['cancellation'] ?? null) : null;
         if (($document['document_type'] ?? 'invoice') === 'cancellation' && !is_array($cancellation)) {
             throw new RuntimeException('Die eingefrorenen Stornodaten fehlen.');
@@ -208,6 +215,10 @@ final class Krone_Invoice_Pdf
         }
         $html .= '</table></td></tr></table>';
 
+        if (!empty($design['identity']) && !$cancellation && ($replacement['payment']['due'] ?? $snapshot['payment_review']['due'] ?? 0)>0) {
+            $identity=$design['identity'];
+            $html.='<p>'.esc_html($identity['terms']).($identity['transfer'] ? '<br />'.esc_html($identity['bank']) : '').'</p>';
+        }
         $footer = $design['footer'] ?? [];
         $html .= '<div style="position:fixed; bottom:10mm; width:100%;">';
         $html .= '<table width="100%" style="border-top:1px solid #999;font-size:7px;background-color:' . $footerColor . ';" cellpadding="4"><tr>';
