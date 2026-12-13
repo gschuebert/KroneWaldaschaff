@@ -39,6 +39,9 @@ final class Krone_Accounting_Admin
                     $message = 'Regelstand gespeichert.';
                 } elseif ($action === 'preview') {
                     $draft = $this->preview($input);
+                } elseif ($action === 'payment') {
+                    $draft = Krone_Payment_Review::review((int) ($input['booking_id'] ?? 0), $input);
+                    $draft['test_mode'] = true;
                 } elseif ($action === 'booking') {
                     $draft = (new Krone_Accounting_Booking_Draft())->read((int) ($input['booking_id'] ?? 0), $this->rules);
                     $draft['test_mode'] = (bool) $this->rules->state()['test_mode'];
@@ -176,8 +179,9 @@ final class Krone_Accounting_Admin
         echo '<p>Regel ' . esc_html($draft['rule']['version']) . ' · ' . esc_html($draft['currency']) . '</p>';
         if ($draft['booking_id']) {
             echo '<p>Buchung ' . (int) $draft['booking_id'] . ' · Ursprungspreis '
-                . esc_html($this->amount($draft['original_gross'])) . ' · Gebuchter Zahlungseingang '
+                . esc_html($this->amount($draft['original_gross'])) . ' · VBO-Summe ungeprüft '
                 . esc_html($this->amount($draft['paid_observed'])) . '</p>';
+            if (isset($draft['payment_review'])) Krone_Payment_Review::form($draft);
         }
         foreach ($draft['rooms'] as $room) {
             $breakfast = $room['breakfast'];

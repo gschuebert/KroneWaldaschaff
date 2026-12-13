@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.15 – Phase 3c.4 · A4
+
+Lokaler Zahlungsabgleich für Stripe, Bank, Kasse und externes Terminal. Prüfvermerke, Einzelzuordnung, Salden mit Stichtag und Sperren bei Ausstellung und Testversand. [Tests](PHASE-3C4-TESTS.md) · [Bedienung](PHASE-3C4-USER-GUIDE.md)
+
 ## 0.3.14 – Phase 3c.3 · PDF-Spalten
 
 Bei TST-2026-00000129 und TST-2026-00000130 übernahm TCPDF die Breiten aus dem Tabellenkopf nicht für die Datenzellen. Nur der Anzahlungszweig wiederholte sie seit 3b.7 explizit. Das colspan im Aufenthaltsblock war unabhängig davon.

@@ -89,7 +89,7 @@ final class Krone_Accounting_Profile
         if ($reason !== '') {
             echo 'Bearbeitung gesperrt. ' . esc_html($reason);
         } else {
-            echo 'Lokal vorgesehen: Frühstücksaufteilung, Standardrechnung, Vollstorno, Ersatz, Vorlagen, Generator, Testversand und beide Jobs. Zahlungs- und Erstattungsabgleich noch ohne Betriebsfreigabe.';
+            echo 'Lokal vorgesehen sind Frühstücksaufteilung, Zahlungsprüfung mit Testnachweisen, Standardrechnung, Vollstorno, Ersatz, Vorlagen, Generator, Testversand und beide Jobs. Erstattungsabgleich gesperrt.';
         }
         echo '</p><p>Deaktiviert: Teil- und Differenzkorrekturen';
         if (self::reason('deposit') !== '') echo ', Teilzahlungsplanung, Anzahlungs- und Schlussrechnungen';

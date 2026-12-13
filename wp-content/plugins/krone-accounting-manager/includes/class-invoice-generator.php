@@ -503,6 +503,7 @@ final class Krone_Invoice_Generator
 
         try {
             $draft = $this->bookingDraft->read($id, $this->rules);
+            Krone_Payment_Review::guard($draft);
             $item['draft_revision'] = (string) ($draft['booking_revision'] ?? '');
             if (($draft['status'] ?? '') !== 'calculated' || !is_array($draft['totals'] ?? null)) {
                 $issues = array_map('strval', (array) ($draft['issues'] ?? []));

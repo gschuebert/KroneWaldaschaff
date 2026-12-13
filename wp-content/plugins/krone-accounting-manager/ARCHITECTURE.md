@@ -1,5 +1,11 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.4 · Zahlungsabgleich
+
+Im Profil krone ergänzt Krone_Payment_Review den Booking-Draft um einen separaten Prüfstand. Der Hash umfasst den steuerlichen Entwurf, die VBO-Buchung und deren Historie. Die Revision bindet zusätzlich die letzte Prüfung. Eine Buchungssperre serialisiert Bestätigung und Ausstellung. Das Register erzwingt eindeutige Referenzen. Eine Intent-Sperre schützt die zusätzliche Prüfung im Audit. Register und Audit werden gemeinsam transaktional geschrieben. original_id ordnet den Eingang nach Reservierung dem Standardbeleg zu. Die Aufteilung für Anzahlungen bleibt gesperrt.
+
+Der Issuer liest unmittelbar vor Reservierung und nach dem Rendern erneut. Beim Wiederanlauf darf sich eine erneuerte Prüfung auf denselben eingefrorenen Stand beziehen. Die Versandvorschau bindet die Prüf-ID in den Nachrichtenhash ein. Vor Transport müssen Stand und ID unter Buchungssperre stimmen. [Details](PHASE-3C4-REPORT.md)
+
 ## 3c.3 · Native Festpreise
 
 VBO bleibt Quelle für Buchungszeile, Menge, Preis und Steuerzuordnung. Krone_Native_Services beobachtet in der isolierten Umgebung die native Historienanlage. Nur für freigegebene Festpreise mit Menge eins wird ein zum Ereignis passender Nachweis gesichert. Die Liste KRONE_ACCOUNTING_FIXED_OPTIONS enthält ausschließlich ID und Bezeichnung. Fehlende Nachweise lassen sich nicht durch heutige Stammdaten ersetzen.

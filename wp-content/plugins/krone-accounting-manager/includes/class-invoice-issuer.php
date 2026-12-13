@@ -128,6 +128,7 @@ final class Krone_Invoice_Issuer
             ];
 
             $documentId = $this->store->insertDocument($document);
+            Krone_Payment_Review::bind($bookingId, $documentId);
             $this->store->insertPositions($documentId, $draft['positions']);
             $this->store->insertTaxGroups($documentId, $totals['rates']);
             $this->store->audit($documentId, $bookingId, 'number_assigned', 'Lokale Testnummer reserviert.');
@@ -177,11 +178,12 @@ final class Krone_Invoice_Issuer
         }
     }
 
-    private function checkNativeDraft(array $draft): void
+    private function checkNativeDraft(array $draft, bool $recovery = false): void
     {
         global $wpdb;
         $bookingId = (int) $draft['booking_id'];
         if (!isset($draft['native_services'])) {
+            Krone_Payment_Review::guard([]);
             // Legacy isolated calculation fixtures have no VBO booking.
             $exists = $wpdb->get_var($wpdb->prepare(
                 "SELECT id FROM {$wpdb->prefix}vikbooking_ordersrooms WHERE idorder=%d LIMIT 1", $bookingId
@@ -191,7 +193,19 @@ final class Krone_Invoice_Issuer
         }
         unset($draft['test_mode']);
         $fresh = (new Krone_Accounting_Booking_Draft())->read($bookingId, new Krone_Accounting_Rules());
+        if ($recovery && Krone_Payment_Review::active() && isset($draft['payment_review'])) {
+            // A renewed audit may release the exact same frozen service and payment state.
+            Krone_Payment_Review::guard($fresh);
+            foreach (['hash','confirmed','due','reference'] as $field) {
+                if ($draft['payment_review'][$field] !== $fresh['payment_review'][$field]) {
+                    throw new DomainException('Zahlungsstand seit Reservierung geändert.');
+                }
+            }
+            $draft['payment_review'] = $fresh['payment_review'];
+            $draft['booking_revision'] = $fresh['booking_revision'];
+        }
         if ($fresh !== $draft) throw new DomainException('Buchung oder Leistungen seit der Vorschau geändert.');
+        Krone_Payment_Review::guard($fresh);
     }
 
     private function activeInvoiceForIssue(int $bookingId): ?array
@@ -771,9 +785,10 @@ final class Krone_Invoice_Issuer
             if ($block !== '') throw new DomainException($block);
             Krone_Native_Services::assertUnchanged($document);
             $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
-            if (!empty($saved['native_services'])) {
+            if (Krone_Payment_Review::active() || !empty($saved['native_services'])) {
                 unset($saved['invoice_details'], $saved['invoice_design']);
-                $this->checkNativeDraft($saved);
+                $this->checkNativeDraft($saved, true);
+                Krone_Payment_Review::bind((int) $document['booking_id'], $documentId);
             }
             return $this->retryDocument($documentId);
         });
@@ -846,6 +861,11 @@ final class Krone_Invoice_Issuer
             }
         }
         if ($document['document_type'] !== 'cancellation') {
+            if ($document['document_type'] === 'invoice' && Krone_Payment_Review::active()) {
+                $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
+                unset($saved['invoice_details'], $saved['invoice_design']);
+                $this->checkNativeDraft($saved, true);
+            }
             $this->store->updateDocument($id, $state);
             return;
         }

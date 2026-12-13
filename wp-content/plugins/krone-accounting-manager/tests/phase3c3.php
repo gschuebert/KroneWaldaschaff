@@ -173,6 +173,8 @@ try {
     add_filter('pre_option_' . $key, $missing);
     a3blocked($read, 'Nachweis');
     remove_filter('pre_option_' . $key, $missing);
+    Krone_Payment_Review::review($bid, ['hash'=>$read()['payment_review']['hash'], 'method'=>'open',
+        'verified'=>'1', 'reference'=>'TST-A3-ZERO', 'currency'=>'EUR']);
     $preview = $generator->preview(0,true);
     a3($preview['eligible_count'] === 1, 'Generator ' . $preview['items'][0]['reason']);
     $out = $generator->execute($preview, $preview['preview_hash'], true, $admin);

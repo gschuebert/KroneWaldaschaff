@@ -200,6 +200,12 @@ final class Krone_Invoice_Pdf
         $html .= '<tr><td><strong>' . esc_html__('Nettobetrag', 'krone-accounting-manager') . '</strong></td><td align="right">' . $this->money((int) $document['net_cents'], (string) $document['currency']) . '</td></tr>';
         $html .= '<tr><td><strong>' . esc_html__('Umsatzsteuer', 'krone-accounting-manager') . '</strong></td><td align="right">' . $this->money((int) $document['tax_cents'], (string) $document['currency']) . '</td></tr>';
         $html .= '<tr><td><strong><u>' . esc_html__('Rechnungsbetrag', 'krone-accounting-manager') . '</u></strong></td><td align="right"><strong>' . $this->money((int) $document['original_gross_cents'], (string) $document['currency']) . '</strong></td></tr>';
+        if ($document['document_type'] === 'invoice' && isset($snapshot['payment_review'])) {
+            $review = $snapshot['payment_review'];
+            $html .= '<tr><td>Bezahlt</td><td align="right">' . $this->money($review['confirmed'], 'EUR') . '</td></tr>'
+                . '<tr><td>Offen</td><td align="right">' . $this->money($review['due'], 'EUR') . '</td></tr>'
+                . '<tr><td colspan="2">Stand ' . esc_html($review['checked_at']) . ' UTC</td></tr>';
+        }
         $html .= '</table></td></tr></table>';
 
         $footer = $design['footer'] ?? [];

@@ -1,0 +1,312 @@
+<?php
+declare(strict_types=1);
+
+final class Krone_Payment_Review
+{
+    private const LIMIT = 900;
+    private const STOP = [
+        'failed'=>'Zahlung fehlgeschlagen', 'requires_payment_method'=>'Zahlung fehlgeschlagen',
+        'pending'=>'Zahlung ausstehend', 'processing'=>'Zahlung ausstehend',
+        'authorized'=>'Nur autorisiert', 'requires_capture'=>'Nur autorisiert',
+        'setup'=>'Setup ohne Einzug', 'refunded'=>'Erstattung ungeklärt',
+        'conflict'=>'Widersprüchliche Zahlungsinformationen',
+    ];
+
+    public static function active(): bool
+    {
+        return Krone_Accounting_Profile::name() === 'krone';
+    }
+
+    private static function rows(string $sql, int $id): array
+    {
+        global $wpdb;
+        $rows = $wpdb->get_results($wpdb->prepare($sql, $id), ARRAY_A);
+        if ($wpdb->last_error) throw new DomainException('Zahlungsquelle nicht verfügbar.');
+        return $rows;
+    }
+
+    public static function inspect(array $draft): array
+    {
+        global $wpdb;
+        $id = (int) $draft['booking_id'];
+        $base = $wpdb->prefix;
+        $order = self::rows("SELECT * FROM {$base}vikbooking_orders WHERE id=%d", $id)[0] ?? null;
+        if (!$order) throw new DomainException('Buchung fehlt.');
+        $history = self::rows("SELECT * FROM {$base}vikbooking_orderhistory WHERE idorder=%d ORDER BY id", $id);
+        $payments = self::rows("SELECT * FROM {$base}krone_invoice_test_payments WHERE booking_id=%d ORDER BY id", $id);
+        $audit = self::rows("SELECT * FROM {$base}krone_invoice_audit WHERE booking_id=%d AND event_type='payment_review' ORDER BY id DESC LIMIT 1", $id)[0] ?? [];
+        $last = json_decode($audit['event_message'] ?? '{}', true);
+        $gross = $draft['original_gross'];
+        $paid = $draft['paid_observed'];
+        $stop = '';
+        $events = [];
+        $refund = (float) $order['refund'] != 0;
+        foreach ($history as $row) {
+            if (in_array($row['type'], ['RF','RU'], true)) $refund = true;
+            if (in_array($row['type'], ['P0','PN','PU'], true)) $events[] = $row;
+        }
+        $event = $events[0] ?? [];
+        $data = json_decode($event['data'] ?? '{}', true);
+        $malformed = !is_array($data);
+        if ($malformed) $data = [];
+        foreach (['payment_intent','charge','latest_charge','currency','amount_paid','status','payment_status'] as $field) {
+            if (isset($data[$field]) && !is_scalar($data[$field])) {
+                $malformed = true;
+                unset($data[$field]);
+            }
+        }
+        $type = $event['type'] ?? '';
+        $intent = (string) ($data['payment_intent'] ?? '');
+        $charge = (string) ($data['charge'] ?? $data['latest_charge'] ?? '');
+        $status = strtolower((string) ($data['status'] ?? $data['payment_status'] ?? ''));
+        if ($draft['currency'] !== 'EUR' || $gross <= 0 || $draft['status'] !== 'calculated'
+            || !in_array($draft['channel'], ['direct','synthetic-local-test'], true)
+            || !empty($order['idorderota']) || $order['totpaid'] === null
+            || Krone_Accounting_Rules::decimal((string) $order['total']) !== $gross
+            || Krone_Accounting_Rules::decimal((string) $order['totpaid']) !== $paid) {
+            $stop = 'Buchung, Währung oder Leistungsstand ungeklärt';
+        } elseif (count($events) > 1 || ($paid && !$event) || (int) $order['paymcount'] > 1) {
+            $stop = 'Kein eindeutiger VBO-Einzelvorgang';
+        } elseif ($event && ($malformed || Krone_Accounting_Rules::decimal((string) $event['totpaid']) !== $paid
+            || Krone_Accounting_Rules::decimal((string) $event['total']) !== $gross
+            || ($paid && !isset($data['amount_paid']))
+            || (isset($data['amount_received']) && (string) $data['amount_received'] !== (string) $paid)
+            || (isset($data['amount_captured']) && (string) $data['amount_captured'] !== (string) $paid)
+            || (isset($data['amount_paid']) && Krone_Accounting_Rules::decimal((string) $data['amount_paid']) !== $paid)
+            || strtoupper($data['currency'] ?? 'EUR') !== 'EUR' || !empty($data['damage_deposit']))) {
+            $stop = self::STOP['conflict'];
+        } elseif (strpos($intent, 'seti_') === 0 || !empty($data['future_usage'])) {
+            $stop = self::STOP['setup'];
+        } elseif ($status !== '' && !in_array($status, ['paid','succeeded'], true)) {
+            $stop = self::STOP[$status] ?? self::STOP['conflict'];
+        } elseif (isset($data['payment_status']) && $data['payment_status'] !== 'paid') {
+            $stop = self::STOP['conflict'];
+        } elseif (isset($data['captured']) && $data['captured'] !== true) {
+            $stop = self::STOP['authorized'];
+        } elseif ($type && $type !== 'PU' && (($data['driver'] ?? '') !== 'stripe.php'
+            || !preg_match('/^pi_[a-zA-Z0-9]+$/D', $intent) || empty($data['amount_paid']) || !$paid)) {
+            $stop = 'Stripe-Einzug nicht eindeutig zugeordnet';
+        } elseif (!$paid && ($intent || $charge || $status || !empty($order['paymcount']))) {
+            $stop = 'Nullstand widersprüchlich';
+        }
+        if ($refund || !empty($data['refunded']) || !empty($data['amount_refunded'])) $stop = self::STOP['refunded'];
+        $payment = $payments[0] ?? [];
+        if (!empty($payment['original_id'])) {
+            $document = (new Krone_Invoice_Store())->findByBooking($id);
+            if ((int) ($document['id'] ?? 0) !== (int) $payment['original_id']) $stop = self::STOP['conflict'];
+        }
+        if (count($payments) > 1 || ($payment && ($payment['currency'] !== 'EUR'
+            || $payment['status'] !== 'confirmed' || (int) $payment['amount_cents'] !== $paid
+            || strpos($payment['source'], 'a4-') !== 0))) $stop = self::STOP['conflict'];
+        $hash = hash('sha256', serialize([$draft, $order, $history]));
+        $current = ($last['hash'] ?? '') === $hash;
+        $confirmed = (int) ($payment['amount_cents'] ?? 0);
+        $valid = $current && !$stop && ($last['expires'] ?? 0) > time()
+            && ($last['register'] ?? '') === self::registerHash($payments)
+            && ($last['method'] ?? '') === ($paid ? substr($payment['source'] ?? '', 3) : 'open')
+            && $confirmed === $paid && (!$paid || $paid === $gross);
+        $reason = $stop ?: ($paid && $paid !== $gross ? ($paid < $gross ? 'Ungeplante Teilzahlung' : 'Überzahlung') : '');
+        if (!$reason && !$valid) {
+            $reason = !$audit ? 'Noch nicht geprüft' : (!$current ? 'Stand geändert' :
+                (self::STOP[$last['method']] ?? 'Freigabe abgelaufen oder Register geändert'));
+        }
+        return [
+            'hash'=>$hash, 'method'=>$order['idpayment'] ?: 'keine Auswahl', 'event'=>$type,
+            'history_id'=>(int) ($event['id'] ?? 0), 'intent'=>$intent, 'charge'=>$charge,
+            'history_time'=>$event['dt'] ?? '', 'native_status'=>$status,
+            'observed'=>$paid, 'confirmed'=>$confirmed, 'due'=>max(0, $gross-$confirmed),
+            'reference'=>$payment['reference'] ?? '', 'hard_stop'=>$stop,
+            'source'=>$payment['source'] ?? '', 'when'=>$last['when'] ?? '', 'account'=>$last['account'] ?? '',
+            'reason'=>$reason, 'approved'=>$valid, 'review_id'=>(int) ($audit['id'] ?? 0),
+            'checked_at'=>$audit['created_at'] ?? '', 'expires'=>$last['expires'] ?? 0,
+        ];
+    }
+
+    private static function registerHash(array $rows): string
+    {
+        // The invoice ID is assigned only after number reservation.
+        foreach ($rows as &$row) unset($row['original_id']);
+        return hash('sha256', serialize($rows));
+    }
+
+    public static function guard(array $draft): void
+    {
+        if (!self::active()) return;
+        $review = $draft['payment_review'] ?? [];
+        if (empty($review['approved']) || $review['expires'] <= time()) {
+            throw new DomainException('Zahlungsprüfung gesperrt. ' . ($review['reason'] ?? 'Nachweis fehlt.'));
+        }
+    }
+
+    public static function review(int $id, array $input): array
+    {
+        Krone_Accounting_Profile::check('settings');
+        if (!self::active() || !current_user_can('manage_options')) throw new DomainException('Keine Prüfrechte.');
+        return (new Krone_Invoice_Issuer())->withBookingLock($id, static function () use ($id, $input) {
+            global $wpdb;
+            $draft = self::read($id);
+            $state = $draft['payment_review'];
+            $method = $input['method'] ?? '';
+            if (!hash_equals($state['hash'], $input['hash'] ?? '')) throw new DomainException('Stand geändert.');
+            if (isset($input['review_id']) && (string) $state['review_id'] !== $input['review_id']) {
+                throw new DomainException('Zwischenzeitlich neu geprüft. Buchung neu laden.');
+            }
+            $note = ['hash'=>$state['hash'], 'method'=>$method, 'expires'=>0, 'history'=>$state['history_id']];
+            $store = new Krone_Invoice_Store();
+            if (isset(self::STOP[$method])) {
+                $store->audit(null, $id, 'payment_review', wp_json_encode($note));
+                return self::read($id);
+            }
+            if ($state['hard_stop']) throw new DomainException($state['hard_stop']);
+            $amount = $state['observed'];
+            $ref = trim($input['reference'] ?? '');
+            $when = $input['when'] ?? '';
+            $stripe = $method === 'stripe';
+            if (!in_array($method, ['open','stripe','bank','cash','terminal'], true)
+                || ($method === 'open') !== ($amount === 0)
+                || ($input['verified'] ?? '') !== '1' || ($input['currency'] ?? '') !== 'EUR'
+                || !preg_match('/^[A-Za-z][A-Za-z0-9_.-]{4,79}$/D', $ref)
+                || preg_match('/[0-9]{12,}/', preg_replace('/[._-]/', '', $ref))
+                || (!$stripe && (preg_match('/^(ch|pi)_/i', $ref) || $state['intent'] || $state['charge']
+                    || ($amount && $state['event'] !== 'PU')))) throw new DomainException('Einzelnachweis oder Quellenprüfung fehlt.');
+            if ($amount) {
+                $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $when, wp_timezone());
+                if (!$date || $date->format('Y-m-d\TH:i') !== $when || $date->getTimestamp() > time()) {
+                    throw new DomainException('Zahlungszeitpunkt prüfen.');
+                }
+            }
+            if ($stripe) {
+                $intent = $input['intent'] ?? '';
+                $account = $input['account'] ?? '';
+                if (!preg_match('/^ch_[A-Za-z0-9]+$/D', $ref) || !preg_match('/^acct_[A-Za-z0-9]{1,64}$/D', $account)
+                    || !preg_match('/^pi_[A-Za-z0-9]{1,64}$/D', $intent)
+                    || preg_match('/[0-9]{12,}/', $account . ' ' . $intent)
+                    || ($state['intent'] && $intent !== $state['intent'])
+                    || ($state['charge'] && $ref !== $state['charge'])
+                    || (!$state['intent'] && ($state['event'] !== 'PU' || ($input['report_booking'] ?? '') !== (string) $id))) {
+                    throw new DomainException('Stripe-Bericht ohne eindeutigen Buchungsbezug.');
+                }
+                $note += compact('intent','account');
+            }
+            $note += ['reference'=>$ref, 'when'=>$amount ? $when : '', 'amount'=>$amount, 'currency'=>'EUR'];
+            $table = $wpdb->prefix . 'krone_invoice_test_payments';
+            $doc = $store->findByBooking($id);
+            // Charge uniqueness is enforced by the register. Serialize the secondary Intent check too.
+            $lock = $stripe ? 'kam_pi_' . substr(hash('sha256', $intent), 0, 48) : '';
+            if ($lock && (int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', $lock)) !== 1) {
+                throw new DomainException('Stripe-Abgleich läuft bereits.');
+            }
+            try {
+                if ($wpdb->query('START TRANSACTION') === false) throw new DomainException('Register gesperrt.');
+                if ($stripe) {
+                    $used = $wpdb->get_var($wpdb->prepare(
+                        "SELECT booking_id FROM {$wpdb->prefix}krone_invoice_audit
+                         WHERE event_type='payment_review' AND booking_id<>%d
+                         AND BINARY JSON_UNQUOTE(JSON_EXTRACT(event_message,'$.intent'))=%s LIMIT 1", $id, $intent
+                    ));
+                    if ($used || $wpdb->last_error) throw new DomainException('Intent-Konflikt.');
+                }
+                $rows = self::rows("SELECT * FROM {$table} WHERE booking_id=%d ORDER BY id FOR UPDATE", $id);
+                if ($amount && !$rows) {
+                    $ok = $wpdb->query($wpdb->prepare("INSERT INTO {$table}
+                        (reference,booking_id,original_id,amount_cents,currency,paid_on,source,status,confirmed_by,confirmed_at)
+                        VALUES (%s,%d,%d,%d,'EUR',%s,%s,'confirmed',%d,%s) ON DUPLICATE KEY UPDATE id=id",
+                        $ref,$id,$doc['id'] ?? 0,$amount,substr($when,0,10),'a4-'.$method,get_current_user_id(),gmdate('Y-m-d H:i:s')));
+                    if ($ok === false) throw new DomainException('Registerkonflikt.');
+                    $rows = self::rows("SELECT * FROM {$table} WHERE booking_id=%d ORDER BY id FOR UPDATE", $id);
+                }
+                if ($amount && (count($rows) !== 1 || $rows[0]['reference'] !== $ref || $rows[0]['source'] !== 'a4-'.$method
+                    || (int) $rows[0]['amount_cents'] !== $amount || $rows[0]['currency'] !== 'EUR'
+                    || $rows[0]['paid_on'] !== substr($when,0,10))) throw new DomainException('Referenzkonflikt.');
+                if (!$amount && $rows) throw new DomainException('Zahlung vorhanden.');
+                $note['register'] = self::registerHash($rows);
+                $previous = self::rows("SELECT event_message FROM {$wpdb->prefix}krone_invoice_audit WHERE booking_id=%d AND event_type='payment_review' ORDER BY id DESC", $id);
+                foreach ($previous as $entry) {
+                    $old = json_decode($entry['event_message'], true);
+                    if ($amount && !empty($old['amount']) && (
+                        ($old['account'] ?? '') !== ($note['account'] ?? '') || ($old['intent'] ?? '') !== ($note['intent'] ?? '')
+                        || $old['when'] !== $when)) throw new DomainException('Nachweis widerspricht dem Register.');
+                }
+                $latest = json_decode($previous[0]['event_message'] ?? '{}', true);
+                if (($latest['expires'] ?? 0) > time()) {
+                    $note['expires'] = $latest['expires'];
+                }
+                if ($note !== $latest) {
+                    $note['expires'] = time() + self::LIMIT;
+                    $store->audit($doc ? (int) $doc['id'] : null, $id, 'payment_review', wp_json_encode($note, JSON_THROW_ON_ERROR));
+                }
+                if ($wpdb->query('COMMIT') === false) throw new DomainException('Abgleich fehlgeschlagen.');
+            } catch (Throwable $e) {
+                $wpdb->query('ROLLBACK');
+                throw $e;
+            } finally {
+                if ($lock) $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+            }
+            return self::read($id);
+        });
+    }
+
+    private static function read(int $id): array
+    {
+        return (new Krone_Accounting_Booking_Draft())->read($id, new Krone_Accounting_Rules());
+    }
+
+    public static function bind(int $booking, int $document): void
+    {
+        global $wpdb;
+        if (!self::active()) return;
+        $table = $wpdb->prefix . 'krone_invoice_test_payments';
+        if ($wpdb->update($table, ['original_id'=>$document], ['booking_id'=>$booking,'original_id'=>0]) === false) {
+            throw new DomainException('Zahlungszuordnung fehlgeschlagen.');
+        }
+        foreach (self::rows("SELECT original_id FROM {$table} WHERE booking_id=%d", $booking) as $row) {
+            if ((int) $row['original_id'] !== $document) throw new DomainException('Zahlung bereits zugeordnet.');
+        }
+    }
+
+    public static function mail(array $document): int
+    {
+        if (!self::active() || $document['document_type'] !== 'invoice') return 0;
+        $saved = json_decode($document['draft_snapshot'], true);
+        $draft = self::read((int) $document['booking_id']);
+        self::guard($draft);
+        if (($saved['payment_review']['hash'] ?? '') !== $draft['payment_review']['hash']) {
+            throw new DomainException('Belegstand für den Versand ungeklärt.');
+        }
+        return $draft['payment_review']['review_id'];
+    }
+
+    public static function form(array $draft): void
+    {
+        $p = $draft['payment_review'];
+        $money = static fn($cents) => number_format($cents/100, 2, ',', '.') . ' EUR';
+        echo '<h3>Zahlungsabgleich · ' . esc_html($p['reason'] ?: ($p['confirmed'] ? 'Vollständig bezahlt und geprüft' : 'Offen und geprüft')) . '</h3>';
+        echo '<p>' . esc_html('Gewählt ' . $p['method'] . ' · bestätigt ' . $money($p['confirmed']) . ' · offen ' . $money($p['due'])
+            . ' · ' . $p['event'] . ' ' . ($p['history_id'] ?: '') . ' ' . $p['history_time'] . ' ' . $p['native_status']
+            . ' ' . $p['intent'] . ' ' . ($p['reference'] ?: $p['charge'])) . '</p>';
+        if ($p['approved']) echo '<p>Geprüft bis ' . esc_html(wp_date('H:i:s', $p['expires'])) . '</p>';
+        if ($p['hard_stop'] || Krone_Accounting_Profile::reason('settings')) return;
+        echo '<form method="post">';
+        wp_nonce_field('krone_accounting_admin');
+        echo '<input type="hidden" name="booking_id" value="' . (int) $draft['booking_id'] . '">
+            <input type="hidden" name="krone_accounting_action" value="payment">
+            <input type="hidden" name="review_id" value="' . (int) $p['review_id'] . '">
+            <input type="hidden" name="hash" value="' . esc_attr($p['hash']) . '">
+            <label>Nachweis <select name="method">';
+        $options = $p['observed'] ? ['stripe'=>'Stripe eingezogen','bank'=>'Bank','cash'=>'Kasse','terminal'=>'Terminal'] : ['open'=>'Nullstand'];
+        foreach ($options + array_unique(self::STOP) as $key=>$label) {
+            echo '<option value="' . esc_attr($key) . '"' . selected($p['source'], 'a4-' . $key, false) . '>' . esc_html($label) . '</option>';
+        }
+        echo '</select></label> <label>Beleg-ID / Charge <input name="reference" value="' . esc_attr($p['reference'] ?: $p['charge']) . '"></label>';
+        if ($p['observed']) {
+            echo ' <label>Zahlungszeit <input type="datetime-local" name="when" value="' . esc_attr($p['when']) . '"></label>
+                <details' . ($p['intent'] ? ' open' : '') . '><summary>Stripe-Bericht</summary>
+                Konto <input name="account" placeholder="acct_…" value="' . esc_attr($p['account']) . '"> Intent <input name="intent" value="' . esc_attr($p['intent']) . '">';
+            if (!$p['intent']) echo ' Buchungsnummer laut Bericht <input name="report_booking">';
+            echo '</details>';
+        }
+        echo '<input type="hidden" name="currency" value="EUR"><p><label><input type="checkbox" name="verified" value="1">
+            Synthetische Quellen vollständig geprüft, Buchung und ' . esc_html($money($p['observed'])) . ' stimmen. Kein aktiver Versuch, Refund oder Doppelbeleg.</label></p>
+            <button class="button button-primary">Prüfung speichern</button></form>';
+    }
+}

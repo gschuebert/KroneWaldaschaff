@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/class-breakfast-provider.php';
 require_once __DIR__ . '/class-accounting-draft.php';
 require_once __DIR__ . '/class-native-services.php';
+require_once __DIR__ . '/class-payment-review.php';
 
 final class Krone_Accounting_Booking_Draft
 {
@@ -87,6 +88,10 @@ final class Krone_Accounting_Booking_Draft
         $draft['native_services'] = $extras;
         if ($extras && in_array('original_gross_mismatch', $draft['issues'], true)) {
             throw new DomainException('Zimmer und Zusatzleistungen stimmen nicht mit dem VBO-Gesamtbetrag überein.');
+        }
+        if (Krone_Payment_Review::active()) {
+            $draft['payment_review'] = Krone_Payment_Review::inspect($draft);
+            $draft['booking_revision'] = hash('sha256', serialize([$draft['booking_revision'], $draft['payment_review']]));
         }
         return $draft;
     }

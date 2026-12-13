@@ -74,7 +74,13 @@ final class Krone_Invoice_Mailer
     {
         Krone_Accounting_Profile::check('mail');
         $templates = new Krone_Invoice_Mail_Template();
-        return $templates->render($document, $recipient, $templates->language($document, $language));
+        $review = Krone_Payment_Review::mail($document);
+        $preview = $templates->render($document, $recipient, $templates->language($document, $language));
+        if ($review) {
+            $preview['payment_review_id'] = $review;
+            $preview['content_hash'] = Krone_Invoice_Mail_Template::hash($preview);
+        }
+        return $preview;
     }
 
     private function legacyPreview(array $document, string $recipient, string $language): array
@@ -297,7 +303,12 @@ final class Krone_Invoice_Mailer
             || (int) $job['attempt_count'] >= 1 + $maximumRetries) {
             throw new DomainException('Nur eindeutige Fehler innerhalb des konfigurierten Wiederholungslimits können kontrolliert wiederholt werden.');
         }
-        Krone_Accounting_Profile::document($this->store->byId((int) $job['document_id']) ?? []);
+        $document = $this->store->byId((int) $job['document_id']) ?? [];
+        Krone_Accounting_Profile::document($document);
+        $message = json_decode($job['message_snapshot'] ?? '{}', true);
+        if (Krone_Payment_Review::mail($document) !== ($message['payment_review_id'] ?? 0)) {
+            throw new DomainException('Versandfreigabe veraltet.');
+        }
         if (!$this->store->requeueFailedMailJob($jobId, $minimumDelaySeconds, $maximumRetries)) {
             throw new DomainException('Der Mindestabstand seit dem letzten eindeutigen Fehler ist noch nicht erreicht.');
         }
@@ -456,7 +467,16 @@ final class Krone_Invoice_Mailer
                 return $this->finish($claimed, $attemptId, 'blocked', 'message_changed_after_preview', 'E-Mail-Inhalt oder PDF änderte sich nach der Vorschau; bitte erneut prüfen.', [], $actorId);
             }
             Krone_Accounting_Profile::document($document);
-            $result = $this->transport->send($message, $check['path'], (string) $document['pdf_sha256'], (int) $document['pdf_bytes']);
+            try {
+                $result = (new Krone_Invoice_Issuer($this->store))->withBookingLock((int) $document['booking_id'], function () use ($document, $message, $check) {
+                    if (Krone_Payment_Review::mail($document) !== ($message['payment_review_id'] ?? 0)) {
+                        throw new DomainException('Versandfreigabe veraltet.');
+                    }
+                    return $this->transport->send($message, $check['path'], (string) $document['pdf_sha256'], (int) $document['pdf_bytes']);
+                });
+            } catch (DomainException $error) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'payment_review', $error->getMessage(), [], $actorId);
+            }
             $outcome = (string) ($result['status'] ?? 'unknown');
             if (!in_array($outcome, ['accepted_by_mailer', 'failed', 'unknown', 'blocked'], true)) {
                 $outcome = 'unknown';

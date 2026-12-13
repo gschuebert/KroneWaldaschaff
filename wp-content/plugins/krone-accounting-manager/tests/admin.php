@@ -104,6 +104,6 @@ $preview = renderAccounting($admin, [
 ]);
 verify(strpos($preview, '<td>65,14</td><td>4,86</td><td>70,00</td>') !== false, 'Synthetic preview totals');
 $booking = renderAccounting($admin, ['krone_accounting_action' => 'booking', 'booking_id' => '51']);
-verify(strpos($booking, 'Gebuchter Zahlungseingang 20,00') !== false, 'Read-only booking and payment observation');
+verify(strpos($booking, 'VBO-Summe ungeprüft 20,00') !== false, 'Read-only booking and payment observation');
 verify(strpos($booking, '<td>65,14</td><td>4,86</td><td>70,00</td>') !== false, 'Read-only booking preview totals');
 echo "Phase 2 admin: settings, rule history, native recognition and both preview paths passed.\n";
