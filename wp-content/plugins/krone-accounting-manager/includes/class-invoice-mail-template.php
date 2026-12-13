@@ -127,6 +127,13 @@ final class Krone_Invoice_Mail_Template
         };
         $path = WP_PLUGIN_DIR . '/vikbooking/admin/resources/16.png';
         $logo = is_readable($path) && filesize($path) <= 262144 ? file_get_contents($path) : false;
+        $identity=$draft['invoice_design']['identity'] ?? [];
+        if (Krone_Payment_Review::active()) {
+            $logo=base64_decode($draft['invoice_design']['logo_base64'] ?? '',true);
+            if (!$logo || strlen($logo)>262144 || !hash_equals($draft['invoice_design']['logo_sha256'] ?? '',hash('sha256',$logo))) {
+                throw new DomainException('Archiviertes Logo prüfen.');
+            }
+        }
         if (!$logo || substr($logo, 0, 8) !== "\x89PNG\r\n\x1a\n") {
             throw new DomainException('Das lokale Krone-Logo ist nicht verfügbar.');
         }
@@ -143,13 +150,33 @@ final class Krone_Invoice_Mail_Template
             'hotel_address' => 'Aschaffenburger Str. 33 · 63857 Waldaschaff', 'hotel_phone' => '06095/9939951',
             'hotel_email' => 'hotel@zur-krone-waldaschaff.de',
         ];
+        foreach (['hotel','address','phone','email'] as $field) {
+            if (isset($identity[$field])) $values[$field==='hotel'?'hotel_name':'hotel_'.$field]=$identity[$field];
+        }
         $subject = $this->replace($safe['subject'], $values, false, $img);
         $bodyHtml = $this->replace($safe['body'], $values, true, $img);
         if (in_array($type,['cancellation','replacement'],true) && Krone_Payment_Review::active()
             && preg_match('/erstatt|rückzahl|refund|reimburs|zurückgezahlt/iu', $subject.' '.wp_strip_all_tags($bodyHtml).' '.($profile['plain'] ?? ''))) {
             throw new DomainException('Korrekturmail ohne Rückzahlungsaussage erforderlich.');
         }
-        $paymentLocked = isset($draft['payment_review']) || $type === 'cancellation' || ($type === 'final' && ($due === 0 || !empty($payment['excess'])));
+        $paymentLocked = Krone_Payment_Review::active() || isset($draft['payment_review']) || $type === 'cancellation' || ($type === 'final' && ($due === 0 || !empty($payment['excess'])));
+        if (Krone_Payment_Review::active()) {
+            $text=html_entity_decode(wp_strip_all_tags($subject.' '.$bodyHtml.' '.($profile['plain'] ?? '')));
+            if (preg_match('/überweis|begleich|zahlungsaufforder|zahlen sie|bitte\s+zahl|\bpay\b|payment (required|due)|transfer (the|your)|erstattet|refunded/iu',$text)) {
+                throw new DomainException('Bitte eine neutrale Versandvorlage verwenden.');
+            }
+            $summary=$values['document_type'].' '.$document['invoice_number'].' · '.$document['service_from'].' – '.$document['service_to']
+                .' · '.$amount($gross);
+            if ($type!=='cancellation') {
+                $balance=$draft['payment_review']['due'] ?? $due;
+                if (!is_int($balance)) throw new DomainException('Offener Betrag ungeklärt.');
+                $summary.=' · '.($en?'As of ':'Stand ').$document['issue_date'].' · ';
+                $summary.=(!empty($payment['excess']) ? ($en?'Credit ':'Guthaben ').$amount($payment['excess'])
+                    : ($en?'Outstanding ':'Offen ').$amount($balance));
+            }
+            $bodyHtml.='<p>'.esc_html($summary).'</p>';
+            if (isset($profile['plain'])) $profile['plain'].="\n".$summary;
+        }
         if ($paymentLocked && preg_match('/\b(überweisen|zahlungsaufforderung|zahlen\s+sie|bitte\s+zahl\w*|pay\s+now|please\s+pay|payment\s+(required|due))\b/iu', $subject . ' ' . html_entity_decode(wp_strip_all_tags($bodyHtml)))) {
             throw new DomainException('Diese Belegkonstellation erlaubt keine Zahlungsaufforderung.');
         }
@@ -179,6 +206,17 @@ final class Krone_Invoice_Mail_Template
             'pdf_sha256' => (string) ($document['pdf_sha256'] ?? ''), 'pdf_bytes' => (int) ($document['pdf_bytes'] ?? 0),
         ];
         $message['profile'] = Krone_Accounting_Profile::name();
+        if (Krone_Accounting_Profile::mode()==='production') {
+            $message['from_name']=$identity['hotel'] ?? '';
+            $message['from_email']=$identity['email'] ?? '';
+            $message['html']=strtr($html,[
+                'Hotel Gasthaus Zur Krone'=>esc_html($message['from_name']),
+                'Aschaffenburger Str. 33 · 63857 Waldaschaff'=>esc_html($identity['address']),
+                '06095/9939951'=>esc_html($identity['phone']),
+                'hotel@zur-krone-waldaschaff.de'=>esc_html($message['from_email']),
+                'BZ Bau und Gastro GmbH'=>esc_html($identity['legal']),
+            ]);
+        }
         $message['content_hash'] = self::hash($message);
         return $message;
     }

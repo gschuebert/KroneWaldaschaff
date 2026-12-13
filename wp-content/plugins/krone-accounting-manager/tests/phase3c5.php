@@ -45,6 +45,7 @@ function parallelTest(int $id,string $mode): void {
         if (proc_close($proc) || strpos($out,'worker OK')===false) throw new RuntimeException($out.$err);
     }
 }
+if (defined('KRONE_A7_FIXTURES')) return;
 $worker=(int)getenv('KRONE_A5_WORKER');
 if ($worker) {
     fixture('200.00','P0',[],'200.00',$worker);
@@ -102,8 +103,8 @@ foreach (['open','pending','confirmed','partial','failed'] as $test) {
                 throw new RuntimeException('Transport trotz geändertem Prüfstand erreicht.');
             }
         });
-        $job=$mailer->queueOnly((int)$storno['id'],'a5@example.test','de',wp_generate_uuid4(),$admin);
-        decide($id);
+        $job=$mailer->queueOnly((int)$storno['id'],'a4@example.test','de',wp_generate_uuid4(),$admin);
+        Refund::save($id,['hash'=>Refund::state($id)['hash'],'verified'=>'1','rule'=>'free','evidence'=>'TST-CHANGED']);
         $dispatch=new ReflectionMethod($mailer,'dispatch');
         $dispatch->setAccessible(true);
         a4($dispatch->invoke($mailer,(int)$job['id'],$admin)['status']==='blocked','Veralteter Stornoversand');

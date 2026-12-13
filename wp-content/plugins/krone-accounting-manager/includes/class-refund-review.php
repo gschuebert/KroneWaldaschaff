@@ -135,7 +135,7 @@ final class Krone_Refund_Review
                     if ($case && (bool)$case['replacement_id'] !== ($rule==='replacement')) throw new DomainException('Belegkette widerspricht der Freigabe.');
                     $store->audit(null,$id,'payment_review',wp_json_encode([
                         'method'=>'correction','hash'=>$s['hash'],'rule'=>$rule,'evidence'=>$input['evidence'],
-                        'expires'=>time()+Krone_Payment_Review::LIMIT,
+                        'expires'=>Krone_Payment_Review::sourceDeadline(time()),
                     ]));
                 } else {
                     self::record($store,$s,$input);

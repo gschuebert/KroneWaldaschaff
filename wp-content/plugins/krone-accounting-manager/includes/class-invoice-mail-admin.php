@@ -47,7 +47,7 @@ final class Krone_Invoice_Mail_Admin
         $preview = null;
         $notice = '';
         $error = '';
-        $recipient = sanitize_email(Krone_Invoice_Archive::input($_POST, 'recipient')) ?: 'test@example.test';
+        $recipient = Krone_Invoice_Archive::input($_POST, 'recipient');
         $id = Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_POST, 'document_id'));
         if ($action !== '') {
             if (!wp_verify_nonce(Krone_Invoice_Archive::input($_POST, '_wpnonce'), 'krone_mail_template_' . $lang . '_' . $type)) {
@@ -64,6 +64,9 @@ final class Krone_Invoice_Mail_Admin
                     $notice = $action === 'reset' ? 'Standardvorlage wiederhergestellt.' : 'Vorlage gespeichert.';
                 } elseif (in_array($action, ['preview', 'send', 'resend'], true)) {
                     $document = $this->store->byId($id);
+                    if ($document && $action==='preview' && Krone_Payment_Review::active()) {
+                        $recipient=Krone_Mail_Recipient::address($document);
+                    }
                     if (!$document || $document['status'] !== 'issued' || Krone_Invoice_Mail_Template::kind($document) !== $type
                         || !preg_match('/^TST-[A-Z0-9._-]+$/D', $document['invoice_number'])
                         || !is_email($recipient) || !preg_match('/@example\.test$/iD', $recipient)) {
@@ -75,6 +78,7 @@ final class Krone_Invoice_Mail_Admin
                             || !hash_equals($preview['content_hash'], Krone_Invoice_Archive::input($_POST, 'preview_hash'))) {
                             throw new DomainException('Bitte die aktuelle Vorschau erneut prüfen und den Testversand bestätigen.');
                         }
+                        Krone_Invoice_Mailer::token($preview['content_hash'],Krone_Invoice_Archive::input($_POST,'request_token'));
                         $job = $mailer->requestSend($id, $recipient, $lang, Krone_Invoice_Archive::input($_POST, 'request_token'),
                             get_current_user_id(), $action === 'resend', $preview['content_hash']);
                         $notice = 'Versandstatus · ' . $job['status'] . (empty($job['last_error_message']) ? '' : ' · ' . $job['last_error_message']);
@@ -136,7 +140,7 @@ final class Krone_Invoice_Mail_Admin
         }
         echo '<p>';
         $this->select('document_id', 'Ausgestellter Testbeleg', $choices, (string) $id);
-        echo '<label>Empfänger <input type="email" name="recipient" required value="' . esc_attr($recipient) . '"></label> ';
+        echo '<label>Empfänger <input type="email" name="recipient" '.(Krone_Payment_Review::active()?'readonly placeholder="Aus VikBooking"':'required').' value="' . esc_attr($recipient) . '"></label> ';
         echo '<button class="button" name="mail_template_action" value="preview">Vorschau</button></p>';
         if ($preview) {
             echo '<p>' . esc_html($preview['recipient'] . ' · ' . strtoupper($lang) . ' · ' . $preview['document_type']
@@ -144,7 +148,7 @@ final class Krone_Invoice_Mail_Admin
             echo Krone_Invoice_Mail_Template::previewFrame($preview);
             echo '<p>PDF-Anhang ' . esc_html($preview['filename'] . ' · SHA-256 ' . $preview['pdf_sha256']) . '</p>';
             echo '<input type="hidden" name="preview_hash" value="' . esc_attr($preview['content_hash']) . '">';
-            echo '<input type="hidden" name="request_token" value="' . esc_attr(wp_generate_uuid4()) . '">';
+            echo '<input type="hidden" name="request_token" value="' . esc_attr(Krone_Invoice_Mailer::token($preview['content_hash'])) . '">';
             echo '<p><label><input type="checkbox" name="confirm" value="1"> Testversand ausdrücklich bestätigen</label> ';
             echo '<button class="button" name="mail_template_action" value="send">Testversand</button> ';
             echo '<button class="button" name="mail_template_action" value="resend">Bewusster Neuversand</button></p>';

@@ -92,10 +92,7 @@ final class Krone_Invoice_Admin
                     $recipient = sanitize_text_field(Krone_Invoice_Archive::input($_POST, 'recipient'));
                     $language = sanitize_key(Krone_Invoice_Archive::input($_POST, 'language') ?: 'auto');
                     $preview = $this->mailer->preview($document, $recipient, $language);
-                    $preview['request_token'] = sanitize_text_field(Krone_Invoice_Archive::input($_POST, 'request_token'));
-                    if (!preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $preview['request_token'])) {
-                        $preview['request_token'] = wp_generate_uuid4();
-                    }
+                    $preview['request_token'] = Krone_Invoice_Mailer::token($preview['content_hash']);
                     $preview['pdf_sha256'] = (string) $document['pdf_sha256'];
                     $preview['pdf_bytes'] = (int) $document['pdf_bytes'];
                     $previewDocumentId = $documentId;
@@ -112,6 +109,7 @@ final class Krone_Invoice_Admin
                     if ($previewHash === '' || !hash_equals($currentPreview['content_hash'], $previewHash)) {
                         throw new DomainException('Die Nachricht hat sich seit der Vorschau geändert. Bitte Vorschau erneut anzeigen.');
                     }
+                    Krone_Invoice_Mailer::token($previewHash,Krone_Invoice_Archive::input($_POST,'request_token'));
                     $result = $this->mailer->requestSend(
                         $documentId,
                         $recipient,
@@ -124,6 +122,9 @@ final class Krone_Invoice_Admin
                     $message = 'Versandstatus: ' . $result['status'];
                     if ($result['status'] === 'accepted_by_mailer') $message .= ' (Mailerannahme ist keine Zustellbestätigung).';
                     if (!empty($result['last_error_message'])) $message .= ' ' . $result['last_error_message'];
+                } elseif ($mailAction === 'resume') {
+                    $result=$this->mailer->resume(absint($_POST['job_id'] ?? 0),get_current_user_id());
+                    $message='Erneute Prüfung · '.$result['status'];
                 } elseif ($mailAction === 'retry') {
                     $result = $this->mailer->retryFailed(Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_POST, 'job_id')), get_current_user_id());
                     $message = 'Kontrollierter Versandwiederholungsversuch: ' . $result['status'];
@@ -258,6 +259,17 @@ final class Krone_Invoice_Admin
         if (!$jobs) {
             echo '<p>Keine Versandaufträge vorhanden.</p>';
         } else {
+            $last=$this->store->latestMailJob((int)$document['id']);
+            $attempt=$this->store->mailAttemptsForJob((int)$last['id'])[0] ?? [];
+            $labels=['queued'=>'Versand ausstehend','sending'=>'Versand läuft','accepted_by_mailer'=>'Vom Mailtransport angenommen',
+                'failed'=>'Versand fehlgeschlagen','unknown'=>'Versandstatus unklar – manuell klären','blocked'=>'Erneute Prüfung erforderlich'];
+            echo '<p><strong>'.esc_html($labels[$last['status']] ?? 'Status prüfen').'</strong> '.esc_html($last['last_error_message'] ?? '')
+                .'<br>Letzter Versuch · '.esc_html($attempt['started_at'] ?? '–').' UTC</p>';
+            if ($enabled && $last['status']==='blocked' && $last['last_error_code']==='payment_review') {
+                echo '<form method="post"><input type="hidden" name="job_id" value="'.(int)$last['id'].'">';
+                wp_nonce_field('krone_invoice_mail');
+                echo '<button class="button" name="krone_mail_action" value="resume">Erneut prüfen und unverändert senden</button></form>';
+            }
             echo '<details><summary>Historie (' . count($jobs) . ')</summary>';
             foreach ($jobs as $job) {
                 echo '<p><strong>' . esc_html($job['purpose'] . ' · ' . $job['status']) . '</strong><br>' . esc_html($job['recipient_email'] . ' · ' . $job['created_at']) . '</p>';
@@ -270,7 +282,7 @@ final class Krone_Invoice_Admin
                     if (!empty($attempt['error_message'])) echo '<br>' . esc_html($attempt['error_code'] . ': ' . $attempt['error_message']);
                     echo '</small></p>';
                 }
-                if ($enabled && $job['status'] === 'failed' && (int) $job['attempt_count'] < 3) {
+                if ($enabled && $job['id']===$last['id'] && $job['status'] === 'failed' && (int) $job['attempt_count'] < 3) {
                     echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="krone_mail_action" value="retry"><input type="hidden" name="job_id" value="' . (int) $job['id'] . '"><button class="button button-small">Kontrolliert wiederholen</button></form>';
                 }
             }
@@ -292,8 +304,18 @@ final class Krone_Invoice_Admin
             echo '<button class="button" name="krone_invoice_retry" value="1">Archivausstellung wiederaufnehmen</button></form>';
         }
         if ($document['status'] === 'issued') {
+            try {
+                $recipient=Krone_Accounting_Profile::mode()==='regression' ? 'test@example.test' : Krone_Mail_Recipient::address($document);
+                if (!$jobs) {
+                    $this->mailer->preview($document,$recipient,'auto');
+                    echo '<p>Versandbereit nach Vorschau und PDF-Prüfung</p>';
+                }
+            } catch (DomainException $e) {
+                echo '<p>Erneute Prüfung erforderlich · '.esc_html($e->getMessage()).'</p>';
+                return;
+            }
             echo '<details><summary>Versandvorschau und Testversand</summary>';
-            echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="document_id" value="' . (int) $document['id'] . '"><p><label>Empfänger (nur @example.test)<br><input type="email" name="recipient" value="test@example.test" required></label></p><p><label>Sprache <select name="language"><option value="auto">Automatisch</option><option value="de">Deutsch</option><option value="en">English</option></select></label></p><input type="hidden" name="request_token" value="' . esc_attr(wp_generate_uuid4()) . '"><button class="button" name="krone_mail_action" value="preview">Vorschau anzeigen</button></form></details>';
+            echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="document_id" value="' . (int) $document['id'] . '"><p><label>Empfänger (nur @example.test)<br><input type="email" name="recipient" value="' . esc_attr($recipient) . '" readonly required></label></p><p><label>Sprache <select name="language"><option value="auto">Automatisch</option><option value="de">Deutsch</option><option value="en">English</option></select></label></p><input type="hidden" name="request_token" value="' . esc_attr(wp_generate_uuid4()) . '"><button class="button" name="krone_mail_action" value="preview">Vorschau anzeigen</button></form></details>';
         }
     }
 }

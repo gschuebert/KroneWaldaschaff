@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.18 – Phase 3c.7 · A7
+
+VBO-Empfängerbindung, Beträge mit Belegstichtag, signierte Versandvorschau und erneute Freigabe unveränderter Aufträge. Tagesabgleich für A4/A5. Getrennter, gesperrter WordPress-SMTP-Adapter. [Tests](PHASE-3C7-TESTS.md) · [Abnahme](PHASE-3C7-USER-GUIDE.md)
+
 ## 0.3.17 – Phase 3c.6 · A6
 
 Produktionsplanung mit getrennten Sperren, Jahreskreisen und Stichtagsprüfung. Gemeinsame Reservierung von Standardnummer und Beleg, zusätzliche native Konfliktprüfung, geschützte Zwischenablage, Logo im Snapshot und Datenhash. Empfängeranschrift aus strukturierten Feldern. [Tests](PHASE-3C6-TESTS.md) · [Abnahme](PHASE-3C6-USER-GUIDE.md)

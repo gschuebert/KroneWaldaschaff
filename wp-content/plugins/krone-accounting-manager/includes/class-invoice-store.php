@@ -498,6 +498,10 @@ final class Krone_Invoice_Store
 
             $latest = $this->latestMailJob($documentId);
             if ($wpdb->last_error !== '') throw new RuntimeException('Versandhistorie konnte nicht geprüft werden: ' . $wpdb->last_error);
+            if ((isset($job['previous_id']) && (int)($latest['id'] ?? 0)!==$job['previous_id'])
+                || ($latest && $job['recipient_source']==='generator_handoff' && $latest['status']==='blocked')) {
+                throw new DomainException('Versandhistorie erneut prüfen.');
+            }
             if ($latest && in_array($latest['status'], ['accepted_by_mailer', 'unknown'], true) && $job['purpose'] !== 'manual_resend') {
                 throw new DomainException('Ein vorheriger Versand wurde angenommen oder ist unklar. Ein Neuversand muss ausdrücklich bestätigt werden.');
             }
@@ -525,6 +529,7 @@ final class Krone_Invoice_Store
             $id = (int) $wpdb->insert_id;
             $row = $this->mailJobById($id);
             if (!$row) throw new RuntimeException('Der gespeicherte Versandauftrag konnte nicht geladen werden.');
+            if ($latest) $this->audit($documentId,null,'mail_job_link',$latest['id'].'|'.$id.'|'.$job['recipient_source'],(int)$job['created_by']);
             $this->commitMailTransaction();
 
             return $row;
@@ -621,6 +626,8 @@ final class Krone_Invoice_Store
             $wpdb->prepare(
                 "SELECT job.* FROM {$jobs} AS job
                  WHERE job.status='failed'" . $this->mailProfileFilter() . "
+                   AND NOT EXISTS (SELECT 1 FROM {$jobs} newer WHERE newer.document_id=job.document_id AND newer.id>job.id)
+                   AND job.last_error_code='smtp_temporary'
                    AND job.attempt_count < %d
                    AND EXISTS (
                        SELECT 1 FROM {$attempts} AS attempt
@@ -773,7 +780,7 @@ final class Krone_Invoice_Store
         global $wpdb;
         $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
         return (string) $wpdb->get_var($wpdb->prepare(
-            "SELECT lease_token FROM {$table} WHERE id=%d AND status='sending' AND lease_token=%s",
+            "SELECT lease_token FROM {$table} WHERE id=%d AND status='sending' AND lease_token=%s AND lease_expires_at>UTC_TIMESTAMP()",
             $jobId,
             $leaseToken
         )) === $leaseToken;
@@ -830,6 +837,19 @@ final class Krone_Invoice_Store
     }
 
     public function requeueFailedMailJob(int $jobId, int $minimumDelaySeconds, int $maximumRetries = 2): bool
+    {
+        global $wpdb;
+        $documentId=(int)($this->mailJobById($jobId)['document_id'] ?? 0);
+        if (!$documentId || (int)$wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s,5)",'krone_inv_mail_'.$documentId))!==1) return false;
+        try {
+            return (int)($this->latestMailJob($documentId)['id'] ?? 0)===$jobId
+                && $this->retryLatest($jobId,$minimumDelaySeconds,$maximumRetries);
+        } finally {
+            $this->releaseMailDocumentLock($documentId);
+        }
+    }
+
+    private function retryLatest(int $jobId,int $minimumDelaySeconds,int $maximumRetries): bool
     {
         $job = $this->mailJobById($jobId);
         if ($maximumRetries < 0 || $maximumRetries > 5

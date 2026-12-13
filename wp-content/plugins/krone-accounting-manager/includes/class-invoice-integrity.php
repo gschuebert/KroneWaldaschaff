@@ -95,7 +95,8 @@ final class Krone_Invoice_Integrity
             "SELECT event_message FROM {$wpdb->prefix}krone_invoice_audit WHERE document_id=%d AND event_type='snapshot_sha256' ORDER BY id LIMIT 1",
             $document['id']
         ));
-        if ($wpdb->last_error || ($sealed!==null && !hash_equals($sealed,Krone_Invoice_Store::dataHash($document)))) {
+        $bound=!empty(json_decode($document['draft_snapshot'] ?? '{}',true)['recipient_binding']);
+        if ($wpdb->last_error || ($bound && $sealed===null) || ($sealed!==null && !hash_equals($sealed,Krone_Invoice_Store::dataHash($document)))) {
             $details='Der Datenhash des archivierten Belegs stimmt nicht überein.';
             $result='failed';
         }

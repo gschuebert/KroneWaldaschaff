@@ -59,7 +59,7 @@ function fixture(string $amount, string $kind='', array $data=[], string $total=
     };
     $insert($orders,['id'=>$id,'channel'=>'synthetic-local-test','status'=>'confirmed','totpaid'=>$amount,'refund'=>'0.00',
         'total'=>$total,'chcurrency'=>'EUR','checkin'=>strtotime('2025-10-10 noon'),'checkout'=>strtotime('2025-10-11 noon'),
-        'days'=>1,'roomsnum'=>1,'custdata'=>wp_json_encode(['custname'=>'TST A4','address'=>'Testweg 1'])]);
+        'days'=>1,'roomsnum'=>1,'custmail'=>'a4@example.test','custdata'=>wp_json_encode(['custname'=>'TST A4','address'=>'Testweg 1'])]);
     $insert($rooms,['id'=>$id,'idorder'=>$id,'idroom'=>$roomId,'adults'=>2,'children'=>0,'idtar'=>1,'room_cost'=>$total]);
     if ($kind) {
         if ($kind === 'PU') $data += ['amount_paid'=>$amount];

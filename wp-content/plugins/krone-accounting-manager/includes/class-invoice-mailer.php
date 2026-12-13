@@ -13,6 +13,9 @@ interface Krone_Invoice_Mail_Transport
     public function send(array $message, string $pdfPath, string $expectedHash, int $expectedBytes): array;
 }
 
+require_once __DIR__.'/class-production-mail.php';
+require_once __DIR__.'/class-mail-recipient.php';
+
 final class Krone_Invoice_Mailer
 {
     private $store;
@@ -26,7 +29,8 @@ final class Krone_Invoice_Mailer
     ) {
         $this->store = $store;
         $this->integrity = $integrity ?: new Krone_Invoice_Integrity($store);
-        $this->transport = $transport ?: new Krone_Mailpit_Transport();
+        $this->transport = Krone_Accounting_Profile::mode()==='production'
+            ? new Krone_Production_Mail() : ($transport ?: new Krone_Mailpit_Transport());
     }
 
     public function settings(): array
@@ -70,14 +74,74 @@ final class Krone_Invoice_Mailer
         return $settings;
     }
 
+    public static function token(string $hash, ?string $token=null): string
+    {
+        $prefix=$token===null ? time().'.'.wp_generate_uuid4() : substr($token,0,47);
+        $signed=$prefix.'.'.hash_hmac('sha256',$prefix.'|'.get_current_user_id().'|'.$hash,wp_salt('nonce'));
+        $created=(int)explode('.',$prefix,2)[0];
+        if ($token!==null && (!hash_equals($signed,$token) || time()-$created>900 || $created>time())) {
+            throw new DomainException('Bitte die Versandvorschau nach 15 Minuten erneuern.');
+        }
+        return $signed;
+    }
+
+    private function approval(array $document,int $review): string
+    {
+        global $wpdb;
+        $note=json_decode((string)$wpdb->get_var($wpdb->prepare(
+            "SELECT event_message FROM {$wpdb->prefix}krone_invoice_audit WHERE id=%d AND booking_id=%d AND event_type='payment_review'",
+            $review,$document['booking_id'])),true);
+        if (empty($note['hash']) || ($note['expires'] ?? 0)<=time()) throw new DomainException('Quellenabgleich erneuern.');
+        unset($note['expires']);
+        return hash('sha256',serialize([$note,Krone_Invoice_Store::dataHash($document)]));
+    }
+
+    private function review(array $document,array $message): int
+    {
+        if (Krone_Payment_Review::active() && empty($message['approval'])) {
+            throw new DomainException('Altauftrag ohne Freigabe. Neue Vorschau erforderlich.');
+        }
+        Krone_Mail_Recipient::check($document,$message['recipient'] ?? '');
+        $review=Krone_Payment_Review::mail($document);
+        if ($review && !hash_equals($this->approval($document,$review),$message['approval'] ?? '')) {
+            throw new DomainException('Versandfreigabe veraltet. Beleg und Nachweise prüfen.');
+        }
+        return $review;
+    }
+
+    public function resume(int $id,int $actor): array
+    {
+        Krone_Accounting_Profile::check('mail');
+        $job=$this->store->mailJobById($id);
+        if (!current_user_can('manage_options') || !$job || $job['status']!=='blocked' || $job['last_error_code']!=='payment_review') {
+            throw new DomainException('Freigabe nicht möglich.');
+        }
+        $document=$this->store->byId((int)$job['document_id']);
+        Krone_Accounting_Profile::document($document ?? []);
+        $message=json_decode($job['message_snapshot'],true);
+        if (!is_array($message) || !hash_equals($job['message_hash'],Krone_Invoice_Mail_Template::hash($message))
+            || $message['recipient']!==$job['recipient_email'] || $this->integrity->check($document)['result']!=='ok') {
+            throw new DomainException('Auftrag oder PDF geändert.');
+        }
+        $this->review($document,$message);
+        $job['previous_id']=$id;
+        $job['idempotency_key']=hash('sha256','resume|'.$id);
+        $job['created_by']=$actor;
+        $job['recipient_source']='review_resume';
+        $next=$this->store->createMailJob($job);
+        return $this->dispatch((int)$next['id'],$actor);
+    }
+
     public function preview(array $document, string $recipient, string $language): array
     {
         Krone_Accounting_Profile::check('mail');
+        Krone_Mail_Recipient::check($document,$recipient);
         $templates = new Krone_Invoice_Mail_Template();
         $review = Krone_Payment_Review::mail($document);
         $preview = $templates->render($document, $recipient, $templates->language($document, $language));
         if ($review) {
             $preview['payment_review_id'] = $review;
+            $preview['approval']=$this->approval($document,$review);
             $preview['content_hash'] = Krone_Invoice_Mail_Template::hash($preview);
         }
         return $preview;
@@ -152,9 +216,11 @@ final class Krone_Invoice_Mailer
         $target = $this->store->byId($documentId) ?? [];
         Krone_Accounting_Profile::document($target);
         $language = (new Krone_Invoice_Mail_Template())->language($target, $language);
-        $purpose = $deliberateResend ? 'manual_resend' : 'test_send';
+        $purpose = $deliberateResend ? 'manual_resend' : (Krone_Accounting_Profile::mode()==='production'?'invoice_send':'test_send');
         $key = hash('sha256', $token);
-        $recipient = trim(substr($recipient, 0, 254));
+        if ($deliberateResend && !current_user_can('manage_options') && !Krone_Accounting_Profile::cliTest()) throw new DomainException('Neuversand gesperrt.');
+        $recipient = trim($recipient);
+        Krone_Mail_Recipient::check($target,$recipient);
         $existing = $this->store->mailJobByRequest($documentId, $purpose, $key);
         if ($existing) {
             if ($existing['recipient_email'] !== $recipient || $existing['language'] !== $language) {
@@ -201,7 +267,8 @@ final class Krone_Invoice_Mailer
             'purpose' => $purpose,
             'idempotency_key' => $key,
             'recipient_email' => $recipient,
-            'recipient_source' => 'manual_test_override',
+            'recipient_source' => Krone_Accounting_Profile::mode()==='regression' ? 'manual_test_override' : 'vbo',
+            'previous_id'=>(int)($latest['id'] ?? 0),
             'language' => $language,
             'subject' => $preview ? $preview['subject'] : '',
             'message_hash' => $preview ? $preview['content_hash'] : '',
@@ -217,7 +284,7 @@ final class Krone_Invoice_Mailer
 
         if ($document) {
             $event = $deliberateResend ? 'mail_resend_requested' : 'mail_queued';
-            $description = $deliberateResend ? 'Bewusster Neuversand an ' : 'Testversand an ';
+            $description = $deliberateResend ? 'Bewusster Neuversand an ' : 'Versand an ';
             $this->store->audit($documentId, (int) $document['booking_id'], $event, $description . $recipient . ' angefordert.', $actorId);
         }
 
@@ -306,9 +373,7 @@ final class Krone_Invoice_Mailer
         $document = $this->store->byId((int) $job['document_id']) ?? [];
         Krone_Accounting_Profile::document($document);
         $message = json_decode($job['message_snapshot'] ?? '{}', true);
-        if (Krone_Payment_Review::mail($document) !== ($message['payment_review_id'] ?? 0)) {
-            throw new DomainException('Versandfreigabe veraltet.');
-        }
+        $this->review($document,$message ?: []);
         if (!$this->store->requeueFailedMailJob($jobId, $minimumDelaySeconds, $maximumRetries)) {
             throw new DomainException('Der Mindestabstand seit dem letzten eindeutigen Fehler ist noch nicht erreicht.');
         }
@@ -425,7 +490,8 @@ final class Krone_Invoice_Mailer
         }
         try {
             $attemptId = (int) $claimed['attempt_id'];
-            if (!$document || $document['status'] !== 'issued' || strpos((string) $document['invoice_number'], 'TST-') !== 0) {
+            $local=Krone_Accounting_Profile::mode()!=='production';
+            if (!$document || $document['status'] !== 'issued' || $local !== str_starts_with((string)$document['invoice_number'],'TST-')) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'document_not_test_issued', 'Nur ausgestellte lokale Testbelege dürfen versendet werden.', [], $actorId);
             }
             $correction = $this->store->correctionCase((int) $document['booking_id']);
@@ -433,12 +499,12 @@ final class Krone_Invoice_Mailer
                 return $this->finish($claimed, $attemptId, 'blocked', 'original_under_correction',
                     'Die aktive Korrektur sperrt den Versand der ursprünglichen Rechnung.', [], $actorId);
             }
-            if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
-                || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
+            if ($local && (wp_get_environment_type() !== 'local'
+                || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true)) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'non_local_environment', 'Versand ist ausschließlich in der isolierten lokalen Umgebung verfügbar.', [], $actorId);
             }
             if (!is_email((string) $claimed['recipient_email'])
-                || !preg_match('/^[^@\s]+@example\.test$/iD', (string) $claimed['recipient_email'])) {
+                || $local !== (bool)preg_match('/^[^@\s]+@example\.test$/iD', (string) $claimed['recipient_email'])) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'recipient_not_allowed', 'Empfänger muss eine gültige Adresse unter example.test sein.', [], $actorId);
             }
 
@@ -459,7 +525,10 @@ final class Krone_Invoice_Mailer
                     return $this->finish($claimed, $attemptId, 'blocked', 'invalid_message_snapshot',
                         'Versandinhalt oder PDF stimmt nicht mit dem eingefrorenen Auftrag überein.', [], $actorId);
                 }
-                $message['content_hash'] = Krone_Invoice_Mail_Template::hash($message);
+                $hash=Krone_Invoice_Mail_Template::hash($message);
+                if (!hash_equals($hash,(string)($message['content_hash'] ?? ''))) {
+                    return $this->finish($claimed,$attemptId,'blocked','message_changed_after_preview','Nachricht seit der Vorschau geändert.',[],$actorId);
+                }
             } else {
                 $message = $this->legacyPreview($document, (string) $claimed['recipient_email'], (string) $claimed['language']);
             }
@@ -468,9 +537,17 @@ final class Krone_Invoice_Mailer
             }
             Krone_Accounting_Profile::document($document);
             try {
-                $result = (new Krone_Invoice_Issuer($this->store))->withBookingLock((int) $document['booking_id'], function () use ($document, $message, $check) {
-                    if (Krone_Payment_Review::mail($document) !== ($message['payment_review_id'] ?? 0)) {
-                        throw new DomainException('Versandfreigabe veraltet.');
+                $result = (new Krone_Invoice_Issuer($this->store))->withBookingLock((int) $document['booking_id'], function () use ($document, $message, $jobId,$lease,$claimed,$actorId) {
+                    $current=$this->store->byId((int)$document['id']);
+                    $case=$this->store->correctionCase((int)$document['booking_id']);
+                    if ($case && (int)$case['original_id']===(int)$document['id']) throw new DomainException('Original in Korrektur.');
+                    if ($current!==$document || $message['subject']!==$claimed['subject']) throw new DomainException('Beleg oder Betreff geändert.');
+                    $review=$this->review($document,$message);
+                    $check=$this->integrity->check($document);
+                    if ($check['result']!=='ok' || !$this->store->ownsMailJobLease($jobId,$lease)) throw new DomainException('PDF oder Versandsperre prüfen.');
+                    if ($review && $review!==$message['payment_review_id']) {
+                        $this->store->audit((int)$document['id'],(int)$document['booking_id'],'mail_review_rebound',
+                            $jobId.'|'.$message['payment_review_id'].'|'.$review,$actorId);
                     }
                     return $this->transport->send($message, $check['path'], (string) $document['pdf_sha256'], (int) $document['pdf_bytes']);
                 });
@@ -482,7 +559,7 @@ final class Krone_Invoice_Mailer
                 $outcome = 'unknown';
             }
             $code = $outcome === 'accepted_by_mailer' ? '' : (string) ($result['error_code'] ?? 'transport_unknown');
-            $details = $outcome === 'accepted_by_mailer' ? 'Mailpit hat die Nachricht angenommen; dies bestätigt keine Zustellung.' : (string) ($result['message'] ?? 'Transportergebnis nicht bestätigt.');
+            $details = $outcome === 'accepted_by_mailer' ? 'Vom Mailtransport angenommen. Zustellung unbestätigt.' : (string) ($result['message'] ?? 'Transportergebnis nicht bestätigt.');
 
             return $this->finish($claimed, $attemptId, $outcome, $code, $details, $result, $actorId);
         } finally {
@@ -516,7 +593,7 @@ final class Krone_Invoice_Mailer
             (int) $job['document_id'],
             null,
             'mail_' . $status,
-            $status === 'accepted_by_mailer' ? 'Mailpit-Annahme; keine Zustellbestätigung.' : $errorCode . ': ' . $details,
+            $status === 'accepted_by_mailer' ? 'Transportannahme ohne Zustellbestätigung.' : $errorCode . ': ' . $details,
             $actorId
         );
 
@@ -538,7 +615,7 @@ final class Krone_Invoice_Mailer
     }
 }
 
-final class Krone_Mailpit_SMTP extends PHPMailer\PHPMailer\SMTP
+final class Krone_Tracked_SMTP extends PHPMailer\PHPMailer\SMTP
 {
     private $finalDataAttempted = false;
     private $finalDataAccepted = false;
@@ -578,6 +655,12 @@ final class Krone_Mailpit_SMTP extends PHPMailer\PHPMailer\SMTP
     {
         return $this->finalDataCode;
     }
+
+    public function failureCode(): string
+    {
+        if ($this->outcome()==='unknown') return 'smtp_result_unknown';
+        return $this->finalDataCode>=400 && $this->finalDataCode<500 ? 'smtp_temporary' : 'smtp_rejected';
+    }
 }
 
 final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
@@ -588,7 +671,9 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
     public function send(array $message, string $pdfPath, string $expectedHash, int $expectedBytes): array
     {
         Krone_Accounting_Profile::check('mail');
-        if (($message['profile'] ?? '') !== Krone_Accounting_Profile::name()) {
+        if (($message['profile'] ?? '') !== Krone_Accounting_Profile::name() || Krone_Accounting_Profile::mode()==='production'
+            || !str_starts_with($message['invoice_number'] ?? '','TST-') || !is_email($message['recipient'] ?? '')
+            || !preg_match('/@example\.test$/iD',$message['recipient'])) {
             return $this->failure('profile_mismatch', 'Aktuelle Versandvorschau erforderlich.', 'blocked');
         }
         if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local') {
@@ -613,7 +698,7 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
         require_once ABSPATH . WPINC . '/PHPMailer/PHPMailer.php';
         require_once ABSPATH . WPINC . '/PHPMailer/SMTP.php';
 
-        $smtp = new Krone_Mailpit_SMTP();
+        $smtp = new Krone_Tracked_SMTP();
         try {
             $mailer = new PHPMailer\PHPMailer\PHPMailer(true);
             $mailer->setSMTPInstance($smtp);
@@ -639,7 +724,9 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
                 }
                 $mailer->addStringEmbeddedImage($logo, 'krone-hotel-logo', 'krone-logo.png', 'base64', 'image/png');
             }
-            $mailer->addAttachment($pdfPath, (string) $message['filename'], PHPMailer\PHPMailer\PHPMailer::ENCODING_BASE64, 'application/pdf');
+            $bytes=(string)file_get_contents($pdfPath);
+            if (strlen($bytes)!==$expectedBytes || !hash_equals($expectedHash,hash('sha256',$bytes))) return $this->failure('pdf_changed_before_send','PDF geändert.','blocked');
+            $mailer->addStringAttachment($bytes, (string) $message['filename'], 'base64', 'application/pdf');
             if (!is_file($pdfPath) || filesize($pdfPath) !== $expectedBytes
                 || !hash_equals(strtolower($expectedHash), strtolower((string) hash_file('sha256', $pdfPath)))
                 || file_get_contents($pdfPath, false, null, 0, 5) !== '%PDF-') {
@@ -658,7 +745,7 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
         } catch (Throwable $exception) {
             $outcome = $smtp->outcome();
             return $this->failure(
-                $outcome === 'unknown' ? 'smtp_result_unknown' : 'smtp_rejected',
+                $smtp->failureCode(),
                 $outcome === 'unknown' ? 'SMTP-Annahme konnte nicht festgestellt werden.' : 'Mailpit hat die Nachricht eindeutig abgelehnt.',
                 $outcome,
                 $smtp->responseCode() > 0 ? 'SMTP ' . $smtp->responseCode() : ''
@@ -667,7 +754,7 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
 
         $outcome = $smtp->outcome();
         return $this->failure(
-            $outcome === 'unknown' ? 'smtp_result_unknown' : 'smtp_rejected',
+            $smtp->failureCode(),
             $outcome === 'unknown' ? 'SMTP-Annahme konnte nicht festgestellt werden.' : 'Mailpit hat die Nachricht eindeutig abgelehnt.',
             $outcome,
             $smtp->responseCode() > 0 ? 'SMTP ' . $smtp->responseCode() : ''

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/class-invoice-store.php';
+require_once __DIR__ . '/class-mail-recipient.php';
 require_once __DIR__ . '/class-native-services.php';
 require_once __DIR__ . '/class-invoice-pdf.php';
 require_once __DIR__ . '/class-invoice-integrity.php';
@@ -83,6 +84,9 @@ final class Krone_Invoice_Issuer
             $snapshot['invoice_design'] = $invoiceDesign;
             $snapshot['invoice_details'] = $invoiceDetails;
             $snapshot['issuance_mode'] = Krone_Accounting_Profile::mode();
+            if (Krone_Accounting_Profile::mode()!=='regression') {
+                $snapshot['recipient_binding']=Krone_Mail_Recipient::binding($bookingId);
+            }
 
             $this->guard();
             if ($wpdb->query('START TRANSACTION')===false) throw new RuntimeException('Reservierung gesperrt.');
@@ -813,7 +817,7 @@ final class Krone_Invoice_Issuer
             Krone_Native_Services::assertUnchanged($document);
             $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
             if (Krone_Payment_Review::active() || !empty($saved['native_services'])) {
-                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding']);
                 $this->checkNativeDraft($saved, true);
                 Krone_Payment_Review::bind((int) $document['booking_id'], $documentId);
             }
@@ -890,7 +894,7 @@ final class Krone_Invoice_Issuer
         if ($document['document_type'] !== 'cancellation') {
             if ($document['document_type'] === 'invoice' && Krone_Payment_Review::active()) {
                 $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
-                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding']);
                 $this->checkNativeDraft($saved, true);
             }
             $this->store->updateDocument($id, $state);

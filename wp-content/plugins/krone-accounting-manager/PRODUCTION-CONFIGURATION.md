@@ -1,11 +1,18 @@
-# Produktionskonfiguration · Entscheidungsblatt A1 und A6
+# Produktionskonfiguration · Entscheidungsblatt A1, A6 und A7
 
-Stand 13.12.2026 · A6 lokal. Produktion, Versand und produktive Jobs bleiben gesperrt. Die Angaben unter **Krone Accounting → Produktionsvorbereitung** sind ein Entwurf. Keine Freigabe durch Installation, Speichern, Änderung von WP_ENVIRONMENT_TYPE oder Profilwechsel.
+Stand 13.12.2026 · A7 lokal. Produktive Ausstellung, Versand und Jobs bleiben gesperrt. Die Angaben unter **Krone Accounting → Produktionsvorbereitung** sind ein Entwurf. Keine Freigabe durch Installation, Speichern, Änderung von WP_ENVIRONMENT_TYPE oder Profilwechsel.
+
+## Mailtransport für A9
+
+- Artfiles-Host und erlaubte Absenderidentität vom Betreiber bestätigen lassen. Zentraler WordPress-Hook phpmailer_init mit SMTP-Authentifizierung und STARTTLS auf 587 oder implizitem TLS auf 465. Zertifikatsprüfung aktiv lassen. Zugangsdaten ausschließlich in der geschützten zentralen Konfiguration. Kein Debugmitschnitt. Ein reiner API- oder pre_wp_mail-Transport genügt diesem Adapter nicht.
+- Hotelname und Mailadresse aus der freigegebenen A6-Identität. Dieselbe Adresse für From, Reply-To und Envelope-Sender. Erlaubnis für das authentifizierte Postfach, erreichbare Antworten und Rückläufer prüfen. Keine Kopien oder Weiterleitung.
+- Für die echte Domain den Versandweg in SPF autorisieren, DKIM-Signatur und veröffentlichten Selektor prüfen. DMARC-Richtlinie und Berichte mit dem Betreiber festlegen. Alignment der From-Domain mit der erfolgreichen SPF- oder DKIM-Prüfung am empfangenen Header nachweisen. Keine DNS- oder SMTP-Prüfung in A7.
+- Abnahmetest an kontrolliertes Hotelpostfach erst nach gesonderter Freigabe. Inhalt, Anhanghash, Logo, Antworten, Unzustellbarkeit und Fehlerprotokoll prüfen. Mailpit belegt ausschließlich den lokalen Empfang.
 
 ## Bestätigter Projektstand
 
 - A2 bis A5 einschließlich PDF-Korrektur sind für die lokale Entwicklung abgenommen. VBO 1.8.23 führt Buchungen und Zahlungsabwicklung. Krone verarbeitet Belege und geprüfte Zuordnungen.
-- Nur LocalWP mit deaktiviertem WP-Cron und aktiver Isolation. Die Prüfzeit von 15 Minuten bleibt technisch unverändert. Eine betriebliche Bestätigung steht aus.
+- Nur LocalWP mit deaktiviertem WP-Cron und aktiver Isolation. Die manuelle Mailvorschau gilt 15 Minuten. Der bestätigte Quellenabgleich endet um Mitternacht in Berlin oder bei einer relevanten Änderung. Betriebliche Bestätigung ausstehend.
 - Es liegen in diesem Auftrag keine amtlich oder fachlich bestätigten Unternehmensdaten, Steuersätze oder Nummernstartwerte vor.
 
 ## Testwerte und Vorschläge

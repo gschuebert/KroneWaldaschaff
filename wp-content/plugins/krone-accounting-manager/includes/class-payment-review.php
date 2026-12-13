@@ -3,7 +3,12 @@ declare(strict_types=1);
 
 final class Krone_Payment_Review
 {
-    public const LIMIT = 900;
+    // A verified source report is current only for the local accounting day.
+    public static function sourceDeadline(int $checked): int
+    {
+        return (new DateTimeImmutable('@'.$checked))->setTimezone(new DateTimeZone('Europe/Berlin'))
+            ->modify('tomorrow midnight')->getTimestamp();
+    }
     private const STOP = [
         'failed'=>'Zahlung fehlgeschlagen', 'requires_payment_method'=>'Zahlung fehlgeschlagen',
         'pending'=>'Zahlung ausstehend', 'processing'=>'Zahlung ausstehend',
@@ -14,7 +19,7 @@ final class Krone_Payment_Review
 
     public static function active(): bool
     {
-        return Krone_Accounting_Profile::name() === 'krone';
+        return in_array(Krone_Accounting_Profile::mode(),['local','production'],true);
     }
 
     private static function rows(string $sql, int $id): array
@@ -234,7 +239,7 @@ final class Krone_Payment_Review
                     $note['expires'] = $latest['expires'];
                 }
                 if ($note !== $latest) {
-                    $note['expires'] = time() + self::LIMIT;
+                    $note['expires'] = self::sourceDeadline(time());
                     $store->audit($doc ? (int) $doc['id'] : null, $id, 'payment_review', wp_json_encode($note, JSON_THROW_ON_ERROR));
                 }
                 if ($wpdb->query('COMMIT') === false) throw new DomainException('Abgleich fehlgeschlagen.');
@@ -287,7 +292,7 @@ final class Krone_Payment_Review
         echo '<p>' . esc_html('Gewählt ' . $p['method'] . ' · bestätigt ' . $money($p['confirmed']) . ' · offen ' . $money($p['due'])
             . ' · ' . $p['event'] . ' ' . ($p['history_id'] ?: '') . ' ' . $p['history_time'] . ' ' . $p['native_status']
             . ' ' . $p['intent'] . ' ' . ($p['reference'] ?: $p['charge'])) . '</p>';
-        if ($p['approved']) echo '<p>Geprüft bis ' . esc_html(wp_date('H:i:s', $p['expires'])) . '</p>';
+        if ($p['approved']) echo '<p>Quellenabgleich gültig bis ' . esc_html(wp_date('d.m.Y H:i', $p['expires'],new DateTimeZone('Europe/Berlin'))) . ' Berlin, sofern unverändert.</p>';
         if ($p['hard_stop'] || Krone_Accounting_Profile::reason('settings')) return;
         echo '<form method="post">';
         wp_nonce_field('krone_accounting_admin');

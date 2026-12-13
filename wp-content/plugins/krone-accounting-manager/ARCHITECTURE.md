@@ -1,5 +1,11 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.7 · Rechnungsversand
+
+Der Issuer bindet Buchung und VBO-Kontakt per SHA-256 im Beleg. Korrekturen übernehmen die Bindung. Krone_Mail_Recipient vergleicht sie mit den aktuellen Daten. Die Mailvorlage übernimmt das archivierte PNG. Der vorhandene Mailer friert zusätzlich einen Hash aus Datenhash und Prüfvermerk ohne Ablaufzeit ein. Eine andere Prüf-ID bei gleicher Semantik wird unter Buchungssperre auditiert. Das Original bleibt erhalten. Der Store serialisiert Folgeaufträge und Retry pro Dokument. Der Lease gilt 120 Sekunden.
+
+Krone_Tracked_SMTP wertet die Antwort auf den Abschluss der SMTP-Datenübertragung aus. Lokal bleibt der verifizierte Mailpit auf Loopback. Krone_Production_Mail ist unabhängig gesperrt und übernimmt ausschließlich SMTP-Parameter aus dem WordPress-Hook. Ein neuer PHPMailer erhält die geprüften Bytes und einen Adressaten. Details im [A7-Bericht](PHASE-3C7-REPORT.md).
+
 ## 3c.6 · Produktionsvorbereitung
 
 Das Profil unterscheidet lokalen Test, CLI-Regression und gesperrte Produktion. Krone_Production kapselt den Planungsentwurf, Unternehmensdaten, Zeitregeln, Jahreskreise und die native Konfliktprüfung. Die bestehende Zählertransaktion ist mit der Standardreservierung verbunden. Das Journal der Jahreskreise prüft Start und Fortschritt. Der Issuer friert das Logo ein. Die Integritätsprüfung vergleicht bei neuen lokalen Belegen zusätzlich den Datenhash im Audit. Neue temporäre PDFs liegen unter pending im geschützten Archiv.

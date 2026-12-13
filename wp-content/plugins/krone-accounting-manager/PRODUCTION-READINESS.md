@@ -1,3 +1,7 @@
+## Stand 13.12.2026 · Phase 3c.7
+
+A6 ist manuell abgenommen. A7 ist lokal vorbereitet. [T13](PHASE-3C7-TESTS.md) und [manuelle Abnahme](PHASE-3C7-USER-GUIDE.md). Vor Betrieb sind der Tagesabgleich, die finalen Texte und Unternehmensdaten, Artfiles, Absenderrechte, DNS und ein kontrollierter Empfang einschließlich Header und Rückläufer nachzuweisen. Die früheren Fristen in den folgenden historischen Abschnitten ersetzt die [A7-Regel](PHASE-3C7-REPORT.md). A8, A9 und alle drei Produktionsfreigaben bleiben gesperrt.
+
 ## Stand 13.12.2026 · Phase 3c.6
 
 A5 ist manuell abgenommen. A6 ist lokal vorbereitet. [T12](PHASE-3C6-TESTS.md) wurde isoliert geprüft. [Manuelle Abnahme ausstehend](PHASE-3C6-USER-GUIDE.md). Offen bleiben insbesondere A1, echte Nachweise, Ausschluss der parallelen VBO-Rechnungserstellung, Jahresstartwerte, Betriebsrechte und Hostingprüfung. [Entscheidungsblatt](PRODUCTION-CONFIGURATION.md). Produktion sowie A7 bis A9 bleiben gesperrt.
