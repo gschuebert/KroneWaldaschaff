@@ -1,0 +1,395 @@
+[2026-09-29 17:34:53 : INFO] - Re_Smush_It_Task server status: Online 
+[2026-09-29 17:35:00 : INFO] - A total of 51 tasks of type smush found and will be processed in this iteration 
+[2026-09-29 17:35:00 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) was created in the database 
+[2026-09-29 17:35:00 : INFO] - Lock (updraft_lock_smush, ntwc_options) acquired after initialising the database 
+[2026-09-29 17:35:00 : INFO] - Processing task with ID : 1, and type 'smush' 
+[2026-09-29 17:35:00 : INFO] - Re_Smush_It_Task - Attachment ID : 68, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:00 : INFO] - File: Hotel_zur_Krone-33-von-50-1.jpg, Compression quality: 92 
+[2026-09-29 17:35:04 : INFO] - Backing up the original image - 2024/04/Hotel_zur_Krone-33-von-50-1-updraft-pre-smush-original.jpg 
+[2026-09-29 17:35:05 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Hotel_zur_Krone-33-von-50-1.jpg.The file was compressed from 154.46 KB to 38.76 KB, saving 74.9 percent, using WP-Optimize 
+[2026-09-29 17:35:05 : INFO] - Completed processing task with ID : 1, and type 'smush' 
+[2026-09-29 17:35:05 : INFO] - Processing task with ID : 2, and type 'smush' 
+[2026-09-29 17:35:05 : INFO] - Re_Smush_It_Task - Attachment ID : 100, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:05 : INFO] - File: Hotel-KroneKronen1-1.png, Compression quality: 92 
+[2026-09-29 17:35:07 : INFO] - Backing up the original image - 2024/04/Hotel-KroneKronen1-1-updraft-pre-smush-original.png 
+[2026-09-29 17:35:11 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Hotel-KroneKronen1-1.png.The file was compressed from 25.28 KB to 17.74 KB, saving 29.84 percent, using WP-Optimize 
+[2026-09-29 17:35:11 : INFO] - Completed processing task with ID : 2, and type 'smush' 
+[2026-09-29 17:35:11 : INFO] - Processing task with ID : 3, and type 'smush' 
+[2026-09-29 17:35:11 : INFO] - Re_Smush_It_Task - Attachment ID : 101, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:11 : INFO] - File: Hotel-KroneKronen2-1.png, Compression quality: 92 
+[2026-09-29 17:35:12 : INFO] - Backing up the original image - 2024/04/Hotel-KroneKronen2-1-updraft-pre-smush-original.png 
+[2026-09-29 17:35:16 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Hotel-KroneKronen2-1.png.The file was compressed from 24.44 KB to 17.22 KB, saving 29.53 percent, using WP-Optimize 
+[2026-09-29 17:35:16 : INFO] - Completed processing task with ID : 3, and type 'smush' 
+[2026-09-29 17:35:16 : INFO] - Processing task with ID : 4, and type 'smush' 
+[2026-09-29 17:35:16 : INFO] - Re_Smush_It_Task - Attachment ID : 102, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:16 : INFO] - File: Hotel-KroneKronen3-1.png, Compression quality: 92 
+[2026-09-29 17:35:17 : INFO] - Backing up the original image - 2024/04/Hotel-KroneKronen3-1-updraft-pre-smush-original.png 
+[2026-09-29 17:35:20 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Hotel-KroneKronen3-1.png.The file was compressed from 25.41 KB to 17.78 KB, saving 30.01 percent, using WP-Optimize 
+[2026-09-29 17:35:20 : INFO] - Completed processing task with ID : 4, and type 'smush' 
+[2026-09-29 17:35:20 : INFO] - Processing task with ID : 5, and type 'smush' 
+[2026-09-29 17:35:20 : INFO] - Re_Smush_It_Task - Attachment ID : 118, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:20 : INFO] - File: BettenHotelKrone4.png, Compression quality: 92 
+[2026-09-29 17:35:21 : INFO] - Backing up the original image - 2024/04/BettenHotelKrone4-updraft-pre-smush-original.png 
+[2026-09-29 17:35:24 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/BettenHotelKrone4.png.The file was compressed from 15.75 KB to 8.71 KB, saving 44.69 percent, using WP-Optimize 
+[2026-09-29 17:35:24 : INFO] - Completed processing task with ID : 5, and type 'smush' 
+[2026-09-29 17:35:24 : INFO] - Processing task with ID : 6, and type 'smush' 
+[2026-09-29 17:35:24 : INFO] - Re_Smush_It_Task - Attachment ID : 119, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:24 : INFO] - File: BettenHotelKrone5.png, Compression quality: 92 
+[2026-09-29 17:35:25 : INFO] - Backing up the original image - 2024/04/BettenHotelKrone5-updraft-pre-smush-original.png 
+[2026-09-29 17:35:27 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/BettenHotelKrone5.png.The file was compressed from 15.20 KB to 8.76 KB, saving 42.35 percent, using WP-Optimize 
+[2026-09-29 17:35:27 : INFO] - Completed processing task with ID : 6, and type 'smush' 
+[2026-09-29 17:35:27 : INFO] - Processing task with ID : 7, and type 'smush' 
+[2026-09-29 17:35:27 : INFO] - Re_Smush_It_Task - Attachment ID : 172, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:27 : INFO] - File: 6.png, Compression quality: 92 
+[2026-09-29 17:35:27 : INFO] - Backing up the original image - 2024/04/6-updraft-pre-smush-original.png 
+[2026-09-29 17:35:28 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/6.png.The file was compressed from 22.12 KB to 10.02 KB, saving 54.72 percent, using WP-Optimize 
+[2026-09-29 17:35:28 : INFO] - Completed processing task with ID : 7, and type 'smush' 
+[2026-09-29 17:35:28 : INFO] - Processing task with ID : 8, and type 'smush' 
+[2026-09-29 17:35:28 : INFO] - Re_Smush_It_Task - Attachment ID : 173, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:28 : INFO] - File: 7.png, Compression quality: 92 
+[2026-09-29 17:35:29 : INFO] - Backing up the original image - 2024/04/7-updraft-pre-smush-original.png 
+[2026-09-29 17:35:30 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/7.png.The file was compressed from 18.27 KB to 9.70 KB, saving 46.93 percent, using WP-Optimize 
+[2026-09-29 17:35:30 : INFO] - Completed processing task with ID : 8, and type 'smush' 
+[2026-09-29 17:35:30 : INFO] - Processing task with ID : 9, and type 'smush' 
+[2026-09-29 17:35:30 : INFO] - Re_Smush_It_Task - Attachment ID : 175, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:30 : INFO] - File: cropped-7.png, Compression quality: 92 
+[2026-09-29 17:35:30 : INFO] - Backing up the original image - 2024/04/cropped-7-updraft-pre-smush-original.png 
+[2026-09-29 17:35:31 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/cropped-7.png.The file was compressed from 18.25 KB to 8.36 KB, saving 54.18 percent, using WP-Optimize 
+[2026-09-29 17:35:31 : INFO] - Completed processing task with ID : 9, and type 'smush' 
+[2026-09-29 17:35:31 : INFO] - Processing task with ID : 10, and type 'smush' 
+[2026-09-29 17:35:31 : INFO] - Re_Smush_It_Task - Attachment ID : 208, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:31 : INFO] - File: Einzelzimmer.png, Compression quality: 92 
+[2026-09-29 17:35:31 : INFO] - Backing up the original image - 2024/04/Einzelzimmer-updraft-pre-smush-original.png 
+[2026-09-29 17:35:33 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Einzelzimmer.png.The file was compressed from 15.66 KB to 8.34 KB, saving 46.73 percent, using WP-Optimize 
+[2026-09-29 17:35:33 : INFO] - Completed processing task with ID : 10, and type 'smush' 
+[2026-09-29 17:35:33 : INFO] - Processing task with ID : 11, and type 'smush' 
+[2026-09-29 17:35:33 : INFO] - Re_Smush_It_Task - Attachment ID : 227, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:33 : INFO] - File: HotelKroneFrankfurt.jpg, Compression quality: 92 
+[2026-09-29 17:35:36 : INFO] - Backing up the original image - 2024/04/HotelKroneFrankfurt-updraft-pre-smush-original.jpg 
+[2026-09-29 17:35:46 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/HotelKroneFrankfurt.jpg.The file was compressed from 185.39 KB to 173.83 KB, saving 6.24 percent, using WP-Optimize 
+[2026-09-29 17:35:46 : INFO] - Completed processing task with ID : 11, and type 'smush' 
+[2026-09-29 17:35:46 : INFO] - Processing task with ID : 12, and type 'smush' 
+[2026-09-29 17:35:46 : INFO] - Re_Smush_It_Task - Attachment ID : 246, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:35:46 : INFO] - File: HotelKorneSpessart.jpg, Compression quality: 92 
+[2026-09-29 17:35:53 : INFO] - Backing up the original image - 2024/04/HotelKorneSpessart-updraft-pre-smush-original.jpg 
+[2026-09-29 17:35:54 : INFO] - A total of 40 tasks of type smush found and will be processed in this iteration 
+[2026-09-29 17:35:54 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) already existed in the database 
+[2026-09-29 17:35:54 : INFO] - Lock (updraft_lock_smush, ntwc_options) could not be acquired (it is locked) 
+[2026-09-29 17:35:54 : INFO] - Failed to gain semaphore lock (smush) - another process is already processing the queue - aborting (if this is wrong - i.e. if the other process crashed without removing the lock, then another can be started after 1 minute 
+[2026-09-29 17:35:54 : INFO] - Cleaning up tasks of type (smush). A total of 11 tasks will be deleted. 
+[2026-09-29 17:36:02 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/HotelKorneSpessart.jpg.The file was compressed from 320.34 KB to 303.37 KB, saving 5.3 percent, using WP-Optimize 
+[2026-09-29 17:36:02 : INFO] - Completed processing task with ID : 12, and type 'smush' 
+[2026-09-29 17:36:02 : INFO] - Processing task with ID : 13, and type 'smush' 
+[2026-09-29 17:36:02 : INFO] - Re_Smush_It_Task - Attachment ID : 247, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:36:02 : INFO] - File: HotelKroneAschaffenburg.jpg, Compression quality: 92 
+[2026-09-29 17:36:08 : INFO] - Backing up the original image - 2024/04/HotelKroneAschaffenburg-updraft-pre-smush-original.jpg 
+[2026-09-29 17:36:17 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/HotelKroneAschaffenburg.jpg.The file was compressed from 212.44 KB to 195.71 KB, saving 7.87 percent, using WP-Optimize 
+[2026-09-29 17:36:17 : INFO] - Completed processing task with ID : 13, and type 'smush' 
+[2026-09-29 17:36:17 : INFO] - Processing task with ID : 14, and type 'smush' 
+[2026-09-29 17:36:17 : INFO] - Re_Smush_It_Task - Attachment ID : 264, Started on : September 29, 2026 05:34:57 
+[2026-09-29 17:36:17 : INFO] - File: Aschaffenburg-hotel-krone.jpg, Compression quality: 92 
+[2026-09-29 17:36:21 : INFO] - Backing up the original image - 2024/04/Aschaffenburg-hotel-krone-updraft-pre-smush-original.jpg 
+[2026-09-29 17:36:32 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Aschaffenburg-hotel-krone.jpg.The file was compressed from 236.39 KB to 224.18 KB, saving 5.17 percent, using WP-Optimize 
+[2026-09-29 17:36:32 : INFO] - Completed processing task with ID : 14, and type 'smush' 
+[2026-09-29 17:36:32 : INFO] - Processing task with ID : 15, and type 'smush' 
+[2026-09-29 17:36:32 : INFO] - Re_Smush_It_Task - Attachment ID : 294, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:36:32 : INFO] - File: HotelKroneMesse.jpg, Compression quality: 92 
+[2026-09-29 17:36:38 : INFO] - Backing up the original image - 2024/04/HotelKroneMesse-updraft-pre-smush-original.jpg 
+[2026-09-29 17:36:44 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/HotelKroneMesse.jpg.The file was compressed from 115.16 KB to 101.78 KB, saving 11.62 percent, using WP-Optimize 
+[2026-09-29 17:36:44 : INFO] - Completed processing task with ID : 15, and type 'smush' 
+[2026-09-29 17:36:44 : INFO] - Processing task with ID : 16, and type 'smush' 
+[2026-09-29 17:36:44 : INFO] - Re_Smush_It_Task - Attachment ID : 377, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:36:44 : INFO] - File: Hotel-Krone.jpg, Compression quality: 92 
+[2026-09-29 17:36:49 : INFO] - Backing up the original image - 2024/04/Hotel-Krone-updraft-pre-smush-original.jpg 
+[2026-09-29 17:36:55 : INFO] - A total of 36 tasks of type smush found and will be processed in this iteration 
+[2026-09-29 17:36:55 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) already existed in the database 
+[2026-09-29 17:36:55 : INFO] - Lock (updraft_lock_smush, ntwc_options) could not be acquired (it is locked) 
+[2026-09-29 17:36:55 : INFO] - Failed to gain semaphore lock (smush) - another process is already processing the queue - aborting (if this is wrong - i.e. if the other process crashed without removing the lock, then another can be started after 1 minute 
+[2026-09-29 17:36:55 : INFO] - Cleaning up tasks of type (smush). A total of 4 tasks will be deleted. 
+[2026-09-29 17:36:56 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Hotel-Krone.jpg.The file was compressed from 168.55 KB to 156.93 KB, saving 6.89 percent, using WP-Optimize 
+[2026-09-29 17:36:56 : INFO] - Completed processing task with ID : 16, and type 'smush' 
+[2026-09-29 17:36:56 : INFO] - Processing task with ID : 17, and type 'smush' 
+[2026-09-29 17:36:56 : INFO] - Re_Smush_It_Task - Attachment ID : 385, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:36:56 : INFO] - File: Hotel-Krone-Kopie.jpg, Compression quality: 92 
+[2026-09-29 17:37:00 : INFO] - Backing up the original image - 2024/04/Hotel-Krone-Kopie-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:07 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/Hotel-Krone-Kopie.jpg.The file was compressed from 241.72 KB to 227.25 KB, saving 5.99 percent, using WP-Optimize 
+[2026-09-29 17:37:07 : INFO] - Completed processing task with ID : 17, and type 'smush' 
+[2026-09-29 17:37:07 : INFO] - Processing task with ID : 18, and type 'smush' 
+[2026-09-29 17:37:07 : INFO] - Re_Smush_It_Task - Attachment ID : 436, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:07 : INFO] - File: 12.jpg, Compression quality: 92 
+[2026-09-29 17:37:10 : INFO] - Backing up the original image - 2024/04/12-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:18 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/04/12.jpg.The file was compressed from 111.61 KB to 100.90 KB, saving 9.59 percent, using WP-Optimize 
+[2026-09-29 17:37:18 : INFO] - Completed processing task with ID : 18, and type 'smush' 
+[2026-09-29 17:37:18 : INFO] - Processing task with ID : 19, and type 'smush' 
+[2026-09-29 17:37:18 : INFO] - Re_Smush_It_Task - Attachment ID : 623, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:18 : INFO] - File: HotelKroneWalsaschaffcurry.jpg, Compression quality: 92 
+[2026-09-29 17:37:19 : INFO] - Backing up the original image - 2024/05/HotelKroneWalsaschaffcurry-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:20 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/05/HotelKroneWalsaschaffcurry.jpg.The file was compressed from 30.36 KB to 27.74 KB, saving 8.65 percent, using WP-Optimize 
+[2026-09-29 17:37:20 : INFO] - Completed processing task with ID : 19, and type 'smush' 
+[2026-09-29 17:37:20 : INFO] - Processing task with ID : 20, and type 'smush' 
+[2026-09-29 17:37:20 : INFO] - Re_Smush_It_Task - Attachment ID : 624, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:20 : INFO] - File: HotelKroneWalsaschaffklettern.jpg, Compression quality: 92 
+[2026-09-29 17:37:20 : INFO] - Backing up the original image - 2024/05/HotelKroneWalsaschaffklettern-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:21 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/05/HotelKroneWalsaschaffklettern.jpg.The file was compressed from 32.03 KB to 29.47 KB, saving 8.01 percent, using WP-Optimize 
+[2026-09-29 17:37:21 : INFO] - Completed processing task with ID : 20, and type 'smush' 
+[2026-09-29 17:37:21 : INFO] - Processing task with ID : 21, and type 'smush' 
+[2026-09-29 17:37:21 : INFO] - Re_Smush_It_Task - Attachment ID : 626, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:21 : INFO] - File: HotelKroneWalsaschaffsalat.jpg, Compression quality: 92 
+[2026-09-29 17:37:22 : INFO] - Backing up the original image - 2024/05/HotelKroneWalsaschaffsalat-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:23 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/05/HotelKroneWalsaschaffsalat.jpg.The file was compressed from 44.58 KB to 41.29 KB, saving 7.36 percent, using WP-Optimize 
+[2026-09-29 17:37:23 : INFO] - Completed processing task with ID : 21, and type 'smush' 
+[2026-09-29 17:37:23 : INFO] - Processing task with ID : 22, and type 'smush' 
+[2026-09-29 17:37:23 : INFO] - Re_Smush_It_Task - Attachment ID : 627, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:23 : INFO] - File: HotelKroneWalsaschaffschoenesZimmer.jpg, Compression quality: 92 
+[2026-09-29 17:37:24 : INFO] - Backing up the original image - 2024/05/HotelKroneWalsaschaffschoenesZimmer-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:25 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/05/HotelKroneWalsaschaffschoenesZimmer.jpg.The file was compressed from 34.17 KB to 31.60 KB, saving 7.52 percent, using WP-Optimize 
+[2026-09-29 17:37:25 : INFO] - Completed processing task with ID : 22, and type 'smush' 
+[2026-09-29 17:37:25 : INFO] - Processing task with ID : 23, and type 'smush' 
+[2026-09-29 17:37:25 : INFO] - Re_Smush_It_Task - Attachment ID : 655, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:25 : INFO] - File: Hotel-Kornewanderenspesssart.jpg, Compression quality: 92 
+[2026-09-29 17:37:25 : INFO] - Backing up the original image - 2024/05/Hotel-Kornewanderenspesssart-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:26 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/05/Hotel-Kornewanderenspesssart.jpg.The file was compressed from 57.37 KB to 51.98 KB, saving 9.39 percent, using WP-Optimize 
+[2026-09-29 17:37:26 : INFO] - Completed processing task with ID : 23, and type 'smush' 
+[2026-09-29 17:37:26 : INFO] - Processing task with ID : 24, and type 'smush' 
+[2026-09-29 17:37:26 : INFO] - Re_Smush_It_Task - Attachment ID : 695, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:26 : INFO] - File: Hotel_zur_Krone-40-von-50.jpg, Compression quality: 92 
+[2026-09-29 17:37:27 : INFO] - Backing up the original image - 2024/05/Hotel_zur_Krone-40-von-50-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:28 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/05/Hotel_zur_Krone-40-von-50.jpg.The file was compressed from 126.77 KB to 32.36 KB, saving 74.47 percent, using WP-Optimize 
+[2026-09-29 17:37:28 : INFO] - Completed processing task with ID : 24, and type 'smush' 
+[2026-09-29 17:37:28 : INFO] - Processing task with ID : 25, and type 'smush' 
+[2026-09-29 17:37:28 : INFO] - Re_Smush_It_Task - Attachment ID : 775, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:28 : INFO] - File: Standortkarte.jpg, Compression quality: 92 
+[2026-09-29 17:37:31 : INFO] - Backing up the original image - 2024/05/Standortkarte-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:36 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/05/Standortkarte.jpg.The file was compressed from 91.78 KB to 78.17 KB, saving 14.82 percent, using WP-Optimize 
+[2026-09-29 17:37:36 : INFO] - Completed processing task with ID : 25, and type 'smush' 
+[2026-09-29 17:37:36 : INFO] - Processing task with ID : 26, and type 'smush' 
+[2026-09-29 17:37:36 : INFO] - Re_Smush_It_Task - Attachment ID : 927, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:36 : INFO] - File: Hotel-Krone-Waldaschaff1.jpg, Compression quality: 92 
+[2026-09-29 17:37:39 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff1-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:45 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff1.jpg.The file was compressed from 135.74 KB to 122.99 KB, saving 9.39 percent, using WP-Optimize 
+[2026-09-29 17:37:45 : INFO] - Completed processing task with ID : 26, and type 'smush' 
+[2026-09-29 17:37:45 : INFO] - Processing task with ID : 27, and type 'smush' 
+[2026-09-29 17:37:45 : INFO] - Re_Smush_It_Task - Attachment ID : 928, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:45 : INFO] - File: Hotel-Krone-Waldaschaff2.jpg, Compression quality: 92 
+[2026-09-29 17:37:47 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff2-updraft-pre-smush-original.jpg 
+[2026-09-29 17:37:53 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff2.jpg.The file was compressed from 106.36 KB to 98.52 KB, saving 7.37 percent, using WP-Optimize 
+[2026-09-29 17:37:53 : INFO] - Completed processing task with ID : 27, and type 'smush' 
+[2026-09-29 17:37:53 : INFO] - Processing task with ID : 28, and type 'smush' 
+[2026-09-29 17:37:53 : INFO] - Re_Smush_It_Task - Attachment ID : 929, Started on : September 29, 2026 05:34:58 
+[2026-09-29 17:37:53 : INFO] - File: Hotel-Krone-Waldaschaff3.jpg, Compression quality: 92 
+[2026-09-29 17:37:54 : INFO] - A total of 24 tasks of type smush found and will be processed in this iteration 
+[2026-09-29 17:37:54 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) already existed in the database 
+[2026-09-29 17:37:54 : INFO] - Lock (updraft_lock_smush, ntwc_options) could not be acquired (it is locked) 
+[2026-09-29 17:37:54 : INFO] - Failed to gain semaphore lock (smush) - another process is already processing the queue - aborting (if this is wrong - i.e. if the other process crashed without removing the lock, then another can be started after 1 minute 
+[2026-09-29 17:37:54 : INFO] - Cleaning up tasks of type (smush). A total of 12 tasks will be deleted. 
+[2026-09-29 17:37:56 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff3-updraft-pre-smush-original.jpg 
+[2026-09-29 17:38:05 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff3.jpg.The file was compressed from 123.44 KB to 114.72 KB, saving 7.06 percent, using WP-Optimize 
+[2026-09-29 17:38:05 : INFO] - Completed processing task with ID : 28, and type 'smush' 
+[2026-09-29 17:38:05 : INFO] - Processing task with ID : 29, and type 'smush' 
+[2026-09-29 17:38:05 : INFO] - Re_Smush_It_Task - Attachment ID : 930, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:38:05 : INFO] - File: Hotel-Krone-Waldaschaff4.jpg, Compression quality: 92 
+[2026-09-29 17:38:08 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff4-updraft-pre-smush-original.jpg 
+[2026-09-29 17:38:16 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff4.jpg.The file was compressed from 98.24 KB to 85.15 KB, saving 13.33 percent, using WP-Optimize 
+[2026-09-29 17:38:16 : INFO] - Completed processing task with ID : 29, and type 'smush' 
+[2026-09-29 17:38:16 : INFO] - Processing task with ID : 30, and type 'smush' 
+[2026-09-29 17:38:16 : INFO] - Re_Smush_It_Task - Attachment ID : 931, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:38:16 : INFO] - File: Hotel-Krone-Waldaschaff5.jpg, Compression quality: 92 
+[2026-09-29 17:38:19 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff5-updraft-pre-smush-original.jpg 
+[2026-09-29 17:38:26 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff5.jpg.The file was compressed from 156.09 KB to 147.94 KB, saving 5.22 percent, using WP-Optimize 
+[2026-09-29 17:38:26 : INFO] - Completed processing task with ID : 30, and type 'smush' 
+[2026-09-29 17:38:26 : INFO] - Processing task with ID : 31, and type 'smush' 
+[2026-09-29 17:38:26 : INFO] - Re_Smush_It_Task - Attachment ID : 932, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:38:26 : INFO] - File: Hotel-Krone-Waldaschaff6.jpg, Compression quality: 92 
+[2026-09-29 17:38:28 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff6-updraft-pre-smush-original.jpg 
+[2026-09-29 17:38:35 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff6.jpg.The file was compressed from 145.48 KB to 138.87 KB, saving 4.54 percent, using WP-Optimize 
+[2026-09-29 17:38:35 : INFO] - Completed processing task with ID : 31, and type 'smush' 
+[2026-09-29 17:38:35 : INFO] - Processing task with ID : 32, and type 'smush' 
+[2026-09-29 17:38:35 : INFO] - Re_Smush_It_Task - Attachment ID : 933, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:38:35 : INFO] - File: Hotel-Krone-Waldaschaff7.jpg, Compression quality: 92 
+[2026-09-29 17:38:37 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff7-updraft-pre-smush-original.jpg 
+[2026-09-29 17:38:44 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff7.jpg.The file was compressed from 147.69 KB to 135.56 KB, saving 8.21 percent, using WP-Optimize 
+[2026-09-29 17:38:44 : INFO] - Completed processing task with ID : 32, and type 'smush' 
+[2026-09-29 17:38:44 : INFO] - Processing task with ID : 33, and type 'smush' 
+[2026-09-29 17:38:44 : INFO] - Re_Smush_It_Task - Attachment ID : 934, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:38:44 : INFO] - File: Hotel-Krone-Waldaschaff8.jpg, Compression quality: 92 
+[2026-09-29 17:38:47 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff8-updraft-pre-smush-original.jpg 
+[2026-09-29 17:38:54 : INFO] - A total of 19 tasks of type smush found and will be processed in this iteration 
+[2026-09-29 17:38:54 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) already existed in the database 
+[2026-09-29 17:38:54 : INFO] - Lock (updraft_lock_smush, ntwc_options) could not be acquired (it is locked) 
+[2026-09-29 17:38:54 : INFO] - Failed to gain semaphore lock (smush) - another process is already processing the queue - aborting (if this is wrong - i.e. if the other process crashed without removing the lock, then another can be started after 1 minute 
+[2026-09-29 17:38:54 : INFO] - Cleaning up tasks of type (smush). A total of 5 tasks will be deleted. 
+[2026-09-29 17:38:54 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff8.jpg.The file was compressed from 166.29 KB to 157.01 KB, saving 5.59 percent, using WP-Optimize 
+[2026-09-29 17:38:54 : INFO] - Completed processing task with ID : 33, and type 'smush' 
+[2026-09-29 17:38:54 : INFO] - Processing task with ID : 34, and type 'smush' 
+[2026-09-29 17:38:54 : INFO] - Re_Smush_It_Task - Attachment ID : 935, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:38:54 : INFO] - File: Hotel-Krone-Waldaschaff9.jpg, Compression quality: 92 
+[2026-09-29 17:38:57 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff9-updraft-pre-smush-original.jpg 
+[2026-09-29 17:39:03 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff9.jpg.The file was compressed from 107.48 KB to 90.35 KB, saving 15.94 percent, using WP-Optimize 
+[2026-09-29 17:39:03 : INFO] - Completed processing task with ID : 34, and type 'smush' 
+[2026-09-29 17:39:03 : INFO] - Processing task with ID : 35, and type 'smush' 
+[2026-09-29 17:39:03 : INFO] - Re_Smush_It_Task - Attachment ID : 936, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:39:03 : INFO] - File: Hotel-Krone-Waldaschaff10.jpg, Compression quality: 92 
+[2026-09-29 17:39:06 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff10-updraft-pre-smush-original.jpg 
+[2026-09-29 17:39:15 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff10.jpg.The file was compressed from 132.30 KB to 121.08 KB, saving 8.48 percent, using WP-Optimize 
+[2026-09-29 17:39:15 : INFO] - Completed processing task with ID : 35, and type 'smush' 
+[2026-09-29 17:39:15 : INFO] - Processing task with ID : 36, and type 'smush' 
+[2026-09-29 17:39:15 : INFO] - Re_Smush_It_Task - Attachment ID : 937, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:39:15 : INFO] - File: Hotel-Krone-Waldaschaff11.jpg, Compression quality: 92 
+[2026-09-29 17:39:19 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff11-updraft-pre-smush-original.jpg 
+[2026-09-29 17:39:31 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff11.jpg.The file was compressed from 254.33 KB to 244.07 KB, saving 4.03 percent, using WP-Optimize 
+[2026-09-29 17:39:31 : INFO] - Completed processing task with ID : 36, and type 'smush' 
+[2026-09-29 17:39:31 : INFO] - Processing task with ID : 37, and type 'smush' 
+[2026-09-29 17:39:31 : INFO] - Re_Smush_It_Task - Attachment ID : 938, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:39:31 : INFO] - File: Hotel-Krone-Waldaschaff12.jpg, Compression quality: 92 
+[2026-09-29 17:39:36 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff12-updraft-pre-smush-original.jpg 
+[2026-09-29 17:39:46 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff12.jpg.The file was compressed from 162.07 KB to 153.63 KB, saving 5.21 percent, using WP-Optimize 
+[2026-09-29 17:39:46 : INFO] - Completed processing task with ID : 37, and type 'smush' 
+[2026-09-29 17:39:46 : INFO] - Processing task with ID : 38, and type 'smush' 
+[2026-09-29 17:39:46 : INFO] - Re_Smush_It_Task - Attachment ID : 939, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:39:46 : INFO] - File: Hotel-Krone-Waldaschaff13.jpg, Compression quality: 92 
+[2026-09-29 17:39:48 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff13-updraft-pre-smush-original.jpg 
+[2026-09-29 17:39:53 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff13.jpg.The file was compressed from 62.16 KB to 46.18 KB, saving 25.72 percent, using WP-Optimize 
+[2026-09-29 17:39:53 : INFO] - Completed processing task with ID : 38, and type 'smush' 
+[2026-09-29 17:39:53 : INFO] - Processing task with ID : 39, and type 'smush' 
+[2026-09-29 17:39:53 : INFO] - Re_Smush_It_Task - Attachment ID : 940, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:39:53 : INFO] - File: Hotel-Krone-Waldaschaff14.jpg, Compression quality: 92 
+[2026-09-29 17:39:54 : INFO] - A total of 13 tasks of type smush found and will be processed in this iteration 
+[2026-09-29 17:39:54 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) already existed in the database 
+[2026-09-29 17:39:54 : INFO] - Lock (updraft_lock_smush, ntwc_options) could not be acquired (it is locked) 
+[2026-09-29 17:39:54 : INFO] - Failed to gain semaphore lock (smush) - another process is already processing the queue - aborting (if this is wrong - i.e. if the other process crashed without removing the lock, then another can be started after 1 minute 
+[2026-09-29 17:39:54 : INFO] - Cleaning up tasks of type (smush). A total of 6 tasks will be deleted. 
+[2026-09-29 17:39:55 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff14-updraft-pre-smush-original.jpg 
+[2026-09-29 17:40:00 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff14.jpg.The file was compressed from 76.67 KB to 62.98 KB, saving 17.86 percent, using WP-Optimize 
+[2026-09-29 17:40:00 : INFO] - Completed processing task with ID : 39, and type 'smush' 
+[2026-09-29 17:40:00 : INFO] - Processing task with ID : 40, and type 'smush' 
+[2026-09-29 17:40:00 : INFO] - Re_Smush_It_Task - Attachment ID : 941, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:40:00 : INFO] - File: Hotel-Krone-Waldaschaff15.jpg, Compression quality: 92 
+[2026-09-29 17:40:03 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff15-updraft-pre-smush-original.jpg 
+[2026-09-29 17:40:10 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff15.jpg.The file was compressed from 87.74 KB to 74.89 KB, saving 14.65 percent, using WP-Optimize 
+[2026-09-29 17:40:10 : INFO] - Completed processing task with ID : 40, and type 'smush' 
+[2026-09-29 17:40:10 : INFO] - Processing task with ID : 41, and type 'smush' 
+[2026-09-29 17:40:10 : INFO] - Re_Smush_It_Task - Attachment ID : 942, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:40:10 : INFO] - File: Hotel-Krone-Waldaschaff16.jpg, Compression quality: 92 
+[2026-09-29 17:40:12 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff16-updraft-pre-smush-original.jpg 
+[2026-09-29 17:40:19 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff16.jpg.The file was compressed from 82.46 KB to 68.59 KB, saving 16.83 percent, using WP-Optimize 
+[2026-09-29 17:40:19 : INFO] - Completed processing task with ID : 41, and type 'smush' 
+[2026-09-29 17:40:19 : INFO] - Processing task with ID : 42, and type 'smush' 
+[2026-09-29 17:40:19 : INFO] - Re_Smush_It_Task - Attachment ID : 943, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:40:19 : INFO] - File: Hotel-Krone-Waldaschaff17.jpg, Compression quality: 92 
+[2026-09-29 17:40:22 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff17-updraft-pre-smush-original.jpg 
+[2026-09-29 17:40:27 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff17.jpg.The file was compressed from 86.11 KB to 73.48 KB, saving 14.67 percent, using WP-Optimize 
+[2026-09-29 17:40:27 : INFO] - Completed processing task with ID : 42, and type 'smush' 
+[2026-09-29 17:40:27 : INFO] - Processing task with ID : 43, and type 'smush' 
+[2026-09-29 17:40:27 : INFO] - Re_Smush_It_Task - Attachment ID : 944, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:40:27 : INFO] - File: Hotel-Krone-Waldaschaff18.jpg, Compression quality: 92 
+[2026-09-29 17:40:30 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff18-updraft-pre-smush-original.jpg 
+[2026-09-29 17:40:37 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff18.jpg.The file was compressed from 88.96 KB to 76.91 KB, saving 13.54 percent, using WP-Optimize 
+[2026-09-29 17:40:38 : INFO] - Completed processing task with ID : 43, and type 'smush' 
+[2026-09-29 17:40:38 : INFO] - Processing task with ID : 44, and type 'smush' 
+[2026-09-29 17:40:38 : INFO] - Re_Smush_It_Task - Attachment ID : 945, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:40:38 : INFO] - File: Hotel-Krone-Waldaschaff19.jpg, Compression quality: 92 
+[2026-09-29 17:40:41 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff19-updraft-pre-smush-original.jpg 
+[2026-09-29 17:40:49 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff19.jpg.The file was compressed from 119.34 KB to 107.16 KB, saving 10.21 percent, using WP-Optimize 
+[2026-09-29 17:40:49 : INFO] - Completed processing task with ID : 44, and type 'smush' 
+[2026-09-29 17:40:49 : INFO] - Processing task with ID : 45, and type 'smush' 
+[2026-09-29 17:40:49 : INFO] - Re_Smush_It_Task - Attachment ID : 946, Started on : September 29, 2026 05:34:59 
+[2026-09-29 17:40:49 : INFO] - File: Hotel-Krone-Waldaschaff20.jpg, Compression quality: 92 
+[2026-09-29 17:40:52 : INFO] - Backing up the original image - 2024/06/Hotel-Krone-Waldaschaff20-updraft-pre-smush-original.jpg 
+[2026-09-29 17:40:54 : INFO] - A total of 7 tasks of type smush found and will be processed in this iteration 
+[2026-09-29 17:40:54 : INFO] - Lock (updraft_lock_smush, ntwc_options) acquired 
+[2026-09-29 17:40:57 : INFO] - Task with ID 45 and type (smush) failed with error code could_not_lock - The task could not be locked 
+[2026-09-29 17:40:57 : INFO] - Processing task with ID : 46, and type 'smush' 
+[2026-09-29 17:40:57 : INFO] - Re_Smush_It_Task - Attachment ID : 978, Started on : September 29, 2026 05:35:00 
+[2026-09-29 17:40:57 : INFO] - File: Hotel-Krone-Waldaschaff21.jpg, Compression quality: 92 
+[2026-09-29 17:40:59 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/06/Hotel-Krone-Waldaschaff20.jpg.The file was compressed from 109.47 KB to 93.06 KB, saving 14.99 percent, using WP-Optimize 
+[2026-09-29 17:40:59 : INFO] - Completed processing task with ID : 45, and type 'smush' 
+[2026-09-29 17:41:01 : INFO] - Backing up the original image - 2024/07/Hotel-Krone-Waldaschaff21-updraft-pre-smush-original.jpg 
+[2026-09-29 17:41:02 : INFO] - Task with ID 46 and type (smush) failed with error code could_not_lock - The task could not be locked 
+[2026-09-29 17:41:02 : INFO] - Processing task with ID : 47, and type 'smush' 
+[2026-09-29 17:41:02 : INFO] - Re_Smush_It_Task - Attachment ID : 979, Started on : September 29, 2026 05:35:00 
+[2026-09-29 17:41:02 : INFO] - File: Hotel-Krone-Waldaschaff22.jpg, Compression quality: 92 
+[2026-09-29 17:41:06 : INFO] - Backing up the original image - 2024/07/Hotel-Krone-Waldaschaff22-updraft-pre-smush-original.jpg 
+[2026-09-29 17:41:10 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/07/Hotel-Krone-Waldaschaff21.jpg.The file was compressed from 81.13 KB to 68.00 KB, saving 16.18 percent, using WP-Optimize 
+[2026-09-29 17:41:10 : INFO] - Completed processing task with ID : 46, and type 'smush' 
+[2026-09-29 17:41:13 : INFO] - Task with ID 47 and type (smush) failed with error code could_not_lock - The task could not be locked 
+[2026-09-29 17:41:13 : INFO] - Processing task with ID : 48, and type 'smush' 
+[2026-09-29 17:41:13 : INFO] - Re_Smush_It_Task - Attachment ID : 999, Started on : September 29, 2026 05:35:00 
+[2026-09-29 17:41:13 : INFO] - File: Hotel-Krone-Platzhalter.jpg, Compression quality: 92 
+[2026-09-29 17:41:16 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/07/Hotel-Krone-Waldaschaff22.jpg.The file was compressed from 82.51 KB to 68.14 KB, saving 17.42 percent, using WP-Optimize 
+[2026-09-29 17:41:16 : INFO] - Completed processing task with ID : 47, and type 'smush' 
+[2026-09-29 17:41:18 : INFO] - Backing up the original image - 2024/07/Hotel-Krone-Platzhalter-updraft-pre-smush-original.jpg 
+[2026-09-29 17:41:19 : INFO] - Task with ID 48 and type (smush) failed with error code could_not_lock - The task could not be locked 
+[2026-09-29 17:41:19 : INFO] - Processing task with ID : 49, and type 'smush' 
+[2026-09-29 17:41:19 : INFO] - Re_Smush_It_Task - Attachment ID : 1013, Started on : September 29, 2026 05:35:00 
+[2026-09-29 17:41:19 : INFO] - File: Premium-Einzelzimmer-zur-krone.png, Compression quality: 92 
+[2026-09-29 17:41:24 : INFO] - Backing up the original image - 2024/07/Premium-Einzelzimmer-zur-krone-updraft-pre-smush-original.png 
+[2026-09-29 17:41:27 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/07/Hotel-Krone-Platzhalter.jpg.The file was compressed from 152.20 KB to 141.87 KB, saving 6.79 percent, using WP-Optimize 
+[2026-09-29 17:41:27 : INFO] - Completed processing task with ID : 48, and type 'smush' 
+[2026-09-29 17:41:30 : INFO] - Task with ID 49 and type (smush) failed with error code could_not_lock - The task could not be locked 
+[2026-09-29 17:41:30 : INFO] - Processing task with ID : 50, and type 'smush' 
+[2026-09-29 17:41:30 : INFO] - Re_Smush_It_Task - Attachment ID : 1039, Started on : September 29, 2026 05:35:00 
+[2026-09-29 17:41:30 : INFO] - File: Einzelzimmer-Hotel.Krone_.jpg, Compression quality: 92 
+[2026-09-29 17:41:31 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/07/Premium-Einzelzimmer-zur-krone.png.The file was compressed from 1.27 MB to 573.60 KB, saving 55.96 percent, using WP-Optimize 
+[2026-09-29 17:41:31 : INFO] - Completed processing task with ID : 49, and type 'smush' 
+[2026-09-29 17:41:33 : INFO] - Backing up the original image - 2024/08/Einzelzimmer-Hotel.Krone_-updraft-pre-smush-original.jpg 
+[2026-09-29 17:41:34 : INFO] - Task with ID 50 and type (smush) failed with error code could_not_lock - The task could not be locked 
+[2026-09-29 17:41:34 : INFO] - Processing task with ID : 51, and type 'smush' 
+[2026-09-29 17:41:34 : INFO] - Re_Smush_It_Task - Attachment ID : 1069, Started on : September 29, 2026 05:35:00 
+[2026-09-29 17:41:34 : INFO] - File: Speisekarte.jpg, Compression quality: 92 
+[2026-09-29 17:41:35 : INFO] - Backing up the original image - 2024/08/Speisekarte-updraft-pre-smush-original.jpg 
+[2026-09-29 17:41:35 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/08/Speisekarte.jpg.The file was compressed from 25.33 KB to 9.46 KB, saving 62.63 percent, using WP-Optimize 
+[2026-09-29 17:41:35 : INFO] - Completed processing task with ID : 51, and type 'smush' 
+[2026-09-29 17:41:35 : INFO] - Lock option (updraft_lock_smush, ntwc_options) released 
+[2026-09-29 17:41:35 : INFO] - Successfully processed the queue (smush). 51 tasks were processed out of 51. 
+[2026-09-29 17:41:35 : INFO] - Lock option (updraft_lock_smush, ntwc_options) was deleted from the database 
+[2026-09-29 17:41:35 : INFO] - Cleaning up tasks of type (smush). A total of 12 tasks will be deleted. 
+[2026-09-29 17:41:38 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2024/08/Einzelzimmer-Hotel.Krone_.jpg.The file was compressed from 78.26 KB to 64.68 KB, saving 17.35 percent, using WP-Optimize 
+[2026-09-29 17:41:38 : INFO] - Completed processing task with ID : 50, and type 'smush' 
+[2026-09-29 17:41:38 : INFO] - The task with id : 51, and type 'smush' seems to have been deleted from the database. 
+[2026-09-29 17:41:38 : INFO] - Lock option (updraft_lock_smush, ntwc_options) released 
+[2026-09-29 17:41:38 : INFO] - Successfully processed the queue (smush). 7 tasks were processed out of 7. 
+[2026-09-29 17:41:38 : INFO] - Lock option (updraft_lock_smush, ntwc_options) was deleted from the database 
+[2026-09-29 17:41:38 : INFO] - Cleaning up tasks of type (smush). A total of 1 tasks will be deleted. 
+[2026-09-29 19:48:52 : INFO] - Pruning the smush log file 
+[2026-10-23 16:28:12 : INFO] - Re_Smush_It_Task with attachment ID : 1335, auto created on : October 23, 2026 04:28:12 
+[2026-10-23 16:33:13 : INFO] - A total of 1 tasks of type smush found and will be processed in this iteration 
+[2026-10-23 16:33:13 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) was created in the database 
+[2026-10-23 16:33:13 : INFO] - Lock (updraft_lock_smush, ntwc_options) acquired after initialising the database 
+[2026-10-23 16:33:13 : INFO] - Processing task with ID : 84, and type 'smush' 
+[2026-10-23 16:33:13 : INFO] - Re_Smush_It_Task with attachment ID : 1335, auto created on : October 23, 2026 04:28:12 
+[2026-10-23 16:33:13 : INFO] - File: HomeBackground.jpg, Compression quality: 92 
+[2026-10-23 16:33:15 : INFO] - Backing up the original image - 2026/10/HomeBackground-updraft-pre-smush-original.jpg 
+[2026-10-23 16:33:15 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2026/10/HomeBackground.jpg.The file was compressed from 44.34 KB to 43.24 KB, saving 2.47 percent, using WP-Optimize 
+[2026-10-23 16:33:15 : INFO] - Completed processing task with ID : 84, and type 'smush' 
+[2026-10-23 16:33:15 : INFO] - Lock option (updraft_lock_smush, ntwc_options) released 
+[2026-10-23 16:33:15 : INFO] - Successfully processed the queue (smush). 1 tasks were processed out of 1. 
+[2026-10-23 16:33:15 : INFO] - Lock option (updraft_lock_smush, ntwc_options) was deleted from the database 
+[2026-10-23 16:33:15 : INFO] - Cleaning up tasks of type (smush). A total of 1 tasks will be deleted. 
+[2026-10-23 16:48:10 : INFO] - Re_Smush_It_Task with attachment ID : 1339, auto created on : October 23, 2026 04:48:10 
+[2026-10-23 16:53:19 : INFO] - A total of 1 tasks of type smush found and will be processed in this iteration 
+[2026-10-23 16:53:19 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) was created in the database 
+[2026-10-23 16:53:19 : INFO] - Lock (updraft_lock_smush, ntwc_options) acquired after initialising the database 
+[2026-10-23 16:53:19 : INFO] - Processing task with ID : 88, and type 'smush' 
+[2026-10-23 16:53:19 : INFO] - Re_Smush_It_Task with attachment ID : 1339, auto created on : October 23, 2026 04:48:10 
+[2026-10-23 16:53:19 : INFO] - File: Eleganter-Eingangsbereich-mit-Barblick.png, Compression quality: 92 
+[2026-10-23 16:53:26 : INFO] - Backing up the original image - 2026/10/Eleganter-Eingangsbereich-mit-Barblick-updraft-pre-smush-original.png 
+[2026-10-23 16:53:31 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2026/10/Eleganter-Eingangsbereich-mit-Barblick.png.The file was compressed from 2.60 MB to 915.22 KB, saving 65.66 percent, using WP-Optimize 
+[2026-10-23 16:53:31 : INFO] - Completed processing task with ID : 88, and type 'smush' 
+[2026-10-23 16:53:31 : INFO] - Lock option (updraft_lock_smush, ntwc_options) released 
+[2026-10-23 16:53:31 : INFO] - Successfully processed the queue (smush). 1 tasks were processed out of 1. 
+[2026-10-23 16:53:31 : INFO] - Lock option (updraft_lock_smush, ntwc_options) was deleted from the database 
+[2026-10-23 16:53:31 : INFO] - Cleaning up tasks of type (smush). A total of 1 tasks will be deleted. 
+[2026-11-09 11:42:27 : INFO] - Re_Smush_It_Task with attachment ID : 1372, auto created on : November 09, 2026 11:42:27 
+[2026-11-09 11:47:33 : INFO] - A total of 1 tasks of type smush found and will be processed in this iteration 
+[2026-11-09 11:47:33 : DEBUG] - Lock option (updraft_lock_smush, ntwc_options) was created in the database 
+[2026-11-09 11:47:33 : INFO] - Lock (updraft_lock_smush, ntwc_options) acquired after initialising the database 
+[2026-11-09 11:47:33 : INFO] - Processing task with ID : 191, and type 'smush' 
+[2026-11-09 11:47:33 : INFO] - Re_Smush_It_Task with attachment ID : 1372, auto created on : November 09, 2026 11:42:27 
+[2026-11-09 11:47:33 : INFO] - File: 6.png, Compression quality: 92 
+[2026-11-09 11:47:34 : INFO] - Backing up the original image - 2026/11/6-updraft-pre-smush-original.png 
+[2026-11-09 11:47:36 : INFO] - Successfully optimized the image - /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads/2026/11/6.png.The file was compressed from 16.34 KB to 8.93 KB, saving 45.36 percent, using WP-Optimize 
+[2026-11-09 11:47:36 : INFO] - Completed processing task with ID : 191, and type 'smush' 
+[2026-11-09 11:47:36 : INFO] - Lock option (updraft_lock_smush, ntwc_options) released 
+[2026-11-09 11:47:36 : INFO] - Successfully processed the queue (smush). 1 tasks were processed out of 1. 
+[2026-11-09 11:47:36 : INFO] - Lock option (updraft_lock_smush, ntwc_options) was deleted from the database 
+[2026-11-09 11:47:36 : INFO] - Cleaning up tasks of type (smush). A total of 1 tasks will be deleted. 

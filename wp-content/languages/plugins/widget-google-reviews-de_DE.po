@@ -1,0 +1,301 @@
+# Translation of Plugins - Rich Showcase for Google Reviews - Stable (latest release) in German
+# This file is distributed under the same license as the Plugins - Rich Showcase for Google Reviews - Stable (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-04-13 05:39:07+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: de\n"
+"Project-Id-Version: Plugins - Rich Showcase for Google Reviews - Stable (latest release)\n"
+
+#: includes/class-view.php:790 assets/7.3.1/js/public-main.js:33
+msgid "Photo from customer review"
+msgstr "Foto der Kundenrezension"
+
+#: includes/class-view.php:754
+msgid "%s profile picture"
+msgstr "Profilbild von „%s“"
+
+#: includes/class-view.php:316 includes/class-view.php:496
+msgid "%s place picture"
+msgstr "Ortsbild von „%s“"
+
+#. Plugin Name of the plugin
+#: grw.php
+msgid "Rich Showcase for Google Reviews"
+msgstr "Rich Showcase for Google Reviews"
+
+#: includes/class-view.php:878
+msgid "Rating: %s out of 5"
+msgstr "Bewertung: %s von 5"
+
+#: includes/class-view.php:860
+msgid "opens in a new window"
+msgstr "öffnet in einem neuen Tab"
+
+#: includes/class-view.php:640 includes/class-view.php:773
+msgid "%s user profile"
+msgstr "Benutzerprofil von %s"
+
+#: includes/class-view.php:374 includes/class-view.php:626
+msgid "All reviews"
+msgstr "Alle Bewertungen"
+
+#: includes/class-view.php:370 includes/class-view.php:487
+msgid "review us on Google"
+msgstr "Bewerte uns auf Google"
+
+#: includes/class-view.php:322 includes/class-view.php:517
+msgid "%s place profile"
+msgstr "Places-Profil von %s"
+
+#: includes/class-view.php:801
+msgid "Response from the owner"
+msgstr "Antwort des Eigentümers"
+
+#. Plugin URI of the plugin
+#: grw.php
+msgid "https://wordpress.org/plugins/widget-google-reviews/"
+msgstr "https://de.wordpress.org/plugins/widget-google-reviews/"
+
+#: includes/class-view.php:179 includes/class-view.php:622
+msgid "More reviews"
+msgstr "Mehr Bewertungen"
+
+#: block.json
+msgctxt "block keyword"
+msgid "block"
+msgstr "Block"
+
+#: block.json
+msgctxt "block keyword"
+msgid "google"
+msgstr "Google"
+
+#: block.json
+msgctxt "block description"
+msgid "Block for Google map reviews. Easy way to show your Google place reviews on WordPress pages!"
+msgstr "Block für Google-Maps-Bewertungen. Einfacher Weg, um deine Google-Ortsbewertungen auf WordPress-Seiten anzuzeigen!"
+
+#: block.json
+msgctxt "block title"
+msgid "Google Reviews Block"
+msgstr "Google-Bewertungs-Block"
+
+#: grw.php:58
+msgid "Rate plugin"
+msgstr "Plugin bewerten"
+
+#: includes/class-view.php:369 includes/class-view.php:485
+msgid "review us on"
+msgstr "bewerte uns auf"
+
+#: includes/class-post-types.php:66
+msgid "Reviews Feed"
+msgstr "Bewertungen-Feed"
+
+#: includes/class-post-types.php:62
+msgid "Filter items list"
+msgstr "Liste mit Filtern"
+
+#: includes/class-post-types.php:61
+msgid "Reviews Feeds list navigation"
+msgstr "Bewertungen-Feeds-Listen-Navigation"
+
+#: includes/class-post-types.php:60
+msgid "Reviews Feeds list"
+msgstr "Bewertungen-Feeds-Liste"
+
+#: includes/class-post-types.php:59
+msgid "Uploaded to this item"
+msgstr "Zu diesem Eintrag hochgeladen"
+
+#: includes/class-post-types.php:58
+msgid "Insert into item"
+msgstr "Zum Eintrag hinzufügen"
+
+#: includes/class-post-types.php:56
+msgid "Remove featured image"
+msgstr "Beitragsbild entfernen"
+
+#: includes/class-post-types.php:55
+msgid "Set featured image"
+msgstr "Beitragsbild festlegen"
+
+#: includes/class-post-types.php:54
+msgid "Featured Image"
+msgstr "Beitragsbild"
+
+#: includes/class-post-types.php:53
+msgid "Not found in Trash"
+msgstr "Nicht im Papierkorb gefunden"
+
+#: includes/class-post-types.php:52
+msgid "Not found"
+msgstr "Nicht gefunden"
+
+#: includes/class-post-types.php:51
+msgid "Search Reviews Widgets"
+msgstr "Bewertungen-Widgets suchen"
+
+#: includes/class-post-types.php:50
+msgid "View Reviews Feeds"
+msgstr "Bewertungen-Feeds anzeigen"
+
+#: includes/class-post-types.php:49
+msgid "View Reviews Feed"
+msgstr "Bewertungen-Feed anzeigen"
+
+#: includes/class-post-types.php:48
+msgid "Update Reviews Feed"
+msgstr "Bewertungen-Feed aktualisieren"
+
+#: includes/class-post-types.php:47
+msgid "Edit Reviews Feed"
+msgstr "Bewertungen-Feed bearbeiten"
+
+#: includes/class-post-types.php:46
+msgid "New Reviews Feed"
+msgstr "Neuer Bewertungen-Feed"
+
+#: includes/class-post-types.php:45
+msgid "Add Reviews Feed"
+msgstr "Bewertungen-Feed hinzufügen"
+
+#: includes/class-post-types.php:44
+msgid "Add New Reviews Feed"
+msgstr "Neuen Bewertungen-Feed hinzufügen"
+
+#: includes/class-post-types.php:43
+msgid "Widgets"
+msgstr "Widgets"
+
+#: includes/class-post-types.php:42
+msgid "Parent Reviews Feed:"
+msgstr "Übergeordneter Bewertungen-Feed:"
+
+#: includes/class-post-types.php:41
+msgid "Reviews Feed Attributes"
+msgstr "Bewertungen-Feed-Attribute"
+
+#: includes/class-post-types.php:40
+msgid "Reviews Feed Archives"
+msgstr "Bewertungen-Feed-Archive"
+
+#: includes/class-post-types.php:39 build/index.js:58
+msgid "Reviews widget"
+msgstr "Bewertungen-Widget"
+
+#: includes/class-post-types.php:38
+msgid "Reviews widgets"
+msgstr "Bewertungen-Widgets"
+
+#: includes/class-post-types.php:37
+msgctxt "Post Type Singular Name"
+msgid "Reviews widget"
+msgstr "Bewertungen-Widget"
+
+#: includes/class-post-types.php:36
+msgctxt "Post Type General Name"
+msgid "Reviews widgets"
+msgstr "Bewertungen-Widgets"
+
+#: includes/class-plugin-support.php:39
+msgid "Welcome"
+msgstr "Willkommen"
+
+#: includes/class-feed-widget.php:102
+msgid "Feed:"
+msgstr "Feed:"
+
+#: includes/class-feed-widget.php:90
+msgid "Title:"
+msgstr "Titel:"
+
+#: includes/admin/class-admin-feed-columns.php:79
+msgid "Date"
+msgstr "Datum"
+
+#: includes/admin/class-admin-feed-columns.php:77
+msgid "Theme"
+msgstr "Theme"
+
+#: includes/admin/class-admin-feed-columns.php:76
+msgid "ID"
+msgstr "ID"
+
+#: includes/class-post-types.php:57
+msgid "Use as featured image"
+msgstr "Als Beitragsbild verwenden"
+
+#: includes/core/class-google-connect.php:29
+#: includes/core/class-google-connect.php:68
+#: includes/core/class-google-connect.php:132
+#: includes/core/class-google-connect.php:192
+msgid "Unable to call request. Make sure you are accessing this page from the Wordpress dashboard."
+msgstr "Anfrage konnte nicht durchgeführt werden. Stelle sicher, dass du auf diese Seite vom WordPress-Dashboard aus zugreifst."
+
+#: includes/class-plugin-support.php:45
+msgid "Support"
+msgstr "Support"
+
+#: includes/class-plugin-support.php:42
+msgid "Full Installation Guide"
+msgstr "Vollständige Installationsanleitung"
+
+#: includes/class-view.php:326
+msgid "Google Rating"
+msgstr "Google-Bewertung"
+
+#: includes/class-view.php:93 assets/7.3.1/js/public-main.js:20
+#: assets/7.3.1/js/public-main.js:21 assets/7.3.1/js/public-main.js:92
+#: assets/src/js/public-main.js:160
+msgid "read more"
+msgstr "weiterlesen"
+
+#: includes/class-view.php:374 includes/class-view.php:626
+msgid "See All Reviews"
+msgstr "Alle Bewertungen anzeigen"
+
+#: includes/class-view.php:634 includes/class-view.php:741
+msgid "Google User"
+msgstr "Google-Benutzer"
+
+#: includes/class-view.php:341 includes/class-view.php:527
+#: assets/7.3.1/js/public-main.js:63
+msgid "Based on %s reviews"
+msgstr "Basierend auf %s Bewertungen"
+
+#: includes/admin/class-admin-feed-columns.php:75
+msgid "Title"
+msgstr "Titel"
+
+#: includes/class-feed-widget.php:23
+msgid "Display Google Places Reviews on your website."
+msgstr "Zeige Google-Places-Bewertungen auf deiner Website an."
+
+#: includes/class-plugin-support.php:48
+msgid "Advance Options"
+msgstr "Erweiterte Optionen"
+
+#: includes/admin/class-admin-feed-columns.php:78
+#: includes/admin/class-admin-feed-columns.php:115
+msgid "Shortcode"
+msgstr "Shortcode"
+
+#. Author of the plugin
+#: grw.php
+msgid "RichPlugins <support@richplugins.com>"
+msgstr "RichPlugins <support@richplugins.com>"
+
+#. Author URI of the plugin
+#: grw.php
+msgid "https://richplugins.com"
+msgstr "https://richplugins.com"
+
+#: includes/class-feed-widget.php:20
+msgid "Google Reviews Widget"
+msgstr "Google Reviews Widget"

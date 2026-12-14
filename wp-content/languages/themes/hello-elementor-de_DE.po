@@ -1,0 +1,569 @@
+# Translation of Themes - Hello Elementor in German
+# This file is distributed under the same license as the Themes - Hello Elementor package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-12-05 19:03:25+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: de\n"
+"Project-Id-Version: Themes - Hello Elementor\n"
+
+#. Description of the theme
+#: style.css
+#, gp-priority: high
+msgid "Hello Elementor is a lightweight and minimalist WordPress theme that was built specifically to work seamlessly with the Elementor site builder plugin. The theme is free, open-source, and designed for users who want a flexible, easy-to-use, and customizable website. The theme, which is optimized for performance, provides a solid foundation for users to build their own unique designs using the Elementor drag-and-drop site builder. Its simplicity and flexibility make it a great choice for both beginners and experienced Web Creators."
+msgstr "Hello Elementor ist ein leichtgewichtiges und minimalistisches WordPress-Theme, das speziell für die nahtlose Zusammenarbeit mit dem Elementor Website-Builder-Plugin entwickelt wurde. Das Theme ist kostenlos, Open-Source und für Nutzer gedacht, die eine flexible, einfach zu bedienende und anpassbare Website wünschen. Das für optimale Leistung ausgelegte Theme bietet eine solide Grundlage, auf der Nutzer mit dem Elementor Drag-and-Drop Website-Builder ihre eigenen einzigartigen Designs erstellen können. Seine Einfachheit und Flexibilität machen es zu einer ausgezeichneten Wahl für Anfänger und erfahrene Web-Kreator gleichermaßen."
+
+#. Theme Name of the theme
+#: style.css
+#, gp-priority: high
+msgid "Hello Elementor"
+msgstr "Hello Elementor"
+
+#: includes/settings/settings-header.php:776
+msgid "Add mega menus, search bars, login buttons and more with Elementor Pro."
+msgstr "Füge Mega-Menüs, Suchleisten, Login-Buttons und mehr mit Elementor Pro hinzu."
+
+#: includes/settings/settings-header.php:775
+msgid "Create custom headers"
+msgstr "Individuelle Header erstellen"
+
+#: includes/settings/settings-footer.php:742
+msgid "Adjust your footer to include contact forms, sitemaps and more with Elementor Pro."
+msgstr "Passe deinen Footer an, um Kontaktformulare, Sitemaps und mehr mit Elementor Pro einzuschließen."
+
+#: includes/settings/settings-footer.php:741
+msgid "Create custom footers"
+msgstr "Individuelle Footer erstellen"
+
+#: modules/admin-home/rest/theme-settings.php:50
+msgid "Settings must be an array"
+msgstr "Einstellungen müssen ein Array sein"
+
+#: modules/admin-home/rest/admin-config.php:53
+msgid "Welcome to Hello Theme—a lightweight, blank canvas designed to integrate seamlessly with Elementor, the most popular, no-code visual website builder. By installing and activating Elementor, you'll unlock the power to craft a professional website with advanced features and functionalities."
+msgstr "Willkommen beim Hello-Theme – eine schlanke, leere Vorlage, die nahtlos mit Elementor integriert ist, dem beliebtesten visuellen Website-Builder ohne Code. Durch die Installation und Aktivierung von Elementor schaltest du die Möglichkeit frei, eine professionelle Website mit erweiterten Funktionen und Features zu erstellen."
+
+#: modules/admin-home/components/settings-controller.php:143
+#: modules/admin-home/components/settings-controller.php:144
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: modules/admin-home/components/conversion-banner.php:182
+msgid "Notice dismissed."
+msgstr "Hinweis verworfen"
+
+#: modules/admin-home/components/admin-menu-controller.php:16
+#: modules/admin-home/components/admin-menu-controller.php:17
+#: assets/js/hello-elementor-topbar.js:101
+msgid "Hello"
+msgstr "Hello"
+
+#: includes/module-base.php:259 includes/module-base.php:270
+msgid "Something went wrong."
+msgstr "Ein Fehler ist aufgetreten."
+
+#: includes/settings/settings-header.php:712
+msgid "Toggle Background Color"
+msgstr "Hintergrundfarbe umschalten"
+
+#: includes/settings/settings-footer.php:671
+msgid "Text"
+msgstr "Text"
+
+#. translators: %s: Link that opens the menus screen.
+#: includes/settings/settings-footer.php:600
+#: includes/settings/settings-header.php:616
+msgid "Go to the <a href=\"%s\" target=\"_blank\">Menus screen</a> to manage your menus. Changes will be reflected in the preview only after the page reloads."
+msgstr "Gehe zur <a href=\"%s\" target=\"_blank\">Menü Ansicht</a> um die Menüs zu verwalten. Änderungen werden erst nach dem Neuladen der Seite in der Vorschau angezeigt."
+
+#: includes/settings/settings-footer.php:473
+#: includes/settings/settings-header.php:475
+msgid "Transition Duration"
+msgstr "Übergangsdauer"
+
+#: includes/settings/settings-footer.php:447
+#: includes/settings/settings-header.php:449
+msgid "Hover"
+msgstr "Mauszeigerkontakt"
+
+#: includes/settings/settings-footer.php:419
+#: includes/settings/settings-header.php:421
+msgid "Normal"
+msgstr "Normal"
+
+#: includes/settings/settings-footer.php:405
+#: includes/settings/settings-header.php:407
+msgid "Text Stroke"
+msgstr "Textumrandung"
+
+#: includes/settings/settings-footer.php:392
+#: includes/settings/settings-footer.php:549
+#: includes/settings/settings-footer.php:641
+#: includes/settings/settings-footer.php:706
+#: includes/settings/settings-header.php:394
+#: includes/settings/settings-header.php:558
+#: includes/settings/settings-header.php:739
+msgid "Text Shadow"
+msgstr "Textschatten"
+
+#: template-parts/dynamic-header.php:66
+msgid "Mobile menu"
+msgstr "Mobilmenü"
+
+#: template-parts/dynamic-header.php:53 template-parts/header.php:43
+msgid "Main menu"
+msgstr "Hauptmenü"
+
+#: template-parts/dynamic-footer.php:47 template-parts/footer.php:20
+msgid "Footer menu"
+msgstr "Footer-Menü"
+
+#. translators: %s: HTML entity for arrow character.
+#: template-parts/archive.php:54 template-parts/search.php:60
+msgid "Next %s"
+msgstr "Weiter %s"
+
+#. translators: %s: HTML entity for arrow character.
+#: template-parts/archive.php:50 template-parts/search.php:56
+msgid "%s Previous"
+msgstr "%s Zurück"
+
+#. translators: 1: Breakpoint label, 2: Breakpoint value.
+#: includes/settings/settings-header.php:658
+msgid "%1$s (> %2$dpx)"
+msgstr "%1$s (> %2$d px)"
+
+#: includes/settings/settings-footer.php:252
+#: includes/settings/settings-header.php:237
+msgid "Side Margins"
+msgstr "Seitliche Außenabstände"
+
+#: includes/settings/settings-footer.php:184
+#: includes/settings/settings-header.php:169
+msgid "Tagline Gap"
+msgstr "Untertitel-Abstand"
+
+#: includes/settings/settings-footer.php:159
+#: includes/settings/settings-header.php:144
+msgid "After"
+msgstr "Danach"
+
+#: includes/settings/settings-footer.php:155
+#: includes/settings/settings-header.php:140
+msgid "Below"
+msgstr "Unterhalb"
+
+#: includes/settings/settings-footer.php:151
+#: includes/settings/settings-header.php:136
+msgid "Before"
+msgstr "Davor"
+
+#: includes/settings/settings-footer.php:148
+#: includes/settings/settings-header.php:133
+msgid "Tagline Position"
+msgstr "Untertitel-Position"
+
+#: includes/elementor-functions.php:217
+msgid "Hello Theme"
+msgstr "Hello-Theme"
+
+#: includes/customizer-functions.php:62
+#: includes/settings/settings-footer.php:744
+#: includes/settings/settings-header.php:778
+#: assets/js/hello-elementor-topbar.js:101
+msgid "Upgrade Now"
+msgstr "Jetzt upgraden"
+
+#: includes/customizer-functions.php:61
+msgid "Build and customize every part of your website, including Theme Parts with Elementor Pro."
+msgstr "Erstelle und passe jeden Teil deiner Website an, einschließlich der Theme-Teile mit Elementor Pro."
+
+#: includes/customizer-functions.php:60
+msgid "Customize your entire website with Elementor Pro"
+msgstr "Passe deine gesamte Website mit Elementor Pro an"
+
+#: includes/settings/settings-footer.php:750
+#: includes/settings/settings-header.php:784
+msgid "Elementor Pro"
+msgstr "Elementor Pro"
+
+#: includes/settings/settings-footer.php:740
+#: includes/settings/settings-header.php:774
+msgid "Get Elementor Pro"
+msgstr "Hol dir Elementor Pro"
+
+#: includes/customizer/customizer-action-links.php:47
+#: includes/customizer/customizer-action-links.php:66
+#: includes/customizer/customizer-action-links.php:76
+#: includes/customizer/customizer-action-links.php:86
+msgid "Elementor"
+msgstr "Elementor"
+
+#: includes/settings/settings-header.php:24
+msgid "Hello Theme Header"
+msgstr "Hello-Theme-Header"
+
+#. translators: %s: Link that opens the theme settings page.
+#: includes/settings/settings-footer.php:105
+#: includes/settings/settings-header.php:91
+msgid "Note: Hiding all the elements, only hides them visually. To disable them completely go to <a href=\"%s\">Theme Settings</a> ."
+msgstr "Hinweis: Wenn du alle Elemente ausblendest, werden sie nur visuell verborgen. Um sie vollständig zu deaktivieren, gehe zu den <a href=\"%s\">Theme-Einstellungen</a>."
+
+#: includes/settings/settings-footer.php:23
+msgid "Hello Theme Footer"
+msgstr "Hello-Theme-Footer"
+
+#: includes/elementor-functions.php:222
+msgid "Learn More"
+msgstr "Mehr erfahren"
+
+#: includes/elementor-functions.php:220
+msgid "Customize and style the builtin Hello Theme’s cross-site header & footer from the Elementor \"Site Settings\" panel."
+msgstr "Passe den globalen Header und Footer des integrierten Hello-Themes im Bereich „Website-Einstellungen“ von Elementor an und gestalte deren Design."
+
+#: includes/customizer/customizer-action-links.php:89
+msgid "Start Designing"
+msgstr "Beginne mit dem Designen"
+
+#: includes/customizer/customizer-action-links.php:88
+msgid "Customize your cross-site header & footer from Elementor’s \"Site Settings\" panel."
+msgstr "Passe deine website-übergreifenden Header und Footer im Elementor-Panel „Website-Einstellungen“ an."
+
+#: includes/customizer/customizer-action-links.php:87
+msgid "Style cross-site header & footer"
+msgstr "Website-übergreifende Header und Footer gestalten"
+
+#: includes/customizer/customizer-action-links.php:79
+msgid "Activate header & footer experiment"
+msgstr "Header- und Footer-Experiment aktivieren"
+
+#: includes/customizer/customizer-action-links.php:78
+msgid "Design your cross-site header & footer from Elementor’s \"Site Settings\" panel."
+msgstr "Gestalte deine website-übergreifenden Header und Footer im Elementor-Panel „Website-Einstellungen“."
+
+#: includes/customizer/customizer-action-links.php:77
+msgid "Style using Elementor"
+msgstr "Mit Elementor gestalten"
+
+#: includes/customizer/customizer-action-links.php:49
+#: includes/customizer/customizer-action-links.php:68
+msgid "Create cross-site header & footer using Elementor."
+msgstr "Erstelle website-übergreifende Header und Footer mit Elementor."
+
+#: includes/customizer-functions.php:17 includes/elementor-functions.php:216
+msgid "Header & Footer"
+msgstr "Header und Footer"
+
+#: modules/admin-home/components/finder.php:14
+msgid "Hello Theme Settings"
+msgstr "Hello-Theme-Einstellungen"
+
+#. translators: %s: Link that opens Elementor's "Site Identity" panel.
+#: includes/settings/settings-footer.php:323
+#: includes/settings/settings-header.php:325
+msgid "Go to <a href=\"%s\">Site Identity</a> to manage your site's title"
+msgstr "Gehe zu <a href=\"%s\">Seitenidentität</a>, um den Titel deiner Website zu verwalten."
+
+#: header.php:30
+msgid "Skip to content"
+msgstr "Zum Inhalt springen"
+
+#: includes/settings/settings-header.php:788
+msgid "Create Header"
+msgstr "Header erstellen"
+
+#: includes/settings/settings-header.php:785
+msgid "Create a custom header with the Theme Builder"
+msgstr "Erstelle einen individuellen Header mit dem Theme Builder"
+
+#: includes/settings/settings-header.php:698
+msgid "Toggle Color"
+msgstr "Farbe umschalten"
+
+#: includes/settings/settings-header.php:664
+msgid "None"
+msgstr "Keines"
+
+#: includes/settings/settings-header.php:669
+msgid "Breakpoint"
+msgstr "Haltepunkt"
+
+#: includes/settings/settings-header.php:641
+msgid "Dropdown"
+msgstr "Aufklappmenü"
+
+#: includes/settings/settings-header.php:640
+msgid "Horizontal"
+msgstr "Horizontal"
+
+#: includes/settings/settings-header.php:636
+msgid "Menu Layout"
+msgstr "Menü-Layout"
+
+#: includes/settings/settings-footer.php:754
+msgid "Create Footer"
+msgstr "Footer erstellen"
+
+#: includes/settings/settings-footer.php:752
+#: includes/settings/settings-header.php:786
+msgid "With the Theme Builder you can jump directly into each part of your site"
+msgstr "Mit dem neuen Theme Builder kannst du direkt in jeden Teil deiner Webseite wechseln"
+
+#: includes/settings/settings-footer.php:751
+msgid "Create a custom footer with the Theme Builder"
+msgstr "Erstelle einen individuellen Footer mit dem Theme Builder"
+
+#: includes/settings/settings-footer.php:672
+msgid "All rights reserved"
+msgstr "Alle Rechte vorbehalten"
+
+#: includes/settings/settings-footer.php:620
+#: includes/settings/settings-header.php:683
+msgid "Color"
+msgstr "Farbe"
+
+#. translators: %s: Link that opens the menus screen.
+#: includes/settings/settings-footer.php:586
+#: includes/settings/settings-header.php:602
+msgid "Go to <a href=\"%s\" target=\"_blank\">Menus screen</a> to create one."
+msgstr "Gehe zur <a href=\"%s\" target=\"_blank\">Menü-Ansicht</a>, um eines zu erstellen."
+
+#: includes/settings/settings-footer.php:583
+#: includes/settings/settings-header.php:599
+msgid "There are no menus in your site."
+msgstr "Es gibt keine Menüs auf deiner Website."
+
+#: includes/settings/settings-footer.php:572
+#: includes/settings/settings-header.php:588
+msgid "— Select a Menu —"
+msgstr "— Wähle ein Menü —"
+
+#. translators: %s: Link that opens Elementor's "Site Identity" panel.
+#: includes/settings/settings-footer.php:509
+#: includes/settings/settings-header.php:518
+msgid "Go to <a href=\"%s\">Site Identity</a> to manage your site's tagline"
+msgstr "Gehe zu <a href=\"%s\">Website-Identität</a> um den Titel und Slogan deiner Seite zu verwalten."
+
+#: includes/settings/settings-footer.php:379
+#: includes/settings/settings-footer.php:537
+#: includes/settings/settings-footer.php:632
+#: includes/settings/settings-footer.php:694
+#: includes/settings/settings-header.php:381
+#: includes/settings/settings-header.php:546
+#: includes/settings/settings-header.php:727
+msgid "Typography"
+msgstr "Typografie"
+
+#: includes/settings/settings-footer.php:430
+#: includes/settings/settings-footer.php:458
+#: includes/settings/settings-footer.php:522
+#: includes/settings/settings-footer.php:679
+#: includes/settings/settings-header.php:432
+#: includes/settings/settings-header.php:460
+#: includes/settings/settings-header.php:531
+msgid "Text Color"
+msgstr "Textfarbe"
+
+#. translators: %s: Link that opens Elementor's "Site Identity" panel.
+#: includes/settings/settings-footer.php:305
+#: includes/settings/settings-header.php:307
+msgid "Go to <a href=\"%s\">Site Identity</a> to manage your site's logo"
+msgstr "Gehe zu <a href=\"%s\">Website-Identität</a> um das Logo deiner Seite zu verwalten."
+
+#: includes/settings/settings-footer.php:352
+#: includes/settings/settings-header.php:354
+msgid "Logo Width"
+msgstr "Logo-Breite"
+
+#: includes/settings/settings-footer.php:342
+#: includes/settings/settings-header.php:344
+msgid "Title"
+msgstr "Titel"
+
+#: includes/settings/settings-footer.php:341
+#: includes/settings/settings-header.php:343
+msgid "Logo"
+msgstr "Logo"
+
+#: includes/settings/settings-footer.php:337
+#: includes/settings/settings-header.php:339
+msgid "Type"
+msgstr "Typ"
+
+#: includes/settings/settings-footer.php:278
+#: includes/settings/settings-header.php:273
+msgid "Background"
+msgstr "Hintergrund"
+
+#: includes/settings/settings-footer.php:226
+#: includes/settings/settings-header.php:211
+msgid "Content Width"
+msgstr "Inhaltsbreite"
+
+#: includes/settings/settings-footer.php:214
+#: includes/settings/settings-header.php:199
+msgid "Full Width"
+msgstr "Volle Breite"
+
+#: includes/settings/settings-footer.php:213
+#: includes/settings/settings-header.php:198
+msgid "Boxed"
+msgstr "Box"
+
+#: includes/settings/settings-footer.php:211
+#: includes/settings/settings-header.php:196
+msgid "Width"
+msgstr "Breite"
+
+#: includes/settings/settings-footer.php:129
+#: includes/settings/settings-header.php:114
+msgid "Centered"
+msgstr "Zentriert"
+
+#: includes/settings/settings-footer.php:125
+#: includes/settings/settings-header.php:110
+msgid "Inverted"
+msgstr "Invertiert"
+
+#: includes/settings/settings-footer.php:133
+#: includes/settings/settings-header.php:118
+msgid "Default"
+msgstr "Standard"
+
+#: includes/settings/settings-footer.php:122
+#: includes/settings/settings-header.php:107
+msgid "Layout"
+msgstr "Layout"
+
+#: includes/settings/settings-footer.php:90
+#: includes/settings/settings-footer.php:653
+msgid "Copyright"
+msgstr "Urheberrecht"
+
+#: includes/settings/settings-footer.php:78
+#: includes/settings/settings-footer.php:563
+#: includes/settings/settings-footer.php:610
+#: includes/settings/settings-header.php:77
+#: includes/settings/settings-header.php:572
+#: includes/settings/settings-header.php:626
+#: template-parts/dynamic-header.php:62
+msgid "Menu"
+msgstr "Menü"
+
+#: includes/settings/settings-footer.php:66
+#: includes/settings/settings-footer.php:495
+#: includes/settings/settings-header.php:66
+#: includes/settings/settings-header.php:497
+msgid "Tagline"
+msgstr "Untertitel"
+
+#: includes/settings/settings-footer.php:57
+#: includes/settings/settings-footer.php:69
+#: includes/settings/settings-footer.php:81
+#: includes/settings/settings-footer.php:93
+#: includes/settings/settings-header.php:58
+#: includes/settings/settings-header.php:69
+#: includes/settings/settings-header.php:80
+msgid "Hide"
+msgstr "Ausblenden"
+
+#: includes/settings/settings-footer.php:56
+#: includes/settings/settings-footer.php:68
+#: includes/settings/settings-footer.php:80
+#: includes/settings/settings-footer.php:92
+#: includes/settings/settings-header.php:57
+#: includes/settings/settings-header.php:68
+#: includes/settings/settings-header.php:79
+msgid "Show"
+msgstr "Einblenden"
+
+#: includes/settings/settings-footer.php:54
+#: includes/settings/settings-footer.php:291
+#: includes/settings/settings-header.php:55
+#: includes/settings/settings-header.php:286
+msgid "Site Logo"
+msgstr "Website-Logo"
+
+#: functions.php:43 includes/settings/settings-footer.php:46
+msgid "Footer"
+msgstr "Footer"
+
+#: functions.php:42 includes/settings/settings-header.php:47
+msgid "Header"
+msgstr "Header"
+
+#: modules/admin-home/rest/admin-config.php:57
+msgid "Thanks for installing the Hello Theme!"
+msgstr "Danke, dass du das Hello Theme installiert hast!"
+
+#: includes/customizer/customizer-action-links.php:48
+#: includes/customizer/customizer-action-links.php:50
+#: modules/admin-home/rest/admin-config.php:52
+msgid "Install Elementor"
+msgstr "Elementor installieren"
+
+#: includes/customizer/customizer-action-links.php:67
+#: includes/customizer/customizer-action-links.php:69
+#: modules/admin-home/rest/admin-config.php:49
+msgid "Activate Elementor"
+msgstr "Elementor aktivieren"
+
+#. translators: %s: Number of comments.
+#: comments.php:37
+msgctxt "comments title"
+msgid "%s Response"
+msgid_plural "%s Responses"
+msgstr[0] "%s Kommentar"
+msgstr[1] "%s Kommentare"
+
+#: comments.php:32
+msgctxt "comments title"
+msgid "One Response"
+msgstr "Ein Kommentar"
+
+#: template-parts/search.php:43
+msgid "It seems we can't find what you're looking for."
+msgstr "Es wurden keine gesuchten Inhalte gefunden."
+
+#: template-parts/search.php:17
+msgid "Search results for: "
+msgstr "Suchergebnisse für: "
+
+#: template-parts/dynamic-footer.php:33 template-parts/dynamic-header.php:39
+#: template-parts/header.php:30
+msgid "Home"
+msgstr "Start"
+
+#: template-parts/single.php:30
+msgid "Tagged "
+msgstr "Verschlagwortet "
+
+#: template-parts/404.php:21
+msgid "It looks like nothing was found at this location."
+msgstr "An diesem Ort konnte nichts gefunden werden."
+
+#: template-parts/404.php:16
+msgid "The page can&rsquo;t be found."
+msgstr "Diese Seite konnte nicht gefunden werden."
+
+#. Author URI of the theme
+#: style.css
+#, gp-priority: low
+msgid "https://elementor.com/?utm_source=wp-themes&utm_campaign=author-uri&utm_medium=wp-dash"
+msgstr "https://elementor.com/?utm_source=wp-themes&utm_campaign=author-uri&utm_medium=wp-dash"
+
+#. Theme URI of the theme
+#: style.css
+#, gp-priority: low
+msgid "https://elementor.com/hello-theme/?utm_source=wp-themes&utm_campaign=theme-uri&utm_medium=wp-dash"
+msgstr "https://elementor.com/hello-theme/?utm_source=wp-themes&utm_campaign=theme-uri&utm_medium=wp-dash"
+
+#. Author of the theme
+#: style.css
+#, gp-priority: low
+msgid "Elementor Team"
+msgstr "Elementor Team"

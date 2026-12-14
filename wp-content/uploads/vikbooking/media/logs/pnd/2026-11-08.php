@@ -1,0 +1,8 @@
+<?php exit; ?>
+
+{"level":"debug","message":"Payload for push notification.\n\n```\n{\n    \"type\": \"Messaging\",\n    \"from\": {\n        \"id\": 2,\n        \"name\": \"G\\u00fcnter Sch\\u00fcbert\"\n    },\n    \"context\": {\n        \"alias\": \"task\",\n        \"id\": 2\n    },\n    \"preview\": \"Ich habe mich selbst von dieser Aufgabe abgemeldet.\"\n}\n```","date":"2026-11-08T12:04:08+00:00","session":"b5f285bb2deda94e"}
+{"level":"debug","message":"Push notification should be sent to the following devices:\n\n- g.schuebert@ubz-immobilien.de\n- info@guenter-schuebert.com","date":"2026-11-08T12:04:08+00:00","session":"b5f285bb2deda94e"}
+{"level":"warning","message":"Push notification failed.\n> You are not authorized to access this resource","date":"2026-11-08T12:04:08+00:00","session":"b5f285bb2deda94e"}
+{"level":"debug","message":"Payload for push notification.\n\n```\n{\n    \"type\": \"Messaging\",\n    \"from\": {\n        \"id\": 2,\n        \"name\": \"G\\u00fcnter Sch\\u00fcbert\"\n    },\n    \"context\": {\n        \"alias\": \"task\",\n        \"id\": 3\n    },\n    \"preview\": \"Ich habe mich selbst von dieser Aufgabe abgemeldet.\"\n}\n```","date":"2026-11-08T12:29:17+00:00","session":"22648931b6cb67d2"}
+{"level":"debug","message":"Push notification should be sent to the following devices:\n\n- g.schuebert@ubz-immobilien.de\n- info@guenter-schuebert.com","date":"2026-11-08T12:29:17+00:00","session":"22648931b6cb67d2"}
+{"level":"warning","message":"Push notification failed.\n> You are not authorized to access this resource","date":"2026-11-08T12:29:17+00:00","session":"22648931b6cb67d2"}

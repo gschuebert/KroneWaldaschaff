@@ -1,0 +1,1079 @@
+# Translation of Plugins - Admin and Site Enhancements (ASE) - Stable (latest release) in German
+# This file is distributed under the same license as the Plugins - Admin and Site Enhancements (ASE) - Stable (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-09-02 20:54:17+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: de\n"
+"Project-Id-Version: Plugins - Admin and Site Enhancements (ASE) - Stable (latest release)\n"
+
+#: classes/class-settings-fields-render.php:1387
+msgid "Actions"
+msgstr "Aktionen"
+
+#: settings.php:2060
+msgid "Invalid IP address."
+msgstr "Ungültige IP-Adresse."
+
+#: includes/contact-form/classes/class-contact-form-admin.php:208
+#: settings.php:2053
+msgid "Invalid security token."
+msgstr "Der Sicherheits-Token ist ungültig."
+
+#: settings.php:2047
+msgid "Missing required data."
+msgstr "Erforderliche Daten fehlen."
+
+#: classes/class-email-delivery.php:779
+#: classes/class-view-admin-as-role.php:754 settings.php:2042
+msgid "Insufficient permissions."
+msgstr "Unzureichende Berechtigungen."
+
+#: classes/class-hide-admin-notices.php:35
+msgid "This notice is visible for all user roles."
+msgstr "Dieser Hinweis ist für alle Benutzerrollen sichtbar."
+
+#: classes/class-disable-rest-api.php:45
+msgid "The REST API has been restricted to authenticated users."
+msgstr "Die REST-API ist auf authentifizierte Benutzer beschränkt."
+
+#: classes/class-settings-sections-fields.php:2230
+msgid "Disable Embeds"
+msgstr "Einbettungen deaktivieren"
+
+#: classes/class-admin-menu-organizer.php:332
+msgid "Posts"
+msgstr "Beiträge"
+
+#: classes/class-login-logout-menu.php:43
+#: classes/class-login-logout-menu.php:127
+msgid "Log Out"
+msgstr "Abmelden"
+
+#: classes/class-login-logout-menu.php:38
+#: classes/class-login-logout-menu.php:126
+msgid "Log In"
+msgstr "Anmelden"
+
+#: classes/class-login-logout-menu.php:91
+msgid "Add to Menu"
+msgstr "Zum Menü hinzufügen"
+
+#: classes/class-settings-sections-fields.php:1352
+msgid "Allow login from:"
+msgstr "Anmeldung erlauben von:"
+
+#: classes/class-settings-sections-fields.php:1365
+msgid "e.g. dashboard"
+msgstr "z. B. Dashboard"
+
+#: classes/class-settings-sections-fields.php:809
+msgid "Always show the admin bar for administrators on the frontend. Useful for when an administrator has multiple user roles, and the admin bar is set to be hidden for the other user role(s)."
+msgstr "Die Adminleiste für Administratoren immer im Frontend anzeigen. Das ist sinnvoll, wenn ein Administrator mehrere Benutzerrollen innehat und die Adminleiste für andere Benutzerrollen als \"versteckt\" konfiguriert ist."
+
+#: classes/class-settings-sections-fields.php:823
+msgid "The settings above will override the 'Toolbar' settings in the user profile edit screen."
+msgstr "Die obenstehenden Einstellungen überschreiben die Einstellungen der ‚Werkzeugleiste‘ in der Benutzerprofil-Bearbeitungsansicht."
+
+#: settings.php:702
+msgid "Search results:"
+msgstr "Suchergebnisse:"
+
+#: settings.php:478
+msgid "Search..."
+msgstr "Suchen …"
+
+#: classes/class-password-protection.php:332
+msgid "Incorrect password."
+msgstr "Das Passwort ist falsch."
+
+#. translators: %s is post type or taxonomy label
+#: classes/class-admin-menu-organizer.php:420
+#: classes/class-admin-menu-organizer.php:456
+#: classes/class-admin-menu-organizer.php:462
+msgid "All %s"
+msgstr "Alle %s"
+
+#. translators: %s is the post type label
+#: classes/class-admin-menu-organizer.php:435
+msgid "No %s found"
+msgstr "Es wurde kein %s gefunden"
+
+#. translators: %s is the post type label
+#: classes/class-admin-menu-organizer.php:440
+msgid "No %s found in Trash"
+msgstr "Es wurde kein %s im Papierkorb gefunden."
+
+#: classes/class-password-protection.php:337
+msgid "Password can not be empty."
+msgstr "Ein Passwort darf nicht leer sein."
+
+#. translators: %s is post type or taxonomy label
+#: classes/class-admin-menu-organizer.php:430
+msgid "Search %s"
+msgstr "%s durchsuchen"
+
+#: classes/class-admin-menu-organizer.php:132
+msgid "Admin Menu"
+msgstr "Admin-Menü"
+
+#: classes/class-admin-menu-organizer.php:130
+msgid "Admin Menu Settings"
+msgstr "Admin-Menü-Einstellungen"
+
+#. translators: %s is URL to the Admin Menu Organizer settings page
+#: classes/class-settings-sections-fields.php:896
+msgid "Once enabled, you can find the <a href=\"%s\">Admin Menu</a> item under the Settings menu."
+msgstr "Sobald das aktiviert ist, kannst du das <a href=\"%s\">Admin-Menü</a> im Einstellungs-Menü finden."
+
+#: classes/class-settings-sections-fields.php:2730
+msgid "Only the latest 1,000 entries are kept in the database."
+msgstr "Nur die letzten 1.000 Einträge werden in der Datenbank aufbewahrt."
+
+#: classes/class-settings-sections-fields.php:2508
+msgid "Disable <strong>application passwords</strong> that was added since WordPress v5.6."
+msgstr "Die mit WordPress 5.6 eingeführte Funktion <strong>Anwendungspasswörter</strong> deaktivieren."
+
+#: classes/class-settings-sections-fields.php:2687
+msgid "<span class=\"field-sublabel sublabel-wide\">Detect IP address from the following header first:</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">IP-Adresse zunächst vom folgenden Header erkennen:</span>"
+
+#: classes/class-settings-sections-fields.php:2712
+msgid "For example, if your site is behind a trusted proxy, it's a good idea to use the <code>HTTP_X_FORWARDED_FOR</code> header. Leave empty to use the default detection method."
+msgstr "Zum Beispiel: Falls deine Website hinter einem vertrauenswürdigen Proxy ist, ist es eine gute Idee, den Header <code>HTTP_X_FORWARDED_FOR</code> zu nutzen. Leer lassen, um die Standardmethode zur Erkennung zu verwenden."
+
+#: classes/class-settings-sections-fields.php:561
+msgid "Remove home icon and site name"
+msgstr "Icon der Startseite und Website-Namen entfernen"
+
+#: classes/class-registration-date-column.php:17
+msgid "Registered"
+msgstr "Registriert"
+
+#: classes/class-settings-sections-fields.php:1498
+msgid "Registration Date Column"
+msgstr "Spalte: Registrierungsdatum"
+
+#: classes/class-settings-sections-fields.php:1511
+msgid "Display the registration date and time in the users list table."
+msgstr "Zeit und Datum der Registrierung in der Benutzerlisten-Tabelle anzeigen."
+
+#: settings.php:674
+msgid "Log In/Out | Register"
+msgstr "Anmelden/abmelden | registrieren"
+
+#: settings.php:548
+msgid "ASE Pro YEAR-END SALE! 20% DISCOUNT. Lifetime Deal (LTD) available."
+msgstr "JAHRESABSCHLUSS-VERKAUF für ASE PRO. 20 % RABATT. Lebenslange Lizenz (LTD) ist verfügbar."
+
+#: settings.php:779
+msgid "Currently on YEAR-END SALE. <a href=\"https://www.wpase.com/promo-ndg\" target=\"_blank\">20% discount</a>."
+msgstr "Jetzt im JAHRESABSCLHUSS-VERKAUF. <a href=\"https://www.wpase.com/promo-ndg\" target=\"_blank\">20 % Rabatt</a>."
+
+#: settings.php:551
+msgid "Get It Now"
+msgstr "Jetzt kaufen"
+
+#: settings.php:562
+msgid "Lifetime Deal (LTD) is available for the Pro version of ASE."
+msgstr "Eine lebenslange Lizenz (LTD) ist für die Pro-Version von ASE verfügbar."
+
+#: classes/class-enhance-list-tables.php:314
+msgid "File Size"
+msgstr "Dateigröße"
+
+#: classes/class-settings-sections-fields.php:1103
+msgid "Remove date column"
+msgstr "Datumsspalte entfernen"
+
+#: classes/class-enhance-list-tables.php:179
+msgid "Last Modified"
+msgstr "Zuletzt geändert"
+
+#: classes/class-enhance-list-tables.php:54
+msgid "Product Image"
+msgstr "Produktbild"
+
+#: classes/class-enhance-list-tables.php:50
+msgid "Featured Image"
+msgstr "Beitragsbild"
+
+#: classes/class-enhance-list-tables.php:117
+msgid "Excerpt"
+msgstr "Textauszug"
+
+#: classes/class-settings-sections-fields.php:1035
+msgid "Show last modified column"
+msgstr "Spalte „Zuletzt geändert“ anzeigen"
+
+#: classes/class-settings-sections-fields.php:2348
+msgid "Disable the <strong>&lt;generator&gt; tag</strong> in RSS feed &lt;channel&gt;, which discloses the WordPress version number. Older versions(s) might contain unpatched security loophole(s)."
+msgstr "Deaktiviere das <strong>Tag &lt;generator&gt;</strong> im RSS-Feed-&lt;channel&gt;, das die WordPress-Versionsnummer offenbart. Ältere Versionen könnten eine oder mehrere ungepatchte Sicherheitslücken enthalten."
+
+#: classes/class-settings-sections-fields.php:2492
+msgid "Disable <strong>lazy loading of images</strong> that was natively added since WordPress v5.5."
+msgstr "Deaktiviere das <strong>verzögerte Laden von Bildern</strong>, das seit WordPress 5.5 nativ hinzugefügt wurde."
+
+#: classes/class-last-login-column.php:32
+msgid "Last Login"
+msgstr "Letzte Anmeldung"
+
+#: classes/class-content-order.php:61 classes/class-content-order.php:78
+#: classes/class-content-order.php:80 classes/class-content-order.php:96
+#: classes/class-content-order.php:98 classes/class-content-order.php:114
+#: classes/class-content-order.php:161
+msgid "Order"
+msgstr "Sortierung"
+
+#: classes/class-change-login-url.php:619
+#: classes/class-change-login-url.php:624
+#: classes/class-limit-login-attempts.php:337
+#: classes/class-limit-login-attempts.php:403
+msgid "Error:"
+msgstr "Fehler:"
+
+#: classes/class-change-login-url.php:624
+#: classes/class-limit-login-attempts.php:337
+#: classes/class-limit-login-attempts.php:403
+msgid "Invalid username/email or incorrect password."
+msgstr "Ungültiger Benutzername/ungültige E-Mail-Adresse oder falsches Passwort."
+
+#: includes/password-protected-login.php:5
+msgid "Password"
+msgstr "Passwort"
+
+#. translators: %s is URL to the Customizer
+#: classes/class-settings-sections-fields.php:1443
+msgid "Use the site icon and URL to replace the default WordPress logo with link to wordpress.org on the login page. Go to <a href=\"%1$s\">General Settings</a> or the <a href=\"%2$s\">Customizer</a> to set or change your site icon."
+msgstr "Nutze dein Website-Logo und -URL, um das auf wordpress.org verlinkte Standard-WordPress-Logo auf der Anmeldeseite zu ersetzen. Navigiere dafür zu <a href=\"%1$s\">Allgemeine Einstellungen</a> oder zum <a href=\"%2$s\">Customizer</a>, um dein Website-Logo festzulegen oder zu ändern."
+
+#: includes/password-protected-login.php:6
+msgid "View Content"
+msgstr "Inhalt anzeigen"
+
+#: classes/class-settings-sections-fields.php:1144
+msgid "Various Admin UI Enhancements"
+msgstr "Verschiedene Verbesserungen der Administrator-Benutzeroberfläche"
+
+#: classes/class-settings-sections-fields.php:1157
+msgid "Various, smaller enhancements for different parts of the admin interface."
+msgstr "Zahlreiche kleinere Verbesserungen in verschiedenen Bereichen der Administrator-Oberfläche."
+
+#: classes/class-settings-sections-fields.php:369
+msgid "AVIF Upload"
+msgstr "Hochladen von AVIF-Dateien"
+
+#: classes/class-settings-sections-fields.php:382
+msgid "Enable uploading <a href=\"https://www.smashingmagazine.com/2021/09/modern-image-formats-avif-webp/\" target=\"_blank\">AVIF</a> files in the Media Library. You can convert your existing PNG, JPG and GIF files using a tool like <a href=\"https://squoosh.app/\" target=\"_blank\">Squoosh</a>."
+msgstr "Aktiviere das Hochladen von <a href=\"https://www.smashingmagazine.com/2021/09/modern-image-formats-avif-webp/\" target=\"_blank\">AVIF</a>-Dateien in die Mediathek. Du kannst deine bestehenden PNG-, JPG- und GIF-Dateien mit einem Software wie <a href=\"https://squoosh.app/\" target=\"_blank\">Squoosh</a> umwandeln."
+
+#: classes/class-settings-sections-fields.php:2093
+msgid "Disable the Gutenberg block editor for some or all applicable post types."
+msgstr "Deaktiviere den Gutenberg-Block-Editor für bestimmte oder alle Inhaltstypen."
+
+#: classes/class-last-login-column.php:55
+msgid "Never"
+msgstr "Nie"
+
+#: classes/class-admin-menu-organizer.php:427
+#: includes/contact-form/classes/class-contact-form-submissions-table.php:238
+msgid "View"
+msgstr "Anzeigen"
+
+#: classes/class-admin-menu-organizer.php:425 settings.php:1183
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: classes/class-admin-menu-organizer.php:423
+#: classes/class-admin-menu-organizer.php:424
+msgid "Add New"
+msgstr "Neu hinzufügen"
+
+#: settings.php:1866
+msgid "Configure"
+msgstr "Konfigurieren"
+
+#: classes/class-settings-sections-fields.php:720
+msgid "Welcome to WordPress"
+msgstr "Willkommen bei WordPress"
+
+#: classes/class-maintenance-mode.php:289
+msgid "Maintenance mode is currently enabled for this site."
+msgstr "Diese Website befindet sich derzeit im Wartungsmodus."
+
+#: classes/class-password-protection.php:45
+msgid "Password protection is currently enabled for this site."
+msgstr "Der Passwortschutz für diese Website ist derzeit aktiviert."
+
+#: classes/class-hide-admin-notices.php:60
+msgid "Notices"
+msgstr "Hinweise"
+
+#: classes/class-hide-admin-notices.php:22
+msgid "Admin Notices"
+msgstr "Hinweise für Administratoren"
+
+#. translators: %s is the singular label for the post type
+#: classes/class-content-duplication.php:264
+msgid "Duplicate %s"
+msgstr "%s duplizieren"
+
+#: classes/class-content-duplication.php:222
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: classes/class-admin-menu-organizer.php:563
+#: classes/class-admin-menu-organizer.php:564
+msgid "Show Less"
+msgstr "Weniger anzeigen"
+
+#: classes/class-content-duplication.php:222
+msgid "Duplicate this as draft"
+msgstr "Dies als Entwurf duplizieren"
+
+#: classes/class-hide-admin-notices.php:63
+msgid "Click to view hidden admin notices"
+msgstr "Zum Anzeigen versteckter Administrator-Hinweise hier klicken"
+
+#: classes/class-settings-sections-fields.php:945
+msgid "Show Custom Taxonomy Filters"
+msgstr "Individuelle Taxonomiefilter anzeigen"
+
+#: classes/class-admin-menu-organizer.php:552
+#: classes/class-admin-menu-organizer.php:553
+msgid "Show All"
+msgstr "Alle anzeigen"
+
+#: classes/class-content-duplication.php:136
+msgid "DUPLICATE"
+msgstr "DUPLIKAT"
+
+#: settings.php:1168
+msgid "Perform Replacement"
+msgstr "Ersetzen ausführen"
+
+#: settings.php:618
+msgid "YouTube"
+msgstr "YouTube"
+
+#: settings.php:615
+msgid "X / Twitter"
+msgstr "X / Twitter"
+
+#: settings.php:608
+msgid "Facebook"
+msgstr "Facebook"
+
+#: settings.php:602
+msgid "Share about ASE on:"
+msgstr "Teile ASE auf:"
+
+#: classes/class-search-engines-visibility.php:44
+msgid "SE Visibility: OFF"
+msgstr "SE-Sichtbarkeit: AUS"
+
+#: classes/class-media-replacement.php:67
+msgid "The current file will be replaced with the uploaded / selected file (of the same type) while retaining the current ID, publish date and file name. Thus, no existing links will break."
+msgstr "Die aktuelle Datei wird durch die hochgeladene / ausgewählte Datei (desselben Typs) ersetzt, wobei die aktuelle ID, das Veröffentlichungsdatum und der Dateiname beibehalten werden. Dadurch werden bestehende Verknüpfungen nicht beeinträchtigt."
+
+#: classes/class-media-replacement.php:77 settings.php:1167
+msgid "Select New Media File"
+msgstr "Wähle eine neue Mediendatei aus."
+
+#: classes/class-search-engines-visibility.php:47
+msgid "Search engines are discouraged from indexing this site. Click to change the settings."
+msgstr "Suchmaschinen werden angewiesen, diese Website nicht zu indexieren. Klicke, um die Einstellungen zu ändern."
+
+#. translators: %s is the default login URL
+#: classes/class-settings-sections-fields.php:1320
+msgid "Default is %s"
+msgstr "Standard ist %s"
+
+#: classes/class-settings-sections-fields.php:2026
+msgid "<strong>Your app-ads.txt content:</strong>"
+msgstr "<strong>Dein app-ads.txt-Inhalt:</strong>"
+
+#: classes/class-media-replacement.php:74
+msgid "Replace Media"
+msgstr "Medium ersetzen"
+
+#: settings.php:1122
+msgid "Previous"
+msgstr "Zurück"
+
+#: settings.php:1121
+msgid "Next"
+msgstr "Weiter"
+
+#: settings.php:1120
+msgid "Last"
+msgstr "Letzte"
+
+#: settings.php:1119
+msgid "First"
+msgstr "Erste"
+
+#: settings.php:1116
+msgid "Search:"
+msgstr "Suche:"
+
+#: settings.php:1103
+msgid "Use Selected Image"
+msgstr "Ausgewähltes Bild verwenden"
+
+#: settings.php:597
+msgid "Or, help improve ASE by <a href=\"https://wordpress.org/support/plugin/admin-site-enhancements/\" target=\"_blank\">providing feedback</a>."
+msgstr "Oder hilf, ASE zu verbessern, indem du <a href=\"https://wordpress.org/support/plugin/admin-site-enhancements/\" target=\"_blank\">Feedback gibst</a>."
+
+#: classes/class-settings-sections-fields.php:3214
+msgid "<span class=\"faded\">(Default is 15 seconds)</span>"
+msgstr "<span class=\"faded\">(Standard ist 15 Sekunden)</span>"
+
+#: classes/class-login-id-type.php:22 classes/class-login-id-type.php:39
+msgid "Username"
+msgstr "Benutzername"
+
+#: classes/class-login-id-type.php:87
+#: classes/class-settings-sanitization.php:884
+#: classes/class-settings-sections-fields.php:3876
+#: classes/class-settings-sections-fields.php:3877
+#: includes/contact-form/classes/class-contact-form-admin.php:85
+#: includes/contact-form/classes/class-contact-form-admin.php:181
+#: includes/contact-form/classes/class-contact-form-email.php:66
+#: includes/contact-form/classes/class-contact-form-submissions-table.php:54
+#: includes/contact-form/classes/class-contact-form.php:199
+msgid "Email"
+msgstr "E-Mail-Adresse"
+
+#: classes/class-settings-sections-fields.php:960
+msgid "Show additional filter(s) on list tables for hierarchical, custom taxonomies."
+msgstr "Zusätzliche Filter in Listentabellen für hierarchische, individuelle Taxonomien anzeigen."
+
+#: settings.php:586
+msgid "Write a quick, 5-star review for ASE"
+msgstr "Schreib eine 5-Sterne-Rezension für ASE"
+
+#: settings.php:590
+msgid "Add Your Review"
+msgstr "Füge deine Rezension hinzu"
+
+#: settings.php:593
+msgid "I've reviewed"
+msgstr "Ich habe eine Rezension veröffentlicht"
+
+#: settings.php:621
+msgid "I've shared"
+msgstr "Ich habe das geteilt"
+
+#: settings.php:1112
+msgid "Showing _START_ to _END_ of _TOTAL_ entries"
+msgstr "Zeige die Einträge _START_ bis _END_ von _TOTAL_"
+
+#: settings.php:1113
+msgid "Showing 0 to 0 of 0 entries"
+msgstr "Zeige 0 bis 0 von 0 Einträge"
+
+#: settings.php:1114
+msgid "(filtered from _MAX_ total entries)"
+msgstr "(gefiltert nach _MAX_ Gesamteinträgen)"
+
+#: settings.php:1115
+msgid "Show _MENU_ entries"
+msgstr "_MENU_-Einträge anzeigen"
+
+#: classes/class-login-id-type.php:69
+msgid "<strong>Error:</strong> Invalid email or incorrect password."
+msgstr "<strong>Fehler:</strong> Ungültige E-Mail-Adresse oder falsches Passwort."
+
+#: settings.php:626
+msgid "Help others discover ASE and maybe <a href=\"https://www.wpase.com/trnslt-plgnndg\" target=\"_blank\">translate</a> to your language."
+msgstr "Hilf anderen, ASE zu entdecken und vielleicht in deine Sprache zu <a href=\"https://www.wpase.com/trnslt-plgnndg\" target=\"_blank\">übersetzen</a>."
+
+#: classes/class-settings-fields-render.php:34 settings.php:1107
+msgid "Expand"
+msgstr "Erweitern"
+
+#: settings.php:1111
+msgid "No data available in table"
+msgstr "Es sind keine Daten in der Tabelle verfügbar"
+
+#: settings.php:1117
+msgid "No matching records found"
+msgstr "Keine übereinstimmenden Einträge gefunden"
+
+#: settings.php:632
+msgid "Dismiss"
+msgstr "Verwerfen"
+
+#: settings.php:1108
+msgid "Collapse"
+msgstr "Einklappen"
+
+#: classes/class-settings-fields-render.php:758 settings.php:1102
+msgid "Select an Image"
+msgstr "Bild auswählen"
+
+#: settings.php:694
+msgid "Optimizations"
+msgstr "Optimierungen"
+
+#: settings.php:689
+msgid "Security"
+msgstr "Sicherheit"
+
+#: settings.php:684
+msgid "Disable Components"
+msgstr "Komponenten deaktivieren"
+
+#: settings.php:679
+msgid "Custom Code"
+msgstr "Individueller Code"
+
+#: classes/class-settings-sections-fields.php:4230
+msgid "Background"
+msgstr "Hintergrund"
+
+#: classes/class-settings-sections-fields.php:4226
+msgid "Lines"
+msgstr "Zeilen"
+
+#: classes/class-settings-sections-fields.php:4225
+msgid "Curves"
+msgstr "Kurven"
+
+#: classes/class-settings-sections-fields.php:4224
+msgid "Stripes"
+msgstr "Streifen"
+
+#: classes/class-settings-sections-fields.php:4204
+msgid "Description"
+msgstr "Beschreibung"
+
+#: classes/class-settings-sections-fields.php:4184
+msgid "Heading"
+msgstr "Überschrift"
+
+#: classes/class-settings-sections-fields.php:4149
+msgid "Maintenance Mode"
+msgstr "Wartungsmodus"
+
+#: classes/class-settings-sections-fields.php:4090
+msgid "Password Protection"
+msgstr "Passwortschutz"
+
+#: classes/class-settings-sections-fields.php:4013
+msgid "Multiple User Roles"
+msgstr "Mehrere Benutzerrollen"
+
+#: settings.php:565
+msgid "Find Out More"
+msgstr "Erfahre mehr"
+
+#: classes/class-admin-menu-organizer.php:162 settings.php:520 settings.php:757
+msgid "Save Changes"
+msgstr "Änderungen speichern"
+
+#: classes/class-settings-sections-fields.php:3553
+msgid "Sending test email..."
+msgstr "Versenden einer Test-E-Mail..."
+
+#: classes/class-settings-sections-fields.php:3538
+msgid "Send Now"
+msgstr "Jetzt senden"
+
+#: classes/class-settings-sections-fields.php:3471
+msgid "<span class=\"field-sublabel sublabel-wide\">Password</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">Passwort</span>"
+
+#: classes/class-settings-sections-fields.php:3452
+msgid "<span class=\"field-sublabel sublabel-wide\">Username</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">Benutzername</span>"
+
+#: classes/class-settings-sections-fields.php:3442
+msgid "TLS"
+msgstr "TLS"
+
+#: classes/class-settings-sections-fields.php:3441
+msgid "SSL"
+msgstr "SSL"
+
+#: classes/class-settings-sections-fields.php:3440
+msgid "None"
+msgstr "Nichts"
+
+#: classes/class-settings-sections-fields.php:3431
+msgid "<span class=\"field-sublabel sublabel-wide\">Security</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">Sicherheit</span>"
+
+#: classes/class-settings-sections-fields.php:3285
+msgid "Email Delivery"
+msgstr "E-Mail-Zustellung"
+
+#: classes/class-settings-sections-fields.php:3218
+msgid "45 seconds"
+msgstr "45 Sekunden"
+
+#: classes/class-settings-sections-fields.php:3170
+#: classes/class-settings-sections-fields.php:3273
+msgid "10 minutes"
+msgstr "10 Minuten"
+
+#: classes/class-settings-sections-fields.php:3169
+#: classes/class-settings-sections-fields.php:3272
+msgid "5 minutes"
+msgstr "5 Minuten"
+
+#: classes/class-settings-sections-fields.php:3168
+#: classes/class-settings-sections-fields.php:3271
+msgid "3 minutes"
+msgstr "3 Minuten"
+
+#: classes/class-settings-sections-fields.php:3167
+#: classes/class-settings-sections-fields.php:3270
+msgid "2 minutes"
+msgstr "2 Minuten"
+
+#: classes/class-settings-sections-fields.php:3165
+#: classes/class-settings-sections-fields.php:3217
+#: classes/class-settings-sections-fields.php:3268
+msgid "30 seconds"
+msgstr "30 Sekunden"
+
+#: classes/class-settings-sections-fields.php:3164
+#: classes/class-settings-sections-fields.php:3216
+#: classes/class-settings-sections-fields.php:3267
+msgid "15 seconds"
+msgstr "15 Sekunden"
+
+#. translators: verb: disable user login
+#: classes/class-disable-user-account.php:247
+#: classes/class-disable-user-account.php:291
+#: classes/class-settings-sections-fields.php:3142
+#: classes/class-settings-sections-fields.php:3194
+#: classes/class-settings-sections-fields.php:3245
+msgid "Disable"
+msgstr "Deaktivieren"
+
+#: classes/class-settings-sections-fields.php:3141
+#: classes/class-settings-sections-fields.php:3193
+#: classes/class-settings-sections-fields.php:3244
+msgid "Modify"
+msgstr "Modifizieren"
+
+#: classes/class-settings-sections-fields.php:3140
+#: classes/class-settings-sections-fields.php:3192
+#: classes/class-settings-sections-fields.php:3243
+msgid "Keep as is"
+msgstr "Unverändert lassen"
+
+#: classes/class-settings-sections-fields.php:3070
+msgid "Limit to"
+msgstr "Begrenzen auf"
+
+#: classes/class-settings-sections-fields.php:2988
+msgid "Max height:"
+msgstr "Maximale Höhe:"
+
+#: classes/class-settings-sections-fields.php:2909
+msgid "Disable XML-RPC"
+msgstr "XML-RPC deaktivieren"
+
+#: classes/class-settings-sections-fields.php:2618
+msgid "Limit Login Attempts"
+msgstr "Anmeldeversuche begrenzen"
+
+#: classes/class-settings-sections-fields.php:2380
+msgid "Disable the <strong>Windows Live Writer (WLW) manifest &lt;link&gt; tag</strong> in &lt;head&gt;. The WLW app was discontinued in 2017."
+msgstr "Deaktivierung des <strong>Windows-Live-Writer-(WLW)-Manifest-&lt;link&gt;-Tag</strong> in &lt;head&gt;. Die WLW-App wurde im Jahr 2017 eingestellt."
+
+#: classes/class-settings-sections-fields.php:2301
+msgid "Disable Smaller Components"
+msgstr "Kleinere Komponenten deaktivieren"
+
+#: classes/class-settings-sections-fields.php:2257
+msgid "Disable All Updates"
+msgstr "Alle Aktualisierungen deaktivieren"
+
+#: classes/class-settings-sections-fields.php:2208
+msgid "Disable Feeds"
+msgstr "Feeds deaktivieren"
+
+#: classes/class-settings-sections-fields.php:2140
+msgid "Disable Comments"
+msgstr "Kommentare deaktivieren"
+
+#: classes/class-settings-sections-fields.php:2080
+msgid "Disable Gutenberg"
+msgstr "Gutenberg deaktivieren"
+
+#: classes/class-settings-sections-fields.php:1584
+msgid "Redirect After Logout"
+msgstr "Weiterleitung nach Abmeldung"
+
+#: classes/class-settings-sections-fields.php:1553
+#: classes/class-settings-sections-fields.php:1617
+msgid "for:"
+msgstr "für:"
+
+#: classes/class-settings-sections-fields.php:1543
+#: classes/class-settings-sections-fields.php:1607
+msgid "Redirect to:"
+msgstr "Weiterleiten zu:"
+
+#: classes/class-settings-sections-fields.php:1520
+msgid "Redirect After Login"
+msgstr "Weiterleitung nach Anmeldung"
+
+#: classes/class-settings-sections-fields.php:1418
+msgid "Username only"
+msgstr "Nur Benutzername"
+
+#: classes/class-settings-sections-fields.php:1332
+msgid "New login URL:"
+msgstr "Neue Anmelde-URL:"
+
+#: classes/class-settings-sections-fields.php:1305
+msgid "Change Login URL"
+msgstr "Anmelde-URL ändern"
+
+#: classes/class-settings-sections-fields.php:1277
+msgid "Right Side"
+msgstr "Rechte Seite"
+
+#: classes/class-settings-sections-fields.php:1241
+msgid "Left Side"
+msgstr "Linke Seite"
+
+#: classes/class-settings-sections-fields.php:1193
+msgid "Display Active Plugins First"
+msgstr "Aktive Plugins zuerst anzeigen"
+
+#: classes/class-settings-sections-fields.php:1120
+msgid "Remove comments column"
+msgstr "Kommentarspalte entfernen"
+
+#: classes/class-settings-sections-fields.php:1052
+msgid "Show ID column"
+msgstr "ID-Spalte anzeigen"
+
+#: classes/class-settings-sections-fields.php:830
+msgid "Wider Admin Menu"
+msgstr "Breiteres Admin-Menü"
+
+#: classes/class-settings-sections-fields.php:1343
+msgid "e.g. backend"
+msgstr "z. B. Backend"
+
+#: classes/class-settings-sections-fields.php:403
+msgid "External Permalinks"
+msgstr "Externe Permalinks"
+
+#: classes/class-settings-sections-fields.php:325
+msgid "SVG Upload"
+msgstr "SVG hochladen"
+
+#: classes/class-settings-sections-fields.php:1176
+msgid "Re-enable infinite scrolling in the grid view of the media library. Useful for scrolling through a large library."
+msgstr "Aktiviere den unendlichen Bildlauf in der Rasteransicht der Mediathek wieder. Nützlich für das Scrollen durch eine große Bibliothek."
+
+#: classes/class-settings-sections-fields.php:211
+msgid "Content Order"
+msgstr "Reihenfolge der Inhalte"
+
+#: classes/class-settings-sections-fields.php:202
+msgid "List view"
+msgstr "Listenansicht"
+
+#: classes/class-settings-sections-fields.php:168
+msgid "Content Duplication"
+msgstr "Duplizierung von Inhalten"
+
+#: classes/class-settings-fields-render.php:1503
+msgid "AVIF Support Status"
+msgstr "AVIF-Unterstützungsstatus"
+
+#: classes/class-settings-fields-render.php:1479
+#: classes/class-settings-fields-render.php:1500
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#: classes/class-settings-fields-render.php:1474
+msgid "without AVIF support"
+msgstr "ohne AVIF-Unterstützung"
+
+#: classes/class-settings-fields-render.php:1472
+msgid "with AVIF support"
+msgstr "mit AVIF-Unterstützung"
+
+#: classes/class-settings-fields-render.php:1384
+msgid "Last Attempt On"
+msgstr "Letzter Versuch am"
+
+#: classes/class-settings-fields-render.php:1378
+msgid "IP Address<br />Last Username"
+msgstr "IP-Adresse<br />Letzter Benutzername"
+
+#: classes/class-settings-sections-fields.php:626
+msgid "Remove new content menu"
+msgstr "Menü „Neue Inhalte“ entfernen"
+
+#: settings.php:669
+msgid "Admin Interface"
+msgstr "Verwaltungsoberfläche"
+
+#: settings.php:664
+msgid "Content Management"
+msgstr "Inhaltsverwaltung"
+
+#: settings.php:581
+msgid "Please consider supporting ASE."
+msgstr "Bitte erwäge die Unterstützung von ASE."
+
+#: classes/class-settings-sections-fields.php:4286
+msgid "Display System Summary"
+msgstr "Systemzusammenfassung anzeigen"
+
+#: classes/class-settings-sections-fields.php:3221
+msgid "120 seconds"
+msgstr "120 Sekunden"
+
+#: classes/class-settings-sections-fields.php:3220
+msgid "90 seconds"
+msgstr "90 Sekunden"
+
+#: classes/class-settings-sections-fields.php:3219
+msgid "60 seconds"
+msgstr "60 Sekunden"
+
+#: classes/class-settings-sections-fields.php:3234
+msgid "On the frontend"
+msgstr "Im Frontend"
+
+#: classes/class-settings-sections-fields.php:2186
+msgid "Disable REST API"
+msgstr "REST-API deaktivieren"
+
+#: classes/class-settings-sections-fields.php:1419
+msgid "Email address only"
+msgstr "Nur E-Mail-Adresse"
+
+#: classes/class-settings-sections-fields.php:1387
+msgid "Login ID Type"
+msgstr "Anmelde-ID-Typ"
+
+#: classes/class-settings-sections-fields.php:1711
+msgid "Custom Frontend CSS"
+msgstr "Individuelles Frontend-CSS"
+
+#: classes/class-settings-sections-fields.php:1669
+msgid "Custom Admin CSS"
+msgstr "Individuelles Admin-CSS"
+
+#: classes/class-settings-sections-fields.php:1200
+msgid "Custom Admin Footer Text"
+msgstr "Individueller Admin-Footer-Text"
+
+#: classes/class-settings-sections-fields.php:1018
+msgid "Show excerpt column"
+msgstr "Textauszug-Spalte anzeigen"
+
+#: classes/class-settings-sections-fields.php:1001
+msgid "Show featured image column"
+msgstr "Beitragsbild-Spalte anzeigen"
+
+#: classes/class-settings-sections-fields.php:3131
+msgid "On admin pages"
+msgstr "Auf Admin-Seiten"
+
+#: classes/class-settings-sections-fields.php:4308
+msgid "Search Engines Visibility Status"
+msgstr "Status der Suchmaschinensichtbarkeit"
+
+#: classes/class-settings-sections-fields.php:3162
+msgid "<span class=\"faded\">(Default is 1 minute)</span>"
+msgstr "<span class=\"faded\">(Standard ist 1 Minute)</span>"
+
+#: classes/class-settings-sections-fields.php:862
+msgid "(Default is 160px)"
+msgstr "(Standard ist 160 px)"
+
+#: settings.php:444
+msgid "Enhancements"
+msgstr "Erweiterungen"
+
+#: classes/class-settings-sections-fields.php:3322
+msgid "<span class=\"field-sublabel sublabel-wide\">Sender name</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">Name des Absenders</span>"
+
+#: classes/class-settings-sections-fields.php:3341
+msgid "<span class=\"field-sublabel sublabel-wide\">Sender email</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">E-Mail-Adresse des Absenders</span>"
+
+#: classes/class-settings-sections-fields.php:545
+msgid "Remove WordPress logo/menu"
+msgstr "WordPress-Logo/-Menü entfernen"
+
+#: classes/class-settings-sections-fields.php:599
+msgid "Remove comments counter/link"
+msgstr "Kommentar-Zähler/-Link entfernen"
+
+#: classes/class-settings-sections-fields.php:593
+msgid "Remove updates counter/link"
+msgstr "Aktualisierungs-Zähler/-Link entfernen"
+
+#: classes/class-settings-fields-render.php:983
+#: classes/class-settings-fields-render.php:1104
+#: classes/class-settings-fields-render.php:1218
+msgid "Hide until toggled"
+msgstr "Ausblenden, bis umgeschaltet wird"
+
+#: classes/class-settings-fields-render.php:1381
+msgid "Attempts<br />Lockouts"
+msgstr "Versuchte<br />Aussperrungen"
+
+#: classes/class-settings-sections-fields.php:201
+msgid "Edit screen"
+msgstr "Bearbeitungsansicht"
+
+#: classes/class-settings-sections-fields.php:754
+msgid "Hide Admin Bar"
+msgstr "Adminleiste ausblenden"
+
+#: classes/class-settings-sections-fields.php:1921
+msgid "Custom Body Class"
+msgstr "Individuelle Body-Klasse"
+
+#: classes/class-settings-sections-fields.php:2965
+msgid "Max width:"
+msgstr "Maximale Breite:"
+
+#: classes/class-settings-sections-fields.php:4113
+msgid "Set the password:"
+msgstr "Das Passwort festlegen:"
+
+#: settings.php:776
+msgid "Do more with <a href=\"https://www.wpase.com/upgrade-ndg-btm\" target=\"_blank\">ASE Pro</a>. Lifetime deal (LTD) <a href=\"https://www.wpase.com/upgrade-ndg-btm-prc\" target=\"_blank\">available</a>."
+msgstr "Erreiche mehr mit <a href=\"https://www.wpase.com/upgrade-ndg-btm\" target=\"_blank\">ASE Pro</a>.    Lebenslange Lizenzen (LTD) sind <a href=\"https://www.wpase.com/upgrade-ndg-btm-prc\" target=\"_blank\">verfügbar</a>."
+
+#: classes/class-settings-sections-fields.php:3390
+msgid "<span class=\"field-sublabel sublabel-wide\">Host</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">Host</span>"
+
+#: classes/class-settings-sections-fields.php:3409
+msgid "<span class=\"field-sublabel sublabel-wide\">Port</span>"
+msgstr "<span class=\"field-sublabel sublabel-wide\">Port</span>"
+
+#: classes/class-login-logout-menu.php:20
+#: classes/class-login-logout-menu.php:48
+msgid "Log In / Log Out"
+msgstr "Anmelden / Abmelden"
+
+#: settings.php:699
+msgid "Utilities"
+msgstr "Werkzeuge"
+
+#: classes/class-settings-sections-fields.php:577
+msgid "Remove customize menu"
+msgstr "Menü „Anpassen“ entfernen"
+
+#: classes/class-settings-sections-fields.php:1176
+msgid "Media Library Infinite Scrolling"
+msgstr "Unendliches Scrollen in der Mediathek"
+
+#: classes/class-settings-sections-fields.php:642
+msgid "Remove 'Howdy'"
+msgstr "„Willkommen“ entfernen"
+
+#: classes/class-settings-sections-fields.php:665
+msgid "Hide Admin Notices"
+msgstr "Admin-Hinweise ausblenden"
+
+#: classes/class-settings-sections-fields.php:3058
+msgid "revisions for:"
+msgstr "Revisionen für:"
+
+#: classes/class-settings-sections-fields.php:3108
+msgid "Heartbeat Control"
+msgstr "Heartbeat-Steuerung"
+
+#: classes/class-settings-sections-fields.php:2732
+msgid "Failed Login Attempts Log"
+msgstr "Protokoll der fehlgeschlagenen Anmeldeversuche"
+
+#: classes/class-settings-sections-fields.php:2720
+msgid "Failed login attempts:"
+msgstr "Fehlgeschlagene Anmeldeversuche:"
+
+#: classes/class-settings-sections-fields.php:2034
+msgid "Manage robots.txt"
+msgstr "robots.txt verwalten"
+
+#: classes/class-settings-sections-fields.php:2004
+msgid "<strong>Your ads.txt content:</strong>"
+msgstr "<strong>Dein ads.txt-Inhalt:</strong>"
+
+#: classes/class-settings-sections-fields.php:1967
+msgid "Manage ads.txt and app-ads.txt"
+msgstr "ads.txt und app-ads.txt verwalten"
+
+#: classes/class-settings-sections-fields.php:1476
+msgid "Last Login Column"
+msgstr "Spalte „Letzte Anmeldung“"
+
+#: classes/class-settings-sections-fields.php:1454
+msgid "Log In/Out Menu"
+msgstr "An-/Abmelde-Menü"
+
+#: classes/class-settings-sections-fields.php:1428
+msgid "Site Identity on Login Page"
+msgstr "Website-Identität auf der Anmelde-Seite"
+
+#: classes/class-settings-sections-fields.php:192
+msgid "After duplication, redirect to:"
+msgstr "Nach der Duplizierung, weiterleiten zu:"
+
+#: classes/class-settings-sections-fields.php:3166
+#: classes/class-settings-sections-fields.php:3269
+msgid "1 minute"
+msgstr "1 Minute"
+
+#. Author of the plugin
+#: admin-site-enhancements.php
+msgid "wpase.com"
+msgstr "wpase.com"
+
+#. Author URI of the plugin
+#: admin-site-enhancements.php
+msgid "https://www.wpase.com/author-uri"
+msgstr "https://www.wpase.com/author-uri"
+
+#. Plugin URI of the plugin
+#: admin-site-enhancements.php
+msgid "https://www.wpase.com/plugin-uri"
+msgstr "https://www.wpase.com/plugin-uri"
+
+#. Plugin Name of the plugin
+#: admin-site-enhancements.php
+msgid "Admin and Site Enhancements (ASE)"
+msgstr "Admin and Site Enhancements (ASE)"
+
+#: settings.php:506
+msgid "Translate"
+msgstr "Übersetzen"
+
+#: settings.php:500
+msgid "Review"
+msgstr "Rezension"
+
+#: settings.php:503
+msgid "Feedback"
+msgstr "Feedback"
+
+#. Description of the plugin
+#: admin-site-enhancements.php
+msgid "Easily enable enhancements and features that usually require multiple plugins."
+msgstr "Einfache Aktivierung von Verbesserungen und Funktionen, die ansonsten mehrere Plugins erfordern."
