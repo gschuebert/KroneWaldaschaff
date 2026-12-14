@@ -17,8 +17,8 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
         return [
             'batch_limit' => [
                 'type' => 'text',
-                'label' => 'Batchlimit 1–50 / Batch limit 1–50',
-                'default' => 10,
+                'label' => 'Batchlimit 1–3 / Batch limit 1–3',
+                'default' => 3,
             ],
             'test_mode' => [
                 'type' => 'checkbox',
@@ -34,50 +34,38 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
                     0 => 'Keine Wiederholung / None',
                     1 => '1',
                     2 => '2',
-                    3 => '3',
-                    4 => '4',
-                    5 => '5',
                 ],
                 'help' => 'Nur nach eindeutigem Mailerfehler. `unknown` wird niemals wiederholt. / Only after explicit mailer failure; `unknown` is never retried.',
             ],
             'minimum_retry_delay_minutes' => [
                 'type' => 'text',
                 'label' => 'Mindestabstand (Minuten) / Minimum retry delay (minutes)',
-                'default' => 60,
-                'help' => 'Zulässig: 1–10080 Minuten. / Allowed: 1–10080 minutes.',
+                'default' => 15,
+                'help' => 'Zulässig: 15–10080 Minuten. / Allowed: 15–10080 minutes.',
             ],
         ];
     }
 
-    protected function execute()
+    protected const KIND='send';
+
+    protected function runBatch(): bool
     {
-        try {
-            $this->assertLocalCronEnvironment();
-            $store = new Krone_Invoice_Store();
-            $store->ensureTables();
-            $batchLimit = (int) $this->cronParameter('batch_limit', 0);
-            $testMode = (string) $this->cronParameter('test_mode', '1') === '1';
-            $maximumRetries = (int) $this->cronParameter('maximum_retries', 0);
-            $delayMinutes = (int) $this->cronParameter('minimum_retry_delay_minutes', 0);
-            if ($delayMinutes < 1 || $delayMinutes > 10080) {
-                throw new DomainException('Mindestabstand muss zwischen 1 und 10080 Minuten liegen. / Minimum retry delay must be 1–10080 minutes.');
-            }
-
-            $mailer = new Krone_Invoice_Mailer($store);
-            $result = $mailer->processQueuedBatch(
-                $batchLimit,
-                $testMode,
-                $maximumRetries,
-                $delayMinutes * 60
-            );
-            $this->appendLog(wp_json_encode($result));
-
-            return $testMode || ((int) ($result['counts']['failed'] ?? 0) === 0
-                && (int) ($result['counts']['unknown'] ?? 0) === 0
-                && (int) ($result['counts']['blocked'] ?? 0) === 0);
-        } catch (Throwable $exception) {
-            $this->appendLog('Fehler / Error: ' . $exception->getMessage());
-            return false;
+        $store=new Krone_Invoice_Store();
+        $store->ensureTables();
+        $batch=(int)$this->cronParameter('batch_limit',3);
+        $dry=(string)$this->cronParameter('test_mode','1')==='1';
+        $retries=(int)$this->cronParameter('maximum_retries',2);
+        $delay=(int)$this->cronParameter('minimum_retry_delay_minutes',15);
+        if (Krone_Payment_Review::active() && ($batch>3 || $delay<15 || $retries>2)) {
+            throw new DomainException('Höchstens drei Nachrichten, zwei Wiederholungen und mindestens 15 Minuten Abstand.');
         }
+        $result=(new Krone_Invoice_Mailer($store))->processQueuedBatch($batch,$dry,$retries,$delay*60);
+        if ($dry) {
+            $this->appendLog(wp_json_encode($result));
+            return true;
+        }
+        $counts=$result['counts'];
+        $this->summary=['counts'=>['processed'=>$result['processed']]+$counts,'reasons'=>$result['reasons']];
+        return !$counts['failed'] && !$counts['unknown'] && !$counts['blocked'];
     }
 }

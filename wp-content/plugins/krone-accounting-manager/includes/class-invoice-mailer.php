@@ -31,6 +31,9 @@ final class Krone_Invoice_Mailer
         $this->integrity = $integrity ?: new Krone_Invoice_Integrity($store);
         $this->transport = Krone_Accounting_Profile::mode()==='production'
             ? new Krone_Production_Mail() : ($transport ?: new Krone_Mailpit_Transport());
+        if (Krone_Accounting_Profile::mode()==='local' && Krone_Accounting_Profile::cliTest() && defined('KRONE_TEST_MAIL_PREFIX')) {
+            $this->transport=apply_filters('krone_test_transport',$this->transport);
+        }
     }
 
     public function settings(): array
@@ -91,7 +94,7 @@ final class Krone_Invoice_Mailer
         $note=json_decode((string)$wpdb->get_var($wpdb->prepare(
             "SELECT event_message FROM {$wpdb->prefix}krone_invoice_audit WHERE id=%d AND booking_id=%d AND event_type='payment_review'",
             $review,$document['booking_id'])),true);
-        if (empty($note['hash']) || ($note['expires'] ?? 0)<=time()) throw new DomainException('Quellenabgleich erneuern.');
+        if (empty($note['hash']) || ($note['expires'] ?? 0)<=Krone_Payment_Review::now()) throw new DomainException('Quellenabgleich erneuern.');
         unset($note['expires']);
         return hash('sha256',serialize([$note,Krone_Invoice_Store::dataHash($document)]));
     }
@@ -299,21 +302,19 @@ final class Krone_Invoice_Mailer
         int $actorId
     ): array {
         Krone_Accounting_Profile::check('mail');
-        if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
-            || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
-            throw new DomainException('Queue-only-Übergabe ist ausschließlich lokal zulässig.');
-        }
+        $local=Krone_Accounting_Profile::mode()!=='production';
+        $purpose=$local?'test_send':'invoice_send';
         $token = trim($requestToken);
         $recipient = trim($recipient);
 
         if ($documentId <= 0 || !preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $token)
-            || !is_email($recipient) || !preg_match('/@example\.test$/iD', $recipient)) {
+            || !is_email($recipient) || $local!==(bool)preg_match('/@example\.test$/iD', $recipient)) {
             throw new DomainException('Ungültige lokale Versandübergabe.');
         }
 
         $document = $this->store->byId($documentId);
         if (!$document || $document['status'] !== 'issued'
-            || !preg_match('/^TST-[A-Z0-9._-]+$/D', (string) $document['invoice_number'])) {
+            || $local!==(bool)preg_match('/^TST-[A-Z0-9._-]+$/D', (string) $document['invoice_number'])) {
             throw new DomainException('Nur ausgestellte lokale Testbelege dürfen in die Warteschlange übernommen werden.');
         }
         Krone_Accounting_Profile::document($document);
@@ -324,7 +325,7 @@ final class Krone_Invoice_Mailer
 
         $language = (new Krone_Invoice_Mail_Template())->language($document, $language);
         $key = hash('sha256', $token);
-        $existing = $this->store->mailJobByRequest($documentId, 'test_send', $key);
+        $existing = $this->store->mailJobByRequest($documentId, $purpose, $key);
         if ($existing) {
             if ($existing['recipient_email'] !== $recipient || $existing['language'] !== $language) {
                 throw new DomainException('Der Queue-Idempotenzschlüssel wurde bereits mit anderen Versanddaten verwendet.');
@@ -334,7 +335,7 @@ final class Krone_Invoice_Mailer
         $preview = $this->preview($document, $recipient, $language);
         $job = $this->store->createMailJob([
             'document_id' => $documentId,
-            'purpose' => 'test_send',
+            'purpose' => $purpose,
             'idempotency_key' => $key,
             'recipient_email' => $recipient,
             'recipient_source' => 'generator_handoff',
@@ -353,7 +354,7 @@ final class Krone_Invoice_Mailer
                 $documentId,
                 (int) $document['booking_id'],
                 'mail_queued',
-                'Generatorübergabe in lokale Testwarteschlange; kein Maileraufruf.',
+                'Generatorübergabe an Versandwarteschlange ohne Maileraufruf.',
                 $actorId
             );
         }
@@ -373,7 +374,8 @@ final class Krone_Invoice_Mailer
         $document = $this->store->byId((int) $job['document_id']) ?? [];
         Krone_Accounting_Profile::document($document);
         $message = json_decode($job['message_snapshot'] ?? '{}', true);
-        $this->review($document,$message ?: []);
+        // For automatic retries dispatch records a stale review as blocked, removing it from the retry pool.
+        if (!Krone_Invoice_Automation::sending()) $this->review($document,$message ?: []);
         if (!$this->store->requeueFailedMailJob($jobId, $minimumDelaySeconds, $maximumRetries)) {
             throw new DomainException('Der Mindestabstand seit dem letzten eindeutigen Fehler ist noch nicht erreicht.');
         }
@@ -395,10 +397,10 @@ final class Krone_Invoice_Mailer
         int $minimumDelaySeconds
     ): array {
         Krone_Accounting_Profile::check('mail');
-        if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
-            || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true
-            || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true) {
-            throw new DomainException('Der VikBooking-Versandjob ist ausschließlich lokal mit deaktiviertem WP-Cron zulässig.');
+        Krone_Invoice_Automation::allowed('send');
+        if (Krone_Payment_Review::active() && !Krone_Invoice_Automation::sending()) throw new DomainException('Versandlauf außerhalb des Dispatchers gesperrt.');
+        if (Krone_Payment_Review::active() && ($batchLimit>3 || $maximumRetries>2 || $minimumDelaySeconds<900)) {
+            throw new DomainException('Versandgrenzen überschritten.');
         }
         if ($batchLimit < 1 || $batchLimit > 50 || $maximumRetries < 0 || $maximumRetries > 5
             || $minimumDelaySeconds < 60 || $minimumDelaySeconds > 604800) {
@@ -419,16 +421,17 @@ final class Krone_Invoice_Mailer
             ];
         }
 
-        $this->recoverExpiredLeases();
+        $expired=$this->recoverExpiredLeases();
         $results = [];
         foreach ($queued as $job) {
+            if (!Krone_Invoice_Automation::canStart()) break;
             $results[] = $this->processOneQueuedJob((int) $job['id']);
         }
 
         $remaining = max(0, $batchLimit - count($queued));
         if ($remaining > 0 && $maximumRetries > 0) {
             foreach ($failed as $job) {
-                if ($remaining <= 0) {
+                if ($remaining <= 0 || !Krone_Invoice_Automation::canStart()) {
                     break;
                 }
                 try {
@@ -447,13 +450,20 @@ final class Krone_Invoice_Mailer
         }
 
         $counts = ['accepted_by_mailer' => 0, 'failed' => 0, 'unknown' => 0, 'blocked' => 0, 'queued' => 0];
+        $counts['unknown']+=$expired;
+        $reasons=$expired ? ['Lease abgelaufen. Annahme prüfen.'] : [];
         foreach ($results as $result) {
             $status = (string) ($result['status'] ?? 'unknown');
             $counts[$status] = ($counts[$status] ?? 0) + 1;
+            if ($status!=='accepted_by_mailer') {
+                $row=$this->store->mailJobById((int)$result['job_id']);
+                $reasons[]='Auftrag '.(int)$result['job_id'].' · '.($row['last_error_code'] ?? 'Historie prüfen');
+            }
         }
 
         return [
             'mode' => 'send',
+            'reasons'=>$reasons,
             'queued' => count($queued),
             'processed' => count($results),
             'counts' => $counts,
@@ -467,11 +477,24 @@ final class Krone_Invoice_Mailer
             $result = $this->dispatch($jobId, 0);
             return ['job_id' => $jobId, 'status' => (string) ($result['status'] ?? 'unknown')];
         } catch (Throwable $exception) {
-            return ['job_id' => $jobId, 'status' => 'failed', 'error' => $exception->getMessage()];
+            $job=$this->store->mailJobById($jobId);
+            return ['job_id'=>$jobId,'status'=>($job['status'] ?? '')==='sending'?'unknown':'failed','error'=>'Versuchshistorie prüfen.'];
         }
     }
 
     private function dispatch(int $jobId, int $actorId): array
+    {
+        Krone_Accounting_Profile::check('mail');
+        if (Krone_Invoice_Automation::generating()) throw new DomainException('Transport im Generatorlauf gesperrt.');
+        Krone_Invoice_Automation::acquire(10);
+        try {
+            return $this->dispatchLocked($jobId,$actorId);
+        } finally {
+            Krone_Invoice_Automation::release();
+        }
+    }
+
+    private function dispatchLocked(int $jobId,int $actorId): array
     {
         Krone_Accounting_Profile::check('mail');
         $this->recoverExpiredLeases();
@@ -539,6 +562,9 @@ final class Krone_Invoice_Mailer
             try {
                 $result = (new Krone_Invoice_Issuer($this->store))->withBookingLock((int) $document['booking_id'], function () use ($document, $message, $jobId,$lease,$claimed,$actorId) {
                     $current=$this->store->byId((int)$document['id']);
+                    if (Krone_Payment_Review::active() && Krone_Production::nativeConflict((int)$document['booking_id'],$document['invoice_number'])) {
+                        throw new DomainException('Native Rechnung vorhanden.');
+                    }
                     $case=$this->store->correctionCase((int)$document['booking_id']);
                     if ($case && (int)$case['original_id']===(int)$document['id']) throw new DomainException('Original in Korrektur.');
                     if ($current!==$document || $message['subject']!==$claimed['subject']) throw new DomainException('Beleg oder Betreff geändert.');
@@ -617,12 +643,23 @@ final class Krone_Invoice_Mailer
 
 final class Krone_Tracked_SMTP extends PHPMailer\PHPMailer\SMTP
 {
+    private $deadline;
+
+    public function __construct()
+    {
+        $this->deadline=hrtime(true)+20000000000;
+        $this->Timelimit=8;
+    }
     private $finalDataAttempted = false;
     private $finalDataAccepted = false;
     private $finalDataCode = 0;
 
     protected function sendCommand($command, $commandstring, $expect)
     {
+        $remaining=(int)(($this->deadline-hrtime(true))/1e9);
+        if ($remaining<1) return false;
+        $this->Timelimit=min(8,$remaining);
+        $this->Timeout=min(8,$remaining);
         if ($command === 'DATA END') {
             $this->finalDataAttempted = true;
         }

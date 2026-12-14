@@ -4,6 +4,12 @@ declare(strict_types=1);
 final class Krone_Payment_Review
 {
     // A verified source report is current only for the local accounting day.
+    public static function now(): int
+    {
+        return Krone_Accounting_Profile::cliTest() && wp_get_environment_type()==='local'
+            ? (int)apply_filters('krone_test_review_time',time()) : time();
+    }
+
     public static function sourceDeadline(int $checked): int
     {
         return (new DateTimeImmutable('@'.$checked))->setTimezone(new DateTimeZone('Europe/Berlin'))
@@ -108,7 +114,7 @@ final class Krone_Payment_Review
         $hash = hash('sha256', serialize([$draft, $order, $history]));
         $current = ($last['hash'] ?? '') === $hash;
         $confirmed = (int) ($payment['amount_cents'] ?? 0);
-        $valid = $current && !$stop && ($last['expires'] ?? 0) > time()
+        $valid = $current && !$stop && ($last['expires'] ?? 0) > self::now()
             && ($last['register'] ?? '') === self::registerHash($payments)
             && ($last['method'] ?? '') === ($paid ? substr($payment['source'] ?? '', 3) : 'open')
             && $confirmed === $paid && (!$paid || $paid === $gross);
@@ -140,7 +146,7 @@ final class Krone_Payment_Review
     {
         if (!self::active()) return;
         $review = $draft['payment_review'] ?? [];
-        if (empty($review['approved']) || $review['expires'] <= time()) {
+        if (empty($review['approved']) || $review['expires'] <= self::now()) {
             throw new DomainException('Zahlungsprüfung gesperrt. ' . ($review['reason'] ?? 'Nachweis fehlt.'));
         }
     }
@@ -235,11 +241,11 @@ final class Krone_Payment_Review
                         || $old['when'] !== $when)) throw new DomainException('Nachweis widerspricht dem Register.');
                 }
                 $latest = json_decode($previous[0]['event_message'] ?? '{}', true);
-                if (($latest['expires'] ?? 0) > time()) {
+                if (($latest['expires'] ?? 0) > self::now()) {
                     $note['expires'] = $latest['expires'];
                 }
                 if ($note !== $latest) {
-                    $note['expires'] = self::sourceDeadline(time());
+                    $note['expires'] = self::sourceDeadline(self::now());
                     $store->audit($doc ? (int) $doc['id'] : null, $id, 'payment_review', wp_json_encode($note, JSON_THROW_ON_ERROR));
                 }
                 if ($wpdb->query('COMMIT') === false) throw new DomainException('Abgleich fehlgeschlagen.');

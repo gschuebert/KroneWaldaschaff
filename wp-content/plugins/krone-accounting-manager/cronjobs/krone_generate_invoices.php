@@ -77,8 +77,8 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             ],
             'batch_limit' => [
                 'type' => 'text',
-                'label' => 'Batchlimit 1–50 / Batch limit 1–50',
-                'default' => (string) ($settings['batch_limit'] ?? 10),
+                'label' => 'Batchlimit 1–3 / Batch limit 1–3',
+                'default' => (string) min(3,$settings['batch_limit'] ?? 3),
             ],
             'dry_run' => [
                 'type' => 'checkbox',
@@ -117,57 +117,50 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
         ];
     }
 
-    protected function execute()
+    protected const KIND='generate';
+
+    protected function runBatch(): bool
     {
-        try {
-            $this->assertLocalCronEnvironment();
-            $cronId = $this->cronId();
-            if ($cronId <= 0) {
-                throw new DomainException('Cronjob-ID fehlt; Ausführung wurde abgebrochen.');
-            }
-
-            $store = new Krone_Invoice_Store();
-            $store->ensureTables();
-            $generator = new Krone_Invoice_Generator($store);
-            $settings = $this->approvedSettings($generator);
-            $dryRun = (string) $this->cronParameter('dry_run', '1') === '1';
-            $syntheticOnly = (string) $this->cronParameter('synthetic_only', '1') === '1';
-            if (!$dryRun && !$syntheticOnly) {
-                throw new DomainException('Tatsächliche Cron-Ausstellung ist ausschließlich für synthetische lokale Testbuchungen zulässig.');
-            }
-
-            $configHash = hash('sha256', (string) wp_json_encode([$settings, $syntheticOnly]));
-            $cursor = $store->invoiceCronCursor($cronId, 'generate', $configHash);
-            $preview = $generator->preview($cursor, $syntheticOnly);
-            if ($dryRun) {
-                $this->appendLog('Dry-Run / Dry-run: ' . count($preview['items']) . ' Kandidaten geprüft; ' . (int) $preview['eligible_count'] . ' ausstellbar. Keine Nummern, Dokumente, Queueeinträge oder Fortschrittsdaten verändert. / No records or cursor state changed.');
-                return true;
-            }
-
-            if ($preview['eligible_count'] === 0) {
-                $store->saveInvoiceCronCursor($cronId, 'generate', $configHash, (int) $preview['next_cursor']);
-                $this->appendLog('Keine ausstellungsfähigen Buchungen / No eligible bookings: ' . count($preview['items']) . ' geprüft; Cursor fortgeschrieben. / Cursor advanced.');
-                return true;
-            }
-
-            $result = $generator->execute($preview, $preview['preview_hash'], true, 0);
-            $counts = $result['counts'];
-            $hasErrors = (int) ($counts['failed'] ?? 0) > 0 || (int) ($counts['queue_failed'] ?? 0) > 0;
-            if (!$hasErrors) {
-                $store->saveInvoiceCronCursor($cronId, 'generate', $configHash, (int) $result['next_cursor']);
-            }
-            $this->appendLog(wp_json_encode([
-                'mode' => 'synthetic_test_issue',
-                'run_id' => (int) $result['run_id'],
-                'counts' => $counts,
-                'cursor_advanced' => !$hasErrors,
-            ]));
-
-            return !$hasErrors;
-        } catch (Throwable $exception) {
-            $this->appendLog('Fehler / Error: ' . $exception->getMessage());
-            return false;
+        $store=new Krone_Invoice_Store();
+        $store->ensureTables();
+        $generator=new Krone_Invoice_Generator($store);
+        $settings=$this->approvedSettings($generator);
+        $dry=(string)$this->cronParameter('dry_run','1')==='1';
+        $synthetic=(string)$this->cronParameter('synthetic_only','1')==='1';
+        $production=Krone_Accounting_Profile::mode()==='production';
+        if (!$dry && $production===$synthetic) throw new DomainException('Betriebsart und Buchungsauswahl widersprechen sich.');
+        if ($production && ($settings['start_date']!==Krone_Production::plan()['start']
+            || $settings['trigger']!==Krone_Production::plan()['trigger'] || array_diff($settings['channels'],['direct','manual']))) {
+            throw new DomainException('Produktionsplan oder Kanalauswahl prüfen.');
         }
+        $config=hash('sha256',wp_json_encode([$settings,$synthetic,Krone_Accounting_Profile::name()]));
+        $cursor=$store->invoiceCronCursor($this->cronId(),self::KIND,$config);
+        $preview=$generator->preview($cursor,$synthetic);
+        $blocked=array_filter($preview['items'],static fn($item)=>$item['outcome']==='blocked');
+        $this->summary=['counts'=>['processed'=>count($preview['items']),'blocked'=>count($blocked)],
+            'reasons'=>array_values(array_unique(array_map(static function($item) {
+                $reason=$item['reason'];
+                foreach (['Zahlung','Buchungsstatus','Buchungskanal','Native VikBooking','Kundenname','Erstattung','Leistung'] as $label) {
+                    if (stripos($reason,$label)!==false) return $label.' prüfen';
+                }
+                return 'Abrechnung prüfen';
+            },$blocked)))];
+        if ($dry) {
+            $this->appendLog('Dry-Run · ausstellbar '.(int)$preview['eligible_count']);
+            return true;
+        }
+        $store->recoverGeneratorRuns();
+        $next=$preview['next_cursor'];
+        if ($preview['eligible_count']) {
+            $result=$generator->execute($preview,$preview['preview_hash'],true,0);
+            $counts=$result['counts'];
+            $counts['failed']+=$counts['queue_failed'];
+            $this->summary['counts']+=$counts;
+            $this->summary['run_id']=$result['run_id'];
+            $next=$result['next_cursor'];
+        }
+        $store->saveInvoiceCronCursor($this->cronId(),self::KIND,$config,(int)$next);
+        return empty($this->summary['counts']['failed']);
     }
 
     private function approvedSettings(Krone_Invoice_Generator $generator): array
@@ -202,6 +195,9 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             }
         }
 
+        if (Krone_Payment_Review::active() && ($approved['batch_limit']>3 || $approved['timezone']!=='Europe/Berlin')) {
+            throw new DomainException('Maximal drei Buchungen und Europe/Berlin erforderlich.');
+        }
         return $approved;
     }
 }

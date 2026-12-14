@@ -61,7 +61,7 @@ final class Krone_Invoice_Generator
             throw new DomainException('Das Batchlimit muss zwischen 1 und 50 Buchungen liegen.');
         }
         $queueHandoff = sanitize_key((string) ($input['queue_handoff'] ?? 'disabled'));
-        if (!in_array($queueHandoff, ['disabled', 'local_test_queue'], true)) {
+        if (!in_array($queueHandoff, ['disabled', Krone_Accounting_Profile::mode()==='production'?'invoice_queue':'local_test_queue'], true)) {
             throw new DomainException('Ungültige Versandübergabe.');
         }
         $recipient = sanitize_email((string) ($input['handoff_recipient'] ?? ''));
@@ -119,6 +119,13 @@ final class Krone_Invoice_Generator
             'booking_confirmation' => 'ts',
         ][$settings['trigger']];
         $syntheticFilter = $syntheticOnly ? " AND channel = 'synthetic-local-test'" : '';
+        if (Krone_Invoice_Automation::generating() && Krone_Payment_Review::active()) {
+            // Revisit unfinished handoffs, never take ownership of manual or historical invoices.
+            $syntheticFilter.=" AND NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents d
+                WHERE d.booking_id={$table}.id AND d.status='issued' AND
+                (d.draft_snapshot NOT LIKE '%\"cron_handoff\"%' OR EXISTS
+                 (SELECT 1 FROM {$wpdb->prefix}krone_invoice_mail_jobs j WHERE j.document_id=d.id)))";
+        }
         $query = $wpdb->prepare(
             "SELECT id, status, closure, checkin, checkout, ts, idorderota, channel, sid, custdata,
                     total, totpaid, refund
@@ -178,6 +185,7 @@ final class Krone_Invoice_Generator
     public function execute(array $preview, string $expectedHash, bool $confirmed, int $actorId): array
     {
         Krone_Accounting_Profile::check('generator');
+        if (Krone_Payment_Review::active()) Krone_Invoice_Automation::nativeGuard();
         if (!$confirmed) {
             throw new DomainException('Die Rechnungsausstellung wurde nicht ausdrücklich bestätigt.');
         }
@@ -190,7 +198,7 @@ final class Krone_Invoice_Generator
         }
 
         global $wpdb;
-        $lockName = 'krone_invoice_generator_run';
+        $lockName = Krone_Invoice_Automation::LOCK;
         $lock = (int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 10)', $lockName));
         if ($wpdb->last_error !== '' || $lock !== 1) {
             throw new DomainException('Ein anderer Generatorlauf ist aktiv oder der Parallelitätsschutz ist nicht verfügbar.');
@@ -214,7 +222,8 @@ final class Krone_Invoice_Generator
     {
         $settings = $this->validatedSettings();
         $runId = $this->store->beginGeneratorRun([
-            'mode' => !empty($current['synthetic_only']) ? 'synthetic_test' : 'manual',
+            'mode' => Krone_Invoice_Automation::generating() ? 'cron_'.Krone_Accounting_Profile::mode()
+                : (!empty($current['synthetic_only']) ? 'synthetic_test' : 'manual'),
             'trigger' => $settings['trigger'],
             'start_date' => $settings['start_date'],
             'cursor' => (int) $current['after_booking_id'],
@@ -225,6 +234,10 @@ final class Krone_Invoice_Generator
         $results = [];
         $counts = ['issued' => 0, 'repeated' => 0, 'queued' => 0, 'queue_failed' => 0, 'failed' => 0];
         foreach ($current['items'] as $item) {
+            if (!Krone_Invoice_Automation::canStart()) {
+                $current['next_cursor']=max(0,(int)$item['booking_id']-1);
+                break;
+            }
             if (!in_array($item['outcome'], ['issue', 'resume'], true)) {
                 $results[] = [
                     'booking_id' => (int) $item['booking_id'],
@@ -236,6 +249,7 @@ final class Krone_Invoice_Generator
                 continue;
             }
             try {
+                if (Krone_Payment_Review::active()) Krone_Invoice_Automation::nativeGuard();
                 $issued = (new Krone_Invoice_Issuer($this->store))->issueBooking((int) $item['booking_id'], $item['draft_revision']);
                 $counts[$issued['repeated'] ? 'repeated' : 'issued']++;
                 $result = [
@@ -245,23 +259,25 @@ final class Krone_Invoice_Generator
                     'invoice_number' => (string) $issued['document']['invoice_number'],
                     'reason' => '',
                 ];
-                if ($settings['queue_handoff'] === 'local_test_queue') {
+                if ($settings['queue_handoff'] !== 'disabled') {
                     try {
+                        if (Krone_Accounting_Profile::cliTest()) do_action('krone_test_issue_checkpoint','handoff',$issued['document']['id']);
                         $mailer = new Krone_Invoice_Mailer($this->store);
                         $job = $mailer->queueOnly(
                             (int) $issued['document']['id'],
                             Krone_Payment_Review::active() ? Krone_Mail_Recipient::address($issued['document']) : $settings['handoff_recipient'],
                             $settings['handoff_language'],
-                            'generator-' . hash('sha256', $runId . '|' . (int) $issued['document']['id']),
+                            'generator-' . hash('sha256', Krone_Accounting_Profile::name().'|' . (int) $issued['document']['id']),
                             $actorId
                         );
                         if ($job['status'] === 'queued') {
                             $counts['queued']++;
+                            if (Krone_Accounting_Profile::cliTest()) do_action('krone_test_issue_checkpoint','queued',$issued['document']['id']);
                             $result['mail_job_id'] = (int) $job['id'];
                         }
                     } catch (Throwable $exception) {
                         $counts['queue_failed']++;
-                        $result['queue_error'] = $exception->getMessage();
+                        $result['queue_error'] = Krone_Invoice_Automation::generating() ? 'Auftrag prüfen. Empfänger, Beleg oder Freigabe ungeklärt.' : $exception->getMessage();
                     }
                 }
             } catch (Throwable $exception) {
@@ -271,12 +287,13 @@ final class Krone_Invoice_Generator
                     'outcome' => 'failed',
                     'document_id' => null,
                     'invoice_number' => '',
-                    'reason' => $exception->getMessage(),
+                    'reason' => Krone_Invoice_Automation::generating() ? 'Ausstellung fehlgeschlagen. Beleg prüfen.' : $exception->getMessage(),
                 ];
             }
             $results[] = $result;
         }
         $status = $counts['failed'] > 0 || $counts['queue_failed'] > 0 ? 'completed_with_errors' : 'completed';
+        if (Krone_Invoice_Automation::generating() && Krone_Invoice_Automation::stopped()) $status='budget_stop';
         $this->store->finishGeneratorRun($runId, $status, $counts, $results);
 
         return ['run_id' => $runId, 'counts' => $counts, 'results' => $results, 'next_cursor' => $current['next_cursor']];
@@ -302,7 +319,13 @@ final class Krone_Invoice_Generator
             }
             try {
                 $action = sanitize_key(wp_unslash($_POST['krone_generator_action']));
-                if ($action === 'save_settings') {
+                if (in_array($action,['pause_generate','pause_send','resume_generate','resume_send'],true)) {
+                    [$command,$kind]=explode('_',$action);
+                    if ($command==='resume') Krone_Accounting_Profile::check('cron');
+                    update_option('krone_pause_'.$kind,$command==='pause'?'1':'0',false);
+                    $this->store->audit(null,null,'automation_control',$action);
+                    $message='Betriebsstopp aktualisiert. Zeitgeber und Freigaben bleiben unverändert.';
+                } elseif ($action === 'save_settings') {
                     $input = isset($_POST['settings']) && is_array($_POST['settings']) ? wp_unslash($_POST['settings']) : [];
                     $settings = $this->sanitizeSettings($input);
                     $settings['policy_approved_by'] = $settings['policy_approved'] ? get_current_user_id() : 0;
@@ -336,7 +359,7 @@ final class Krone_Invoice_Generator
             'statuses' => [],
             'payments' => [],
             'channels' => [],
-            'batch_limit' => 10,
+            'batch_limit' => 3,
             'policy_approved' => false,
             'queue_handoff' => 'disabled',
             'handoff_recipient' => '',
@@ -344,7 +367,14 @@ final class Krone_Invoice_Generator
         ], $settings);
 
         echo '<div class="wrap"><h1>Lokaler Rechnungsgenerator</h1>';
-        echo '<p>Nur manuelle lokale Läufe. Der Check-out ist eine unverbindliche Vorgabe. Dieser Bildschirm registriert oder aktiviert keine Cronjobs. Dry-Run erzeugt weder Belege noch Nummern oder Warteschlangeneinträge.</p>';
+        Krone_Invoice_Automation::display();
+        echo '<form method="post">';
+        wp_nonce_field('krone_invoice_generator');
+        foreach (['generate'=>'Generator','send'=>'Versand'] as $kind=>$label) {
+            $paused=get_option('krone_pause_'.$kind,false);
+            echo '<button class="button" name="krone_generator_action" value="'.($paused?'resume_':'pause_').$kind.'">'.$label.($paused?' fortsetzen':' pausieren').'</button> ';
+        }
+        echo '</form><p>Check-out ist ein Vorschlag. Diese Ansicht aktiviert keine Zeitgeber. Laufende Einzelvorgänge können noch abschließen.</p>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         $this->renderSettingsForm($settings);
@@ -472,7 +502,13 @@ final class Krone_Invoice_Generator
             $item['reason'] = $correctionBlock;
             return $item;
         }
-        if ($existing && $existing['status'] === 'issued') {
+        $handoff=false;
+        if ($existing && $existing['status']==='issued' && Krone_Invoice_Automation::generating()
+            && Krone_Payment_Review::active() && !$this->store->latestMailJob((int)$existing['id'])) {
+            $saved=json_decode($existing['draft_snapshot'],true);
+            $handoff=($saved['cron_handoff'] ?? '')===hash('sha256',serialize($settings));
+        }
+        if ($existing && $existing['status'] === 'issued' && !$handoff) {
             try {
                 Krone_Native_Services::assertUnchanged($existing);
             } catch (DomainException $error) {
@@ -493,7 +529,7 @@ final class Krone_Invoice_Generator
         if (!in_array($payment, $settings['payments'], true)) $problems[] = $payment === 'unknown' ? 'Zahlungsstatus ungeklärt' : 'Zahlungsstatus nicht freigegeben';
         if ($payment === 'refunded') $problems[] = 'Erstattungsfall muss fachlich geprüft werden';
         if ($native) $problems[] = 'Native VikBooking-Rechnung vorhanden';
-        if ($existing && !in_array($existing['status'], ['failed', 'rendered_pending_archive', 'number_reserved'], true)) {
+        if ($existing && !$handoff && !in_array($existing['status'], ['failed', 'rendered_pending_archive', 'number_reserved'], true)) {
             $problems[] = 'Vorhandener Krone-Beleg ist nicht wiederanlauffähig';
         }
         if (!$customer['complete']) $problems[] = 'Kundenname oder Kundenanschrift fehlt';
@@ -605,7 +641,7 @@ final class Krone_Invoice_Generator
                 throw new DomainException('Generator-Allowlist für Status, Zahlung oder Kanal ist ungültig oder leer.');
             }
         }
-        if (!isset($settings['queue_handoff']) || !in_array($settings['queue_handoff'], ['disabled', 'local_test_queue'], true)) {
+        if (!isset($settings['queue_handoff']) || !in_array($settings['queue_handoff'], ['disabled', Krone_Accounting_Profile::mode()==='production'?'invoice_queue':'local_test_queue'], true)) {
             throw new DomainException('Versandübergabe ist nicht gültig konfiguriert.');
         }
         if (!Krone_Payment_Review::active() && $settings['queue_handoff'] === 'local_test_queue'
@@ -622,6 +658,10 @@ final class Krone_Invoice_Generator
 
     private function assertLocalOnly(): void
     {
+        if (Krone_Accounting_Profile::mode()==='production') {
+            Krone_Accounting_Profile::check('generator');
+            return;
+        }
         if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local') {
             throw new DomainException('Der Rechnungsgenerator ist ausschließlich in der lokalen Entwicklungsumgebung verfügbar.');
         }

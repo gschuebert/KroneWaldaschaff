@@ -22,7 +22,7 @@ final class Krone_Production_Mail implements Krone_Invoice_Mail_Transport
         $mail=new PHPMailer(true);
         $mail->isSMTP();
         foreach (['Host','Port','SMTPAuth','Username','Password','SMTPSecure'] as $key) $mail->$key=$config->$key;
-        $mail->Timeout=10;
+        $mail->Timeout=8;
         $mail->CharSet='UTF-8';
         $mail->setFrom($m['from_email'],$m['from_name'],false);
         $mail->Sender=$m['from_email'];
@@ -40,6 +40,7 @@ final class Krone_Production_Mail implements Krone_Invoice_Mail_Transport
     public function send(array $message,string $pdfPath,string $expectedHash,int $expectedBytes): array
     {
         Krone_Accounting_Profile::check('mail');
+        if (Krone_Invoice_Automation::generating()) throw new DomainException('Transport im Generatorlauf gesperrt.');
         if (Krone_Accounting_Profile::mode()!=='production' || ($message['profile'] ?? '')!=='production'
             || empty($message['approval']) || empty($message['invoice_number']) || str_starts_with($message['invoice_number'],'TST-')
             || !hash_equals(Krone_Invoice_Mail_Template::hash($message),$message['content_hash'] ?? '')) {

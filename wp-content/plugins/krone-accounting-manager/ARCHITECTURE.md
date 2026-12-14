@@ -1,5 +1,11 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.8 · Zwei native Läufe
+
+Die VBO-Factory lädt weiterhin nur die zwei vorhandenen Krone-Jobs. Die Basisklasse kontrolliert die Ausführung, hält die bestehende Generator-Sperre und hinterlegt je Jobtyp eine kompakte letzte Laufmeldung. Krone_Invoice_Automation bündelt Zulassung, Pause, native Konfliktprüfung und monotones Budget. Die Schalter krone_pause_generate und krone_pause_send können keine Freigabe erteilen. Einzelheiten und Zeitgeber im [Betriebsentwurf](PRODUCTION-CRON-CONFIGURATION.md).
+
+Der Generator verwendet den bestehenden Cursor und den Issuer. Bei bestätigter Übergabe bindet der Issuer die Generatorregel im Snapshot. Nur ein dazu passender Beleg ohne Auftrag kommt für die Nachholung infrage. Der Schlüssel der Generatorübergabe hängt von Profil und Beleg ab. Der Versand beansprucht vorhandene Jobs mit der A7-Lease. Das native Laufprotokoll enthält Zähler und technische Gründe. Einzelheiten bleiben im Generatorlauf, Archiv und in der Versuchshistorie.
+
 ## 3c.7 · Rechnungsversand
 
 Der Issuer bindet Buchung und VBO-Kontakt per SHA-256 im Beleg. Korrekturen übernehmen die Bindung. Krone_Mail_Recipient vergleicht sie mit den aktuellen Daten. Die Mailvorlage übernimmt das archivierte PNG. Der vorhandene Mailer friert zusätzlich einen Hash aus Datenhash und Prüfvermerk ohne Ablaufzeit ein. Eine andere Prüf-ID bei gleicher Semantik wird unter Buchungssperre auditiert. Das Original bleibt erhalten. Der Store serialisiert Folgeaufträge und Retry pro Dokument. Der Lease gilt 120 Sekunden.

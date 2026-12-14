@@ -84,6 +84,10 @@ final class Krone_Invoice_Issuer
             $snapshot['invoice_design'] = $invoiceDesign;
             $snapshot['invoice_details'] = $invoiceDetails;
             $snapshot['issuance_mode'] = Krone_Accounting_Profile::mode();
+            if (Krone_Invoice_Automation::generating() && Krone_Payment_Review::active()) {
+                $settings=(new Krone_Invoice_Generator($this->store))->settings();
+                if ($settings['queue_handoff']!=='disabled') $snapshot['cron_handoff']=hash('sha256',serialize($settings));
+            }
             if (Krone_Accounting_Profile::mode()!=='regression') {
                 $snapshot['recipient_binding']=Krone_Mail_Recipient::binding($bookingId);
             }
@@ -144,11 +148,13 @@ final class Krone_Invoice_Issuer
             $reserving=false;
             $document['id'] = $documentId;
 
+            if (Krone_Accounting_Profile::cliTest()) do_action('krone_test_issue_checkpoint','reserved',$documentId);
             $this->store->updateDocument($documentId, ['status' => 'rendered_pending_archive', 'updated_at' => gmdate('Y-m-d H:i:s')]);
             $this->store->audit($documentId, $bookingId, 'render_started');
 
             $temp = $this->integrity->directory('pending') . '/' . bin2hex(random_bytes(16)) . '.pdf';
             $this->pdf->render($document, $draft['positions'], $this->taxGroupRows($totals['rates']), $temp);
+            if (Krone_Accounting_Profile::cliTest()) do_action('krone_test_issue_checkpoint','pdf',$documentId);
 
             $this->checkNativeDraft($draft);
             $this->assertNoNative($bookingId,$number['number']);
@@ -817,7 +823,7 @@ final class Krone_Invoice_Issuer
             Krone_Native_Services::assertUnchanged($document);
             $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
             if (Krone_Payment_Review::active() || !empty($saved['native_services'])) {
-                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding'],$saved['cron_handoff']);
                 $this->checkNativeDraft($saved, true);
                 Krone_Payment_Review::bind((int) $document['booking_id'], $documentId);
             }
@@ -894,7 +900,7 @@ final class Krone_Invoice_Issuer
         if ($document['document_type'] !== 'cancellation') {
             if ($document['document_type'] === 'invoice' && Krone_Payment_Review::active()) {
                 $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
-                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding'],$saved['cron_handoff']);
                 $this->checkNativeDraft($saved, true);
             }
             $this->store->updateDocument($id, $state);
@@ -924,6 +930,8 @@ final class Krone_Invoice_Issuer
     private function guard(): void
     {
         Krone_Accounting_Profile::check('invoice');
+        if (Krone_Invoice_Automation::sending()) throw new DomainException('Ausstellung im Versandlauf gesperrt.');
+        if (Krone_Accounting_Profile::mode()!=='regression') Krone_Invoice_Automation::nativeGuard();
     }
 
     private function prefix(): string

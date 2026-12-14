@@ -94,7 +94,7 @@ final class Krone_Refund_Review
         $hash = hash('sha256', serialize([$order,$rooms,$history,$payments,$rows,$doc['id'] ?? null]));
         $latest = json_decode($reviews[0]['event_message'] ?? '{}',true);
         $approved = !$stop && ($latest['method'] ?? '') === 'correction' && ($latest['hash'] ?? '') === $hash
-            && $latest['expires'] > time();
+            && $latest['expires'] > Krone_Payment_Review::now();
         $rule = $approved ? $latest['rule'] : '';
         $credit = max(0,$balance-$claim);
         $available = self::remaining($balance,$pending,$claim);
@@ -135,7 +135,7 @@ final class Krone_Refund_Review
                     if ($case && (bool)$case['replacement_id'] !== ($rule==='replacement')) throw new DomainException('Belegkette widerspricht der Freigabe.');
                     $store->audit(null,$id,'payment_review',wp_json_encode([
                         'method'=>'correction','hash'=>$s['hash'],'rule'=>$rule,'evidence'=>$input['evidence'],
-                        'expires'=>Krone_Payment_Review::sourceDeadline(time()),
+                        'expires'=>Krone_Payment_Review::sourceDeadline(Krone_Payment_Review::now()),
                     ]));
                 } else {
                     self::record($store,$s,$input);

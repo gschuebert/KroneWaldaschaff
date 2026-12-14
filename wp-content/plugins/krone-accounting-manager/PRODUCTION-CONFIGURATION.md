@@ -1,6 +1,10 @@
-# Produktionskonfiguration · Entscheidungsblatt A1, A6 und A7
+# Produktionskonfiguration · Entscheidungsblatt A1, A6, A7 und A8
 
-Stand 13.12.2026 · A7 lokal. Produktive Ausstellung, Versand und Jobs bleiben gesperrt. Die Angaben unter **Krone Accounting → Produktionsvorbereitung** sind ein Entwurf. Keine Freigabe durch Installation, Speichern, Änderung von WP_ENVIRONMENT_TYPE oder Profilwechsel.
+Stand 14.12.2026 · A8 lokal. Produktive Ausstellung, Versand und Jobs bleiben gesperrt. Die Angaben unter **Krone Accounting → Produktionsvorbereitung** sind ein Entwurf. Keine Freigabe durch Installation, Speichern, Änderung von WP_ENVIRONMENT_TYPE oder Profilwechsel.
+
+## Zeitsteuerung
+
+Für A9 den [Cron-Betriebsentwurf](PRODUCTION-CRON-CONFIGURATION.md) prüfen. Vorgeschlagen sind ein Artfiles-Auslöser für WordPress-Cron, ein VBO-Generator alle 15 Minuten und ein Versandlauf alle fünf Minuten. Europe/Berlin, maximal drei Fälle je Lauf, 60 Sekunden Budget. Die Pausen im Rechnungsgenerator halten die jeweilige Automatik an. Weder Fortsetzen noch die VBO-Veröffentlichung erteilen eine Produktivfreigabe. Check-out und Startstichtag müssen fachlich bestätigt werden.
 
 ## Mailtransport für A9
 

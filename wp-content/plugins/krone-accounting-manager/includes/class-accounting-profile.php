@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/class-invoice-automation.php';
+
 final class Krone_Accounting_Profile
 {
     // Independent deployment gates. No local option can open them.
@@ -18,7 +20,8 @@ final class Krone_Accounting_Profile
     {
         if (empty(self::RELEASE[$operation])) return 'Produktivfreigabe gesperrt · '.$operation;
         if (self::mode()!=='production' || wp_get_environment_type()!=='production' || self::cliTest()
-            || defined('KRONE_ACCOUNTING_ISOLATED_TEST') || !current_user_can('manage_options')) {
+            || defined('KRONE_ACCOUNTING_ISOLATED_TEST')
+            || (!current_user_can('manage_options') && !Krone_Invoice_Automation::scheduled($operation))) {
             return 'Produktionsumgebung oder Berechtigung fehlt.';
         }
         return implode(' · ', Krone_Production::checks(Krone_Production::plan(), Krone_Production::native(),
@@ -53,6 +56,7 @@ final class Krone_Accounting_Profile
         $admin = current_user_can('manage_options');
         if ($action === 'archive') return $admin ? '' : 'Keine Archivberechtigung.';
         if (self::mode()==='production') {
+            if (!$admin && $action==='correction') return 'Keine automatische Korrektur.';
             $operation=['invoice'=>'issue','correction'=>'issue','generator'=>'issue','mail'=>'mail','cron'=>'cron'][$action] ?? '';
             return $operation ? self::productionReason($operation) : 'Produktivaktion gesperrt.';
         }

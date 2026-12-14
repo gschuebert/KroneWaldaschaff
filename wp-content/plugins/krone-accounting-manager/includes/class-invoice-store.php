@@ -418,6 +418,19 @@ final class Krone_Invoice_Store
         if (!$ok) throw new RuntimeException('Audit-Ereignis konnte nicht gespeichert werden: ' . $wpdb->last_error);
     }
 
+    // Called with the common generator lock held. No earlier owner can still be processing.
+    public function recoverGeneratorRuns(): void
+    {
+        global $wpdb;
+        if (!(int)$wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s)=CONNECTION_ID()',Krone_Invoice_Automation::LOCK))) {
+            throw new DomainException('Generatorlauf ohne Sperre.');
+        }
+        if ($wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}krone_invoice_generator_runs SET status='interrupted',finished_at=UTC_TIMESTAMP()
+            WHERE mode=%s AND status='running' AND finished_at IS NULL",'cron_'.Krone_Accounting_Profile::mode()))===false) {
+            throw new RuntimeException('Laufhistorie prüfen.');
+        }
+    }
+
     public function beginGeneratorRun(array $run): int
     {
         global $wpdb;
@@ -585,8 +598,15 @@ final class Krone_Invoice_Store
     {
         global $wpdb;
         if (Krone_Accounting_Profile::reason('deposit') === '') return '';
-        return " AND NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents d
-            WHERE d.id=job.document_id AND d.document_type IN ('deposit','final'))";
+        $mode=Krone_Accounting_Profile::mode()==='production'?'production':'local';
+        $scope='';
+        if (Krone_Accounting_Profile::cliTest() && defined('KRONE_TEST_MAIL_PREFIX') && preg_match('/^a8[0-9]{9}$/D',KRONE_TEST_MAIL_PREFIX)) {
+            $scope=" AND job.recipient_email LIKE '".KRONE_TEST_MAIL_PREFIX."-%%'";
+        }
+        return $scope." AND EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents d
+            WHERE d.id=job.document_id AND d.document_type IN ('invoice','replacement','cancellation')
+            AND JSON_UNQUOTE(JSON_EXTRACT(d.draft_snapshot,'$.issuance_mode'))='{$mode}'
+            AND JSON_EXTRACT(d.draft_snapshot,'$.recipient_binding') IS NOT NULL)";
     }
 
     public function mailJobsByStatus(string $status, int $limit): array
@@ -879,7 +899,8 @@ final class Krone_Invoice_Store
         global $wpdb;
         $table = $wpdb->prefix . 'krone_invoice_mail_jobs';
         $expired = (array) $wpdb->get_results(
-            "SELECT id,lease_token FROM {$table} WHERE status='sending' AND lease_expires_at < UTC_TIMESTAMP()",
+            "SELECT id,lease_token FROM {$table} job WHERE status='sending' AND lease_expires_at < UTC_TIMESTAMP()"
+                .(Krone_Accounting_Profile::cliTest() && defined('KRONE_TEST_MAIL_PREFIX') ? $this->mailProfileFilter() : ''),
             ARRAY_A
         );
         $changed = 0;

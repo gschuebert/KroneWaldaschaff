@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.19 – Phase 3c.8 · A8
+
+Gemeinsame Sperre der nativen Krone-Jobs, Dreierbatches, Laufzeitbudget, kontrollierte Nachholung, getrennte Pausen und kompakte Betriebsübersicht. T14 lokal mit unveröffentlichten Testinstanzen und Mailpit. Alle Produktionssperren bleiben aktiv. [Bericht](PHASE-3C8-REPORT.md) · [Abnahme](PHASE-3C8-USER-GUIDE.md)
+
 ## 0.3.18 – Phase 3c.7 · A7
 
 VBO-Empfängerbindung, Beträge mit Belegstichtag, signierte Versandvorschau und erneute Freigabe unveränderter Aufträge. Tagesabgleich für A4/A5. Getrennter, gesperrter WordPress-SMTP-Adapter. [Tests](PHASE-3C7-TESTS.md) · [Abnahme](PHASE-3C7-USER-GUIDE.md)

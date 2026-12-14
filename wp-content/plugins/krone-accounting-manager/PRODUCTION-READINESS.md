@@ -1,3 +1,7 @@
+## Stand 14.12.2026 · Phase 3c.8
+
+A7 ist manuell abgenommen. A8 ist lokal vorbereitet. [T14](PHASE-3C8-TESTS.md) · [Manuelle Abnahme ausstehend](PHASE-3C8-USER-GUIDE.md). Der [Zeitgeberentwurf](PRODUCTION-CRON-CONFIGURATION.md) verlangt einen einzigen Auslöser, bestätigte Geschäftsregeln, kontrollierten Ausschluss nativer Parallelfakturierung und einen überwachten Wiederanlauf. Hosting, echte Quellen, Zustellung und Betriebsabnahme sind offen. Keine Freigabe für A9 oder Produktion.
+
 ## Stand 13.12.2026 · Phase 3c.7
 
 A6 ist manuell abgenommen. A7 ist lokal vorbereitet. [T13](PHASE-3C7-TESTS.md) und [manuelle Abnahme](PHASE-3C7-USER-GUIDE.md). Vor Betrieb sind der Tagesabgleich, die finalen Texte und Unternehmensdaten, Artfiles, Absenderrechte, DNS und ein kontrollierter Empfang einschließlich Header und Rückläufer nachzuweisen. Die früheren Fristen in den folgenden historischen Abschnitten ersetzt die [A7-Regel](PHASE-3C7-REPORT.md). A8, A9 und alle drei Produktionsfreigaben bleiben gesperrt.
