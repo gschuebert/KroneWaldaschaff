@@ -61,6 +61,11 @@ final class Krone_Accounting_Desk
             return $fields;
         },20,2);
         add_action('admin_footer',[self::class,'bookingList']);
+        add_action('wp_ajax_krone_stripe_review',[Krone_Stripe_Review::class,'ajax']);
+        add_action('admin_footer',static function(){
+            if (!current_user_can('manage_options') || !in_array($_GET['page'] ?? '',['krone-payments','vikbooking'],true)) return;
+            wp_enqueue_script('krone-stripe-review',plugins_url('stripe-review.js',dirname(__DIR__).'/krone-accounting-manager.php'),[],KRONE_ACCOUNTING_VERSION,true);
+        });
         add_action('wp_ajax_krone_booking_states',[self::class,'states']);
     }
 
@@ -190,7 +195,7 @@ final class Krone_Accounting_Desk
         if ($job && in_array($job['status'],['failed','blocked','unknown'],true) && !empty($job['last_error_message'])) $reason=$job['last_error_message'];
         $issue=$confirmed && !empty($review['approved']) && !$doc && !$native && !$reason && !$case;
         $amount=$approved ? ($balance<0?'Guthaben ':'Offen ').self::money(abs($balance)) : 'Noch zu prüfen';
-        return compact('id','row','doc','case','job','native','total','paid','returned','pending','invoice','payment','approved',
+        return compact('id','row','doc','case','job','native','total','paid','returned','pending','invoice','payment','approved','review',
             'mail','reason','ready','issue','amount','balance','confirmed','cancelled','direct','refund');
     }
 
@@ -210,6 +215,13 @@ final class Krone_Accounting_Desk
         if ($s['returned']) $html.='<p>Rückerstattung bestätigt</p>';
         if ($s['pending']) $html.='<p>Rückerstattung ausstehend · '.self::money($s['pending']).'</p>';
         if ($s['reason']) $html.='<p class="ka-note">'.esc_html($s['reason']).'</p>';
+        if (!$s['native'] && !$s['case'] && $s['direct'] && $s['review'] && empty($s['refund']['approved'])
+            && Krone_Stripe_Review::eligible($s['review'])) {
+            $auto=($_SERVER['REQUEST_METHOD'] ?? '')==='GET' && empty($_GET['refund']);
+            $html.='<div class="ka-stripe" data-booking="'.$id.'" data-nonce="'.esc_attr(wp_create_nonce('krone_stripe_'.$id)).'"
+                data-auto="'.(int)$auto.'"><p role="status">VikBooking meldet '.self::money($s['review']['observed']).' über Stripe.</p>
+                <button type="button" class="button">Mit Stripe abgleichen</button></div>';
+        }
         $html.='<div class="ka-actions">';
         if ($s['direct'] && $s['confirmed'] && !$s['case']) {
             $html.=self::button($url,$s['issue']?'Vorschau & Rechnung erstellen':($s['approved']?'Rechnungsvorschau':'Zahlung prüfen & Vorschau'),!$s['approved'] || $s['issue']);

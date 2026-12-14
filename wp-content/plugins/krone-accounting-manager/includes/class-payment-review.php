@@ -157,11 +157,11 @@ final class Krone_Payment_Review
         }
     }
 
-    public static function review(int $id, array $input): array
+    public static function review(int $id, array $input, bool $automatic=false): array
     {
         Krone_Accounting_Profile::check('settings');
         if (!self::active() || !current_user_can('manage_options')) throw new DomainException('Keine Prüfrechte.');
-        return (new Krone_Invoice_Issuer())->withBookingLock($id, static function () use ($id, $input) {
+        return (new Krone_Invoice_Issuer())->withBookingLock($id, static function () use ($id, $input, $automatic) {
             global $wpdb;
             $draft = self::read($id);
             $state = $draft['payment_review'];
@@ -172,6 +172,11 @@ final class Krone_Payment_Review
             }
             $note = ['hash'=>$state['hash'], 'method'=>$method, 'expires'=>0, 'history'=>$state['history_id']];
             $store = new Krone_Invoice_Store();
+            if ($automatic) {
+                if ($method!=='stripe' || !Krone_Stripe_Review::eligible($state) || $store->correctionCase($id)
+                    || Krone_Production::nativeConflict($id)) throw new DomainException('Stand geändert. Buchung neu öffnen.');
+                $note['verification']='stripe_sandbox_api';
+            }
             if (isset(self::STOP[$method])) {
                 $store->audit(null, $id, 'payment_review', wp_json_encode($note));
                 return self::read($id);
@@ -181,6 +186,8 @@ final class Krone_Payment_Review
             $ref = trim($input['reference'] ?? '');
             $when = $input['when'] ?? '';
             $stripe = $method === 'stripe';
+            if ($stripe && $ref==='') throw new DomainException('Für den manuellen Abgleich die Charge-ID (ch_…) aus dem Stripe-Bericht eintragen.');
+            if ($stripe && ($input['verified'] ?? '')!=='1') throw new DomainException('Stripe-Bericht mit der Buchung vergleichen und die Quellenprüfung bestätigen.');
             if (!in_array($method, ['open','stripe','bank','cash','terminal'], true)
                 || ($method === 'open') !== ($amount === 0)
                 || ($input['verified'] ?? '') !== '1' || ($input['currency'] ?? '') !== 'EUR'
@@ -307,6 +314,11 @@ final class Krone_Payment_Review
             . ' ' . $p['intent'] . ' ' . ($p['reference'] ?: $p['charge'])) . '</details>';
         if ($p['approved']) echo '<p>Quellenabgleich gültig bis ' . esc_html(wp_date('d.m.Y H:i', $p['expires'],new DateTimeZone('Europe/Berlin'))) . ' Berlin, sofern unverändert.</p>';
         if ($p['hard_stop'] || Krone_Accounting_Profile::reason('settings')) return;
+        $stripeForm=$p['intent'] && in_array($p['event'],['P0','PN'],true);
+        if ($stripeForm) {
+            echo '<p>VikBooking meldet '.esc_html($money($p['observed'])).' Zahlungseingang.</p>';
+            echo '<details><summary>Manuelle Prüfung bei Abweichungen</summary><p>Nur mit einzeln geprüftem Stripe-Bericht bestätigen. Bei Erstattung oder Streitfall den Vorgang offen lassen.</p>';
+        }
         echo '<form method="post">';
         wp_nonce_field('krone_accounting_admin');
         echo '<input type="hidden" name="booking_id" value="' . (int) $draft['booking_id'] . '">
@@ -329,5 +341,6 @@ final class Krone_Payment_Review
         echo '<input type="hidden" name="currency" value="EUR"><p><label><input type="checkbox" name="verified" value="1">
             Zahlungsquellen vollständig geprüft. Buchung und ' . esc_html($money($p['observed'])) . ' stimmen. Kein aktiver Versuch, keine Rückerstattung oder Doppelbuchung.</label></p>
             <button class="button button-primary">Prüfung speichern</button></form>';
+        if ($stripeForm) echo '</details>';
     }
 }

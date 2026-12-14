@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.21 – Stripe-Abgleich in LocalWP
+
+Beim Öffnen der Zahlungsprüfung oder VikBooking-Buchung gleicht der Accounting Manager eindeutige direkte Stripe-Zahlungen mit der Sandbox ab. Der Abruf erfolgt als angemeldeter Administrator über das SDK von VikStripe. Checkout-Buchungsnummer, Einzug, Währung, Betrag und Erstattungsstatus müssen übereinstimmen. Der Prüfvermerk nennt die Quelle `stripe_sandbox_api`. Bei Abweichungen bleibt die manuelle Prüfung verfügbar.
+
 ## 0.3.20 – Phase 3c.9 · LocalWP
 
 VikBooking zeigt Zahlungs-, Beleg- und Versandstatus mit Buchungslinks. Sechs Verwaltungsbereiche bündeln Prüfung, Ausstellung, Korrekturen und gezielte Cronläufe. Im isolierten lokalen Betrieb gehen Buchungs- und Rechnungsmails ausschließlich an Mailpit. Die Rechnungsadresse bleibt an die Buchung gebunden. Ein leerer Vor-Ort-Zahlungsstand erfordert die ausdrückliche Prüfung des Nullstands.
