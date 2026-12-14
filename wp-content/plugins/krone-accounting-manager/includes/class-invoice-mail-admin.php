@@ -69,8 +69,8 @@ final class Krone_Invoice_Mail_Admin
                     }
                     if (!$document || $document['status'] !== 'issued' || Krone_Invoice_Mail_Template::kind($document) !== $type
                         || !preg_match('/^TST-[A-Z0-9._-]+$/D', $document['invoice_number'])
-                        || !is_email($recipient) || !preg_match('/@example\.test$/iD', $recipient)) {
-                        throw new DomainException('Bitte einen passenden ausgestellten Testbeleg und eine Adresse unter example.test wählen.');
+                        || !is_email($recipient) || (Krone_Accounting_Profile::mode()!=='local' && !preg_match('/@example\.test$/iD', $recipient))) {
+                        throw new DomainException('Bitte einen ausgestellten Testbeleg mit gültiger VBO-Adresse wählen.');
                     }
                     $preview = $mailer->preview($document, $recipient, $lang);
                     if ($action !== 'preview') {
@@ -100,6 +100,7 @@ final class Krone_Invoice_Mail_Admin
         ] = $this->screen ?? $this->prepare();
         $profile = $templates->profile($type, $lang);
         echo '<div class="wrap"><h1>E-Mail-Vorlagen</h1>';
+        Krone_Accounting_Desk::nav();
         if ($notice !== '') echo '<div class="notice notice-info"><p>' . esc_html($notice) . '</p></div>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         echo '<form method="get" action="' . esc_url(admin_url('admin.php')) . '"><input type="hidden" name="page" value="krone-email-templates">';

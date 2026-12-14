@@ -169,7 +169,7 @@ final class Krone_Invoice_Archive_View
         $draft = json_decode($document['draft_snapshot'], true);
         $checks = $this->archive->history($id, true);
         $integrity = $checks[0]['result'] ?? 'unchecked';
-        $bookingUrl = admin_url('admin.php?option=com_vikbooking&task=editorder&cid[]=' . (int) $document['booking_id']);
+        $bookingUrl = admin_url('admin.php?page=vikbooking&task=editorder&cid[]=' . (int) $document['booking_id']);
         echo '<p><a href="' . esc_url($this->url($filters)) . '">← Archivübersicht</a></p>';
         echo '<h2>' . esc_html($document['invoice_number']) . ' · ' . esc_html($this->documentType($document)) . '</h2>';
         echo '<p><a href="' . esc_url($bookingUrl) . '">VikBooking-Buchung ' . (int) $document['booking_id'] . ' öffnen</a></p>';
@@ -179,15 +179,16 @@ final class Krone_Invoice_Archive_View
             'Rechnungsdatum' => $document['issue_date'],
             'Leistungszeitraum' => $document['service_from'] . ' – ' . $document['service_to'],
             'Buchungskanal' => $draft['channel'] ?? 'unknown',
-            'Buchungsrevision' => $document['booking_revision'],
             'Regelversion' => $document['rule_version'] . ' (gültig ab ' . $document['rule_valid_from'] . ')',
             'Netto' => $this->amount($document['net_cents']) . ' ' . $document['currency'],
             'Umsatzsteuer' => $this->amount($document['tax_cents']) . ' ' . $document['currency'],
             'Brutto' => $this->amount($document['original_gross_cents']) . ' ' . $document['currency'],
             'PDF-Dateigröße' => $document['pdf_bytes'] !== null ? $document['pdf_bytes'] . ' Bytes' : '—',
-            'SHA-256' => $document['pdf_sha256'] ?? '—',
             'Letzte PDF-Prüfung' => (Krone_Invoice_Archive::INTEGRITY[$integrity] ?? $integrity) . (isset($checks[0]) ? ' · ' . $checks[0]['checked_at'] . ' UTC' : ''),
         ]);
+        echo '<details><summary>Technische Belegdaten</summary>';
+        $this->facts(['Buchungsrevision'=>$document['booking_revision'],'SHA-256'=>$document['pdf_sha256'] ?? '—']);
+        echo '</details>';
         $references = $this->archive->references($document);
         echo '<h3>Zusammengehörige Belege</h3>';
         if (!$references) {
@@ -249,7 +250,7 @@ final class Krone_Invoice_Archive_View
         $this->snapshot('Vollständiger Steuer-Snapshot', $document['tax_snapshot']);
         $this->snapshot('Design-Snapshot', $draft['invoice_design'] ?? []);
         $this->snapshot('Vollständiger Rechnungs- und Buchungssnapshot', $document['draft_snapshot']);
-        echo '<h3>Dokumenthistorie</h3>';
+        echo '<details><summary>Technische Dokumenthistorie</summary>';
         $events = $this->archive->history($id);
         if (!$events) {
             echo '<p>Keine Ereignisse vorhanden.</p>';
@@ -258,6 +259,7 @@ final class Krone_Invoice_Archive_View
             echo '<p>' . esc_html($event['created_at'] . ' UTC · ' . $event['event_type'] . ' · ' . $event['event_message'])
                 . ' <small>' . esc_html('Benutzer-ID ' . $event['actor_id']) . '</small></p>';
         }
+        echo '</details>';
         if (Krone_Accounting_Profile::name() !== 'krone') $this->correctionPreview($document, $references);
     }
 

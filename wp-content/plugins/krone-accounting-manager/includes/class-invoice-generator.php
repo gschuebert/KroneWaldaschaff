@@ -38,6 +38,11 @@ final class Krone_Invoice_Generator
     public function settings(): array
     {
         $saved = get_option(self::OPTION, []);
+        // Apply current local limits to previously approved settings without changing approval records.
+        if (is_array($saved) && $saved && Krone_Accounting_Profile::mode()==='local') {
+            $saved['batch_limit']=min(3,(int)$saved['batch_limit']);
+            $saved['handoff_recipient']='';
+        }
         return is_array($saved) ? $saved : [];
     }
 
@@ -120,6 +125,11 @@ final class Krone_Invoice_Generator
         ][$settings['trigger']];
         $syntheticFilter = $syntheticOnly ? " AND channel = 'synthetic-local-test'" : '';
         if (Krone_Invoice_Automation::generating() && Krone_Payment_Review::active()) {
+            if (!$syntheticOnly && Krone_Accounting_Profile::mode()==='local') {
+                $syntheticFilter.=" AND COALESCE(channel,'')='' AND COALESCE(idorderota,0)=0 AND status='confirmed'
+                    AND EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_audit a
+                        WHERE a.booking_id={$table}.id AND a.event_type='payment_review')";
+            }
             // Revisit unfinished handoffs, never take ownership of manual or historical invoices.
             $syntheticFilter.=" AND NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents d
                 WHERE d.booking_id={$table}.id AND d.status='issued' AND
@@ -319,7 +329,9 @@ final class Krone_Invoice_Generator
             }
             try {
                 $action = sanitize_key(wp_unslash($_POST['krone_generator_action']));
-                if (in_array($action,['pause_generate','pause_send','resume_generate','resume_send'],true)) {
+                if (in_array($action,['run_generate','run_send'],true)) {
+                    $message=Krone_Accounting_Desk::run(substr($action,4),$settings);
+                } elseif (in_array($action,['pause_generate','pause_send','resume_generate','resume_send'],true)) {
                     [$command,$kind]=explode('_',$action);
                     if ($command==='resume') Krone_Accounting_Profile::check('cron');
                     update_option('krone_pause_'.$kind,$command==='pause'?'1':'0',false);
@@ -328,6 +340,7 @@ final class Krone_Invoice_Generator
                 } elseif ($action === 'save_settings') {
                     $input = isset($_POST['settings']) && is_array($_POST['settings']) ? wp_unslash($_POST['settings']) : [];
                     $settings = $this->sanitizeSettings($input);
+                    if (Krone_Payment_Review::active() && $settings['batch_limit']>3) throw new DomainException('Bitte höchstens drei Vorgänge wählen.');
                     $settings['policy_approved_by'] = $settings['policy_approved'] ? get_current_user_id() : 0;
                     $settings['policy_approved_at'] = $settings['policy_approved'] ? current_time('mysql', true) : '';
                     Krone_Accounting_Profile::check('settings');
@@ -366,15 +379,19 @@ final class Krone_Invoice_Generator
             'handoff_language' => 'de',
         ], $settings);
 
-        echo '<div class="wrap"><h1>Lokaler Rechnungsgenerator</h1>';
+        echo '<div class="wrap"><h1>Automatisierung</h1>';
+        Krone_Accounting_Desk::nav();
         Krone_Invoice_Automation::display();
         echo '<form method="post">';
         wp_nonce_field('krone_invoice_generator');
         foreach (['generate'=>'Generator','send'=>'Versand'] as $kind=>$label) {
+            if (Krone_Accounting_Profile::mode()==='local') {
+                echo '<button class="button button-primary" name="krone_generator_action" value="run_'.$kind.'">'.($kind==='generate'?'Jetzt Testrechnungen erstellen':'Jetzt über Mailpit versenden').'</button> ';
+            }
             $paused=get_option('krone_pause_'.$kind,false);
             echo '<button class="button" name="krone_generator_action" value="'.($paused?'resume_':'pause_').$kind.'">'.$label.($paused?' fortsetzen':' pausieren').'</button> ';
         }
-        echo '</form><p>Check-out ist ein Vorschlag. Diese Ansicht aktiviert keine Zeitgeber. Laufende Einzelvorgänge können noch abschließen.</p>';
+        echo '</form><p>Einzelläufe verwenden geprüfte Direktbuchungen bzw. die lokale Versandwarteschlange. Maximal drei Vorgänge. <a href="admin.php?page=vikbooking&amp;view=crons">Versandparameter und Laufprotokolle in VikBooking</a>. Diese Ansicht aktiviert keine Zeitgeber. Laufende Einzelvorgänge können noch abschließen.</p>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         $this->renderSettingsForm($settings);
@@ -397,20 +414,20 @@ final class Krone_Invoice_Generator
         $this->renderChecks('statuses', ['confirmed' => 'Bestätigt', 'standby' => 'Warteliste', 'cancelled' => 'Storniert'], $settings['statuses']);
         echo '</td></tr><tr><th>Zahlungsstatus (beobachtet)</th><td>';
         $this->renderChecks('payments', ['unpaid' => 'Unbezahlt', 'partial' => 'Teilbezahlt', 'paid' => 'Vollständig bezahlt'], $settings['payments']);
-        echo '<p class="description">Refunds und nicht lesbare Zahlungswerte bleiben unabhängig von dieser Auswahl blockiert.</p></td></tr><tr><th>Buchungskanäle</th><td>';
+        echo '<p class="description">Erstattungen und nicht lesbare Zahlungswerte bleiben unabhängig von dieser Auswahl blockiert.</p></td></tr><tr><th>Buchungskanäle</th><td>';
         $this->renderChecks('channels', ['direct' => 'Direktbuchung', 'manual' => 'Manuell erfasst', 'ota' => 'OTA', 'synthetic_test' => 'Synthetische lokale Testbuchung'], $settings['channels']);
-        echo '</td></tr><tr><th><label for="generator-limit">Maximales Batchlimit</label></th><td><input id="generator-limit" type="number" min="1" max="50" name="settings[batch_limit]" value="' . (int) $settings['batch_limit'] . '"></td></tr>';
+        echo '</td></tr><tr><th><label for="generator-limit">Vorgänge je Lauf</label></th><td><input id="generator-limit" type="number" min="1" max="' . (Krone_Payment_Review::active()?3:50) . '" name="settings[batch_limit]" value="' . (int) $settings['batch_limit'] . '"></td></tr>';
         $approval = !empty($settings['policy_approved'])
             ? 'freigegeben durch Administrator #' . (int) ($settings['policy_approved_by'] ?? 0) . ' am ' . (string) ($settings['policy_approved_at'] ?? '')
             : 'nicht freigegeben';
-        echo '<tr><th>Fachliche Freigabe</th><td><p>Die Status-, Zahlungs- und Kanalauswahl ist kein Ersatz für die fachliche Freigabe. Ungeklärte Steuerfälle werden weiterhin durch den zentralen Draft blockiert.</p><label>Bestätigungsphrase <input type="text" name="settings[approval_phrase]" value="" autocomplete="off" placeholder="' . esc_attr(self::APPROVAL_PHRASE) . '"></label><p>Aktueller Freigabestatus: <strong>' . esc_html($approval) . '</strong></p></td></tr>';
-        echo '<tr><th>Übergabe an Versandwarteschlange</th><td><select name="settings[queue_handoff]"><option value="disabled"' . selected($settings['queue_handoff'], 'disabled', false) . '>Deaktiviert</option><option value="local_test_queue"' . selected($settings['queue_handoff'], 'local_test_queue', false) . '>Nur lokale Testwarteschlange (@example.test)</option></select><p>' . (Krone_Payment_Review::active() ? 'Empfänger aus VikBooking' : '<label>Testempfänger <input type="email" name="settings[handoff_recipient]" value="' . esc_attr($settings['handoff_recipient']) . '"></label>') . ' <label>Sprache <select name="settings[handoff_language]"><option value="auto"' . selected($settings['handoff_language'], 'auto', false) . '>Automatisch</option><option value="de"' . selected($settings['handoff_language'], 'de', false) . '>Deutsch</option><option value="en"' . selected($settings['handoff_language'], 'en', false) . '>English</option></select></label></p><p class="description">Queue-only: kein Maileraufruf und kein automatischer Versand.</p></td></tr>';
+        echo '<tr><th>Fachliche Freigabe</th><td><p>Die Status-, Zahlungs- und Kanalauswahl ist kein Ersatz für die fachliche Freigabe. Ungeklärte Steuerfälle werden weiterhin durch die Rechnungsprüfung blockiert.</p><label><input type="checkbox" name="settings[approval_phrase]" value="' . esc_attr(self::APPROVAL_PHRASE) . '"> Regeln für die Ausstellung bestätigen</label><p>Aktueller Freigabestatus: <strong>' . esc_html($approval) . '</strong></p></td></tr>';
+        echo '<tr><th>Übergabe an Versandwarteschlange</th><td><select name="settings[queue_handoff]"><option value="disabled"' . selected($settings['queue_handoff'], 'disabled', false) . '>Deaktiviert</option><option value="local_test_queue"' . selected($settings['queue_handoff'], 'local_test_queue', false) . '>Mailpit-Warteschlange</option></select><p>' . (Krone_Payment_Review::active() ? 'Empfänger aus VikBooking' : '<label>Testempfänger <input type="email" name="settings[handoff_recipient]" value="' . esc_attr($settings['handoff_recipient']) . '"></label>') . ' <label>Sprache <select name="settings[handoff_language]"><option value="auto"' . selected($settings['handoff_language'], 'auto', false) . '>Automatisch</option><option value="de"' . selected($settings['handoff_language'], 'de', false) . '>Deutsch</option><option value="en"' . selected($settings['handoff_language'], 'en', false) . '>English</option></select></label></p><p class="description">Der Versand startet erst mit einem eigenen Lauf.</p></td></tr>';
         echo '</tbody></table><p><button class="button button-primary">Regeln speichern</button></p></form>';
     }
 
     private function renderPreviewForm(): void
     {
-        echo '<h2>Vorschau oder bestätigter Testlauf</h2><form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_generator')) . '"><input type="hidden" name="krone_generator_action" value="preview"><label>Fortsetzen ab Buchungs-ID <input type="number" min="0" name="cursor" value="0"></label> <label><input type="checkbox" name="synthetic_test" value="1"> Ausschließlich synthetische lokale Testbuchungen</label> <button class="button">Dry-Run-Vorschau</button></form>';
+        echo '<h2>Vorschau oder bestätigter Testlauf</h2><form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_generator')) . '"><input type="hidden" name="krone_generator_action" value="preview"><label>Fortsetzen ab Buchungs-ID <input type="number" min="0" name="cursor" value="0"></label> <label><input type="checkbox" name="synthetic_test" value="1"> Ausschließlich synthetische lokale Testbuchungen</label> <button class="button">Auswahl prüfen</button></form>';
     }
 
     private function renderPreview(array $preview, ?array $execution): void

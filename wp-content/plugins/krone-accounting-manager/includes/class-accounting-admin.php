@@ -21,7 +21,13 @@ final class Krone_Accounting_Admin
         if (!current_user_can('manage_options')) {
             wp_die('Keine Berechtigung.', '', ['response' => 403]);
         }
-        Krone_Accounting_Profile::display();
+        $desk=class_exists('Krone_Accounting_Desk') && Krone_Accounting_Profile::mode()==='local';
+        $page=$_GET['page'] ?? '';
+        if ($desk && $page==='krone-accounting' && empty($_POST)) {
+            Krone_Accounting_Desk::screen();
+            return;
+        }
+        if (!$desk) Krone_Accounting_Profile::display();
         $input = [];
         $draft = null;
         $refund = null;
@@ -64,13 +70,47 @@ final class Krone_Accounting_Admin
             }
         }
 
-        echo '<div class="wrap"><h1>Krone Accounting Manager</h1>';
-        echo '<p>Aufteilungsregeln und Berechnungsvorschau für die interne Abrechnung.</p>';
+        $booking=$desk && $page==='krone-payments'?absint($_GET['booking_id'] ?? $_POST['booking_id'] ?? 0):0;
+        if ($booking && !$draft && !$refund) {
+            try {
+                if (!empty($_GET['refund']) || in_array($action,['refund','decision','refund_view'],true)) $refund=Krone_Refund_Review::state($booking);
+                else {
+                    $draft=(new Krone_Accounting_Booking_Draft())->read($booking,$this->rules);
+                    $draft['test_mode']=true;
+                }
+            } catch (DomainException $e) { $error=$error ?: $e->getMessage(); }
+        }
+        echo '<div class="wrap ka-wrap"><h1>'.($booking?'Buchung #'.$booking:($desk?'Einstellungen':'Krone Accounting Manager')).'</h1>';
+        if ($desk) Krone_Accounting_Desk::nav();
         if ($error !== '') {
             echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         }
         if ($message !== '') {
             echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
+        }
+        if ($booking) {
+            echo '<a href="'.esc_url(Krone_Accounting_Desk::booking($booking)).'">← Zurück zur VikBooking-Buchung</a>';
+            echo Krone_Accounting_Desk::panel($booking);
+            if ($refund) Krone_Refund_Review::form($refund);
+            if ($draft) {
+                $this->renderDraft($draft);
+                if (!empty($draft['payment_review']['approved']) && !(new Krone_Invoice_Store())->findByBooking($booking)
+                    && !Krone_Production::nativeConflict($booking)) {
+                    echo '<form method="post" action="'.esc_url(Krone_Accounting_Desk::link('krone-invoices')).'">';
+                    wp_nonce_field('krone_invoice_issue');
+                    echo '<input type="hidden" name="booking_id" value="'.$booking.'"><input type="hidden" name="revision" value="'.esc_attr($draft['booking_revision']).'">
+                        <button class="button button-primary" name="krone_invoice_issue" value="1">Testrechnung erstellen</button></form>';
+                }
+            }
+            echo '</div>';
+            return;
+        }
+        if ($desk) {
+            echo '<p><a class="button" href="'.esc_url(Krone_Accounting_Desk::link('krone-email-templates')).'">E-Mail-Vorlagen · Deutsch und Englisch</a></p>';
+            echo '<p><a class="button" href="admin.php?page=vikbooking&amp;task=config">Unternehmensdaten und Rechnungsdesign in VikBooking</a> <a class="button" href="'.esc_url(home_url('/krone-testbuchung/')).'">Testbuchung öffnen</a></p>';
+            echo '<p>Lokaler Testbetrieb · TST / TST-STORNO / TST-ERSATZ · Versand nur an Mailpit. Logo und Rechnungskopf stammen aus VikBooking.</p><details><summary>Betriebsmodus und technische Einstellungen</summary>';
+            Krone_Accounting_Profile::display();
+            echo '</details>';
         }
         if (defined('KRONE_ACCOUNTING_VERSION')) Krone_Production::display($this->rules);
         $this->renderRules($action === 'save' ? $input : []);

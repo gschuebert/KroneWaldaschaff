@@ -43,6 +43,20 @@ final class Krone_Invoice_Admin
 
     public function handleAdvance(): void
     {
+        if (isset($_POST['krone_invoice_issue'])) {
+            if (!current_user_can('manage_options') || !wp_verify_nonce(Krone_Invoice_Archive::input($_POST, '_wpnonce'), 'krone_invoice_issue')) {
+                wp_die('Ungültiger Sicherheitsnonce.', '', ['response' => 403]);
+            }
+            try {
+                $bookingId = Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_POST, 'booking_id'));
+                $result = (new Krone_Invoice_Issuer($this->store))->issueBooking($bookingId,Krone_Invoice_Archive::input($_POST,'revision') ?: null);
+                wp_safe_redirect(admin_url('admin.php?page=krone-invoices&document_id='.(int)$result['document']['id']),303);
+                exit;
+            } catch (Throwable $exception) {
+                $this->advanceError = $exception->getMessage();
+            }
+        }
+
         $booking = Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_GET, 'advance_booking'));
         if ($booking && isset($_POST['krone_advance_action'])) {
             try {
@@ -65,19 +79,6 @@ final class Krone_Invoice_Admin
         $error = $this->advanceError;
         $preview = null;
         $previewDocumentId = 0;
-
-        if (isset($_POST['krone_invoice_issue'])) {
-            if (!wp_verify_nonce(Krone_Invoice_Archive::input($_POST, '_wpnonce'), 'krone_invoice_issue')) {
-                wp_die('Ungültiger Sicherheitsnonce.', '', ['response' => 403]);
-            }
-            try {
-                $bookingId = Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_POST, 'booking_id'));
-                $result = (new Krone_Invoice_Issuer($this->store))->issueBooking($bookingId);
-                $message = $result['repeated'] ? 'Bestehende Rechnung unverändert zurückgegeben.' : 'Rechnung lokal festgeschrieben: ' . $result['document']['invoice_number'];
-            } catch (Throwable $exception) {
-                $error = $exception->getMessage();
-            }
-        }
 
         if (isset($_POST['krone_mail_action'])) {
             if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(Krone_Invoice_Archive::input($_POST, '_wpnonce'), 'krone_invoice_mail')) {
@@ -206,7 +207,8 @@ final class Krone_Invoice_Admin
 
         $advanceBooking = Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_GET, 'advance_booking'));
 
-        echo '<div class="wrap"><h1>Krone Rechnungsarchiv</h1>';
+        echo '<div class="wrap ka-wrap"><h1>Krone Rechnungsarchiv</h1>';
+        if (class_exists('Krone_Accounting_Desk')) Krone_Accounting_Desk::nav();
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
         if (Krone_Accounting_Profile::reason('deposit') === '') {
@@ -220,13 +222,13 @@ final class Krone_Invoice_Admin
             }
         }
         if (Krone_Accounting_Profile::reason('invoice') === '') {
-            echo '<details style="margin:12px 0"><summary>Lokale Testausstellung und Versandvorlagen</summary><p><strong>Lokaler Testversand:</strong> ausschließlich lokale Testzustellung an den verifizierten Mailpit-Catcher. Empfänger sind auf <code>@example.test</code> begrenzt; Mailerannahme ist keine Zustellbestätigung.</p>';
+            echo '<details style="margin:12px 0"><summary>Lokale Testausstellung und Versandvorlagen</summary><p><strong>Lokaler Testversand:</strong> ausschließlich lokale Testzustellung an den verifizierten Mailpit-Catcher. Die Mailerannahme ist keine Zustellbestätigung.</p>';
             echo '<form method="post" style="margin:12px 0"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_issue')) . '"><input type="hidden" name="krone_invoice_issue" value="1"><label>Buchungs-ID <input name="booking_id" type="number" min="1" required></label> <button class="button button-primary">Testrechnung festschreiben</button></form>';
             echo '<p><a href="' . esc_url(admin_url('admin.php?page=krone-email-templates')) . '">E-Mail-Vorlagen verwalten</a></p>';
             echo '</details>';
         }
         if ($preview) {
-            echo '<section class="notice notice-info" style="padding:12px"><h2>E-Mail-Vorschau</h2><p><strong>Absender:</strong> Hotel Krone &lt;rechnung@example.test&gt; · <strong>Empfänger:</strong> ' . esc_html($preview['recipient']) . '</p><p><strong>Betreff:</strong> ' . esc_html($preview['subject']) . '</p><div style="max-width:640px;border:1px solid #ded8ce">' . Krone_Invoice_Mail_Template::previewFrame($preview) . '</div><p>PDF-Anlage: ' . esc_html($preview['filename']) . '<br>SHA-256: <code>' . esc_html($preview['pdf_sha256']) . '</code> (' . (int) $preview['pdf_bytes'] . ' Bytes)</p>';
+            echo '<section class="notice notice-info" style="padding:12px"><h2>E-Mail-Vorschau</h2><p><strong>Absender:</strong> Hotel Krone &lt;rechnung@example.test&gt; · <strong>Empfänger:</strong> ' . esc_html($preview['recipient']) . '</p><p><strong>Betreff:</strong> ' . esc_html($preview['subject']) . '</p><div style="max-width:640px;border:1px solid #ded8ce">' . Krone_Invoice_Mail_Template::previewFrame($preview) . '</div><p>PDF-Anlage: ' . esc_html($preview['filename']) . '<details><summary>Technische Daten</summary><code>' . esc_html($preview['pdf_sha256']) . '</code> (' . (int) $preview['pdf_bytes'] . ' Bytes)</details></p>';
             echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="document_id" value="' . $previewDocumentId . '"><input type="hidden" name="recipient" value="' . esc_attr($preview['recipient']) . '"><input type="hidden" name="language" value="' . esc_attr($preview['language']) . '"><input type="hidden" name="request_token" value="' . esc_attr($preview['request_token']) . '"><input type="hidden" name="preview_hash" value="' . esc_attr($preview['content_hash']) . '"><p><label><input type="checkbox" name="send_confirm" value="1"> Einzelnen Testversand ausdrücklich anfordern</label> <button class="button button-primary" name="krone_mail_action" value="send">Testversand</button></p><p><label><input type="checkbox" name="resend_confirm" value="1"> Bewusster Neuversand (kann eine bereits angenommene Nachricht duplizieren)</label> <button class="button" name="krone_mail_action" value="resend">Neuversand anfordern</button></p></form></section>';
         }
         $view = new Krone_Invoice_Archive_View(new Krone_Invoice_Archive());
@@ -236,13 +238,19 @@ final class Krone_Invoice_Admin
             if (!$document) {
                 echo '<p>Beleg nicht gefunden.</p><p><a href="' . esc_url($view->url()) . '">Zur Archivübersicht</a></p>';
             } else {
+                echo '<p><a class="button" href="'.esc_url(Krone_Accounting_Desk::booking((int)$document['booking_id'])).'">← Zur Buchung</a> <a class="button" href="'.esc_url(admin_url('admin.php?page=krone-payments&booking_id='.(int)$document['booking_id'])).'">Zahlung und Buchung</a> ';
+                if ($document['status']==='issued') echo '<a class="button" href="'.esc_url(Krone_Invoice_Archive_View::downloadUrl($document)).'">PDF herunterladen</a> ';
+                echo '<a class="button" href="#ka-mail">Versand und Historie</a></p>';
                 $view->detail($document);
                 if (Krone_Accounting_Profile::reason('deposit') === '' && in_array($document['document_type'], ['deposit', 'final'], true)) {
                     $url = admin_url('admin.php?page=krone-invoices&advance_booking=' . (int) $document['booking_id']);
                     echo '<p><a class="button" href="' . esc_url($url) . '">Anzahlungen und Schlussrechnung öffnen</a></p>';
                 }
+                echo '<section id="ka-correction">';
                 if (Krone_Accounting_Profile::reason('correction') === '') $correctionAdmin->render($document);
+                echo '</section><section id="ka-mail">';
                 $this->renderDocumentActions($document);
+                echo '</section>';
             }
         } else {
             $view->overview($_GET);
@@ -315,7 +323,7 @@ final class Krone_Invoice_Admin
                 return;
             }
             echo '<details><summary>Versandvorschau und Testversand</summary>';
-            echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="document_id" value="' . (int) $document['id'] . '"><p><label>Empfänger (nur @example.test)<br><input type="email" name="recipient" value="' . esc_attr($recipient) . '" readonly required></label></p><p><label>Sprache <select name="language"><option value="auto">Automatisch</option><option value="de">Deutsch</option><option value="en">English</option></select></label></p><input type="hidden" name="request_token" value="' . esc_attr(wp_generate_uuid4()) . '"><button class="button" name="krone_mail_action" value="preview">Vorschau anzeigen</button></form></details>';
+            echo '<form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_mail')) . '"><input type="hidden" name="document_id" value="' . (int) $document['id'] . '"><p><label>Empfänger<br><input type="email" name="recipient" value="' . esc_attr($recipient) . '" readonly required></label></p><p><label>Sprache <select name="language"><option value="auto">Automatisch</option><option value="de">Deutsch</option><option value="en">English</option></select></label></p><input type="hidden" name="request_token" value="' . esc_attr(wp_generate_uuid4()) . '"><button class="button" name="krone_mail_action" value="preview">Vorschau anzeigen</button></form></details>';
         }
     }
 }

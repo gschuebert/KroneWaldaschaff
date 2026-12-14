@@ -1,5 +1,13 @@
 # Architecture – Krone Accounting Manager
 
+## 3c.9 · Lokale Administration
+
+`Krone_Accounting_Desk` ergänzt `vikbooking_display_view_editorder` und liefert der Buchungsliste Status über authentifiziertes WordPress-AJAX. Die Liste verwendet den DOM-Selektor `a.vbo-bookingid`. Bei einem VikBooking-Update auch die ausgeblendeten nativen Erstellungsbuttons prüfen. Die serverseitige Kollisionsprüfung bleibt maßgeblich. Bei inaktivem Channel Manager überspringt das lokale Backend den täglichen Benachrichtigungsabruf, da VikBooking 1.8.23 sonst den inaktiven KI-Client lädt.
+
+Explizite Einzelstarts verwenden den nativen Dispatcher für genau eine unveröffentlichte Instanz je Job. Die Parameter für die Ausführung gelten nur während dieses Aufrufs. Die zentralen Generatorregeln, Zahlungsprüfung und A8-Sperren bleiben aktiv. Der lokale Versandlauf berücksichtigt nur Direktbuchungen. `pre_wp_mail` beendet den lokalen WordPress-Versand bei fehlender Mailpit-Prüfung ohne Ausweichtransport.
+
+Die lokale Seite `krone-testbuchung` verwendet den nativen Such-Shortcode. Die Testzahlungsarten Vor Ort und Banküberweisung verwenden den nativen Treiber `bank_transfer`. Der bisherige Kartendatentreiber bleibt unveröffentlicht. `tests/phase3c9.php` prüft die vorbereiteten lokalen Beispielbelege lesend.
+
 ## 3c.8 · Zwei native Läufe
 
 Die VBO-Factory lädt weiterhin nur die zwei vorhandenen Krone-Jobs. Die Basisklasse kontrolliert die Ausführung, hält die bestehende Generator-Sperre und hinterlegt je Jobtyp eine kompakte letzte Laufmeldung. Krone_Invoice_Automation bündelt Zulassung, Pause, native Konfliktprüfung und monotones Budget. Die Schalter krone_pause_generate und krone_pause_send können keine Freigabe erteilen. Einzelheiten und Zeitgeber im [Betriebsentwurf](PRODUCTION-CRON-CONFIGURATION.md).

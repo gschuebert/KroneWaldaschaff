@@ -148,10 +148,16 @@ final class Krone_Invoice_Correction_Case
     {
         if ($document['status'] !== 'issued' || $document['document_type'] !== 'invoice' || !empty($document['original_document_id'])
             || !preg_match('/^TST-[A-Z0-9._-]+$/D', $document['invoice_number']) || $document['currency'] !== 'EUR'
-            || ($draft['channel'] ?? '') !== 'synthetic-local-test' || ($draft['invoice_design']['version'] ?? '') !== 'krone-native-v1.0'
+            || !self::channel($draft) || ($draft['invoice_design']['version'] ?? '') !== 'krone-native-v1.0'
             || empty($draft['invoice_details']) || ($draft['adjustments'] ?? null) !== [] || !empty($draft['payment_events'])) {
-            throw new DomainException('Erforderlich ist eine synthetische EUR-Originalrechnung mit vollständigem Krone-Snapshot ohne Sonderfälle.');
+            throw new DomainException('Für die Korrektur ist eine vollständige lokale EUR-Originalrechnung ohne Sonderfälle erforderlich.');
         }
+    }
+
+    public static function channel(array $draft): bool
+    {
+        return ($draft['channel'] ?? '')==='synthetic-local-test'
+            || (Krone_Accounting_Profile::mode()==='local' && ($draft['channel'] ?? '')==='direct' && ($draft['issuance_mode'] ?? '')==='local');
     }
 
     private function source(array $document, bool $lock, bool $reconcile = true): array
@@ -165,11 +171,16 @@ final class Krone_Invoice_Correction_Case
         ), ARRAY_A);
         $review = Krone_Payment_Review::active() ? Krone_Refund_Review::state($bookingId,$lock) : null;
         if ($review && !$review['approved']) throw new DomainException($review['stop'] ?: 'Storno und Rückfluss erneut prüfen.');
-        if (!$booking || $booking['channel'] !== 'synthetic-local-test' || !is_numeric($booking['refund'])
+        if ($booking && $review && empty($booking['channel']) && Krone_Accounting_Profile::mode()==='local') {
+            $booking['totpaid']=$booking['totpaid'] ?? '0';
+            $booking['chcurrency']=$booking['chcurrency'] ?? '';
+            $booking['refund']=$booking['refund'] ?? '0';
+        }
+        if (!$booking || ($booking['channel'] !== 'synthetic-local-test' && (!$review || !empty($booking['channel']))) || !is_numeric($booking['refund'])
             || (!$review && Krone_Accounting_Rules::decimal((string) $booking['refund']) !== 0)
             || !is_numeric($booking['totpaid']) || !in_array($booking['chcurrency'], ['', 'EUR'], true)
             || !empty($booking['coupon']) || !empty($booking['pkg']) || !empty($booking['split_stay'])) {
-            throw new DomainException('Die synthetische Buchung enthält unklare Zahlungsdaten oder einen gesperrten Sonderfall.');
+            throw new DomainException('Zahlungsdaten und Sonderfälle in der Buchung prüfen.');
         }
         $rooms = $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM {$wpdb->prefix}vikbooking_ordersrooms WHERE idorder = %d ORDER BY id{$tail}", $bookingId

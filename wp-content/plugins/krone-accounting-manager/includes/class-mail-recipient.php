@@ -13,7 +13,7 @@ final class Krone_Mail_Recipient
         $email=trim((string)($order['custmail'] ?? ''));
         if (!is_email($email) || strlen($email)>254 || preg_match('/[\r\n,;<>]/',$email)
             || preg_match('/@(?:[a-z0-9-]+\.)*booking\.com$/iD',$email)
-            || $local !== (bool)preg_match('/@example\.test$/iD',$email)
+            || ($local && Krone_Accounting_Profile::mode()!=='local' && !preg_match('/@example\.test$/iD',$email))
             || (!$local && preg_match('/\.(test|invalid|localhost)$/iD',$email))) {
             throw new DomainException('Keine eindeutige zulässige VBO-Rechnungsadresse.');
         }

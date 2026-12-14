@@ -71,11 +71,17 @@ final class Krone_Payment_Review
         $intent = (string) ($data['payment_intent'] ?? '');
         $charge = (string) ($data['charge'] ?? $data['latest_charge'] ?? '');
         $status = strtolower((string) ($data['status'] ?? $data['payment_status'] ?? ''));
+        $offline=false;
+        if ($order['totpaid']===null && Krone_Accounting_Profile::mode()==='local' && $draft['channel']==='direct') {
+            $method=self::rows("SELECT file FROM {$base}vikbooking_gpayments WHERE id=%d",(int)$order['idpayment']);
+            $offline=empty($order['idpayment']) || in_array($method[0]['file'] ?? '',['bank_transfer','offline_credit_card'],true);
+        }
         if ($draft['currency'] !== 'EUR' || $gross <= 0 || $draft['status'] !== 'calculated'
             || !in_array($draft['channel'], ['direct','synthetic-local-test'], true)
-            || !empty($order['idorderota']) || $order['totpaid'] === null
+            || !empty($order['idorderota']) || ($order['totpaid']===null && (!$offline
+                || $events || !empty($order['paymcount']) || !empty($order['paymentlog'])))
             || Krone_Accounting_Rules::decimal((string) $order['total']) !== $gross
-            || Krone_Accounting_Rules::decimal((string) $order['totpaid']) !== $paid) {
+            || Krone_Accounting_Rules::decimal((string) ($order['totpaid'] ?? '0')) !== $paid) {
             $stop = 'Buchung, Währung oder Leistungsstand ungeklärt';
         } elseif (count($events) > 1 || ($paid && !$event) || (int) $order['paymcount'] > 1) {
             $stop = 'Kein eindeutiger VBO-Einzelvorgang';
@@ -295,9 +301,10 @@ final class Krone_Payment_Review
         $p = $draft['payment_review'];
         $money = static fn($cents) => number_format($cents/100, 2, ',', '.') . ' EUR';
         echo '<h3>Zahlungsabgleich · ' . esc_html($p['reason'] ?: ($p['confirmed'] ? 'Vollständig bezahlt und geprüft' : 'Offen und geprüft')) . '</h3>';
-        echo '<p>' . esc_html('Gewählt ' . $p['method'] . ' · bestätigt ' . $money($p['confirmed']) . ' · offen ' . $money($p['due'])
+        echo '<p>' . esc_html('Gewählt ' . preg_replace('/^\d+=/', '', $p['method']) . ' · bestätigt ' . $money($p['confirmed']) . ' · offen ' . $money($p['due'])) . '</p>';
+        echo '<details><summary>Zahlungsdaten aus VikBooking</summary>' . esc_html('Vorgang'
             . ' · ' . $p['event'] . ' ' . ($p['history_id'] ?: '') . ' ' . $p['history_time'] . ' ' . $p['native_status']
-            . ' ' . $p['intent'] . ' ' . ($p['reference'] ?: $p['charge'])) . '</p>';
+            . ' ' . $p['intent'] . ' ' . ($p['reference'] ?: $p['charge'])) . '</details>';
         if ($p['approved']) echo '<p>Quellenabgleich gültig bis ' . esc_html(wp_date('d.m.Y H:i', $p['expires'],new DateTimeZone('Europe/Berlin'))) . ' Berlin, sofern unverändert.</p>';
         if ($p['hard_stop'] || Krone_Accounting_Profile::reason('settings')) return;
         echo '<form method="post">';
@@ -311,7 +318,7 @@ final class Krone_Payment_Review
         foreach ($options + array_unique(self::STOP) as $key=>$label) {
             echo '<option value="' . esc_attr($key) . '"' . selected($p['source'], 'a4-' . $key, false) . '>' . esc_html($label) . '</option>';
         }
-        echo '</select></label> <label>Beleg-ID / Charge <input name="reference" value="' . esc_attr($p['reference'] ?: $p['charge']) . '"></label>';
+        echo '</select></label> <label>Beleg-ID, Charge oder Prüfvermerk bei offenem Betrag <input placeholder="z. B. TST-Null-123" name="reference" value="' . esc_attr($p['reference'] ?: $p['charge']) . '"></label>';
         if ($p['observed']) {
             echo ' <label>Zahlungszeit <input type="datetime-local" name="when" value="' . esc_attr($p['when']) . '"></label>
                 <details' . ($p['intent'] ? ' open' : '') . '><summary>Stripe-Bericht</summary>
@@ -320,7 +327,7 @@ final class Krone_Payment_Review
             echo '</details>';
         }
         echo '<input type="hidden" name="currency" value="EUR"><p><label><input type="checkbox" name="verified" value="1">
-            Synthetische Quellen vollständig geprüft, Buchung und ' . esc_html($money($p['observed'])) . ' stimmen. Kein aktiver Versuch, Refund oder Doppelbeleg.</label></p>
+            Zahlungsquellen vollständig geprüft. Buchung und ' . esc_html($money($p['observed'])) . ' stimmen. Kein aktiver Versuch, keine Rückerstattung oder Doppelbuchung.</label></p>
             <button class="button button-primary">Prüfung speichern</button></form>';
     }
 }

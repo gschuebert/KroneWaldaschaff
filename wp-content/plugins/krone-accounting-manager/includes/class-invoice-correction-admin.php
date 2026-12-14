@@ -87,7 +87,7 @@ final class Krone_Invoice_Correction_Admin
         }
         $draft = json_decode($document['draft_snapshot'], true);
         if ($document['status'] !== 'issued' || $document['document_type'] !== 'invoice' || !empty($document['original_document_id'])
-            || ($draft['channel'] ?? '') !== 'synthetic-local-test'
+            || !Krone_Invoice_Correction_Case::channel($draft)
             || ($draft['invoice_design']['version'] ?? '') !== 'krone-native-v1.0'
             || $this->store->correctionBlockReason((int) $document['booking_id']) !== '') {
             return;
@@ -185,7 +185,7 @@ final class Krone_Invoice_Correction_Admin
         echo '<h3>Korrekturvorgang ' . (int) $case['id'] . '</h3>';
         echo '<p>' . esc_html(($case['state'] === 'issued' ? 'Ausgestellt' : 'Reserviert') . ' · '
             . Krone_Invoice_Correction_Case::TYPES[$snapshot['type']] . ' · ' . $snapshot['reason']) . '</p>';
-        echo '<p>' . esc_html('Freigegeben von Benutzer ' . $case['approved_by'] . ' · ' . $case['approved_at'] . ' UTC · Vorschauhash ' . $case['preview_hash']) . '</p>';
+        echo '<details><summary>Technische Freigabedaten</summary>' . esc_html('Benutzer ' . $case['approved_by'] . ' · ' . $case['approved_at'] . ' UTC · Vorschauhash ' . $case['preview_hash']) . '</details>';
         if ($case['state'] !== 'issued') {
             if (!empty($case['last_error'])) {
                 echo '<p>' . esc_html($case['last_error']) . '</p>';

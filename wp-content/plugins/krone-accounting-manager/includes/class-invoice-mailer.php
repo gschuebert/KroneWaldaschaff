@@ -308,7 +308,7 @@ final class Krone_Invoice_Mailer
         $recipient = trim($recipient);
 
         if ($documentId <= 0 || !preg_match('/^[A-Za-z0-9._-]{16,128}$/D', $token)
-            || !is_email($recipient) || $local!==(bool)preg_match('/@example\.test$/iD', $recipient)) {
+            || !is_email($recipient) || (Krone_Accounting_Profile::mode()!=='local' && $local!==(bool)preg_match('/@example\.test$/iD', $recipient))) {
             throw new DomainException('Ungültige lokale Versandübergabe.');
         }
 
@@ -527,8 +527,8 @@ final class Krone_Invoice_Mailer
                 return $this->finish($claimed, $attemptId, 'blocked', 'non_local_environment', 'Versand ist ausschließlich in der isolierten lokalen Umgebung verfügbar.', [], $actorId);
             }
             if (!is_email((string) $claimed['recipient_email'])
-                || $local !== (bool)preg_match('/^[^@\s]+@example\.test$/iD', (string) $claimed['recipient_email'])) {
-                return $this->finish($claimed, $attemptId, 'blocked', 'recipient_not_allowed', 'Empfänger muss eine gültige Adresse unter example.test sein.', [], $actorId);
+                || (Krone_Accounting_Profile::mode()!=='local' && $local !== (bool)preg_match('/^[^@\s]+@example\.test$/iD', (string) $claimed['recipient_email']))) {
+                return $this->finish($claimed, $attemptId, 'blocked', 'recipient_not_allowed', 'Empfängeradresse für diesen Betrieb nicht zulässig.', [], $actorId);
             }
 
             $check = $this->integrity->check($document);
@@ -710,7 +710,7 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
         Krone_Accounting_Profile::check('mail');
         if (($message['profile'] ?? '') !== Krone_Accounting_Profile::name() || Krone_Accounting_Profile::mode()==='production'
             || !str_starts_with($message['invoice_number'] ?? '','TST-') || !is_email($message['recipient'] ?? '')
-            || !preg_match('/@example\.test$/iD',$message['recipient'])) {
+            || (Krone_Accounting_Profile::mode()!=='local' && !preg_match('/@example\.test$/iD',$message['recipient']))) {
             return $this->failure('profile_mismatch', 'Aktuelle Versandvorschau erforderlich.', 'blocked');
         }
         if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local') {
@@ -796,6 +796,44 @@ final class Krone_Mailpit_Transport implements Krone_Invoice_Mail_Transport
             $outcome,
             $smtp->responseCode() > 0 ? 'SMTP ' . $smtp->responseCode() : ''
         );
+    }
+
+    // VBO sends confirmations through wp_mail. Short-circuit before any SMTP plugin can select another host.
+    public static function capture($previous,array $args): bool
+    {
+        if (wp_get_environment_type()!=='local' || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST!==true) return false;
+        $transport=new self();
+        if ($transport->verifyMailpitApi()['status']!=='ok' || !$transport->verifySmtpGreeting()) return false;
+        try {
+            $mail=new PHPMailer\PHPMailer\PHPMailer(true);
+            $mail->isSMTP();
+            $mail->Host='127.0.0.1';
+            $mail->Port=self::SMTP_PORT;
+            $mail->Timeout=8;
+            $mail->SMTPAutoTLS=false;
+            $mail->CharSet='UTF-8';
+            $mail->setFrom('hotel@example.test','Hotel Krone');
+            $mail->Subject=$args['subject'];
+            $mail->Body=$args['message'];
+            $addresses=static function($raw,$method)use($mail) {
+                foreach ((array)$raw as $line) {
+                    foreach ($mail::parseAddresses($line,false,'UTF-8') as $address) $mail->$method($address['address'],$address['name']);
+                }
+            };
+            $addresses($args['to'],'addAddress');
+            $headers=$args['headers'] ?? [];
+            foreach (is_array($headers)?$headers:preg_split('/\r?\n/',$headers) as $line) {
+                [$key,$value]=array_pad(explode(':',$line,2),2,'');
+                $key=strtolower(trim($key));
+                if ($key==='content-type') $mail->isHTML(stripos($value,'text/html')!==false);
+                $method=['from'=>'setFrom','reply-to'=>'addReplyTo','cc'=>'addCC','bcc'=>'addBCC'][$key] ?? '';
+                if ($method) $addresses(trim($value),$method);
+            }
+            $files=$args['attachments'] ?? [];
+            foreach (is_array($files)?$files:preg_split('/\r?\n/',$files) as $file) if ($file!=='') $mail->addAttachment($file);
+            foreach ((array)($args['embeds'] ?? []) as $cid=>$file) $mail->addEmbeddedImage($file,is_string($cid)?$cid:basename($file));
+            return $mail->send();
+        } catch (Throwable $e) { return false; }
     }
 
     private function verifyMailpitApi(): array

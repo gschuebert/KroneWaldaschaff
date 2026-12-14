@@ -128,7 +128,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
         $dry=(string)$this->cronParameter('dry_run','1')==='1';
         $synthetic=(string)$this->cronParameter('synthetic_only','1')==='1';
         $production=Krone_Accounting_Profile::mode()==='production';
-        if (!$dry && $production===$synthetic) throw new DomainException('Betriebsart und Buchungsauswahl widersprechen sich.');
+        if (!$dry && $production===$synthetic && !Krone_Accounting_Desk::overrides($this->cronId())) throw new DomainException('Betriebsart und Buchungsauswahl widersprechen sich.');
         if ($production && ($settings['start_date']!==Krone_Production::plan()['start']
             || $settings['trigger']!==Krone_Production::plan()['trigger'] || array_diff($settings['channels'],['direct','manual']))) {
             throw new DomainException('Produktionsplan oder Kanalauswahl prüfen.');

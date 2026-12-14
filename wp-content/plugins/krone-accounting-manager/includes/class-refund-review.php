@@ -19,9 +19,12 @@ final class Krone_Refund_Review
         $base = $wpdb->prefix;
         $tail = $lock ? ' FOR UPDATE' : '';
         $order = self::rows("SELECT * FROM {$base}vikbooking_orders WHERE id=%d{$tail}", $id)[0] ?? [];
-        if (($order['channel'] ?? '') !== 'synthetic-local-test' || !in_array($order['chcurrency'], ['EUR',''], true)
+        if (!$order || !empty($order['idorderota']) || (($order['channel'] ?? '')!=='synthetic-local-test'
+            && (Krone_Accounting_Profile::mode()!=='local' || !empty($order['channel'])))) throw new DomainException('Keine lokale Direktbuchung. Buchungskanal prüfen.');
+        $order['chcurrency']=$order['chcurrency'] ?? '';
+        if (!in_array($order['chcurrency'], ['EUR',''], true)
             || ($order['chcurrency']==='' && strtoupper(VikBooking::getCurrencyCodePp())!=='EUR')) {
-            throw new DomainException('Nur synthetische lokale EUR-Buchungen. Keine aktuelle VBO-Testbuchung gefunden.');
+            throw new DomainException('Nur lokale EUR-Buchungen zulässig.');
         }
         $history = self::rows("SELECT * FROM {$base}vikbooking_orderhistory WHERE idorder=%d ORDER BY id{$tail}", $id);
         $rooms = self::rows("SELECT * FROM {$base}vikbooking_ordersrooms WHERE idorder=%d ORDER BY id{$tail}", $id);
@@ -61,7 +64,7 @@ final class Krone_Refund_Review
         $balance = $paid - $returned;
         $native = Krone_Accounting_Rules::decimal((string)($order['refund'] ?: '0'));
         $total = Krone_Accounting_Rules::decimal((string)$order['total']);
-        $observed = Krone_Accounting_Rules::decimal((string)$order['totpaid']);
+        $observed = Krone_Accounting_Rules::decimal((string)($order['totpaid'] ?? '0'));
         $gross = (int) ($doc['original_gross_cents'] ?? ($paid ?: $total));
         $signals = array_intersect(array_column($history,'type'), ['RF','RU']);
         $nativeRefunds = 0;
@@ -257,13 +260,14 @@ final class Krone_Refund_Review
         foreach (['cancellation_id'=>'Storno','replacement_id'=>'Ersatz'] as $key=>$label) {
             if (!empty($s['case'][$key])) echo '<p>'.esc_html($label.' '.$store->byId((int)$s['case'][$key])['invoice_number']).'</p>';
         }
-        echo '<p>'.esc_html('VBO total / totpaid / refund in Cent '.$s['total'].' / '.$s['observed'].' / '.$s['native'].' '.implode(', ',$s['signals'])).'</p>';
+        $eur=static fn($amount)=>number_format($amount/100,2,',','.').' €';
+        echo '<p>'.esc_html('VikBooking · Gesamt '.$eur($s['total']).' · Bezahlt '.$eur($s['observed']).' · Erstattet '.$eur($s['native'])).'</p>';
         foreach ($s['rows'] as $row) echo '<p>'.esc_html($row['reference'].' · '.$row['source'].' · '.$row['amount_cents'].' Cent · '.self::LABELS[$row['status']]
             .' · '.$row['occurred_at'].' · Prüfer #'.$row['checked_by']).'</p>';
         echo '<form method="post">';
         wp_nonce_field('krone_accounting_admin');
         echo '<input type="hidden" name="booking_id" value="'.$s['id'].'"><input type="hidden" name="hash" value="'.esc_attr($s['hash']).'">
-            <label><input type="checkbox" name="verified" value="1" required> Synthetischen Nachweis, Konto, Zahlungsstand und Zuordnung geprüft</label>';
+            <label><input type="checkbox" name="verified" value="1" required> Nachweis, Konto, Zahlungsstand und Zuordnung geprüft</label>';
         if ($s['payment']) {
             $p = $s['payment'];
             echo '<p>Ursprung <input name="payment" readonly value="'.esc_attr($p['reference']).'">';

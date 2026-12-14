@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.20 – Phase 3c.9 · LocalWP
+
+VikBooking zeigt Zahlungs-, Beleg- und Versandstatus mit Buchungslinks. Sechs Verwaltungsbereiche bündeln Prüfung, Ausstellung, Korrekturen und gezielte Cronläufe. Im isolierten lokalen Betrieb gehen Buchungs- und Rechnungsmails ausschließlich an Mailpit. Die Rechnungsadresse bleibt an die Buchung gebunden. Ein leerer Vor-Ort-Zahlungsstand erfordert die ausdrückliche Prüfung des Nullstands.
+
 ## 0.3.19 – Phase 3c.8 · A8
 
 Gemeinsame Sperre der nativen Krone-Jobs, Dreierbatches, Laufzeitbudget, kontrollierte Nachholung, getrennte Pausen und kompakte Betriebsübersicht. T14 lokal mit unveröffentlichten Testinstanzen und Mailpit. Alle Produktionssperren bleiben aktiv. [Bericht](PHASE-3C8-REPORT.md) · [Abnahme](PHASE-3C8-USER-GUIDE.md)

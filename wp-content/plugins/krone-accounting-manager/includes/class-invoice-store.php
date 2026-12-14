@@ -599,7 +599,10 @@ final class Krone_Invoice_Store
         global $wpdb;
         if (Krone_Accounting_Profile::reason('deposit') === '') return '';
         $mode=Krone_Accounting_Profile::mode()==='production'?'production':'local';
-        $scope='';
+        $scope=Krone_Accounting_Desk::localSend() ? " AND EXISTS (
+            SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents inv
+            JOIN {$wpdb->prefix}vikbooking_orders o ON o.id=inv.booking_id
+            WHERE inv.id=job.document_id AND COALESCE(o.channel,'')='' AND COALESCE(o.idorderota,0)=0)" : '';
         if (Krone_Accounting_Profile::cliTest() && defined('KRONE_TEST_MAIL_PREFIX') && preg_match('/^a8[0-9]{9}$/D',KRONE_TEST_MAIL_PREFIX)) {
             $scope=" AND job.recipient_email LIKE '".KRONE_TEST_MAIL_PREFIX."-%%'";
         }

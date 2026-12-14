@@ -66,7 +66,7 @@ abstract class Krone_Invoice_Cronjob_Base extends VBOCronJob
 
     protected function cronParameter(string $name, $default = null)
     {
-        return $this->params->get($name, $default);
+        return Krone_Accounting_Desk::overrides($this->cronId())[$name] ?? $this->params->get($name, $default);
     }
 
     protected function cronId(): int
