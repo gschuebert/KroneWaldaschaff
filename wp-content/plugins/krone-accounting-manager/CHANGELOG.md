@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.22 – Vollerstattungen in der Stripe-Sandbox
+
+Beim Öffnen einer stornierten Direktbuchung mit eindeutigem VikBooking-Erstattungsereignis prüft die Administration den vollständigen Rückfluss lesend bei Stripe. Zahlung und Erstattung werden gemeinsam abgeglichen. Bei vorhandener Krone-Originalrechnung steht die Stornovorschau zur Bestätigung bereit. Teilbeträge, widersprüchliche Daten und mehrere Erstattungen erfordern eine Einzelprüfung.
+
 ## 0.3.21 – Stripe-Abgleich in LocalWP
 
 Beim Öffnen der Zahlungsprüfung oder VikBooking-Buchung gleicht der Accounting Manager eindeutige direkte Stripe-Zahlungen mit der Sandbox ab. Der Abruf erfolgt als angemeldeter Administrator über das SDK von VikStripe. Checkout-Buchungsnummer, Einzug, Währung, Betrag und Erstattungsstatus müssen übereinstimmen. Der Prüfvermerk nennt die Quelle `stripe_sandbox_api`. Bei Abweichungen bleibt die manuelle Prüfung verfügbar.

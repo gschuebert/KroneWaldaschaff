@@ -73,7 +73,11 @@ final class Krone_Accounting_Admin
         $booking=$desk && $page==='krone-payments'?absint($_GET['booking_id'] ?? $_POST['booking_id'] ?? 0):0;
         if ($booking && !$draft && !$refund) {
             try {
-                if (!empty($_GET['refund']) || in_array($action,['refund','decision','refund_view'],true)) $refund=Krone_Refund_Review::state($booking);
+                global $wpdb;
+                if (!empty($_GET['refund']) || in_array($action,['refund','decision','refund_view'],true)
+                    || $wpdb->get_var($wpdb->prepare("SELECT status FROM {$wpdb->prefix}vikbooking_orders WHERE id=%d",$booking))==='cancelled') {
+                    $refund=Krone_Refund_Review::state($booking);
+                }
                 else {
                     $draft=(new Krone_Accounting_Booking_Draft())->read($booking,$this->rules);
                     $draft['test_mode']=true;

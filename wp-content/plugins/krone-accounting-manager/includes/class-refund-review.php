@@ -99,6 +99,24 @@ final class Krone_Refund_Review
         $approved = !$stop && ($latest['method'] ?? '') === 'correction' && ($latest['hash'] ?? '') === $hash
             && $latest['expires'] > Krone_Payment_Review::now();
         $rule = $approved ? $latest['rule'] : '';
+        $automatic_refund=($latest['verification'] ?? '')==='stripe_refund_api' && ($latest['hash'] ?? '')===$hash;
+        $stripe_refund=[];
+        if ($order['status']==='cancelled' && empty($order['channel']) && (int)$order['checked']!==-1
+            && $incoming===1 && array_values($signals)===['RF'] && $native>0 && $nativeRefunds===$native
+            && !$total && !$observed && (int)$order['paymcount']===1 && (!$payment || $payment['source']==='a4-stripe')) {
+            foreach ($history as $event) {
+                if (!in_array($event['type'],['P0','PN'],true)) continue;
+                $data=json_decode($event['data'] ?? '{}',true);
+                if (($data['driver'] ?? '')==='stripe.php' && empty($data['damage_deposit']) && empty($data['future_usage'])
+                    && preg_match('/^pi_[a-zA-Z0-9]{1,64}$/D',$data['payment_intent'] ?? '')
+                    && Krone_Accounting_Rules::decimal((string)$event['total'])===$native
+                    && Krone_Accounting_Rules::decimal((string)$event['totpaid'])===$native
+                    && Krone_Accounting_Rules::decimal((string)($data['amount_paid'] ?? '0'))===$native) {
+                    $stripe_refund=['method'=>$order['idpayment'],'intent'=>$data['payment_intent'],'observed'=>$native,
+                        'history'=>(int)$event['id'],'charge'=>$data['charge'] ?? $data['latest_charge'] ?? ''];
+                }
+            }
+        }
         $credit = max(0,$balance-$claim);
         $available = self::remaining($balance,$pending,$claim);
         $status = $pending ? 'ausstehend' : ($failed && $credit ? 'fehlgeschlagen' :
@@ -106,7 +124,7 @@ final class Krone_Refund_Review
         return compact('id','payment','proof','rows','paid','returned','pending','failed','gross','balance','claim',
             'native','total','observed','signals','stop','hash','approved','rule','credit','available','status') + [
             'booking'=>$order['status'], 'review_id'=>(int)($reviews[0]['id'] ?? 0),
-            'number'=>$doc['invoice_number'] ?? '', 'case'=>$case,
+            'number'=>$doc['invoice_number'] ?? '', 'case'=>$case,'automatic_refund'=>$automatic_refund,'stripe_refund'=>$stripe_refund,
         ];
     }
 
@@ -152,6 +170,66 @@ final class Krone_Refund_Review
             } catch (Throwable $e) {
                 $wpdb->query('ROLLBACK');
                 throw $e;
+            }
+        });
+    }
+
+    // Called only with verified Stripe data. No payout operations belong in this transaction.
+    public static function acceptStripe(array $before,array $input): array
+    {
+        Krone_Invoice_Correction_Case::authorize();
+        $id=$before['id'];
+        $store=new Krone_Invoice_Store();
+        return (new Krone_Invoice_Issuer($store))->withBookingLock($id,static function()use($id,$store,$before,$input){
+            global $wpdb;
+            $lock='kam_pi_'.substr(hash('sha256',$input['intent']),0,48);
+            if ((int)$wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s,5)',$lock))!==1) throw new DomainException('Stripe-Abgleich läuft bereits.');
+            try {
+                if ($wpdb->query('START TRANSACTION')===false) throw new DomainException('Register gesperrt.');
+                $s=self::state($id,true);
+                if ($s['hash']!==$before['hash'] || $s['review_id']!==$before['review_id']
+                    || !Krone_Stripe_Review::refundEligible($s) || Krone_Production::nativeConflict($id)) {
+                    throw new DomainException('Stand geändert. Buchung neu öffnen.');
+                }
+                $source=$s['stripe_refund'];
+                $amount=$s['native'];
+                if ($source['intent']!==$input['intent'] || ($source['charge'] && $source['charge']!==$input['reference'])
+                    || !preg_match('/^acct_[a-zA-Z0-9]+$/D',$input['account'] ?? '')) throw new DomainException('Stripe-Zuordnung prüfen.');
+                if (!$s['payment']) {
+                    // A guest can cancel before the first admin visit. Recover only the proven original payment.
+                    $used=$wpdb->get_var($wpdb->prepare("SELECT booking_id FROM {$wpdb->prefix}krone_invoice_audit
+                        WHERE event_type='payment_review' AND BINARY JSON_UNQUOTE(JSON_EXTRACT(event_message,'$.intent'))=%s LIMIT 1",$input['intent']));
+                    if ($used || $wpdb->last_error || $s['number'] || $s['review_id']) throw new DomainException('Ursprüngliche Zahlung manuell zuordnen.');
+                    if (!$wpdb->insert($wpdb->prefix.'krone_invoice_test_payments',[
+                        'booking_id'=>$id,'reference'=>$input['reference'],'original_id'=>0,'amount_cents'=>$amount,
+                        'currency'=>'EUR','paid_on'=>substr($input['when'],0,10),'source'=>'a4-stripe','status'=>'confirmed',
+                        'confirmed_by'=>get_current_user_id(),'confirmed_at'=>gmdate('Y-m-d H:i:s')])) throw new DomainException('Zahlungsreferenz bereits vergeben.');
+                    $store->audit(null,$id,'payment_review',wp_json_encode([
+                        'method'=>'stripe','history'=>$source['history'],'verification'=>'stripe_refund_api','expires'=>0,
+                        'amount'=>$amount,'currency'=>'EUR','intent'=>$input['intent'],'reference'=>$input['reference'],
+                        'account'=>$input['account'],'when'=>$input['when']]));
+                    $s=self::state($id,true);
+                }
+                if ($s['paid']!==$amount || $s['payment']['reference']!==$input['reference']
+                    || ($s['proof']['history'] ?? null)!==$source['history']) throw new DomainException('Ursprungszahlung prüfen.');
+                self::record($store,$s,['reference'=>$input['refund'],'payment'=>$input['reference'],'intent'=>$input['intent'],
+                    'account'=>$input['account'],'source'=>'vbo','status'=>'confirmed','hash'=>$s['hash'],
+                    'when'=>$input['refunded_at'],'currency'=>'EUR','amount'=>number_format($amount/100,2,'.','')]);
+                $s=self::state($id,true);
+                if ($s['stop'] || $s['balance']!==0 || $s['returned']!==$amount) throw new DomainException('Rückerstattung widersprüchlich.');
+                $store->audit(null,$id,'payment_review',wp_json_encode(['method'=>'correction','rule'=>'free',
+                    'verification'=>'stripe_refund_api','evidence'=>$input['refund'],'hash'=>$s['hash'],
+                    'expires'=>Krone_Payment_Review::sourceDeadline(Krone_Payment_Review::now())]));
+                $result=self::state($id,true);
+                if (!$result['approved']) throw new DomainException('Prüfstand konnte nicht bestätigt werden.');
+                $store->audit(null,$id,'refund_summary',wp_json_encode(self::summary($result)));
+                if ($wpdb->query('COMMIT')===false) throw new DomainException('Abgleich fehlgeschlagen.');
+                return $result;
+            } catch (Throwable $e) {
+                $wpdb->query('ROLLBACK');
+                throw $e;
+            } finally {
+                $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)',$lock));
             }
         });
     }
@@ -253,6 +331,10 @@ final class Krone_Refund_Review
     public static function form(array $s): void
     {
         self::display($s);
+        if (!empty($s['automatic_refund']) && $s['approved']) {
+            echo '<p>Vollständig über Stripe erstattet. Keine erneute Auszahlung erforderlich.</p>';
+            if (!$s['case']) return;
+        }
         if ($s['booking']==='confirmed' && $s['returned'] && !$s['case']) {
             echo '<p>Aktive Buchung mit Rückfluss. Anspruch gesondert klären. Keine automatische Korrektur.</p>';
         }

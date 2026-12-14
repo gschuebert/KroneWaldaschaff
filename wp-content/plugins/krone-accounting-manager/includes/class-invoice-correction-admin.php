@@ -94,6 +94,24 @@ final class Krone_Invoice_Correction_Admin
         }
 
         echo '<h3>Lokaler Korrekturvorgang</h3>';
+        if (Krone_Payment_Review::active() && !$this->preview) {
+            try {
+                $state=Krone_Refund_Review::state((int)$document['booking_id']);
+                if ($state['automatic_refund'] && $state['approved'] && $state['rule']==='free') {
+                    $inputs=array_fill_keys(['same_recipient','street','house','zip','city','country','no_fee','position',
+                        'gross_cents','label','service_on','not_billed'],'');
+                    $inputs+=['type'=>'paid','claim_cancelled'=>'1','reason'=>'Vollständige Stornierung der Buchung',
+                        'evidence'=>$state['rows'][0]['reference']];
+                    $preview=(new Krone_Invoice_Correction_Case($this->store))->preview($document,'paid',$inputs['reason'],$inputs['evidence'],$inputs);
+                    $preview['inputs']=$inputs;
+                    echo '<p>Stripe hat den Gesamtbetrag erstattet. Bitte die Stornorechnung vor der Ausstellung prüfen.</p>';
+                    $this->renderPreview($preview);
+                    return;
+                }
+            } catch (DomainException $e) {
+                echo '<p>'.esc_html($e->getMessage()).'</p>';
+            }
+        }
         if (!Krone_Payment_Review::active()) {
             $this->openForm('payment', (int) $document['id']);
             $this->field('reference', 'Synthetische Zahlungsreferenz (TST-)', 'text', true);

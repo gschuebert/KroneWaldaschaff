@@ -178,6 +178,8 @@ final class Krone_Accounting_Desk
             : ($cancelled && $approved && ($refund['rule'] ?? '')==='free'?0:$total);
         $balance=$claim-$paid+$returned;
         $invoice=$doc ? $doc['invoice_number'] : ($native?'Native Rechnung vorhanden':'Rechnung noch nicht erstellt');
+        if ($cancelled && !$doc && !$native && $approved && $refund['rule']==='free') $invoice='Storniert · keine Stornorechnung erforderlich';
+        if ($cancelled && !empty($refund['automatic_refund']) && $approved) $total=$refund['gross'];
         $payment=$approved ? ($balance>0?'Zahlung offen':($balance<0?'Guthaben':($claim?'Vollständig bezahlt':'Ausgeglichen')))
             : ($reason?'Manuelle Prüfung erforderlich':'Zahlung noch nicht geprüft');
         $ready=false;
@@ -207,7 +209,8 @@ final class Krone_Accounting_Desk
         $url=self::link('krone-payments',['booking_id'=>$id]);
         $archive=$doc?self::link('krone-invoices',['document_id'=>$doc['id']]):'';
         $html='<section id="krone-booking" class="ka-card"><div class="ka-stats">';
-        foreach (['Buchung '.$id=>self::money($s['total']),'Zahlungen bestätigt'=>self::money($s['paid']),
+        $label=$s['cancelled'] && !empty($s['refund']['automatic_refund']) && $s['approved']?'Ursprünglicher Betrag':'Buchung '.$id;
+        foreach ([$label=>self::money($s['total']),'Zahlungen bestätigt'=>self::money($s['paid']),
             'Erstattungen bestätigt'=>self::money($s['returned']),'Saldo'=>$s['amount']] as $label=>$value) {
             $html.='<div>'.esc_html($label).'<strong>'.esc_html($value).'</strong></div>';
         }
@@ -215,7 +218,12 @@ final class Krone_Accounting_Desk
         if ($s['returned']) $html.='<p>Rückerstattung bestätigt</p>';
         if ($s['pending']) $html.='<p>Rückerstattung ausstehend · '.self::money($s['pending']).'</p>';
         if ($s['reason']) $html.='<p class="ka-note">'.esc_html($s['reason']).'</p>';
-        if (!$s['native'] && !$s['case'] && $s['direct'] && $s['review'] && empty($s['refund']['approved'])
+        if (!$s['native'] && $s['cancelled'] && Krone_Stripe_Review::refundEligible($s['refund'])) {
+            $auto=($_SERVER['REQUEST_METHOD'] ?? '')==='GET';
+            $html.='<div class="ka-stripe" data-kind="refund" data-booking="'.$id.'" data-nonce="'.esc_attr(wp_create_nonce('krone_stripe_'.$id)).'"
+                data-auto="'.(int)$auto.'"><p role="status">VikBooking meldet eine Erstattung über '.self::money($s['refund']['native']).'.</p>
+                <button type="button" class="button">Erstattung mit Stripe abgleichen</button></div>';
+        } elseif (!$s['native'] && !$s['case'] && $s['direct'] && $s['review'] && empty($s['refund']['approved'])
             && Krone_Stripe_Review::eligible($s['review'])) {
             $auto=($_SERVER['REQUEST_METHOD'] ?? '')==='GET' && empty($_GET['refund']);
             $html.='<div class="ka-stripe" data-booking="'.$id.'" data-nonce="'.esc_attr(wp_create_nonce('krone_stripe_'.$id)).'"
@@ -234,7 +242,7 @@ final class Krone_Accounting_Desk
         if ($s['direct'] && ($s['cancelled'] || ($doc && !$s['native']) || $s['paid'])) {
             $html.=self::button($url.'&refund=1','Storno, Ersatz & Erstattung prüfen');
             if ($doc && !$s['case'] && !empty($s['refund']['approved']) && !$s['native']) {
-                $html.=self::button($archive.'#ka-correction',$s['refund']['rule']==='replacement'?'Ersatzrechnung erstellen':'Stornorechnung erstellen',true);
+                $html.=self::button($archive.'#ka-correction',$s['refund']['rule']==='replacement'?'Ersatzrechnung erstellen':'Stornorechnung prüfen',true);
             }
         }
         return $html.'</div></section>';

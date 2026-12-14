@@ -2,22 +2,24 @@
     const box = document.querySelector('#krone-booking .ka-stripe');
     if (!box) return;
     const button = box.querySelector('button');
+    const refund = box.dataset.kind === 'refund';
     const status = box.querySelector('[role=status]');
     let edited = false;
     document.addEventListener('input', event => { if (event.isTrusted) edited = true; });
     async function check() {
         button.disabled = true;
-        status.textContent = 'Zahlung wird mit Stripe abgeglichen …';
+        status.textContent = refund ? 'Erstattung wird mit Stripe abgeglichen …' : 'Zahlung wird mit Stripe abgeglichen …';
         try {
             const response = await fetch(window.ajaxurl, {
                 method: 'POST',
                 body: new URLSearchParams({
-                    action: 'krone_stripe_review', booking_id: box.dataset.booking, nonce: box.dataset.nonce
+                    action: 'krone_stripe_review', booking_id: box.dataset.booking, nonce: box.dataset.nonce,
+                    kind: refund ? 'refund' : 'payment'
                 })
             });
             const result = await response.json();
             if (result.success) {
-                status.textContent = 'Stripe-Zahlung bestätigt. Für den aktuellen Stand die Buchung neu öffnen.';
+                status.textContent = (refund ? 'Stripe-Erstattung bestätigt.' : 'Stripe-Zahlung bestätigt.') + ' Für den aktuellen Stand die Buchung neu öffnen.';
                 if (!edited && box.dataset.auto === '1') window.location.reload();
                 return;
             }
