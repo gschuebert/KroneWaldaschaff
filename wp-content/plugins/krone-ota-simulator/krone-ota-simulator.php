@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone OTA Simulator
  * Description: Lokale Booking.com-Testereignisse für VikBooking. Keine Verbindung zum Anbieter.
- * Version: 0.1.0
+ * Version: 0.1.1
  */
 defined('ABSPATH') || exit;
 

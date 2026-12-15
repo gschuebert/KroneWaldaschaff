@@ -67,7 +67,7 @@ function krone_ota_details($id){
     }
     if ($d['payout'] && $d['expected']!==$d['payout']) $html.='<p>Abweichende Auszahlung prüfen. Keine automatische Gastforderung.</p>';
     if ($d['guest'] && $d['guest']!==$d['gross']) $html.='<p>Preis nach Zahlung geändert. Beträge prüfen.</p>';
-    return $html.'<p>Alle Zahlungsdaten sind simuliert. OTA-Abrechnung und Rechnungsversand bleiben gesperrt.</p></div>';
+    return $html.'<p>Alle Zahlungsdaten sind simuliert. Den Abrechnungsstatus zeigt VikBooking unter „Rechnung und Zahlung“.</p></div>';
 }
 
 add_filter('krone_accounting_ota_panel',static function($html,$id){

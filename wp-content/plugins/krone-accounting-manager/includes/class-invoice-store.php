@@ -602,9 +602,13 @@ final class Krone_Invoice_Store
         $scope=Krone_Accounting_Desk::localSend() ? " AND EXISTS (
             SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents inv
             JOIN {$wpdb->prefix}vikbooking_orders o ON o.id=inv.booking_id
-            WHERE inv.id=job.document_id AND COALESCE(o.channel,'')='' AND COALESCE(o.idorderota,0)=0)" : '';
+            WHERE inv.id=job.document_id AND ((COALESCE(o.channel,'')='' AND COALESCE(o.idorderota,0)=0)
+                OR o.channel='krone-ota-test_Booking.com'))" : '';
         if (Krone_Accounting_Profile::cliTest() && defined('KRONE_TEST_MAIL_PREFIX') && preg_match('/^a8[0-9]{9}$/D',KRONE_TEST_MAIL_PREFIX)) {
             $scope=" AND job.recipient_email LIKE '".KRONE_TEST_MAIL_PREFIX."-%%'";
+        }
+        if ($target=Krone_Accounting_Desk::localTarget()) {
+            $scope.=" AND job.document_id IN (SELECT id FROM {$wpdb->prefix}krone_invoice_documents WHERE booking_id=".$target.")";
         }
         return $scope." AND EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_documents d
             WHERE d.id=job.document_id AND d.document_type IN ('invoice','replacement','cancellation')

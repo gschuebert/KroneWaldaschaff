@@ -134,7 +134,8 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             throw new DomainException('Produktionsplan oder Kanalauswahl prüfen.');
         }
         $config=hash('sha256',wp_json_encode([$settings,$synthetic,Krone_Accounting_Profile::name()]));
-        $cursor=$store->invoiceCronCursor($this->cronId(),self::KIND,$config);
+        $target=Krone_Accounting_Desk::localTarget();
+        $cursor=$target?0:$store->invoiceCronCursor($this->cronId(),self::KIND,$config);
         $preview=$generator->preview($cursor,$synthetic);
         $blocked=array_filter($preview['items'],static fn($item)=>$item['outcome']==='blocked');
         $this->summary=['counts'=>['processed'=>count($preview['items']),'blocked'=>count($blocked)],
@@ -159,7 +160,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             $this->summary['run_id']=$result['run_id'];
             $next=$result['next_cursor'];
         }
-        $store->saveInvoiceCronCursor($this->cronId(),self::KIND,$config,(int)$next);
+        if (!$target) $store->saveInvoiceCronCursor($this->cronId(),self::KIND,$config,(int)$next);
         return empty($this->summary['counts']['failed']);
     }
 

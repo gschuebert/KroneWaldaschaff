@@ -73,6 +73,9 @@ final class Krone_Invoice_Correction_Case
         $replacement = null;
         if (!$full) {
             $replacement = $this->replacement($original, $draft, $type, $evidence, $change);
+            if (isset($source['ota_total']) && $replacement['totals']['gross']!==$source['ota_total']) {
+                throw new DomainException('Ersatzbetrag und aktuelle OTA-Leistung stimmen nicht überein.');
+            }
         }
         $dueGross = $replacement['totals']['gross'] ?? 0;
         $allocated = min($paid, $dueGross);
@@ -157,7 +160,7 @@ final class Krone_Invoice_Correction_Case
     public static function channel(array $draft): bool
     {
         return ($draft['channel'] ?? '')==='synthetic-local-test'
-            || (Krone_Accounting_Profile::mode()==='local' && ($draft['channel'] ?? '')==='direct' && ($draft['issuance_mode'] ?? '')==='local');
+            || (Krone_Accounting_Profile::mode()==='local' && in_array($draft['channel']??'',['direct',Krone_OTA_Settlement::CHANNEL],true) && ($draft['issuance_mode'] ?? '')==='local');
     }
 
     private function source(array $document, bool $lock, bool $reconcile = true): array
@@ -171,12 +174,12 @@ final class Krone_Invoice_Correction_Case
         ), ARRAY_A);
         $review = Krone_Payment_Review::active() ? Krone_Refund_Review::state($bookingId,$lock) : null;
         if ($review && !$review['approved']) throw new DomainException($review['stop'] ?: 'Storno und Rückfluss erneut prüfen.');
-        if ($booking && $review && empty($booking['channel']) && Krone_Accounting_Profile::mode()==='local') {
+        if ($booking && $review && (empty($booking['channel']) || !empty($review['ota'])) && Krone_Accounting_Profile::mode()==='local') {
             $booking['totpaid']=$booking['totpaid'] ?? '0';
             $booking['chcurrency']=$booking['chcurrency'] ?? '';
             $booking['refund']=$booking['refund'] ?? '0';
         }
-        if (!$booking || ($booking['channel'] !== 'synthetic-local-test' && (!$review || !empty($booking['channel']))) || !is_numeric($booking['refund'])
+        if (!$booking || ($booking['channel'] !== 'synthetic-local-test' && (!$review || (!empty($booking['channel']) && empty($review['ota'])))) || !is_numeric($booking['refund'])
             || (!$review && Krone_Accounting_Rules::decimal((string) $booking['refund']) !== 0)
             || !is_numeric($booking['totpaid']) || !in_array($booking['chcurrency'], ['', 'EUR'], true)
             || !empty($booking['coupon']) || !empty($booking['pkg']) || !empty($booking['split_stay'])) {
@@ -208,6 +211,7 @@ final class Krone_Invoice_Correction_Case
             }
         }
         if ($review) return ['events'=>$events,'returned'=>$review['returned'],'rule'=>$review['rule'],
+            'ota_total'=>$review['ota']['gross']??null,
             'hash'=>hash('sha256', serialize([$review['hash'],$review['rule'],$rooms]))];
         if ($reconcile && array_sum(array_map('intval', array_column($events, 'amount_cents')))
             !== Krone_Accounting_Rules::decimal((string) $booking['totpaid'])) {

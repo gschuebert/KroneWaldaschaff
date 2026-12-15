@@ -7,7 +7,9 @@ final class Krone_Mail_Recipient
     public static function resolve(array $order,array $customer,bool $local): string
     {
         $channel=(string)($order['channel'] ?? '');
-        if (!empty($order['idorderota']) || ($channel!=='' && (!$local || $channel!=='synthetic-local-test'))) {
+        if ($local && !empty($order['id']) && Krone_OTA_Settlement::local($order)) {
+            Krone_OTA_Settlement::read((int)$order['id']);
+        } elseif (!empty($order['idorderota']) || ($channel!=='' && (!$local || $channel!=='synthetic-local-test'))) {
             throw new DomainException('OTA oder unbekannter Buchungskanal. Empfänger gesperrt.');
         }
         $email=trim((string)($order['custmail'] ?? ''));
@@ -37,7 +39,7 @@ final class Krone_Mail_Recipient
         if ($wpdb->last_error || count($contacts)>1 || ($contacts && empty($contacts[0]['id']))) {
             throw new DomainException('VBO-Kundenzuordnung ungeklärt.');
         }
-        $email=self::resolve($order,$contacts[0] ?? [],Krone_Accounting_Profile::mode()!=='production');
+        $email=self::resolve($order+['id'=>$id],$contacts[0] ?? [],Krone_Accounting_Profile::mode()!=='production');
         return [$email,hash('sha256',serialize([$id,$order,$contacts]))];
     }
 

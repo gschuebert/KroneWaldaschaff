@@ -1,5 +1,11 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.24 – Lokaler OTA-Abgleich
+
+Hotel Collect und das lokale Booking.com-Inkassomodell nutzen das Zahlungsregister, die Belegkette und den Mailpit-Versand. Der Hotelzugang ist keine zweite Gastzahlung. Die zwei manuellen Jobs lassen sich auf eine Buchungsnummer begrenzen.
+
+Vor externer Freigabe müssen je Vertrag Leistungsempfänger, Inkassovollmacht, Nachweis der Gastzahlung, Kartenbelastung, Netto- oder Bruttoauszahlung, Provision und deren Korrekturen belegt sein. Gebühren, No-Show, Rückbelastungen und unklare Empfänger bleiben gesperrt. Zahlungslinks, Zahlungserinnerungen, alternative Gastansichten und Relay-Zustellung mit PDF sind mit echten Kanalabläufen zu prüfen. Die lokale Anzeige allein sperrt keine externen Zahlungswege.
+
 ## 0.3.23 – OTA-Testbuchungen
 
 VikBooking zeigt die OTA-Sperre und optional Testdaten mit Bruttoaufteilung an. Der lokale Simulator bleibt ein separates Plugin.

@@ -126,7 +126,8 @@ final class Krone_Invoice_Generator
         $syntheticFilter = $syntheticOnly ? " AND channel = 'synthetic-local-test'" : '';
         if (Krone_Invoice_Automation::generating() && Krone_Payment_Review::active()) {
             if (!$syntheticOnly && Krone_Accounting_Profile::mode()==='local') {
-                $syntheticFilter.=" AND COALESCE(channel,'')='' AND COALESCE(idorderota,0)=0 AND status='confirmed'
+                if ($target=Krone_Accounting_Desk::localTarget()) $syntheticFilter.=" AND id=".$target;
+                $syntheticFilter.=" AND ((COALESCE(channel,'')='' AND COALESCE(idorderota,0)=0) OR channel='krone-ota-test_Booking.com') AND status='confirmed'
                     AND EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_audit a
                         WHERE a.booking_id={$table}.id AND a.event_type='payment_review')";
             }
@@ -330,7 +331,9 @@ final class Krone_Invoice_Generator
             try {
                 $action = sanitize_key(wp_unslash($_POST['krone_generator_action']));
                 if (in_array($action,['run_generate','run_send'],true)) {
-                    $message=Krone_Accounting_Desk::run(substr($action,4),$settings);
+                    $target=trim((string)($_POST['target_booking']??''));
+                    if ($target!=='' && !preg_match('/^[1-9][0-9]{0,9}$/D',$target)) throw new DomainException('Bitte die interne Buchungsnummer prüfen.');
+                    $message=Krone_Accounting_Desk::run(substr($action,4),$settings,(int)$target);
                 } elseif (in_array($action,['pause_generate','pause_send','resume_generate','resume_send'],true)) {
                     [$command,$kind]=explode('_',$action);
                     if ($command==='resume') Krone_Accounting_Profile::check('cron');
@@ -384,6 +387,9 @@ final class Krone_Invoice_Generator
         Krone_Invoice_Automation::display();
         echo '<form method="post">';
         wp_nonce_field('krone_invoice_generator');
+        if (Krone_Accounting_Profile::mode()==='local') {
+            echo '<p><label>Einzellauf auf Buchungsnummer begrenzen <input name="target_booking" inputmode="numeric" pattern="[1-9][0-9]{0,9}" placeholder="Optional"></label></p>';
+        }
         foreach (['generate'=>'Generator','send'=>'Versand'] as $kind=>$label) {
             if (Krone_Accounting_Profile::mode()==='local') {
                 echo '<button class="button button-primary" name="krone_generator_action" value="run_'.$kind.'">'.($kind==='generate'?'Jetzt Testrechnungen erstellen':'Jetzt über Mailpit versenden').'</button> ';
@@ -391,7 +397,7 @@ final class Krone_Invoice_Generator
             $paused=get_option('krone_pause_'.$kind,false);
             echo '<button class="button" name="krone_generator_action" value="'.($paused?'resume_':'pause_').$kind.'">'.$label.($paused?' fortsetzen':' pausieren').'</button> ';
         }
-        echo '</form><p>Einzelläufe verwenden geprüfte Direktbuchungen bzw. die lokale Versandwarteschlange. Maximal drei Vorgänge. <a href="admin.php?page=vikbooking&amp;view=crons">Versandparameter und Laufprotokolle in VikBooking</a>. Diese Ansicht aktiviert keine Zeitgeber. Laufende Einzelvorgänge können noch abschließen.</p>';
+        echo '</form><p>Ohne Buchungsnummer werden bis zu drei geprüfte Direkt- oder OTA-Testbuchungen bzw. lokale Versandaufträge verarbeitet. <a href="admin.php?page=vikbooking&amp;view=crons">Versandparameter und Laufprotokolle in VikBooking</a>. Diese Ansicht aktiviert keine Zeitgeber. Laufende Einzelvorgänge können noch abschließen.</p>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         $this->renderSettingsForm($settings);
@@ -484,6 +490,13 @@ final class Krone_Invoice_Generator
         $status = sanitize_key((string) ($booking['status'] ?? 'unknown'));
         $channel = $this->channelType($booking);
         $payment = $this->paymentStatus($booking);
+        if ($channel==='ota') {
+            $payment='unknown';
+            try {
+                $ota=Krone_OTA_Settlement::read($id);
+                if (!$ota['stop']) $payment=$ota['guest']?'paid':'unpaid';
+            } catch (DomainException $e) { /* Unverified contract. */ }
+        }
         $triggerTimestamp = (int) $booking[$settings['trigger'] === 'checkout' ? 'checkout' : ($settings['trigger'] === 'checkin' ? 'checkin' : 'ts')];
         $timezone = new DateTimeZone($settings['timezone']);
         $stay = (new DateTimeImmutable('@' . (int) $booking['checkin']))->setTimezone($timezone)->format('Y-m-d')
@@ -597,7 +610,7 @@ final class Krone_Invoice_Generator
     private function channelType(array $booking): string
     {
         $channel = trim((string) ($booking['channel'] ?? ''));
-        $otaId = (int) ($booking['idorderota'] ?? 0);
+        $otaId = empty($booking['idorderota']) ? 0 : 1;
         if ($channel === 'synthetic-local-test') return 'synthetic_test';
         if ($otaId > 0 && $channel !== '') return 'ota';
         if ($otaId === 0 && $channel === '' && trim((string) ($booking['sid'] ?? '')) !== '') return 'direct';

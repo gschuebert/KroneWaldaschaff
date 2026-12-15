@@ -5,7 +5,7 @@ declare(strict_types=1);
 /** Fixed, single VBO options only. Never infer a historical price from a residual. */
 final class Krone_Native_Services
 {
-    private const EVENTS = ['NB', 'NC', 'NP', 'MB', 'MW'];
+    private const EVENTS = ['NB', 'NC', 'NP', 'MB', 'MW', 'NO', 'MC'];
 
     private static function approved(): array
     {
@@ -18,7 +18,7 @@ final class Krone_Native_Services
         global $wpdb;
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT id, type, total, dt FROM {$wpdb->prefix}vikbooking_orderhistory
-             WHERE idorder=%d AND type IN ('NB','NC','NP','MB','MW') ORDER BY id DESC LIMIT 2", $booking
+             WHERE idorder=%d AND type IN ('NB','NC','NP','MB','MW','NO','MC') ORDER BY id DESC LIMIT 2", $booking
         ), ARRAY_A);
         if (!is_array($rows) || $wpdb->last_error) throw new DomainException('VBO-Leistungshistorie nicht lesbar.');
         return $rows;
@@ -51,7 +51,7 @@ final class Krone_Native_Services
             $events = self::history($id);
             if (!$events || (int) $events[0]['id'] !== (int) $record->id || $events[0]['type'] !== $record->type) return;
             $previous = [];
-            if (in_array($record->type, ['MB','MW'], true)) {
+            if (in_array($record->type, ['MB','MW','MC'], true)) {
                 if (!isset($events[1])) return;
                 $old = get_option(self::key($id, (int) $events[1]['id']));
                 if (!is_array($old) || ($old['event'] ?? null) !== $events[1]) return;

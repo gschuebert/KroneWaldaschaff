@@ -109,7 +109,20 @@ final class Krone_Payment_Review
         }
         if ($refund || !empty($data['refunded']) || !empty($data['amount_refunded'])) $stop = self::STOP['refunded'];
         if ((int)$order['checked'] === -1) $stop = 'Nichtantritt fachlich klären.';
+        $ota=null;
+        if (Krone_OTA_Settlement::local($order)) {
+            try {
+                $ota=Krone_OTA_Settlement::read($id);
+                $stop=$ota['stop'];
+                if ($refund || $draft['status']!=='calculated' || $draft['currency']!=='EUR'
+                    || $ota['gross']!==$gross || $ota['received']!==$paid) $stop='Leistung oder Rückerstattung prüfen.';
+                $paid=$ota['guest'];
+                $type='OTA';
+                $intent=$charge='';
+            } catch (DomainException $e) { $stop=$e->getMessage(); }
+        }
         $payment = $payments[0] ?? [];
+        if ($ota && $payment && $payment['source']!=='a4-ota') $stop=self::STOP['conflict'];
         if (!empty($payment['original_id'])) {
             $document = (new Krone_Invoice_Store())->findByBooking($id);
             if ((int) ($document['id'] ?? 0) !== (int) $payment['original_id']) $stop = self::STOP['conflict'];
@@ -117,7 +130,7 @@ final class Krone_Payment_Review
         if (count($payments) > 1 || ($payment && ($payment['currency'] !== 'EUR'
             || $payment['status'] !== 'confirmed' || (int) $payment['amount_cents'] !== $paid
             || strpos($payment['source'], 'a4-') !== 0))) $stop = self::STOP['conflict'];
-        $hash = hash('sha256', serialize([$draft, $order, $history]));
+        $hash = hash('sha256', serialize($ota?[$draft,$order,$history,$ota]:[$draft, $order, $history]));
         $current = ($last['hash'] ?? '') === $hash;
         $confirmed = (int) ($payment['amount_cents'] ?? 0);
         $valid = $current && !$stop && ($last['expires'] ?? 0) > self::now()
@@ -130,6 +143,7 @@ final class Krone_Payment_Review
                 (self::STOP[$last['method']] ?? 'Freigabe abgelaufen oder Register geändert'));
         }
         return [
+            ...($ota?['ota'=>$ota]:[]),
             'hash'=>$hash, 'method'=>$order['idpayment'] ?: 'keine Auswahl', 'event'=>$type,
             'history_id'=>(int) ($event['id'] ?? 0), 'intent'=>$intent, 'charge'=>$charge,
             'history_time'=>$event['dt'] ?? '', 'native_status'=>$status,
@@ -185,16 +199,25 @@ final class Krone_Payment_Review
             $amount = $state['observed'];
             $ref = trim($input['reference'] ?? '');
             $when = $input['when'] ?? '';
+            $ota=$state['ota']??null;
+            if ($ota) {
+                if ($automatic || $method!=='ota') throw new DomainException('Lokalen OTA-Nachweis bestätigen.');
+                $method=$amount?'ota':'open';
+                $ref='TST-OTA-'.$id;
+                $when=$state['when'] ?: wp_date('Y-m-d\\TH:i');
+                $note['method']=$method;
+                $note['verification']='local_ota';
+            }
             $stripe = $method === 'stripe';
             if ($stripe && $ref==='') throw new DomainException('Für den manuellen Abgleich die Charge-ID (ch_…) aus dem Stripe-Bericht eintragen.');
             if ($stripe && ($input['verified'] ?? '')!=='1') throw new DomainException('Stripe-Bericht mit der Buchung vergleichen und die Quellenprüfung bestätigen.');
-            if (!in_array($method, ['open','stripe','bank','cash','terminal'], true)
+            if ((!$ota && !in_array($method, ['open','stripe','bank','cash','terminal'], true))
                 || ($method === 'open') !== ($amount === 0)
                 || ($input['verified'] ?? '') !== '1' || ($input['currency'] ?? '') !== 'EUR'
                 || !preg_match('/^[A-Za-z][A-Za-z0-9_.-]{4,79}$/D', $ref)
                 || preg_match('/[0-9]{12,}/', preg_replace('/[._-]/', '', $ref))
                 || (!$stripe && (preg_match('/^(ch|pi)_/i', $ref) || $state['intent'] || $state['charge']
-                    || ($amount && $state['event'] !== 'PU')))) throw new DomainException('Einzelnachweis oder Quellenprüfung fehlt.');
+                    || ($amount && !$ota && $state['event'] !== 'PU')))) throw new DomainException('Einzelnachweis oder Quellenprüfung fehlt.');
             if ($amount) {
                 $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $when, wp_timezone());
                 if (!$date || $date->format('Y-m-d\TH:i') !== $when || $date->getTimestamp() > time()) {
@@ -307,6 +330,21 @@ final class Krone_Payment_Review
     {
         $p = $draft['payment_review'];
         $money = static fn($cents) => number_format($cents/100, 2, ',', '.') . ' EUR';
+        if (isset($p['ota']) || !in_array($draft['channel']??'',['direct','synthetic-local-test'],true)) {
+            echo '<h3>OTA-Abgleich · '.esc_html($p['reason'] ?: 'Geprüft').'</h3>';
+            if (!$p['hard_stop'] && !$p['approved'] && !Krone_Accounting_Profile::reason('settings')) {
+                $customer=VikBooking::getCPinInstance()->getCustomerFromBooking((int)$draft['booking_id']);
+                echo '<p>Rechnung an '.esc_html(implode(' ',array_intersect_key((array)$customer,
+                    array_flip(['first_name','last_name','address','zip','city'])))).'</p>';
+                echo '<form method="post">';
+                wp_nonce_field('krone_accounting_admin');
+                foreach (['booking_id'=>$draft['booking_id'],'krone_accounting_action'=>'payment','method'=>'ota','currency'=>'EUR',
+                    'hash'=>$p['hash'],'review_id'=>$p['review_id']] as $name=>$value)
+                    echo '<input type="hidden" name="'.$name.'" value="'.esc_attr((string)$value).'">';
+                echo '<label><input type="checkbox" required name="verified" value="1"> Testnachweis, Gastzahlung, Leistungsempfänger und Anschrift geprüft. Keine Doppelzahlung.</label> <button class="button button-primary">OTA-Prüfung speichern</button></form>';
+            }
+            return;
+        }
         echo '<h3>Zahlungsabgleich · ' . esc_html($p['reason'] ?: ($p['confirmed'] ? 'Vollständig bezahlt und geprüft' : 'Offen und geprüft')) . '</h3>';
         echo '<p>' . esc_html('Gewählt ' . preg_replace('/^\d+=/', '', $p['method']) . ' · bestätigt ' . $money($p['confirmed']) . ' · offen ' . $money($p['due'])) . '</p>';
         echo '<details><summary>Zahlungsdaten aus VikBooking</summary>' . esc_html('Vorgang'

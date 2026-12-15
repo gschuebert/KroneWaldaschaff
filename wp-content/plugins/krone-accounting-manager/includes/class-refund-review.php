@@ -19,8 +19,9 @@ final class Krone_Refund_Review
         $base = $wpdb->prefix;
         $tail = $lock ? ' FOR UPDATE' : '';
         $order = self::rows("SELECT * FROM {$base}vikbooking_orders WHERE id=%d{$tail}", $id)[0] ?? [];
-        if (!$order || !empty($order['idorderota']) || (($order['channel'] ?? '')!=='synthetic-local-test'
-            && (Krone_Accounting_Profile::mode()!=='local' || !empty($order['channel'])))) throw new DomainException('Keine lokale Direktbuchung. Buchungskanal prüfen.');
+        $ota=$order && Krone_OTA_Settlement::local($order)?Krone_OTA_Settlement::read($id):null;
+        if (!$ota && (!$order || !empty($order['idorderota']) || (($order['channel'] ?? '')!=='synthetic-local-test'
+            && (Krone_Accounting_Profile::mode()!=='local' || !empty($order['channel']))))) throw new DomainException('Keine lokale Direktbuchung. Buchungskanal prüfen.');
         $order['chcurrency']=$order['chcurrency'] ?? '';
         if (!in_array($order['chcurrency'], ['EUR',''], true)
             || ($order['chcurrency']==='' && strtoupper(VikBooking::getCurrencyCodePp())!=='EUR')) {
@@ -31,7 +32,7 @@ final class Krone_Refund_Review
         $payments = self::rows("SELECT * FROM {$base}krone_invoice_test_payments WHERE booking_id=%d ORDER BY id{$tail}", $id);
         $payment = $payments[0] ?? [];
         if (count($payments)>1 || ($payment && ($payment['currency'] !== 'EUR' || $payment['status'] !== 'confirmed'
-            || !in_array($payment['source'], ['a4-bank','a4-cash','a4-terminal','a4-stripe'], true)))) {
+            || !in_array($payment['source'], $ota?['a4-ota']:['a4-bank','a4-cash','a4-terminal','a4-stripe'], true)))) {
             throw new DomainException('Kein eindeutiger A4-Zahlungseingang.');
         }
         $reviews = self::rows("SELECT id,event_message FROM {$base}krone_invoice_audit WHERE booking_id=%d AND event_type='payment_review' ORDER BY id DESC", $id);
@@ -94,6 +95,18 @@ final class Krone_Refund_Review
             || ($paid && $paid !== $gross) || ($payment && (int)$payment['original_id'] !== (int)($doc['id'] ?? 0))) {
             $stop = 'Zahlung oder Rückerstattung widersprüchlich bzw. noch nicht nachgewiesen.';
         }
+        if ($ota) {
+            $stop='';
+            if ($ota['guest']!==$paid || $returned+$pending>$paid || $native>$returned || $ota['difference']
+                || $ota['model']==='card' || $ota['state']==='failed' || ($failed && $returned<$paid)
+                || ($paid && $paid!==$gross) || ($payment && ($proof['verification']??'')!=='local_ota')
+                || $ota['state']==='pending' || ($ota['model']!=='hotel' && !$paid)
+                || ($payment && (int)$payment['original_id']!==(int)($doc['id']??0)))
+                $stop='OTA-Nachweis, Auszahlung oder Rückerstattung prüfen.';
+            if ($ota['model']!=='hotel' && ($returned || $pending || $order['status']==='cancelled'))
+                $stop='Verrechnung, Rückbelastung und Provisionskorrektur durch Vermittler klären.';
+            $order['ota_binding']=$ota;
+        }
         $hash = hash('sha256', serialize([$order,$rooms,$history,$payments,$rows,$doc['id'] ?? null]));
         $latest = json_decode($reviews[0]['event_message'] ?? '{}',true);
         $approved = !$stop && ($latest['method'] ?? '') === 'correction' && ($latest['hash'] ?? '') === $hash
@@ -123,7 +136,7 @@ final class Krone_Refund_Review
             ($returned ? ($balance ? 'teilweise erfolgt' : 'bestätigt') : ($paid ? 'noch nicht nachgewiesen' : 'kein Eingang')));
         return compact('id','payment','proof','rows','paid','returned','pending','failed','gross','balance','claim',
             'native','total','observed','signals','stop','hash','approved','rule','credit','available','status') + [
-            'booking'=>$order['status'], 'review_id'=>(int)($reviews[0]['id'] ?? 0),
+            'ota'=>$ota,'booking'=>$order['status'], 'review_id'=>(int)($reviews[0]['id'] ?? 0),
             'number'=>$doc['invoice_number'] ?? '', 'case'=>$case,'automatic_refund'=>$automatic_refund,'stripe_refund'=>$stripe_refund,
         ];
     }
@@ -147,6 +160,8 @@ final class Krone_Refund_Review
                 $rule = $input['rule'] ?? '';
                 if ($rule) {
                     if ($s['stop']) throw new DomainException($s['stop']);
+                    if (!empty($s['ota']) && ($s['pending'] || ($rule==='free' && $s['booking']!=='cancelled')))
+                        throw new DomainException('Storno und Rückfluss klären.');
                     if (($input['hash'] ?? '') !== $s['hash'] || !preg_match('/^TST-[A-Za-z0-9._-]{2,64}$/D',$input['evidence'] ?? '')
                         || !in_array($rule,['free','replacement'],true)
                         || ($rule==='replacement' && (!$s['number'] || $s['booking']!=='confirmed' || $s['pending']))) {
@@ -238,6 +253,9 @@ final class Krone_Refund_Review
     {
         global $wpdb;
         $p = $s['payment'];
+        if (!empty($s['ota']) && ($s['ota']['model']!=='hotel' || $s['ota']['guest']!==$s['paid'])) {
+            throw new DomainException('Vermittlerverrechnung oder Gastnachweis ungeklärt. Keine weitere Erstattung.');
+        }
         $ref = $input['reference'] ?? '';
         $source = $input['source'] ?? '';
         $status = $input['status'] ?? '';

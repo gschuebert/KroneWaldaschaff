@@ -118,7 +118,7 @@ final class Krone_Invoice_Mail_Template
         $native = $title === 'Herr' ? 'geehrter Herr' : ($title === 'Frau' ? 'geehrte Frau' : 'geehrte Damen und Herren');
         $salutation = $en ? 'Hello ' . $name : (in_array($title, ['Herr', 'Frau'], true) ? 'Sehr ' . $native . ' ' . (trim((string) ($c['last_name'] ?? '')) ?: $name) : 'Guten Tag ' . $name);
         $payment = $type === 'final' ? ($draft['advance'] ?? []) : ($draft['correction']['payment'] ?? []);
-        $paid = $payment['paid'] ?? ($type === 'invoice' ? ($draft['paid_observed'] ?? null) : null);
+        $paid = $draft['payment_review']['ota']['guest'] ?? $payment['paid'] ?? ($type === 'invoice' ? ($draft['paid_observed'] ?? null) : null);
         $gross = isset($document['original_gross_cents']) ? (int) $document['original_gross_cents'] : null;
         $due = $payment['due'] ?? ($type === 'invoice' && isset($paid, $gross) ? max(0, $gross - $paid) : null);
         $currency = $document['currency'] ?? 'EUR';
@@ -169,6 +169,8 @@ final class Krone_Invoice_Mail_Template
                 .' · '.$amount($gross);
             if ($type!=='cancellation') {
                 $balance=$draft['payment_review']['due'] ?? $due;
+                if (($draft['payment_review']['ota']['model']??'')==='ota')
+                    $summary.=($en?' · Paid via Booking.com ':' · Bezahlt über Booking.com ').$amount($paid);
                 if (!is_int($balance)) throw new DomainException('Offener Betrag ungeklärt.');
                 $summary.=' · '.($en?'As of ':'Stand ').$document['issue_date'].' · ';
                 $summary.=(!empty($payment['excess']) ? ($en?'Credit ':'Guthaben ').$amount($payment['excess'])

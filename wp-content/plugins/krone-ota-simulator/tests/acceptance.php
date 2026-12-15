@@ -30,7 +30,9 @@ foreach (['open','open','open','paid','expected','payout','provided','charged','
         array_values(array_intersect($before,['MC','PU','CC','RU','RF']))===['MC','MC','MC','PU','CC','RU','RF'],'Storno');
     else {
         $draft=(new Krone_Accounting_Booking_Draft())->read($id,new Krone_Accounting_Rules());
-        Krone_OTA::check(!empty($draft['payment_review']['hard_stop']),"OTA-Sperre $id");
+        $p=$draft['payment_review'];
+        Krone_OTA::check(!empty($p['hard_stop']) || (isset($p['ota']) && $p['event']==='OTA'
+            && (!$p['approved'] || $p['review_id']>0)), "OTA-Nachweis $id");
     }
 }
 WP_CLI::success('9 OTA-Testfälle, Zugriff, Belegung, Wiederholung, Frühstück, Auszahlung, Storno und OTA-Sperre');

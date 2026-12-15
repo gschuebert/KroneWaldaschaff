@@ -82,7 +82,14 @@ final class Krone_Accounting_Desk
         return $id && self::$jobId===$id ? self::$parameters : [];
     }
 
-    public static function run(string $kind,array $settings): string
+    private static int $target=0;
+
+    public static function localTarget(): int
+    {
+        return self::$jobId>0 ? self::$target : 0;
+    }
+
+    public static function run(string $kind,array $settings,int $target=0): string
     {
         global $wpdb;
         if (!current_user_can('manage_options') || wp_get_environment_type()!=='local'
@@ -96,6 +103,7 @@ final class Krone_Accounting_Desk
         $job=count($ids)===1?$model->getItem((int)$ids[0]):null;
         if (!$job || $job->class_file!==$file || (int)$job->published!==0) throw new DomainException('Eine unveröffentlichte Instanz in VikBooking einrichten.');
         self::$parameters=$kind==='generate'?['dry_run'=>'0','synthetic_only'=>'0']+$settings:['test_mode'=>'0'];
+        self::$target=max(0,$target);
         self::$jobId=(int)$job->id;
         try {
             $ok=$model->dispatch($job,['strict'=>false]);
@@ -104,6 +112,7 @@ final class Krone_Accounting_Desk
             return 'Lauf beendet. Bearbeitet wurden '.(int)($last['counts']['processed'] ?? 0).' Vorgänge.';
         } finally {
             self::$jobId=0;
+            self::$target=0;
             self::$parameters=[];
         }
     }
@@ -157,7 +166,22 @@ final class Krone_Accounting_Desk
         $reason='';
         $review=$refund=[];
         $direct=empty($row['idorderota']) && empty($row['channel']);
-        if (!$direct) $reason='OTA-Abrechnung gesperrt. Zahlungsmodell und Rechnungsempfänger sind noch nicht freigegeben.';
+        $ota=null;
+        if (!$direct) {
+            try {
+                $ota=Krone_OTA_Settlement::read($id);
+                $paid=$ota['guest'];
+                $returned=$ota['refund'];
+                $reason=$ota['stop'];
+                $refund=Krone_Refund_Review::state($id);
+                $returned=max($returned,$refund['returned']);
+                $pending=$refund['pending'];
+                if ($confirmed && !$case) {
+                    $review=(new Krone_Accounting_Booking_Draft())->read($id,new Krone_Accounting_Rules())['payment_review'];
+                    $reason=$review['hard_stop'] ?: $reason;
+                }
+            } catch (DomainException $e) { $reason=$e->getMessage(); }
+        }
         elseif (!$confirmed && !$cancelled) $reason='Bestätigung in VikBooking abwarten.';
         else {
             try {
@@ -197,7 +221,8 @@ final class Krone_Accounting_Desk
         if ($job && in_array($job['status'],['failed','blocked','unknown'],true) && !empty($job['last_error_message'])) $reason=$job['last_error_message'];
         $issue=$confirmed && !empty($review['approved']) && !$doc && !$native && !$reason && !$case;
         $amount=$approved ? ($balance<0?'Guthaben ':'Offen ').self::money(abs($balance)) : 'Noch zu prüfen';
-        return compact('id','row','doc','case','job','native','total','paid','returned','pending','invoice','payment','approved','review',
+        if (!$direct) $amount=!isset($ota['due']) || $pending || $returned || $case?'Keine Zahlung anfordern':'Gast offen '.self::money($ota['due']);
+        return compact('ota','id','row','doc','case','job','native','total','paid','returned','pending','invoice','payment','approved','review',
             'mail','reason','ready','issue','amount','balance','confirmed','cancelled','direct','refund');
     }
 
@@ -210,24 +235,55 @@ final class Krone_Accounting_Desk
         $archive=$doc?self::link('krone-invoices',['document_id'=>$doc['id']]):'';
         $html='<section id="krone-booking" class="ka-card"><div class="ka-stats">';
         if (!$s['direct']) {
-            $details=apply_filters('krone_accounting_ota_panel','',$id);
-            if ($details!=='') {
-                if ($s['confirmed']) {
+            $a=$s['ota'];
+            $html='<section id="krone-booking" class="ka-card">';
+            $notice='Keine Zahlung anfordern · Prüfung erforderlich';
+            if ($a) {
+                $model=['hotel'=>'Hotel Collect','ota'=>'OTA Collect','card'=>'Virtuelle Karte · Inkassomodell prüfen'][$a['model']];
+                $notice=$s['cancelled']||$s['case']||$s['returned']||$s['pending']||$a['due']===null?$notice:'Vom Gast noch zu zahlen · '.self::money($a['due']);
+                $html.='<h3>Booking.com · Lokaler Test · '.esc_html($a['ext'].' · '.$model).'</h3>';
+                if (!empty($s['case']['replacement_id']) && $s['approved']) {
+                    $notice='Ersatzrechnung · '.($s['balance']<0?'Guthaben ':'Vom Gast noch zu zahlen · ').self::money(abs($s['balance']));
+                }
+                $html.='<p><strong style="font-size:19px">'.esc_html($notice).'</strong></p><div class="ka-stats">';
+                $fields=['gross'=>'Buchung','guest'=>'Gastzahlung','received'=>'Eingang Hotel vor Erstattung','commission'=>'Provision'];
+                if ($a['model']==='ota') $fields+=['expected'=>'Auszahlung erwartet','payout'=>'Ausgezahlt','pending'=>'Noch ausstehend','difference'=>'Differenz'];
+                foreach ($fields as $key=>$name) {
+                    $value=$key==='guest' && !$a['guest'] && $a['model']!=='hotel'?'Ungeklärt':self::money($a[$key]);
+                    $html.='<div>'.$name.'<strong>'.esc_html($value).'</strong></div>';
+                }
+                $html.='</div><p>'.esc_html(['provided'=>'Karte bereitgestellt','locked'=>'Noch nicht belastbar','ready'=>'Belastbar','charging'=>'Belastung ausstehend',
+                    'charged'=>'Belastung bestätigt','declined'=>'Belastung fehlgeschlagen','pending'=>'Erstattung ausstehend','returned'=>'Erstattung bestätigt',
+                    'failed'=>'Zahlung fehlgeschlagen','payout'=>'Auszahlung erhalten','expected'=>'Auszahlung erwartet'][$a['state']]??$s['payment']).'</p>';
+                if ($s['returned']) $html.='<p>Erstattet · '.self::money($s['returned']).'</p>';
+                if ($s['pending']) $html.='<p>Erstattung ausstehend · '.self::money($s['pending']).'</p>';
+                if ($s['confirmed'] && !$s['case']) {
                     try {
                         $preview=(new Krone_Accounting_Booking_Draft())->read($id,new Krone_Accounting_Rules());
-                        $lines=[];
                         if ($preview['status']==='calculated') {
-                            foreach ($preview['positions'] as $line) {
-                                $lines[]=$line['name'].' '.self::money($line['gross']);
-                            }
+                            $lines=array_map(static fn($line)=>$line['name'].' '.self::money($line['gross']),$preview['positions']);
+                            $html.='<p>Rechenvorschau brutto · '.esc_html(implode(' · ',$lines)).'</p>';
                         }
-                        if ($lines) $details.='<p>Rechenvorschau brutto · '.esc_html(implode(' · ',$lines)).'</p>';
-                    } catch (Throwable $e) {
-                        $details.='<p>Rechenvorschau nicht verfügbar.</p>';
-                    }
+                    } catch (DomainException $e) { $html.='<p>Rechenvorschau gesperrt.</p>'; }
                 }
-                return '<section id="krone-booking" class="ka-card">'.$details.'</section>';
+            } else {
+                $html.='<p>'.esc_html($s['row']['channel'].' · '.$s['row']['idorderota'].' · '.$notice).'</p>';
             }
+            $html.='<p>'.esc_html($s['invoice'].' · '.$s['mail'].' · '.($s['reason'] ?: ($s['issue']?'Rechnung erstellen':($doc?'Beleg prüfen':'Zahlung prüfen')))).'</p>';
+            $html.='<p>VikBooking zeigt den Hotelzugang. Eine Differenz ist keine zusätzliche Gastforderung.</p>';
+            if ($a && $s['confirmed']) $html.=self::button($url,'OTA-Abgleich & Vorschau',!$doc);
+            if ($doc) $html.=self::button($archive,'Beleg & Versand');
+            if ($a && ($doc || $s['cancelled'] || !empty($s['paid']))) $html.=self::button($url.'&refund=1','Storno, Ersatz & Erstattung prüfen');
+            $selector='.vbo-bookingdet-summary-totremaining,.vbo-bookingdet-summary-totpayable';
+            return $html.'<style>'.$selector.'{display:none!important}</style>
+                <script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("'.$selector.'").forEach(row=>{
+                    const cell=row.insertCell();
+                    cell.colSpan=3;
+                    cell.textContent='.wp_json_encode($notice).';
+                    cell.style.fontWeight="bold";
+                    row.replaceChildren(cell);
+                    row.style.setProperty("display","table-row","important");
+                }))</script></section>';
         }
         $label=$s['cancelled'] && !empty($s['refund']['automatic_refund']) && $s['approved']?'Ursprünglicher Betrag':'Buchung '.$id;
         foreach ([$label=>self::money($s['total']),'Zahlungen bestätigt'=>self::money($s['paid']),
@@ -300,7 +356,7 @@ final class Krone_Accounting_Desk
         foreach (array_slice(array_unique(array_map('absint',(array)($_POST['ids'] ?? []))),0,100) as $id) {
             try {
                 $s=self::state($id);
-                $output[$id]=['label'=>!$s['direct']?'OTA · Abrechnung gesperrt':($s['doc']?$s['invoice']:($s['native']?'VBO-Beleg':($s['cancelled']?'Storniert':($s['issue']?'Rechnung erstellen':'Zahlung prüfen')))),
+                $output[$id]=['label'=>!$s['direct']?'OTA · '.$s['amount']:($s['doc']?$s['invoice']:($s['native']?'VBO-Beleg':($s['cancelled']?'Storniert':($s['issue']?'Rechnung erstellen':'Zahlung prüfen')))),
                     'title'=>implode(' · ',[$s['payment'],$s['amount'],$s['mail'],$s['reason']]),'url'=>self::booking($id).'#krone-booking'];
             } catch (Throwable $e) { continue; }
         }

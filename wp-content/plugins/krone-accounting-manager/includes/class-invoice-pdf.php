@@ -209,7 +209,8 @@ final class Krone_Invoice_Pdf
         $html .= '<tr><td><strong><u>' . esc_html__('Rechnungsbetrag', 'krone-accounting-manager') . '</u></strong></td><td align="right"><strong>' . $this->money((int) $document['original_gross_cents'], (string) $document['currency']) . '</strong></td></tr>';
         if (!$replacement && $document['document_type'] === 'invoice' && isset($snapshot['payment_review'])) {
             $review = $snapshot['payment_review'];
-            $html .= '<tr><td>Bezahlt</td><td align="right">' . $this->money($review['confirmed'], 'EUR') . '</td></tr>'
+            $label=($review['ota']['model']??'')==='ota'?'Bezahlt über Booking.com':'Bezahlt';
+            $html .= '<tr><td>'.$label.'</td><td align="right">' . $this->money($review['confirmed'], 'EUR') . '</td></tr>'
                 . '<tr><td>Offen</td><td align="right">' . $this->money($review['due'], 'EUR') . '</td></tr>'
                 . '<tr><td colspan="2">Stand ' . esc_html($review['checked_at']) . ' UTC</td></tr>';
         }
