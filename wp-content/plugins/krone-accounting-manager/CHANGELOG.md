@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.23 – OTA-Testbuchungen
+
+VikBooking zeigt die OTA-Sperre und optional Testdaten mit Bruttoaufteilung an. Der lokale Simulator bleibt ein separates Plugin.
+
 ## 0.3.22 – Vollerstattungen in der Stripe-Sandbox
 
 Beim Öffnen einer stornierten Direktbuchung mit eindeutigem VikBooking-Erstattungsereignis prüft die Administration den vollständigen Rückfluss lesend bei Stripe. Zahlung und Erstattung werden gemeinsam abgeglichen. Bei vorhandener Krone-Originalrechnung steht die Stornovorschau zur Bestätigung bereit. Teilbeträge, widersprüchliche Daten und mehrere Erstattungen erfordern eine Einzelprüfung.
