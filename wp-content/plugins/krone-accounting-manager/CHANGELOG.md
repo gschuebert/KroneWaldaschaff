@@ -1,5 +1,9 @@
 # Changelog – Krone Accounting Manager
 
+## 0.3.25 – Lokale Gesamtabnahme
+
+Der Generator unterscheidet Rezeption und Homepage anhand der VikBooking-Erstellungshistorie. Eine Sitzungskennung kommt bei beiden Quellen vor. Fehlende oder widersprüchliche Herkunft sperrt die automatische Auswahl. Der Pluginheader verlangt wegen der mit 0.3.24 eingeführten Array-Syntax PHP 8.1.
+
 ## 0.3.24 – Lokaler OTA-Abgleich
 
 Hotel Collect und das lokale Booking.com-Inkassomodell nutzen das Zahlungsregister, die Belegkette und den Mailpit-Versand. Der Hotelzugang ist keine zweite Gastzahlung. Die zwei manuellen Jobs lassen sich auf eine Buchungsnummer begrenzen.

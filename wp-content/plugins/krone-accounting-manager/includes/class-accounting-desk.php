@@ -285,6 +285,9 @@ final class Krone_Accounting_Desk
                     row.style.setProperty("display","table-row","important");
                 }))</script></section>';
         }
+        $source=Krone_Invoice_Generator::channelType($s['row']);
+        $html='<section id="krone-booking" class="ka-card"><p>Buchungsquelle · '
+            .(['manual'=>'Rezeption','direct'=>'Homepage'][$source]??'Ungeklärt').'</p><div class="ka-stats">';
         $label=$s['cancelled'] && !empty($s['refund']['automatic_refund']) && $s['approved']?'Ursprünglicher Betrag':'Buchung '.$id;
         foreach ([$label=>self::money($s['total']),'Zahlungen bestätigt'=>self::money($s['paid']),
             'Erstattungen bestätigt'=>self::money($s['returned']),'Saldo'=>$s['amount']] as $label=>$value) {

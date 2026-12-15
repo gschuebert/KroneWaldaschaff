@@ -607,14 +607,21 @@ final class Krone_Invoice_Generator
         }
     }
 
-    private function channelType(array $booking): string
+    public static function channelType(array $booking): string
     {
         $channel = trim((string) ($booking['channel'] ?? ''));
         $otaId = empty($booking['idorderota']) ? 0 : 1;
         if ($channel === 'synthetic-local-test') return 'synthetic_test';
         if ($otaId > 0 && $channel !== '') return 'ota';
-        if ($otaId === 0 && $channel === '' && trim((string) ($booking['sid'] ?? '')) !== '') return 'direct';
-        if ($otaId === 0 && $channel === '' && trim((string) ($booking['sid'] ?? '')) === '') return 'manual';
+        if ($otaId===0 && $channel==='' && !empty($booking['id'])) {
+            // Both the reception and the public booking form assign a SID.
+            global $wpdb;
+            $events=$wpdb->get_col($wpdb->prepare("SELECT DISTINCT type FROM {$wpdb->prefix}vikbooking_orderhistory
+                WHERE idorder=%d AND type IN ('NB','NC','NP','NO')",(int)$booking['id']));
+            if ($wpdb->last_error || !$events || in_array('NO',$events,true)) return 'unknown';
+            if (in_array('NB',$events,true)) return count($events)===1?'manual':'unknown';
+            return 'direct';
+        }
         return 'unknown';
     }
 

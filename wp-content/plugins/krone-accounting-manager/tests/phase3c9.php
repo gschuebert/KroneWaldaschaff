@@ -7,12 +7,19 @@ if (!defined('WP_CLI') || !WP_CLI || wp_get_environment_type()!=='local'
     throw new RuntimeException('Nur für das lokale Testprofil.');
 }
 global $wpdb;
+ob_start();
 wp_set_current_user(get_users(['role'=>'administrator','number'=>1])[0]->ID);
 $check=static function(bool $ok,string $label): void {
     if (!$ok) throw new RuntimeException($label);
     echo "OK $label\n";
 };
 $store=new Krone_Invoice_Store();
+foreach ([760051301=>'manual',760051309=>'direct',760051323=>'ota'] as $id=>$source) {
+    $row=$wpdb->get_row($wpdb->prepare("SELECT id,sid,channel,idorderota FROM {$wpdb->prefix}vikbooking_orders WHERE id=%d",$id),ARRAY_A);
+    $check($row && Krone_Invoice_Generator::channelType($row)===$source,'Quelle '.$source);
+}
+$panel=Krone_Accounting_Desk::panel(760051323);
+$check(str_contains($panel,'Vom Gast noch zu zahlen · 0,00 €') && str_contains($panel,'Differenz<strong>7,00 €'),'OTA-Differenz bleibt beim Vermittler');
 $sent=$store->findByBooking(760051299);
 $panel=Krone_Accounting_Desk::panel(760051299);
 $check($sent && str_contains($panel,$sent['invoice_number']) && str_contains($panel,'Versandhistorie')
@@ -33,3 +40,4 @@ try {
 } catch (DomainException $e) {
     $check(!Krone_Accounting_Desk::localSend(),'Start ohne Anmeldung gesperrt');
 }
+ob_end_flush();
