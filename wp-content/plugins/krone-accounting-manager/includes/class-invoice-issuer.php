@@ -26,7 +26,7 @@ final class Krone_Invoice_Issuer
         $this->integrity = new Krone_Invoice_Integrity($this->store);
     }
 
-    public function issueBooking(int $bookingId, ?string $expectedRevision = null): array
+    public function issueBooking(int $bookingId, ?string $expectedRevision = null, ?array $generator = null): array
     {
         $this->guard();
         if ($bookingId <= 0) throw new DomainException('Ungültige VikBooking-Buchungsnummer.');
@@ -40,10 +40,10 @@ final class Krone_Invoice_Issuer
         if (($draft['status'] ?? '') !== 'calculated' || !is_array($draft['totals'] ?? null)) {
             throw new DomainException('Ausstellung gesperrt. ' . implode(', ', $draft['issues']));
         }
-        return $this->issueDraft($draft, ['customer' => $this->customerSnapshot($bookingId)]);
+        return $this->issueDraft($draft, ['customer' => $this->customerSnapshot($bookingId)],$generator);
     }
 
-    public function issueDraft(array $draft, array $meta = []): array
+    public function issueDraft(array $draft, array $meta = [], ?array $generator = null): array
     {
         $this->guard();
         if (isset($draft['advance']) || isset($draft['correction']) || isset($draft['cancellation'])
@@ -69,7 +69,7 @@ final class Krone_Invoice_Issuer
             if ($existing) return ['status' => 'issued', 'document' => $existing, 'repeated' => true];
 
             $this->checkNativeDraft($draft);
-            Krone_Production::preflight($draft);
+            Krone_Production::preflight($draft,$generator);
             $previous = $this->store->findByBooking($bookingId);
             if ($previous && in_array($previous['status'], ['failed', 'rendered_pending_archive', 'number_reserved'], true)) {
                 return $this->retry((int) $previous['id']);

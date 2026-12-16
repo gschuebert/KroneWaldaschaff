@@ -96,6 +96,22 @@ final class Krone_Invoice_Generator
         ];
     }
 
+    // VikBooking writes orderhistory.dt in UTC. Creation alone is not a confirmation.
+    private const CONFIRMATION_EVENTS="'NC','NB','P0','TC','AC','AN'";
+
+    public static function triggerTime(array $booking,string $trigger): int
+    {
+        if (in_array($trigger,['checkin','checkout'],true)) return (int)$booking[$trigger];
+        if ($trigger!=='booking_confirmation') throw new DomainException('Unbekannter Ausstellungszeitpunkt.');
+        if (!Krone_Accounting_Profile::live()) return (int)$booking['ts'];
+        global $wpdb;
+        $dt=$wpdb->get_var($wpdb->prepare("SELECT MAX(dt) FROM {$wpdb->prefix}vikbooking_orderhistory
+            WHERE idorder=%d AND type IN (".self::CONFIRMATION_EVENTS.")",(int)$booking['id']));
+        if ($wpdb->last_error || !$dt) return 0;
+        $date=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$dt,new DateTimeZone('UTC'));
+        return $date && $date->format('Y-m-d H:i:s')===$dt ? $date->getTimestamp() : 0;
+    }
+
     public function preview(int $afterBookingId = 0, bool $syntheticOnly = false): array
     {
         Krone_Accounting_Profile::check('generator');
@@ -125,6 +141,11 @@ final class Krone_Invoice_Generator
         ][$settings['trigger']];
         $syntheticFilter = $syntheticOnly ? " AND channel = 'synthetic-local-test'" : '';
         if (Krone_Accounting_Profile::live()) {
+            if ($settings['trigger']==='booking_confirmation') {
+                $triggerColumn="(SELECT TIMESTAMPDIFF(SECOND,'1970-01-01 00:00:00',MAX(h.dt))
+                    FROM {$wpdb->prefix}vikbooking_orderhistory h WHERE h.idorder={$table}.id
+                    AND h.type IN (".self::CONFIRMATION_EVENTS."))";
+            }
             $plan=Krone_Production::plan();
             $syntheticFilter.=" AND id>".(int)$plan['cutoff']." AND ts>=".(int)$plan['since']." AND COALESCE(channel,'')='' AND COALESCE(idorderota,0)=0";
         }
@@ -265,7 +286,7 @@ final class Krone_Invoice_Generator
             }
             try {
                 if (Krone_Payment_Review::active()) Krone_Invoice_Automation::nativeGuard();
-                $issued = (new Krone_Invoice_Issuer($this->store))->issueBooking((int) $item['booking_id'], $item['draft_revision']);
+                $issued = (new Krone_Invoice_Issuer($this->store))->issueBooking((int) $item['booking_id'], $item['draft_revision'],$settings);
                 $counts[$issued['repeated'] ? 'repeated' : 'issued']++;
                 $result = [
                     'booking_id' => (int) $item['booking_id'],
@@ -405,7 +426,7 @@ final class Krone_Invoice_Generator
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if (Krone_Accounting_Profile::live()) {
-            echo '<p>Produktion · Check-out · ab '.esc_html(Krone_Production::plan()['start']).' · Nur bestätigte Direkt- und Rezeptionsbuchungen. Die Freigabe gilt auch für veröffentlichte Jobs.</p>';
+            echo '<p>Produktivbetrieb seit '.esc_html(Krone_Production::plan()['start']).' · Nur bestätigte Direkt- und Rezeptionsbuchungen. Der gewählte Zeitpunkt gilt für Generatorvorschau, Sammelläufe und veröffentlichte Jobs. Manuelle Einzelrechnungen sind davon unabhängig.</p>';
         }
         $this->renderSettingsForm($settings);
         $this->renderPreviewForm();
@@ -419,7 +440,7 @@ final class Krone_Invoice_Generator
         echo '<h2>Abrechnungsregeln</h2><form method="post"><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('krone_invoice_generator')) . '"><input type="hidden" name="krone_generator_action" value="save_settings">';
         echo '<table class="form-table"><tbody>';
         echo '<tr><th><label for="generator-trigger">Ausstellungszeitpunkt</label></th><td><select id="generator-trigger" name="settings[trigger]">';
-        foreach (['checkout' => 'Check-out (Vorschlag)', 'checkin' => 'Check-in', 'booking_confirmation' => 'Buchungsbestätigung'] as $value => $label) {
+        foreach (['checkout' => 'Check-out', 'checkin' => 'Check-in', 'booking_confirmation' => 'Buchungsbestätigung'] as $value => $label) {
             echo '<option value="' . esc_attr($value) . '"' . selected($settings['trigger'], $value, false) . '>' . esc_html($label) . '</option>';
         }
         echo '</select></td></tr><tr><th><label for="generator-start">Startdatum (einschließlich)</label></th><td><input id="generator-start" type="date" name="settings[start_date]" value="' . esc_attr($settings['start_date']) . '" required></td></tr>';
@@ -504,7 +525,7 @@ final class Krone_Invoice_Generator
                 if (!$ota['stop']) $payment=$ota['guest']?'paid':'unpaid';
             } catch (DomainException $e) { /* Unverified contract. */ }
         }
-        $triggerTimestamp = (int) $booking[$settings['trigger'] === 'checkout' ? 'checkout' : ($settings['trigger'] === 'checkin' ? 'checkin' : 'ts')];
+        $triggerTimestamp = self::triggerTime($booking,$settings['trigger']);
         $timezone = new DateTimeZone($settings['timezone']);
         $stay = (new DateTimeImmutable('@' . (int) $booking['checkin']))->setTimezone($timezone)->format('Y-m-d')
             . ' – ' . (new DateTimeImmutable('@' . (int) $booking['checkout']))->setTimezone($timezone)->format('Y-m-d');
@@ -577,7 +598,7 @@ final class Krone_Invoice_Generator
 
         try {
             $draft = $this->bookingDraft->read($id, $this->rules);
-            Krone_Production::preflight($draft);
+            Krone_Production::preflight($draft,$settings);
             Krone_Payment_Review::guard($draft);
             $item['draft_revision'] = (string) ($draft['booking_revision'] ?? '');
             if (($draft['status'] ?? '') !== 'calculated' || !is_array($draft['totals'] ?? null)) {

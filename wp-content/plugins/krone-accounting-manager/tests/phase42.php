@@ -4,6 +4,7 @@ declare(strict_types=1);
 if (PHP_SAPI!=='cli' || defined('ABSPATH')) exit(1);
 require __DIR__.'/../includes/class-accounting-profile.php';
 require __DIR__.'/../includes/class-production.php';
+require __DIR__.'/../includes/class-accounting-rules.php';
 require __DIR__.'/../includes/class-stripe-review.php';
 function wp_get_environment_type(): string {return 'production';}
 function wp_timezone(): DateTimeZone {return new DateTimeZone("Europe/Berlin");}
@@ -15,6 +16,19 @@ function expectBlocked(callable $fn): void {
 }
 define('KRONE_ACCOUNTING_PROFILE','production');
 $plan=Krone_Production::plan();
+$stay=['booked'=>'2026-12-16','confirmed'=>'2026-12-16','arrival'=>'2026-12-19',
+    'departure'=>'2026-12-20','status'=>'confirmed','channel'=>'direct'];
+foreach (['checkout'=>'2026-12-20','checkin'=>'2026-12-19','booking_confirmation'=>'2026-12-16'] as $trigger=>$date) {
+    $policy=array_replace($plan,['trigger'=>$trigger]);
+    Krone_Production::checkPeriod($policy,$stay,'2026-12-16','2026-12-16',true);
+    Krone_Production::checkPeriod($policy,$stay,$date,'2026-12-16');
+    if ($trigger!=='booking_confirmation') expectBlocked(fn()=>Krone_Production::checkPeriod($policy,$stay,'2026-12-16'));
+}
+foreach (['cancelled','standby'] as $status) {
+    expectBlocked(fn()=>Krone_Production::checkPeriod($plan,['status'=>$status]+$stay,'2026-12-16',null,true));
+}
+expectBlocked(fn()=>Krone_Production::checkPeriod($plan,$stay,'2026-12-16','2026-12-17',true));
+expectBlocked(fn()=>Krone_Production::checkPeriod($plan,['booked'=>'2026-12-15']+$stay,'2026-12-16',null,true));
 foreach ([2026,2027] as $year) {
     foreach (['invoice'=>'RE','cancellation'=>'ST','replacement'=>'ER'] as $type=>$prefix) {
         if (Krone_Production::series($plan,$type,$year)!==['prefix'=>$prefix.'-'.$year,'start'=>1,'width'=>6]) throw new RuntimeException('Series');

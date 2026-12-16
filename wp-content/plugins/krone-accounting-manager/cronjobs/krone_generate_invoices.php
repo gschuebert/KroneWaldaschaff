@@ -17,7 +17,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
         $generator = new Krone_Invoice_Generator(new Krone_Invoice_Store());
         $settings = $generator->settings();
 
-        return [
+        $form=[
             'cron_info' => [
                 'type' => 'custom',
                 'label' => '',
@@ -115,6 +115,11 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
                 'options' => ['auto' => 'Automatisch / Automatic', 'de' => 'Deutsch / German', 'en' => 'Englisch / English'],
             ],
         ];
+        if (Krone_Accounting_Profile::live()) {
+            unset($form['trigger'],$form['start_date']);
+            $form['cron_info']['html']='<p>Ausstellungszeitpunkt und Startdatum werden aus Krone Accounting → Automatisierung übernommen. Die übrigen Abrechnungsregeln müssen übereinstimmen.</p>';
+        }
+        return $form;
     }
 
     protected const KIND='generate';
@@ -129,8 +134,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
         $synthetic=(string)$this->cronParameter('synthetic_only','1')==='1';
         $production=Krone_Accounting_Profile::mode()==='production';
         if (!$dry && $production===$synthetic && !Krone_Accounting_Desk::overrides($this->cronId())) throw new DomainException('Betriebsart und Buchungsauswahl widersprechen sich.');
-        if ($production && ($settings['start_date']!==Krone_Production::plan()['start']
-            || $settings['trigger']!==Krone_Production::plan()['trigger'] || array_diff($settings['channels'],['direct','manual']))) {
+        if ($production && array_diff($settings['channels'],['direct','manual'])) {
             throw new DomainException('Produktionsplan oder Kanalauswahl prüfen.');
         }
         $config=hash('sha256',wp_json_encode([$settings,$synthetic,Krone_Accounting_Profile::name()]));
@@ -173,8 +177,8 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
         }
 
         $candidate = $generator->sanitizeSettings([
-            'trigger' => $this->cronParameter('trigger', ''),
-            'start_date' => $this->cronParameter('start_date', ''),
+            'trigger' => Krone_Accounting_Profile::live() ? $approved['trigger'] : $this->cronParameter('trigger', ''),
+            'start_date' => Krone_Accounting_Profile::live() ? $approved['start_date'] : $this->cronParameter('start_date', ''),
             'statuses' => $this->cronParameter('statuses', []),
             'payments' => $this->cronParameter('payments', []),
             'channels' => $this->cronParameter('channels', []),

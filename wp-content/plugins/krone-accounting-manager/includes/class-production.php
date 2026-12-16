@@ -186,7 +186,7 @@ final class Krone_Production
     }
 
     // VBO ts is creation time. A confirmation timestamp must come from verified history.
-    public static function checkPeriod(array $plan,array $booking,string $issueDate,?string $paymentDate=null): void
+    public static function checkPeriod(array $plan,array $booking,string $issueDate,?string $paymentDate=null,bool $manual=false): void
     {
         $start=$plan['start'];
         foreach (['booked','arrival','departure'] as $key) {
@@ -195,17 +195,18 @@ final class Krone_Production
             }
         }
         if (!Krone_Accounting_Rules::validDate($issueDate) || $booking['departure']<=$booking['arrival']
-            || $booking['booked']>$booking['arrival'] || ($booking['status'] ?? '')!=='confirmed'
+            || $booking['booked']>$issueDate || $booking['booked']>$booking['arrival'] || ($booking['status'] ?? '')!=='confirmed'
             || !in_array($booking['channel'] ?? '',['direct','manual'],true)) throw new DomainException('Buchungsstatus, Kanal oder Zeitraum ungeklärt.');
-        if ($paymentDate!==null && (!Krone_Accounting_Rules::validDate($paymentDate) || $paymentDate<$start || $paymentDate<$booking['arrival'])) {
-            throw new DomainException('Vorauszahlung oder Übergang fachlich klären.');
+        if ($paymentDate!==null && (!Krone_Accounting_Rules::validDate($paymentDate) || $paymentDate<$start || $paymentDate>$issueDate)) {
+            throw new DomainException('Zahlungsdatum außerhalb des zulässigen Zeitraums.');
         }
+        self::series($plan,'invoice',(int)substr($issueDate,0,4));
+        if ($manual) return;
         $field=['checkout'=>'departure','checkin'=>'arrival','booking_confirmation'=>'confirmed'][$plan['trigger']] ?? '';
         $date=$booking[$field] ?? '';
         if (!Krone_Accounting_Rules::validDate($date) || $date<$booking['booked'] || $date>$issueDate) {
             throw new DomainException('Ausstellungszeitpunkt fehlt oder ist noch nicht erreicht.');
         }
-        self::series($plan,'invoice',(int)substr($issueDate,0,4));
     }
 
     public static function checkProof(array $proof): void
@@ -217,7 +218,7 @@ final class Krone_Production
         }
     }
 
-    public static function preflight(array $draft): void
+    public static function preflight(array $draft,?array $generator=null): void
     {
         if (Krone_Accounting_Profile::mode()!=='production') return;
         Krone_Accounting_Profile::check('invoice');
@@ -237,11 +238,30 @@ final class Krone_Production
         } else {
             self::checkProof($proof);
         }
-        self::checkPeriod(self::plan(),[
+        $manual=$generator===null;
+        $plan=self::plan();
+        $confirmed=null;
+        if ($manual) {
+            if (!current_user_can('manage_options') || Krone_Invoice_Automation::generating() || wp_doing_cron()) {
+                throw new DomainException('Einzelausstellung nur durch angemeldete Administratoren.');
+            }
+        } else {
+            if ($generator!==get_option('krone_live_generator',[]) || empty($generator['policy_approved'])) {
+                throw new DomainException('Generatorregeln geändert. Vorschau erneut prüfen.');
+            }
+            $plan['trigger']=$generator['trigger'];
+            $due=Krone_Invoice_Generator::triggerTime($order,$plan['trigger']);
+            if ($due<=0) throw new DomainException('Zeitpunkt in der VikBooking-Buchungshistorie fehlt.');
+            if ($due>time()) throw new DomainException('Generator frühestens am '.wp_date('d.m.Y H:i',$due).' Uhr.');
+            if (wp_date('Y-m-d',$due)<$generator['start_date']) throw new DomainException('Zeitpunkt vor dem Startdatum des Generators.');
+            if ($plan['trigger']==='booking_confirmation') $confirmed=wp_date('Y-m-d',$due);
+        }
+        self::checkPeriod($plan,[
+            'confirmed'=>$confirmed,
             'booked'=>wp_date('Y-m-d',(int)$order['ts']),'arrival'=>wp_date('Y-m-d',(int)$order['checkin']),
             'departure'=>wp_date('Y-m-d',(int)$order['checkout']),'status'=>$order['status'],
             'channel'=>$order['sid'] ? 'direct' : 'manual',
-        ],wp_date('Y-m-d'),!empty($proof['stripe_sandbox'])?null:($proof['paid_on'] ?? null));
+        ],wp_date('Y-m-d'),$proof['paid_on'] ?? null,$manual);
     }
 
     public static function design(array $design,array $identity): array
@@ -274,7 +294,8 @@ final class Krone_Production
         $native=self::native();
         if (Krone_Accounting_Profile::live()) {
             $values=array_intersect_key($input,self::FIELDS)+$plan;
-            echo '<h2>Rechnungsaussteller · Produktion</h2><p>Check-out · RE, ST und ER · 2026 und 2027 je ab 000001</p>';
+            echo '<h2>Rechnungsaussteller · Produktion</h2><p>RE, ST und ER · 2026 und 2027 je ab 000001</p>';
+            echo '<p>Einzelrechnungen sind nach Buchungsbestätigung und Zahlungsabgleich möglich. Den Zeitpunkt für den Generator wählen Sie unter <a href="'.esc_url(admin_url('admin.php?page=krone-invoice-generator')).'">Automatisierung</a>.</p>';
             if (!$input && isset($plan['approval'])) {
                 foreach (self::checks($plan,$native,$rules->state()) as $error) echo '<p>'.esc_html($error).'</p>';
             }
