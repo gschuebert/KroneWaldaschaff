@@ -40,6 +40,13 @@ final class Krone_Accounting_Rules
 
     public function save(array $input): void
     {
+        $state=$this->proposed($input);
+        update_option(self::OPTION,$state,false);
+        if ($this->state()!==$state) throw new DomainException('Regelstand konnte nicht gespeichert werden.');
+    }
+
+    public function proposed(array $input): array
+    {
         Krone_Accounting_Profile::check('settings');
         $state = $this->state();
         $version = trim((string) ($input['version'] ?? ''));
@@ -78,8 +85,7 @@ final class Krone_Accounting_Rules
         foreach ($state['versions'] as $saved) {
             if ($saved === $rule) {
                 $state['test_mode'] = !empty($input['test_mode']);
-                update_option(self::OPTION, $state, false);
-                return;
+                return $state;
             }
             if ($saved['version'] === $version || $saved['valid_from'] === $date) {
                 throw new DomainException('Version und Gültigkeitsdatum müssen eindeutig sein. Gespeicherte Regeln bleiben erhalten.');
@@ -88,15 +94,15 @@ final class Krone_Accounting_Rules
         $state['test_mode'] = !empty($input['test_mode']);
         $state['versions'][] = $rule;
         usort($state['versions'], static function (array $a, array $b): int { return strcmp($a['valid_from'], $b['valid_from']); });
-        update_option(self::OPTION, $state, false);
+        return $state;
     }
 
-    public function effective(string $date): array
+    public function effective(string $date, ?array $state=null): array
     {
         if (!self::validDate($date)) {
             throw new DomainException('Ungültiger Leistungsbeginn.');
         }
-        foreach (array_reverse($this->state()['versions']) as $rule) {
+        foreach (array_reverse(($state ?? $this->state())['versions']) as $rule) {
             if ($rule['valid_from'] <= $date) {
                 return $rule;
             }

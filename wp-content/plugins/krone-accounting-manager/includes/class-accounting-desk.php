@@ -142,7 +142,7 @@ final class Krone_Accounting_Desk
                 .' href="'.esc_url(self::link($slug)).'">'.esc_html($name).'</a>';
         }
         echo '<span>'.(Krone_Accounting_Profile::live()?'Produktion · SMTP':(Krone_Accounting_Profile::staging()?'Artfiles · TST · SMTP':'TST · Lokaler Versand')).'</span></nav>';
-        if (Krone_Accounting_Profile::live() && ($reason=Krone_Accounting_Profile::reason('invoice'))!=='') {
+        if ($current!=='krone-settings' && Krone_Accounting_Profile::live() && ($reason=Krone_Accounting_Profile::reason('invoice'))!=='') {
             echo '<p class="notice notice-warning inline">Ausstellung und Versand gesperrt · '.esc_html($reason).'</p>';
         }
     }

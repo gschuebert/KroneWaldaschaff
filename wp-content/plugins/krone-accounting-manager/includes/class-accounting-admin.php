@@ -46,7 +46,9 @@ final class Krone_Accounting_Admin
                     $message = Krone_Accounting_Profile::live() ? 'Produktionsdaten gespeichert.' : 'Planungsentwurf gespeichert. Produktion bleibt gesperrt.';
                 } elseif ($action === 'save') {
                     $this->rules->save($input);
-                    $message = 'Regelstand gespeichert.';
+                    $message = Krone_Accounting_Profile::live()
+                        ? 'Regelstand gespeichert. Die Ausstellerdaten stehen im Formular und wurden noch nicht übernommen.'
+                        : 'Regelstand gespeichert.';
                 } elseif ($action === 'preview') {
                     $draft = $this->preview($input);
                 } elseif (in_array($action, ['refund','decision','refund_view'], true)) {
@@ -119,8 +121,19 @@ final class Krone_Accounting_Admin
             Krone_Accounting_Profile::display();
             echo '</details>';
         }
-        if (defined('KRONE_ACCOUNTING_VERSION')) Krone_Production::display($this->rules);
-        $this->renderRules($action === 'save' ? $input : []);
+        if (Krone_Accounting_Profile::live()) {
+            $submitted=in_array($action,['save','plan'],true) && ($action==='save' || $error!=='');
+            $values=$submitted ? $input+['test_mode'=>''] : [];
+            echo '<form method="post">';
+            wp_nonce_field('krone_accounting_admin');
+            echo '<p>Beide Abschnitte ausfüllen und unten gemeinsam bestätigen. Für den Produktivbetrieb den Testmodus ausschalten.</p>';
+            $this->renderRules($values,true);
+            Krone_Production::display($this->rules,$values);
+            echo '</form>';
+        } else {
+            if (defined('KRONE_ACCOUNTING_VERSION')) Krone_Production::display($this->rules);
+            $this->renderRules($action === 'save' ? $input : []);
+        }
         $this->renderPreview($action === 'preview' ? $input : []);
         echo '<h2>Vorhandene Buchung prüfen</h2><form method="post">';
         wp_nonce_field('krone_accounting_admin');
@@ -137,7 +150,7 @@ final class Krone_Accounting_Admin
         echo '</div>';
     }
 
-    private function renderRules(array $input): void
+    private function renderRules(array $input,bool $combined=false): void
     {
         $state = $this->rules->state();
         $latest = end($state['versions']) ?: [];
@@ -148,9 +161,13 @@ final class Krone_Accounting_Admin
             'valid_from' => $latest['valid_from'] ?? wp_date('Y-m-d'),
         ];
         $taxes = $this->rules->taxChoices();
-        echo '<h2>Aufteilungsregeln</h2><form method="post">';
-        wp_nonce_field('krone_accounting_admin');
-        echo '<input type="hidden" name="krone_accounting_action" value="save"><table class="form-table"><tbody>';
+        echo '<h2>Aufteilungsregeln</h2>';
+        if (!$combined) {
+            echo '<form method="post">';
+            wp_nonce_field('krone_accounting_admin');
+            echo '<input type="hidden" name="krone_accounting_action" value="save">';
+        }
+        echo '<table class="form-table"><tbody>';
         $this->input('food_price', 'Speisen brutto je Person und Nacht', $input['food_price']);
         $this->input('drink_price', 'Getränke brutto je Person und Nacht', $input['drink_price']);
         foreach (['room' => 'Unterkunft', 'food' => 'Speisen', 'drink' => 'Getränke'] as $key => $label) {
@@ -170,8 +187,12 @@ final class Krone_Accounting_Admin
             . checked($input['test_mode'] ?? ($state['test_mode'] ? '1' : ''), '1', false)
             . '> Vorschau als Testentwurf kennzeichnen</label><p class="description">Für den Produktivbetrieb deaktivieren und den Regelstand speichern.</p></td></tr>';
         echo '</tbody></table>';
-        submit_button('Regelstand speichern');
-        echo '</form>';
+        if ($combined) {
+            echo '<button type="submit" formnovalidate class="button" name="krone_accounting_action" value="save">Nur Regelstand speichern</button>';
+        } else {
+            submit_button('Regelstand speichern');
+            echo '</form>';
+        }
         if ($state['versions']) {
             $labels = array_map(static function ($rule): string {
                 return $rule['version'] . ' ab ' . $rule['valid_from'];

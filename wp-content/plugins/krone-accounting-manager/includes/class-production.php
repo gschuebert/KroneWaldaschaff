@@ -63,9 +63,13 @@ final class Krone_Production
             $plan['since']=time();
         }
         $native=self::native();
-        $rules=(new Krone_Accounting_Rules())->state();
+        $manager=new Krone_Accounting_Rules();
+        $rules=$manager->proposed($input);
         $errors=self::liveChecks($plan,$native,$rules,false);
         if ($errors) throw new DomainException(implode(' · ',$errors));
+        // Validate both sections before writing either one.
+        $manager->save($input);
+        if ($manager->state()!==$rules) throw new DomainException('Regelstand zwischenzeitlich geändert. Bitte erneut prüfen.');
         $plan['approved_by']=get_current_user_id();
         $plan['approved_at']=time();
         $plan['approval']=self::fingerprint($plan,$native,$rules);
@@ -83,8 +87,8 @@ final class Krone_Production
             self::identity($plan,$native);
             self::series($plan,'invoice',(int)wp_date('Y'));
             if (wp_timezone()->getName()!=='Europe/Berlin') return ['timing'=>'Zeitzone Europe/Berlin einstellen'];
-            if (!empty($rules['test_mode']) || empty($rules['versions'])) return ['rules'=>'Produktive Regeln speichern'];
-            (new Krone_Accounting_Rules())->effective(wp_date('Y-m-d'));
+            if (!empty($rules['test_mode']) || empty($rules['versions'])) return ['rules'=>'Bitte unter Aufteilungsregeln den Testmodus deaktivieren und die Regeln bestätigen.'];
+            (new Krone_Accounting_Rules())->effective(wp_date('Y-m-d'),$rules);
             Krone_Invoice_Integrity::privateRoot(defined('KRONE_ACCOUNTING_ARCHIVE_ROOT') ? KRONE_ACCOUNTING_ARCHIVE_ROOT : '');
             Krone_Invoice_Automation::nativeGuard();
             if ($approved && (!isset($plan['cutoff'],$plan['since'],$plan['approval'])
@@ -256,21 +260,22 @@ final class Krone_Production
         return $found!==null;
     }
 
-    public static function display(Krone_Accounting_Rules $rules): void
+    public static function display(Krone_Accounting_Rules $rules, array $input=[]): void
     {
         $plan=self::plan();
         $native=self::native();
         if (Krone_Accounting_Profile::live()) {
-            echo '<h2>Rechnungsaussteller · Produktion</h2><p>Ab '.esc_html($plan['start']).' · Check-out · RE, ST und ER · 2026 und 2027 je ab 000001</p>';
-            foreach (self::checks($plan,$native,$rules->state()) as $error) echo '<p>'.esc_html($error).'</p>';
-            echo '<form method="post"><input type="hidden" name="krone_accounting_action" value="plan">';
-            wp_nonce_field('krone_accounting_admin');
+            $values=array_intersect_key($input,self::FIELDS)+$plan;
+            echo '<h2>Rechnungsaussteller · Produktion</h2><p>Check-out · RE, ST und ER · 2026 und 2027 je ab 000001</p>';
+            if (!$input && isset($plan['approval'])) {
+                foreach (self::checks($plan,$native,$rules->state()) as $error) echo '<p>'.esc_html($error).'</p>';
+            }
             foreach (self::FIELDS as $key=>$label) {
                 if ($key==='bank') continue;
-                echo '<p><label>'.esc_html($label).' <input class="regular-text" name="'.$key.'" value="'.esc_attr($plan[$key]).'"></label></p>';
+                echo '<p><label>'.esc_html($label).' <input class="regular-text" name="'.$key.'" value="'.esc_attr($values[$key]).'"'.($key==='email'?'':' required').'></label></p>';
             }
             echo '<p><label><input required type="checkbox" name="activate" value="1"> Aussteller, VBO-Kopf und Logo, Nummernkreise, Preise, Steuerregeln und Privatarchiv geprüft. Native Rechnungsprozesse ausgeschaltet. Echte Belege und Versand an Buchungsadressen freigeben.</label></p>';
-            echo '<button class="button button-primary">Produktivdaten bestätigen</button></form>';
+            echo '<button type="submit" name="krone_accounting_action" value="plan" class="button button-primary">Regeln speichern und Produktivdaten bestätigen</button>';
             if (isset($plan['cutoff'])) echo '<p>Altbestand bis einschließlich Buchungs-ID '.(int)$plan['cutoff'].' ausgeschlossen.</p>';
             return;
         }
