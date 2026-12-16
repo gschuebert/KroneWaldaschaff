@@ -13,7 +13,7 @@ final class Krone_Invoice_Integrity
 
     public function archiveRoot(): string
     {
-        if (Krone_Accounting_Profile::mode()==='production') {
+        if (Krone_Accounting_Profile::mode()==='production' || wp_get_environment_type()!=='local') {
             return self::privateRoot(defined('KRONE_ACCOUNTING_ARCHIVE_ROOT') ? KRONE_ACCOUNTING_ARCHIVE_ROOT : '');
         }
         $root = WP_CONTENT_DIR . '/krone-private-invoices';

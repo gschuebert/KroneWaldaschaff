@@ -937,7 +937,7 @@ final class Krone_Invoice_Issuer
     private function prefix(): string
     {
         $prefix = defined('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX') ? (string) KRONE_ACCOUNTING_TEST_NUMBER_PREFIX : 'TST-2026';
-        if (!preg_match('/^[A-Z0-9._-]{1,32}$/D', $prefix)) throw new DomainException('Ungültiger lokaler Testnummern-Prefix.');
+        if ((Krone_Accounting_Profile::staging() && !str_starts_with($prefix,'TST-')) || !preg_match('/^[A-Z0-9._-]{1,32}$/D', $prefix)) throw new DomainException('Ungültiger lokaler Testnummern-Prefix.');
         return $prefix;
     }
 

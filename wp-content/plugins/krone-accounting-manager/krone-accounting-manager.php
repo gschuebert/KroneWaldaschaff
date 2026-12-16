@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.25
+ * Version: 0.3.26
  * Requires PHP: 8.1
  */
 
@@ -18,21 +18,21 @@ add_action('admin_menu', static function () {
     (new Krone_Accounting_Admin(new Krone_Accounting_Rules()))->register();
 });
 
-function krone_accounting_prototype_enabled(): bool
-{
-    return Krone_Accounting_Profile::reason('invoice') === '' && defined('WP_CLI') && WP_CLI === true
-        && function_exists('wp_get_environment_type') && wp_get_environment_type() === 'local'
-        && defined('KRONE_ACCOUNTING_ISOLATED_TEST') && KRONE_ACCOUNTING_ISOLATED_TEST === true
-        && defined('KRONE_ACCOUNTING_TEST_FIXTURES') && is_array(KRONE_ACCOUNTING_TEST_FIXTURES)
-        && KRONE_ACCOUNTING_TEST_FIXTURES
-        && defined('VBO_ADMIN_PATH');
-}
-
-define('KRONE_ACCOUNTING_VERSION', '0.3.25');
+define('KRONE_ACCOUNTING_VERSION', '0.3.26');
 require_once __DIR__ . '/includes/class-refund-review.php';
 require_once __DIR__ . '/includes/class-ota.php';
 require_once __DIR__ . '/includes/class-payment-review.php';
 require_once __DIR__ . '/includes/class-accounting-profile.php';
+if (defined('KRONE_ACCOUNTING_PROFILE') && KRONE_ACCOUNTING_PROFILE==='artfiles-test') {
+    add_filter('pre_wp_mail',[Krone_Accounting_Profile::class,'restrictTestMail'],PHP_INT_MAX,2);
+    // SMTP extensions can add copies after pre_wp_mail. Recheck the final envelope.
+    add_action('phpmailer_init',static function($mailer) {
+        $addresses=array_keys($mailer->getAllRecipientAddresses());
+        if (count($addresses)!==1 || !Krone_Accounting_Profile::permitted($addresses[0])) {
+            $mailer->clearAllRecipients();
+        }
+    },PHP_INT_MAX);
+}
 add_action('vikbooking_after_display_booking',[Krone_OTA_Settlement::class,'guestView']);
 require_once __DIR__ . '/includes/class-native-services.php';
 define('KRONE_ACCOUNTING_TEST_NUMBER_PREFIX', 'TST-2026');
@@ -71,10 +71,15 @@ add_action('plugins_loaded', static function () {
     require_once __DIR__ . '/includes/class-invoice-generator.php';
     require_once __DIR__.'/includes/class-stripe-review.php';
     require_once __DIR__.'/includes/class-accounting-desk.php';
-    if (wp_get_environment_type()==='local') {
+    if (wp_get_environment_type()==='local' && class_exists('Krone_Mailpit_Transport')) {
         add_filter('pre_wp_mail',[Krone_Mailpit_Transport::class,'capture'],PHP_INT_MAX,2);
-        if (Krone_Accounting_Profile::mode()==='local') Krone_Accounting_Desk::register();
     }
+    if (Krone_Accounting_Profile::testSite() && Krone_Accounting_Profile::mode()==='local') Krone_Accounting_Desk::register();
+    add_action('admin_init',static function()use($store){
+        if (current_user_can('activate_plugins') && get_option('krone_invoice_schema')!==KRONE_ACCOUNTING_VERSION) {
+            $store->ensureTables();
+        }
+    });
     add_action('admin_menu', static function () {
         $store = new Krone_Invoice_Store();
         (new Krone_Invoice_Admin($store))->register();
@@ -82,12 +87,4 @@ add_action('plugins_loaded', static function () {
     });
 }, 20);
 
-add_filter('vikbooking_load_einvoicing_drivers', static function ($drivers) {
-    if (!krone_accounting_prototype_enabled()) {
-        return $drivers;
-    }
-
-    require_once VBO_ADMIN_PATH . '/helpers/einvoicing/einvoicing.php';
-    require_once __DIR__ . '/includes/class-invoice-driver.php';
-    return array_merge((array) $drivers, ['krone_accounting_prototype.php']);
-});
+if (defined('WP_CLI') && WP_CLI && is_file(__DIR__.'/local/prototype.php')) require_once __DIR__.'/local/prototype.php';

@@ -219,6 +219,11 @@ final class Krone_Invoice_Mail_Template
                 'BZ Bau und Gastro GmbH'=>esc_html($identity['legal']),
             ]);
         }
+        if (Krone_Accounting_Profile::staging()) {
+            if (!defined('KRONE_TEST_FROM') || !is_email(KRONE_TEST_FROM)) throw new DomainException('Testabsender konfigurieren.');
+            $message['from_email']=KRONE_TEST_FROM;
+            $message['subject']='[TEST] '.$message['subject'];
+        }
         $message['content_hash'] = self::hash($message);
         return $message;
     }

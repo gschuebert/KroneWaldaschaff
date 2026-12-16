@@ -9,8 +9,36 @@ final class Krone_Accounting_Profile
     // Independent deployment gates. No local option can open them.
     private const RELEASE = ['issue'=>false,'mail'=>false,'cron'=>false];
 
+    public static function staging(): bool
+    {
+        return defined('KRONE_ACCOUNTING_PROFILE') && KRONE_ACCOUNTING_PROFILE==='artfiles-test'
+            && wp_get_environment_type()==='staging' && defined('DISABLE_WP_CRON') && DISABLE_WP_CRON===true
+            && !defined('KRONE_ACCOUNTING_ISOLATED_TEST');
+    }
+
+    public static function testSite(): bool
+    {
+        return self::staging() || wp_get_environment_type()==='local';
+    }
+
+    public static function permitted(string $email): bool
+    {
+        return self::staging() && is_email($email) && defined('KRONE_TEST_RECIPIENTS')
+            && is_array(KRONE_TEST_RECIPIENTS) && in_array(strtolower($email),KRONE_TEST_RECIPIENTS,true);
+    }
+
+    // Staging is a dedicated test installation. Reject copies and mixed recipient lists.
+    public static function restrictTestMail($result,array $args)
+    {
+        $to=(array)($args['to']??[]);
+        if (count($to)!==1 || !self::permitted(trim((string)reset($to)))
+            || preg_match('/^\s*(?:cc|bcc)\s*:/im',implode("\n",(array)($args['headers']??[])))) return false;
+        return $result;
+    }
+
     public static function mode(): string
     {
+        if (self::staging()) return 'local'; // Existing TST numbering, payment register and document rules only.
         if (self::name()==='production') return 'production';
         if (self::name()==='regression' && self::cliTest()) return 'regression';
         return self::name()==='krone' ? 'local' : 'invalid';
@@ -60,16 +88,20 @@ final class Krone_Accounting_Profile
             $operation=['invoice'=>'issue','correction'=>'issue','generator'=>'issue','mail'=>'mail','cron'=>'cron'][$action] ?? '';
             return $operation ? self::productionReason($operation) : 'Produktivaktion gesperrt.';
         }
-        if (!function_exists('wp_get_environment_type') || wp_get_environment_type() !== 'local'
-            || (defined('WP_ENVIRONMENT_TYPE') && WP_ENVIRONMENT_TYPE !== 'local')) {
-            return 'Nur LocalWP, keine Produktionsfreigabe.';
+        if (!function_exists('wp_get_environment_type') || !self::testSite()) {
+            return 'Kein freigegebenes Testprofil.';
         }
         if (!defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true
-            || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true) {
+            || (!self::staging() && (!defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true))) {
             return 'Lokale Isolation fehlt oder WP-Cron ist aktiv.';
         }
         $test = self::name() === 'regression' && self::cliTest();
-        if (!$test && self::name() !== 'krone') return 'Profil unbekannt oder Testkontext fehlt.';
+        if (self::staging()) {
+            if (!$admin || wp_doing_cron()) return 'Nur manuelle Testläufe durch Administratoren.';
+            try { Krone_Invoice_Integrity::privateRoot(defined('KRONE_ACCOUNTING_ARCHIVE_ROOT') ? KRONE_ACCOUNTING_ARCHIVE_ROOT : ''); }
+            catch (RuntimeException | DomainException $e) { return $e->getMessage(); }
+        }
+        if (!$test && !self::staging() && self::name() !== 'krone') return 'Profil unbekannt oder Testkontext fehlt.';
         if (!in_array($action, self::LOCAL, true) && !($test && in_array($action, self::TEST, true))) {
             return 'Aktion im Betriebsprofil gesperrt.';
         }

@@ -72,7 +72,7 @@ final class Krone_Breakfast_Sync
             'task_time' => '07:00',
             'interval' => 'hourly',
             'horizon' => 14,
-            'auto_sync' => 1,
+            'auto_sync' => 0,
             'auto_assignment' => 0,
             'notify_sms' => 0,
             'operator_ids' => [],

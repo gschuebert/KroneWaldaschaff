@@ -24,7 +24,7 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
                 'type' => 'checkbox',
                 'label' => 'Testmodus – nur Vorschau, kein Versand / Test mode – preview only, do not send',
                 'default' => 1,
-                'help' => 'Standardmäßig aktiv. Tatsächlicher Versand bleibt auf lokalen Mailpit-Transport und @example.test beschränkt. / Enabled by default. Live processing is limited to local Mailpit and @example.test.',
+                'help' => 'Standardmäßig aktiv. Testversand gemäß Betriebsprofil. / Enabled by default. Test delivery follows the active profile.',
             ],
             'maximum_retries' => [
                 'type' => 'select',

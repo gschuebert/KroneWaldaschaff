@@ -392,7 +392,7 @@ final class Krone_Invoice_Generator
         }
         foreach (['generate'=>'Generator','send'=>'Versand'] as $kind=>$label) {
             if (Krone_Accounting_Profile::mode()==='local') {
-                echo '<button class="button button-primary" name="krone_generator_action" value="run_'.$kind.'">'.($kind==='generate'?'Jetzt Testrechnungen erstellen':'Jetzt über Mailpit versenden').'</button> ';
+                echo '<button class="button button-primary" name="krone_generator_action" value="run_'.$kind.'">'.($kind==='generate'?'Jetzt Testrechnungen erstellen':'Jetzt im Testprofil versenden').'</button> ';
             }
             $paused=get_option('krone_pause_'.$kind,false);
             echo '<button class="button" name="krone_generator_action" value="'.($paused?'resume_':'pause_').$kind.'">'.$label.($paused?' fortsetzen':' pausieren').'</button> ';
@@ -427,7 +427,7 @@ final class Krone_Invoice_Generator
             ? 'freigegeben durch Administrator #' . (int) ($settings['policy_approved_by'] ?? 0) . ' am ' . (string) ($settings['policy_approved_at'] ?? '')
             : 'nicht freigegeben';
         echo '<tr><th>Fachliche Freigabe</th><td><p>Die Status-, Zahlungs- und Kanalauswahl ist kein Ersatz für die fachliche Freigabe. Ungeklärte Steuerfälle werden weiterhin durch die Rechnungsprüfung blockiert.</p><label><input type="checkbox" name="settings[approval_phrase]" value="' . esc_attr(self::APPROVAL_PHRASE) . '"> Regeln für die Ausstellung bestätigen</label><p>Aktueller Freigabestatus: <strong>' . esc_html($approval) . '</strong></p></td></tr>';
-        echo '<tr><th>Übergabe an Versandwarteschlange</th><td><select name="settings[queue_handoff]"><option value="disabled"' . selected($settings['queue_handoff'], 'disabled', false) . '>Deaktiviert</option><option value="local_test_queue"' . selected($settings['queue_handoff'], 'local_test_queue', false) . '>Mailpit-Warteschlange</option></select><p>' . (Krone_Payment_Review::active() ? 'Empfänger aus VikBooking' : '<label>Testempfänger <input type="email" name="settings[handoff_recipient]" value="' . esc_attr($settings['handoff_recipient']) . '"></label>') . ' <label>Sprache <select name="settings[handoff_language]"><option value="auto"' . selected($settings['handoff_language'], 'auto', false) . '>Automatisch</option><option value="de"' . selected($settings['handoff_language'], 'de', false) . '>Deutsch</option><option value="en"' . selected($settings['handoff_language'], 'en', false) . '>English</option></select></label></p><p class="description">Der Versand startet erst mit einem eigenen Lauf.</p></td></tr>';
+        echo '<tr><th>Übergabe an Versandwarteschlange</th><td><select name="settings[queue_handoff]"><option value="disabled"' . selected($settings['queue_handoff'], 'disabled', false) . '>Deaktiviert</option><option value="local_test_queue"' . selected($settings['queue_handoff'], 'local_test_queue', false) . '>Testwarteschlange</option></select><p>' . (Krone_Payment_Review::active() ? 'Empfänger aus VikBooking' : '<label>Testempfänger <input type="email" name="settings[handoff_recipient]" value="' . esc_attr($settings['handoff_recipient']) . '"></label>') . ' <label>Sprache <select name="settings[handoff_language]"><option value="auto"' . selected($settings['handoff_language'], 'auto', false) . '>Automatisch</option><option value="de"' . selected($settings['handoff_language'], 'de', false) . '>Deutsch</option><option value="en"' . selected($settings['handoff_language'], 'en', false) . '>English</option></select></label></p><p class="description">Der Versand startet erst mit einem eigenen Lauf.</p></td></tr>';
         echo '</tbody></table><p><button class="button button-primary">Regeln speichern</button></p></form>';
     }
 
@@ -695,7 +695,7 @@ final class Krone_Invoice_Generator
 
     private function assertLocalOnly(): void
     {
-        if (Krone_Accounting_Profile::mode()==='production') {
+        if (Krone_Accounting_Profile::mode()==='production' || Krone_Accounting_Profile::staging()) {
             Krone_Accounting_Profile::check('generator');
             return;
         }

@@ -92,7 +92,7 @@ final class Krone_Accounting_Desk
     public static function run(string $kind,array $settings,int $target=0): string
     {
         global $wpdb;
-        if (!current_user_can('manage_options') || wp_get_environment_type()!=='local'
+        if (!current_user_can('manage_options') || !Krone_Accounting_Profile::testSite()
             || Krone_Accounting_Profile::mode()!=='local' || self::$jobId || !in_array($kind,['generate','send'],true)) {
             throw new DomainException('Nur für lokale Einzelläufe verfügbar.');
         }
@@ -141,7 +141,7 @@ final class Krone_Accounting_Desk
             echo '<a '.($current===$slug || ($slug==='krone-settings' && $current==='krone-email-templates')?'aria-current="page"':'')
                 .' href="'.esc_url(self::link($slug)).'">'.esc_html($name).'</a>';
         }
-        echo '<span>LocalWP · TST · Mailpit</span></nav>';
+        echo '<span>'.(Krone_Accounting_Profile::staging()?'Artfiles · TST · SMTP':'TST · Lokaler Versand').'</span></nav>';
     }
 
     private static function money(int $value): string
@@ -447,8 +447,7 @@ final class Krone_Accounting_Desk
             $where ORDER BY j.id DESC LIMIT 31 OFFSET $offset",ARRAY_A);
         echo '<div class="ka-actions">';
         foreach ([''=>'Alle']+self::MAIL as $key=>$label) echo self::button(self::link('krone-outbox',['status'=>$key]),$label,$key===$status);
-        echo '</div><p>Die Annahme durch Mailpit bestätigt keine externe Zustellung. '
-            .'<a href="http://127.0.0.1:10000/" target="_blank" rel="noopener">Mailpit öffnen</a></p>'
+        echo '</div><p>Die Annahme durch den Mailserver bestätigt keine externe Zustellung.</p>'
             .'<table class="widefat striped"><thead><tr><th>Auftrag</th><th>Beleg</th><th>Versand</th><th>Versuche</th><th>Aktualisiert</th></tr></thead><tbody>';
         foreach (array_slice($rows,0,30) as $row) {
             echo '<tr><td>#'.(int)$row['id'].'</td><td>'.self::button(self::link('krone-invoices',['document_id'=>$row['document_id']]).'#ka-mail',$row['invoice_number'])

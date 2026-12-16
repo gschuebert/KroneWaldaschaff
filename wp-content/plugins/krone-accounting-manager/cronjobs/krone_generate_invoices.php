@@ -98,7 +98,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
                 'default' => (string) ($settings['queue_handoff'] ?? 'disabled'),
                 'options' => [
                     'disabled' => 'Deaktiviert / Disabled',
-                    'local_test_queue' => 'Queue-only, @example.test / Queue only, @example.test',
+                    'local_test_queue' => 'Nur Warteschlange / Queue only',
                 ],
                 'help' => 'Muss der freigegebenen Generatorregel entsprechen. Kein Versand durch diesen Job. / Must match the approved rule. This job never sends email.',
             ],
@@ -106,7 +106,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
                 'type' => 'text',
                 'label' => 'Testempfänger / Test recipient',
                 'default' => (string) ($settings['handoff_recipient'] ?? ''),
-                'help' => 'Nur @example.test; muss der freigegebenen Generatorregel entsprechen. / Only @example.test; must match the approved rule.',
+                'help' => 'Bei aktivem Zahlungsabgleich aus der Buchung. / From the booking when payment review is active.',
             ],
             'handoff_language' => [
                 'type' => 'select',

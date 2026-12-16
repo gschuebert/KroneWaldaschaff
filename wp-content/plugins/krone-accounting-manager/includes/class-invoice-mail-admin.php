@@ -29,7 +29,7 @@ final class Krone_Invoice_Mail_Admin
 
     private function prepare(): array
     {
-        if (!current_user_can('manage_options') || wp_get_environment_type() !== 'local'
+        if (!current_user_can('manage_options') || !Krone_Accounting_Profile::testSite()
             || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true) {
             wp_die('Keine Berechtigung.', '', ['response' => 403]);
         }

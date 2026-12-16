@@ -41,15 +41,21 @@ final class Krone_Production_Mail implements Krone_Invoice_Mail_Transport
     {
         Krone_Accounting_Profile::check('mail');
         if (Krone_Invoice_Automation::generating()) throw new DomainException('Transport im Generatorlauf gesperrt.');
-        if (Krone_Accounting_Profile::mode()!=='production' || ($message['profile'] ?? '')!=='production'
-            || empty($message['approval']) || empty($message['invoice_number']) || str_starts_with($message['invoice_number'],'TST-')
+        $test=Krone_Accounting_Profile::staging();
+        if ((!$test && Krone_Accounting_Profile::mode()!=='production') || ($message['profile'] ?? '')!==($test?'artfiles-test':'production')
+            || empty($message['approval']) || empty($message['invoice_number']) || str_starts_with($message['invoice_number'],'TST-')!==$test
             || !hash_equals(Krone_Invoice_Mail_Template::hash($message),$message['content_hash'] ?? '')) {
             throw new DomainException('Produktivversand gesperrt.');
         }
         try {
-            Krone_Mail_Recipient::resolve(['custmail'=>$message['recipient']],[],false);
-            $identity=Krone_Production::identity(Krone_Production::plan(),Krone_Production::native());
-            if ($message['from_email']!==$identity['email'] || $message['from_name']!==$identity['hotel']) throw new DomainException();
+            if ($test) {
+                if (!Krone_Accounting_Profile::permitted($message['recipient']) || !defined('KRONE_TEST_FROM')
+                    || $message['from_email']!==KRONE_TEST_FROM || !str_starts_with($message['subject'],'[TEST] ')) throw new DomainException();
+            } else {
+                Krone_Mail_Recipient::resolve(['custmail'=>$message['recipient']],[],false);
+                $identity=Krone_Production::identity(Krone_Production::plan(),Krone_Production::native());
+                if ($message['from_email']!==$identity['email'] || $message['from_name']!==$identity['hotel']) throw new DomainException();
+            }
             $config=new PHPMailer(true);
             do_action_ref_array('phpmailer_init',[&$config]);
             $mail=$this->prepare($config,$message,(string)@file_get_contents($pdfPath),$expectedHash,$expectedBytes);

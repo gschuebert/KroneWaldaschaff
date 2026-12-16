@@ -289,6 +289,7 @@ final class Krone_Invoice_Store
             PRIMARY KEY (cron_id,job_type),
             KEY updated_at (updated_at)
         ) {$charset};");
+        if (!$wpdb->last_error && defined('KRONE_ACCOUNTING_VERSION')) update_option('krone_invoice_schema',KRONE_ACCOUNTING_VERSION,false);
     }
 
     public function byId(int $id): ?array

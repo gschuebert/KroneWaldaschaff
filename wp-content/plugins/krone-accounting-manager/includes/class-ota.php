@@ -27,7 +27,7 @@ final class Krone_OTA_Settlement
     {
         return ($o['channel']??'')===self::CHANNEL && Krone_Accounting_Profile::mode()==='local'
             && wp_get_environment_type()==='local' && defined('KRONE_ACCOUNTING_ISOLATED_TEST')
-            && KRONE_ACCOUNTING_ISOLATED_TEST===true && wp_parse_url(home_url(),PHP_URL_HOST)==='krone-local.local';
+            && KRONE_ACCOUNTING_ISOLATED_TEST===true && class_exists('Krone_Mailpit_Transport',false) && Krone_Mailpit_Transport::simulatorHost();
     }
 
     private static function check(bool $valid,string $reason): void

@@ -112,7 +112,7 @@ final class Krone_Accounting_Admin
         if ($desk) {
             echo '<p><a class="button" href="'.esc_url(Krone_Accounting_Desk::link('krone-email-templates')).'">E-Mail-Vorlagen · Deutsch und Englisch</a></p>';
             echo '<p><a class="button" href="admin.php?page=vikbooking&amp;task=config">Unternehmensdaten und Rechnungsdesign in VikBooking</a> <a class="button" href="'.esc_url(home_url('/krone-testbuchung/')).'">Testbuchung öffnen</a></p>';
-            echo '<p>Lokaler Testbetrieb · TST / TST-STORNO / TST-ERSATZ · Versand nur an Mailpit. Logo und Rechnungskopf stammen aus VikBooking.</p><details><summary>Betriebsmodus und technische Einstellungen</summary>';
+            echo '<p>Testbetrieb · TST / TST-STORNO / TST-ERSATZ · kontrollierter Testversand. Logo und Rechnungskopf stammen aus VikBooking.</p><details><summary>Betriebsmodus und technische Einstellungen</summary>';
             Krone_Accounting_Profile::display();
             echo '</details>';
         }

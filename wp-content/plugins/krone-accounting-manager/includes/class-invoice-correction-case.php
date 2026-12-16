@@ -29,8 +29,8 @@ final class Krone_Invoice_Correction_Case
     public static function authorize(): void
     {
         Krone_Accounting_Profile::check('correction');
-        if (wp_get_environment_type() !== 'local' || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true
-            || !defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true
+        if (!Krone_Accounting_Profile::testSite() || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true
+            || (!Krone_Accounting_Profile::staging() && (!defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true))
             || !current_user_can('manage_options')) {
             throw new DomainException('Korrekturvorgänge sind nur in der isolierten lokalen Administration verfügbar.');
         }

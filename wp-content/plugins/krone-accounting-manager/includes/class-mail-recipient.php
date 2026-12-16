@@ -13,6 +13,9 @@ final class Krone_Mail_Recipient
             throw new DomainException('OTA oder unbekannter Buchungskanal. Empfänger gesperrt.');
         }
         $email=trim((string)($order['custmail'] ?? ''));
+        if (Krone_Accounting_Profile::staging() && !Krone_Accounting_Profile::permitted($email)) {
+            throw new DomainException('Nur ausdrücklich freigegebene eigene Testadressen sind zulässig.');
+        }
         if (!is_email($email) || strlen($email)>254 || preg_match('/[\r\n,;<>]/',$email)
             || preg_match('/@(?:[a-z0-9-]+\.)*booking\.com$/iD',$email)
             || ($local && Krone_Accounting_Profile::mode()!=='local' && !preg_match('/@example\.test$/iD',$email))

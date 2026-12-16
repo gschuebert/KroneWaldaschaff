@@ -26,6 +26,11 @@ final class Krone_Breakfast_Plugin
         register_deactivation_hook(KRONE_BREAKFAST_FILE, [$this, 'deactivate']);
         add_action('init', [$this, 'loadTextdomain']);
         add_action('init', [$this, 'migrateSettings']);
+        add_action('admin_init', function () {
+            if (current_user_can('activate_plugins') && get_option('krone_breakfast_schema')!==KRONE_BREAKFAST_VERSION) {
+                $this->activate();
+            }
+        });
 
         if (is_admin()) {
             (new Krone_Breakfast_Admin($this->sync, $this->adapter))->register();
@@ -59,22 +64,23 @@ final class Krone_Breakfast_Plugin
             KEY task_id (task_id)
         ) {$charset_collate};");
 
+        if (!$wpdb->last_error) update_option('krone_breakfast_schema',KRONE_BREAKFAST_VERSION,false);
         $defaults = [
             'project_id' => 2,
             'task_time' => '07:00',
             'interval' => 'hourly',
             'horizon' => 14,
-            'auto_sync' => 1,
+            'auto_sync' => 0,
             'auto_assignment' => 0,
             'notify_sms' => 0,
             'operator_ids' => [],
         ];
         $options = get_option('krone_breakfast_settings', []);
-        update_option('krone_breakfast_settings', array_merge($defaults, (array) $options), false);
+        update_option('krone_breakfast_settings', (array) $options + $defaults, false);
         $this->migrateSettings();
 
-        if (!wp_next_scheduled('krone_breakfast_sync')) {
-            wp_schedule_event(time() + 300, 'hourly', 'krone_breakfast_sync');
+        if (!empty($options['auto_sync']) && !wp_next_scheduled('krone_breakfast_sync')) {
+            $this->sync->reschedule();
         }
     }
 

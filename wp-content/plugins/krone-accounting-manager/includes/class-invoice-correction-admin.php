@@ -75,7 +75,7 @@ final class Krone_Invoice_Correction_Admin
 
     public function render(array $document): void
     {
-        if (wp_get_environment_type() !== 'local' || !defined('DISABLE_WP_CRON') || !DISABLE_WP_CRON
+        if (!Krone_Accounting_Profile::testSite() || !defined('DISABLE_WP_CRON') || !DISABLE_WP_CRON
             || !current_user_can('manage_options')) {
             return;
         }

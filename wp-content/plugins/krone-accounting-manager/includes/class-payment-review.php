@@ -208,6 +208,7 @@ final class Krone_Payment_Review
                 $note['method']=$method;
                 $note['verification']='local_ota';
             }
+            if (Krone_Accounting_Profile::staging() && $method==='bank') throw new DomainException('Banküberweisung wird nicht angeboten.');
             $stripe = $method === 'stripe';
             if ($stripe && $ref==='') throw new DomainException('Für den manuellen Abgleich die Charge-ID (ch_…) aus dem Stripe-Bericht eintragen.');
             if ($stripe && ($input['verified'] ?? '')!=='1') throw new DomainException('Stripe-Bericht mit der Buchung vergleichen und die Quellenprüfung bestätigen.');
@@ -365,6 +366,7 @@ final class Krone_Payment_Review
             <input type="hidden" name="hash" value="' . esc_attr($p['hash']) . '">
             <label>Nachweis <select name="method">';
         $options = $p['observed'] ? ['stripe'=>'Stripe eingezogen','bank'=>'Bank','cash'=>'Kasse','terminal'=>'Terminal'] : ['open'=>'Nullstand'];
+        if (Krone_Accounting_Profile::staging()) unset($options['bank']);
         foreach ($options + array_unique(self::STOP) as $key=>$label) {
             echo '<option value="' . esc_attr($key) . '"' . selected($p['source'], 'a4-' . $key, false) . '>' . esc_html($label) . '</option>';
         }
