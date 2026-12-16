@@ -37,7 +37,21 @@ $session=['mode'=>'payment','status'=>'complete','payment_status'=>'paid','metad
 $check=static fn(array $s)=>Krone_Stripe_Review::evidence($s,123,'pi_Test',22000);
 
 expectBlocked(fn()=>$check($session));
+foreach (['test'=>false,'live'=>true] as $mode=>$live) {
+    if (Krone_Stripe_Review::keyMode('sk_'.$mode.'_Fixture')!==$live) throw new RuntimeException('Key mode');
+}
+if (Krone_Stripe_Review::keyMode('invalid')!==null) throw new RuntimeException('Invalid key');
+$sandbox=static fn(array $s,?array $r=null)=>Krone_Stripe_Review::evidence($s,123,'pi_Test',22000,$r,false);
+if ($sandbox($session)['reference']!=='ch_Test') throw new RuntimeException('Sandbox fixture');
+$refunded=$session;
+$refunded['payment_intent']['latest_charge']['refunded']=true;
+$refunded['payment_intent']['latest_charge']['amount_refunded']=22000;
+$refund=['id'=>'re_Test','amount'=>22000,'payment_intent'=>'pi_Test','charge'=>'ch_Test','livemode'=>false,
+    'created'=>time(),'currency'=>'eur','status'=>'succeeded'];
+$sandbox($refunded,$refund);
+expectBlocked(fn()=>$sandbox($refunded,['livemode'=>true]+$refund));
 $session['livemode']=true;
+expectBlocked(fn()=>$sandbox($session));
 $session['payment_intent']['livemode']=true;
 expectBlocked(fn()=>$check($session));
 $session['payment_intent']['latest_charge']['livemode']=true;

@@ -333,7 +333,7 @@ final class Krone_Invoice_Store
             && (strpos($document['invoice_number'] ?? '', 'TST-')!==0 || strpos($document['invoice_number_prefix'] ?? '', 'TST-')!==0)) {
             throw new DomainException('Lokaler Beleg benötigt einen TST-Nummernkreis.');
         }
-        if (Krone_Accounting_Profile::mode()==='production' && (strpos($document['invoice_number'] ?? '', 'TST')===0
+        if (Krone_Accounting_Profile::mode()==='production' && !Krone_Accounting_Profile::sandboxDocument($document) && (strpos($document['invoice_number'] ?? '', 'TST')===0
             || (json_decode($document['draft_snapshot'] ?? '{}',true)['issuance_mode'] ?? '')!=='production')) {
             throw new DomainException('Testdaten im Produktivpfad gesperrt.');
         }
@@ -1050,7 +1050,7 @@ final class Krone_Invoice_Store
         return $this->reserveSequence($prefix,$transaction,1,8,0);
     }
 
-    public function reservePlanned(array $plan,string $type,int $year,int $booking): array
+    public function reservePlanned(array $plan,string $type,int $year,int $booking,bool $sandbox=false): array
     {
         global $wpdb;
         Krone_Accounting_Profile::check($type==='invoice' ? 'invoice' : 'correction');
@@ -1065,6 +1065,10 @@ final class Krone_Invoice_Store
         }
         if ($booking<=0) throw new DomainException('Buchung fehlt.');
         $series=Krone_Production::series($plan,$type,$year);
+        if (!$isolated && $sandbox!==(Krone_Payment_Review::registerName($booking)==='krone_invoice_test_payments')) {
+            throw new DomainException('Zahlungsregister und Nummernkreis stimmen nicht überein.');
+        }
+        if ($sandbox) $series['prefix']='TST-SB-'.$series['prefix'];
         return $this->reserveSequence($series['prefix'],$isolated,$series['start'],$series['width'],$booking);
     }
 

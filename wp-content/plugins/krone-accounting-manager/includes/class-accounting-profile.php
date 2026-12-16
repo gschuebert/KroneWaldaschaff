@@ -127,6 +127,13 @@ final class Krone_Accounting_Profile
         if ($reason !== '') throw new DomainException($reason);
     }
 
+    public static function sandboxDocument(array $document): bool
+    {
+        if (!self::live() || !preg_match('/^TST-SB-(RE|ST|ER)-[0-9]{4}-[0-9]{6}$/D',$document['invoice_number'] ?? '')) return false;
+        $snapshot=json_decode($document['draft_snapshot'] ?? '{}',true);
+        return ($snapshot['issuance_mode'] ?? '')==='production' && ($snapshot['stripe_sandbox'] ?? false)===true;
+    }
+
     public static function document(array $document): void
     {
         $type = $document['document_type'] ?? '';

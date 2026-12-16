@@ -75,7 +75,7 @@ final class Krone_Invoice_Correction_Admin
 
     public function render(array $document): void
     {
-        if (Krone_Accounting_Profile::live() && str_starts_with($document['invoice_number'],'TST-')) return;
+        if (Krone_Accounting_Profile::live() && !Krone_Accounting_Profile::sandboxDocument($document) && str_starts_with($document['invoice_number'],'TST-')) return;
         if ((!Krone_Accounting_Profile::live() && (!Krone_Accounting_Profile::testSite() || !defined('DISABLE_WP_CRON') || !DISABLE_WP_CRON))
             || !current_user_can('manage_options')) {
             return;

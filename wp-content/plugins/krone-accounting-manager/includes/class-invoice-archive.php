@@ -101,7 +101,7 @@ final class Krone_Invoice_Archive
         }
         $from = "FROM {$documents} d WHERE " . implode(' AND ', $where);
         $allocations = $wpdb->prefix . 'krone_invoice_payment_allocations';
-        $payments = $wpdb->prefix . Krone_Payment_Review::registerName();
+        $payments = $wpdb->prefix . ($filters['scope']==='test' ? 'krone_invoice_test_payments' : Krone_Payment_Review::registerName());
         $unsettled = "d.document_type = 'deposit' AND NOT EXISTS (
             SELECT 1 FROM {$documents} f WHERE f.booking_id = d.booking_id AND f.document_type = 'final' AND f.status = 'issued'
         )";

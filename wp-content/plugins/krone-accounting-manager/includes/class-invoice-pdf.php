@@ -59,6 +59,7 @@ final class Krone_Invoice_Pdf
         $advance = $snapshot['advance'] ?? null;
         $title = $advance ? ($document['document_type'] === 'final' ? 'Schlussrechnung' : 'Anzahlungsrechnung')
             : ($cancellation ? 'Stornorechnung' : ($replacement ? 'Ersatzrechnung' : 'Rechnung'));
+        if (!empty($snapshot['stripe_sandbox'])) $title='TEST · '.$title;
         $pdf->SetTitle($title . ' ' . (string) $document['invoice_number']);
         $pdf->SetMargins(
             (float) ($page['margin_left_mm'] ?? 10),
@@ -99,6 +100,7 @@ final class Krone_Invoice_Pdf
         $html .= '<tr><td align="right">' . esc_html__('Datum', 'krone-accounting-manager') . ': <strong>' . esc_html($issueDate) . '</strong></td></tr>';
         $html .= '</table></td></tr></table><br />';
 
+        if (!empty($snapshot['stripe_sandbox'])) $html.='<h3>TESTBELEG · Stripe-Sandbox · Kein echter Zahlungseingang</h3>';
         if ($cancellation) {
             $html .= '<h1>Stornorechnung</h1><p>Originalrechnung ' . esc_html($cancellation['original_number'])
                 . ' vom ' . esc_html($this->date($cancellation['original_issue_date']))

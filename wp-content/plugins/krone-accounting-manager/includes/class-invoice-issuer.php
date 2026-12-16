@@ -85,6 +85,7 @@ final class Krone_Invoice_Issuer
             $snapshot['invoice_design'] = $invoiceDesign;
             $snapshot['invoice_details'] = $invoiceDetails;
             $snapshot['issuance_mode'] = Krone_Accounting_Profile::mode();
+            if (!empty($draft['payment_review']['stripe_sandbox'])) $snapshot['stripe_sandbox']=true;
             if (Krone_Invoice_Automation::generating() && Krone_Payment_Review::active()) {
                 $settings=(new Krone_Invoice_Generator($this->store))->settings();
                 if ($settings['queue_handoff']!=='disabled') $snapshot['cron_handoff']=hash('sha256',serialize($settings));
@@ -96,7 +97,7 @@ final class Krone_Invoice_Issuer
             $this->guard();
             if ($wpdb->query('START TRANSACTION')===false) throw new RuntimeException('Reservierung gesperrt.');
             $reserving=true;
-            $number = $this->reserveFor('invoice',$bookingId);
+            $number = $this->reserveFor('invoice',$bookingId,!empty($snapshot['stripe_sandbox']));
             $prefix = $number['prefix'];
             $now = gmdate('Y-m-d H:i:s');
             $rooms = array_values($draft['rooms']);
@@ -202,11 +203,11 @@ final class Krone_Invoice_Issuer
         if (Krone_Production::nativeConflict($booking,$number)) throw new DomainException('Native VikBooking-Rechnung oder Nummer vorhanden.');
     }
 
-    private function reserveFor(string $type,int $booking): array
+    private function reserveFor(string $type,int $booking,bool $sandbox=false): array
     {
         $this->assertNoNative($booking);
         if (Krone_Accounting_Profile::mode()==='production') {
-            return $this->store->reservePlanned(Krone_Production::plan(),$type,(int)wp_date('Y'),$booking);
+            return $this->store->reservePlanned(Krone_Production::plan(),$type,(int)wp_date('Y'),$booking,$sandbox);
         }
         $prefix=['invoice'=>$this->prefix(),'cancellation'=>Krone_Invoice_Correction::PREFIX,'replacement'=>'TST-ERSATZ'][$type];
         $number=$this->store->reserveNumber($prefix,false);
@@ -527,7 +528,7 @@ final class Krone_Invoice_Issuer
         $amounts = $replacement ?? $preview['reversal'];
         $totals = $amounts['totals'];
         $taxes = $replacement ? $totals['rates'] : $amounts['taxes'];
-        $number = $this->reserveFor($replacement ? 'replacement' : 'cancellation',(int)$original['booking_id']);
+        $number = $this->reserveFor($replacement ? 'replacement' : 'cancellation',(int)$original['booking_id'],Krone_Accounting_Profile::sandboxDocument($original));
         $draft = json_decode($original['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
         $draft['positions'] = $amounts['positions'];
         $draft['original_gross'] = $totals['gross'];
@@ -645,7 +646,7 @@ final class Krone_Invoice_Issuer
             $hash = hash_file('sha256', $file);
             $metadata = [
                 'status' => 'rendered_pending_archive', 'pdf_sha256' => $hash, 'pdf_bytes' => filesize($file),
-                'pdf_relative_path' => (Krone_Accounting_Profile::mode()==='production' ? 'production/' : 'test/') . $document['invoice_number'] . '-' . substr($hash, 0, 12) . '.pdf',
+                'pdf_relative_path' => (Krone_Accounting_Profile::mode()==='production' && !Krone_Accounting_Profile::sandboxDocument($document) ? 'production/' : 'test/') . $document['invoice_number'] . '-' . substr($hash, 0, 12) . '.pdf',
                 'pdf_generated_at' => gmdate('Y-m-d H:i:s'),
             ];
             $this->store->updateDocument($id, $metadata);
@@ -824,7 +825,7 @@ final class Krone_Invoice_Issuer
             Krone_Native_Services::assertUnchanged($document);
             $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
             if (Krone_Payment_Review::active() || !empty($saved['native_services'])) {
-                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding'],$saved['cron_handoff']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['stripe_sandbox'], $saved['recipient_binding'],$saved['cron_handoff']);
                 $this->checkNativeDraft($saved, true);
                 Krone_Payment_Review::bind((int) $document['booking_id'], $documentId);
             }
@@ -901,7 +902,7 @@ final class Krone_Invoice_Issuer
         if ($document['document_type'] !== 'cancellation') {
             if ($document['document_type'] === 'invoice' && Krone_Payment_Review::active()) {
                 $saved = json_decode($document['draft_snapshot'], true, 512, JSON_THROW_ON_ERROR);
-                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['recipient_binding'],$saved['cron_handoff']);
+                unset($saved['invoice_details'], $saved['invoice_design'], $saved['issuance_mode'], $saved['stripe_sandbox'], $saved['recipient_binding'],$saved['cron_handoff']);
                 $this->checkNativeDraft($saved, true);
             }
             $this->store->updateDocument($id, $state);

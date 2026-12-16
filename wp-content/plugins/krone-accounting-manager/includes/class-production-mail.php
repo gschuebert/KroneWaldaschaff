@@ -42,8 +42,10 @@ final class Krone_Production_Mail implements Krone_Invoice_Mail_Transport
         Krone_Accounting_Profile::check('mail');
         if (Krone_Invoice_Automation::generating()) throw new DomainException('Transport im Generatorlauf gesperrt.');
         $test=Krone_Accounting_Profile::staging();
+        $sandbox=Krone_Accounting_Profile::live() && str_starts_with($message['invoice_number'] ?? '','TST-SB-')
+            && str_starts_with($message['subject'] ?? '','[TEST] ');
         if ((!$test && Krone_Accounting_Profile::mode()!=='production') || ($message['profile'] ?? '')!==($test?'artfiles-test':'production')
-            || empty($message['approval']) || empty($message['invoice_number']) || str_starts_with($message['invoice_number'],'TST-')!==$test
+            || empty($message['approval']) || empty($message['invoice_number']) || str_starts_with($message['invoice_number'],'TST-')!==($test || $sandbox)
             || !hash_equals(Krone_Invoice_Mail_Template::hash($message),$message['content_hash'] ?? '')) {
             throw new DomainException('Produktivversand gesperrt.');
         }

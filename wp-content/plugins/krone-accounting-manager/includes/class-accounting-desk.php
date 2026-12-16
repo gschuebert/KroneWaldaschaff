@@ -225,6 +225,9 @@ final class Krone_Accounting_Desk
         $issue=$confirmed && !empty($review['approved']) && !$doc && !$native && !$reason && !$case;
         $amount=$approved ? ($balance<0?'Guthaben ':'Offen ').self::money(abs($balance)) : 'Noch zu prüfen';
         if (!$direct) $amount=!isset($ota['due']) || $pending || $returned || $case?'Keine Zahlung anfordern':'Gast offen '.self::money($ota['due']);
+        if (!empty($review['stripe_sandbox']) || ($refund['proof']['environment'] ?? '')==='stripe_sandbox') {
+            $payment='Stripe-Sandbox · '.$payment;
+        }
         return compact('ota','id','row','doc','case','job','native','total','paid','returned','pending','invoice','payment','approved','review',
             'mail','reason','ready','issue','amount','balance','confirmed','cancelled','direct','refund');
     }
@@ -292,8 +295,9 @@ final class Krone_Accounting_Desk
         $html='<section id="krone-booking" class="ka-card"><p>Buchungsquelle · '
             .(['manual'=>'Rezeption','direct'=>'Homepage'][$source]??'Ungeklärt').'</p><div class="ka-stats">';
         $label=$s['cancelled'] && !empty($s['refund']['automatic_refund']) && $s['approved']?'Ursprünglicher Betrag':'Buchung '.$id;
-        foreach ([$label=>self::money($s['total']),'Zahlungen bestätigt'=>self::money($s['paid']),
-            'Erstattungen bestätigt'=>self::money($s['returned']),'Saldo'=>$s['amount']] as $label=>$value) {
+        $simulated=!empty($s['review']['stripe_sandbox']) || ($s['refund']['proof']['environment'] ?? '')==='stripe_sandbox';
+        foreach ([$label=>self::money($s['total']),($simulated?'Simulierte Zahlung':'Zahlungen bestätigt')=>self::money($s['paid']),
+            ($simulated?'Simulierte Erstattung':'Erstattungen bestätigt')=>self::money($s['returned']),'Saldo'=>$s['amount']] as $label=>$value) {
             $html.='<div>'.esc_html($label).'<strong>'.esc_html($value).'</strong></div>';
         }
         $html.='</div><p>'.esc_html($s['payment'].' · '.$s['invoice'].' · '.$s['mail']).'</p>';

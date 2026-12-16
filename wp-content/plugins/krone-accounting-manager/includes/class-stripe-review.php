@@ -3,6 +3,12 @@ declare(strict_types=1);
 
 final class Krone_Stripe_Review
 {
+    public static function keyMode($key): ?bool
+    {
+        if (!is_string($key) || !preg_match('/^[sr]k_(live|test)_[a-zA-Z0-9]+$/D',$key,$match)) return null;
+        return $match[1]==='live';
+    }
+
     public static function eligible(array $p): bool
     {
         return (Krone_Accounting_Profile::mode()==='local' || Krone_Accounting_Profile::live()) && !$p['approved'] && !$p['hard_stop']
@@ -10,9 +16,9 @@ final class Krone_Stripe_Review
             && !empty($p['intent']) && in_array($p['reason'],['Noch nicht geprüft','Freigabe abgelaufen oder Register geändert'],true);
     }
 
-    public static function evidence(array $session,int $id,string $intent,int $amount,?array $refund=null): array
+    public static function evidence(array $session,int $id,string $intent,int $amount,?array $refund=null,?bool $live=null): array
     {
-        $live=Krone_Accounting_Profile::live();
+        $live ??= Krone_Accounting_Profile::live();
         $pi=$session['payment_intent'] ?? [];
         $charge=$pi['latest_charge'] ?? [];
         if (($session['livemode'] ?? null)!==$live || ($pi['livemode'] ?? null)!==$live || ($charge['livemode'] ?? null)!==$live
@@ -40,7 +46,7 @@ final class Krone_Stripe_Review
         }
         $time=$charge['created'] ?? null;
         if (!is_int($time) || $time<=0 || $time>time()) throw new DomainException('Zeitpunkt der Stripe-Zahlung prüfen.');
-        if ($refund!==null && (($live && ($refund['livemode'] ?? null)!==true) || ($refund['status'] ?? '')!=='succeeded' || ($refund['currency'] ?? '')!=='eur'
+        if ($refund!==null && (((Krone_Accounting_Profile::live() || array_key_exists('livemode',$refund)) && ($refund['livemode'] ?? null)!==$live) || ($refund['status'] ?? '')!=='succeeded' || ($refund['currency'] ?? '')!=='eur'
             || ($refund['charge'] ?? '')!==$charge['id'] || ($refund['payment_intent'] ?? '')!==$intent
             || ($refund['amount'] ?? null)!==$amount || !preg_match('/^re_[A-Za-z0-9]{3,76}$/D',$refund['id'] ?? '')
             || !is_int($refund['created'] ?? null) || $refund['created']<$time || $refund['created']>time())) {
@@ -72,7 +78,8 @@ final class Krone_Stripe_Review
         $params=$wpdb->get_var($wpdb->prepare("SELECT params FROM {$wpdb->prefix}vikbooking_gpayments
             WHERE id=%d AND file='stripe' AND published=1",(int)$p['method']));
         $key=json_decode((string)$params,true)['secretkey'] ?? '';
-        if (!defined('VIKSTRIPEVERSION') || !is_string($key) || !preg_match(Krone_Accounting_Profile::live()?'/^[sr]k_live_[a-zA-Z0-9]+$/D':'/^[sr]k_test_[a-zA-Z0-9]+$/D',$key)) {
+        $live=self::keyMode($key);
+        if (!defined('VIKSTRIPEVERSION') || $live===null || ($live && !Krone_Accounting_Profile::live())) {
             throw new DomainException('Aktive Stripe-Zahlungsart und zum Betriebsprofil passenden Schlüssel in VikBooking prüfen.');
         }
         if (!class_exists('Stripe\Stripe')) require_once WP_PLUGIN_DIR.'/wp-vikstripe/Stripe/Stripe.php';
@@ -93,7 +100,8 @@ final class Krone_Stripe_Review
                 $refund=$list->data[0]->toArray();
                 if (($refund['status'] ?? '')==='pending') throw new DomainException('Stripe-Erstattung steht noch aus. Später erneut prüfen.');
             }
-            $input=self::evidence($result->data[0]->toArray(),$id,$p['intent'],$p['observed'],$refund);
+            $input=self::evidence($result->data[0]->toArray(),$id,$p['intent'],$p['observed'],$refund,$live);
+            $input['stripe_live']=$live;
             if ($refund) {
                 $input['refund']=$refund['id'];
                 $input['refunded_at']=wp_date('Y-m-d\TH:i',$refund['created'],wp_timezone());

@@ -61,7 +61,7 @@ final class Krone_Invoice_Integrity
         global $wpdb;
         $root = $this->archiveRoot();
         $relative = (string) ($document['pdf_relative_path'] ?? '');
-        $area=Krone_Accounting_Profile::mode()==='production' ? 'production' : 'test';
+        $area=Krone_Accounting_Profile::mode()==='production' && !Krone_Accounting_Profile::sandboxDocument($document) ? 'production' : 'test';
         if (Krone_Accounting_Profile::mode()!=='regression' && (strpos($relative,$area.'/')!==0
             || ($area==='test')!==(strpos($document['invoice_number'] ?? '','TST-')===0))) {
             $relative='';
@@ -122,7 +122,7 @@ final class Krone_Invoice_Integrity
         $root = $this->archiveRoot();
         $hash = hash_file('sha256', $temporaryPdf);
         $bytes = filesize($temporaryPdf);
-        $area=Krone_Accounting_Profile::mode()==='production' ? 'production' : 'test';
+        $area=Krone_Accounting_Profile::mode()==='production' && !Krone_Accounting_Profile::sandboxDocument($document) ? 'production' : 'test';
         if (($area==='test') !== (strpos($document['invoice_number'],'TST-')===0)) throw new DomainException('Archivbereich und Nummer widersprechen sich.');
         $relative = $area.'/' . $document['invoice_number'] . '-' . substr($hash, 0, 12) . '.pdf';
         $relative = preg_replace('/[^A-Za-z0-9.\\/_-]/', '-', $relative);

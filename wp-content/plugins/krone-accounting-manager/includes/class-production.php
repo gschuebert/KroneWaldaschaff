@@ -228,12 +228,20 @@ final class Krone_Production
         if (empty($proof['observed']) && empty($proof['confirmed']) && ($proof['source'] ?? '')==='') $proof['source']='open';
         if (!in_array($proof['source'] ?? '',['a4-cash','a4-terminal','a4-stripe','open'],true)) throw new DomainException('Zahlungsart nicht freigegeben.');
         $proof['source']=str_replace('a4-','',$proof['source']);
-        self::checkProof($proof);
+        if (!empty($proof['stripe_sandbox'])) {
+            if ($proof['source']!=='stripe' || $proof['environment']!=='stripe_sandbox' || empty($proof['approved'])
+                || empty($proof['reference']) || $proof['expires']<=time()
+                || Krone_Payment_Review::registerName((int)$draft['booking_id'])!=='krone_invoice_test_payments') {
+                throw new DomainException('Verifizierter Stripe-Testnachweis fehlt.');
+            }
+        } else {
+            self::checkProof($proof);
+        }
         self::checkPeriod(self::plan(),[
             'booked'=>wp_date('Y-m-d',(int)$order['ts']),'arrival'=>wp_date('Y-m-d',(int)$order['checkin']),
             'departure'=>wp_date('Y-m-d',(int)$order['checkout']),'status'=>$order['status'],
             'channel'=>$order['sid'] ? 'direct' : 'manual',
-        ],wp_date('Y-m-d'),$proof['paid_on'] ?? null);
+        ],wp_date('Y-m-d'),!empty($proof['stripe_sandbox'])?null:($proof['paid_on'] ?? null));
     }
 
     public static function design(array $design,array $identity): array

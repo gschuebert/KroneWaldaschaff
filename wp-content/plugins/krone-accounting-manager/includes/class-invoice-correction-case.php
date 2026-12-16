@@ -151,7 +151,7 @@ final class Krone_Invoice_Correction_Case
     private function assertOriginal(array $document, array $draft): void
     {
         if ($document['status'] !== 'issued' || $document['document_type'] !== 'invoice' || !empty($document['original_document_id'])
-            || !preg_match(Krone_Accounting_Profile::live()?'/^RE-202[67]-[0-9]{6}$/D':'/^TST-[A-Z0-9._-]+$/D', $document['invoice_number']) || $document['currency'] !== 'EUR'
+            || !preg_match(Krone_Accounting_Profile::live()?'/^(?:TST-SB-)?RE-202[67]-[0-9]{6}$/D':'/^TST-[A-Z0-9._-]+$/D', $document['invoice_number']) || $document['currency'] !== 'EUR'
             || !self::channel($draft) || ($draft['invoice_design']['version'] ?? '') !== 'krone-native-v1.0'
             || empty($draft['invoice_details']) || ($draft['adjustments'] ?? null) !== [] || !empty($draft['payment_events'])) {
             throw new DomainException('Für die Korrektur ist eine vollständige lokale EUR-Originalrechnung ohne Sonderfälle erforderlich.');
@@ -201,7 +201,7 @@ final class Krone_Invoice_Correction_Case
             throw new DomainException('Anzahlung, Schluss- oder Erstattungsbeleg sperrt den Vorgang.');
         }
         $events = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}".Krone_Payment_Review::registerName()." WHERE booking_id = %d ORDER BY id{$tail}", $bookingId
+            "SELECT * FROM {$wpdb->prefix}".Krone_Payment_Review::registerName($bookingId)." WHERE booking_id = %d ORDER BY id{$tail}", $bookingId
         ), ARRAY_A);
         if ($wpdb->last_error) {
             throw new RuntimeException('Zahlungsereignisse konnten nicht geprüft werden.');

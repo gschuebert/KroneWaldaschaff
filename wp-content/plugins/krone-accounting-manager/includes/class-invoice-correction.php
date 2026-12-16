@@ -15,7 +15,7 @@ final class Krone_Invoice_Correction
     public function previewCancellation(array $document, array $references, string $reason): array
     {
         if ($document['status'] !== 'issued' || $document['document_type'] !== 'invoice'
-            || !empty($document['original_document_id']) || !preg_match(Krone_Accounting_Profile::live()?'/^RE-202[67]-[0-9]{6}$/D':'/^TST-[A-Z0-9._-]+$/D', $document['invoice_number'])) {
+            || !empty($document['original_document_id']) || !preg_match(Krone_Accounting_Profile::live()?'/^(?:TST-SB-)?RE-202[67]-[0-9]{6}$/D':'/^TST-[A-Z0-9._-]+$/D', $document['invoice_number'])) {
             throw new DomainException('Die Stornovorschau benötigt eine ausgestellte lokale Test-Originalrechnung.');
         }
         if ($references) {

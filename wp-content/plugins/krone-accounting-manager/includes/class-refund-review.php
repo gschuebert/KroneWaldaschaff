@@ -30,7 +30,7 @@ final class Krone_Refund_Review
         }
         $history = self::rows("SELECT * FROM {$base}vikbooking_orderhistory WHERE idorder=%d ORDER BY id{$tail}", $id);
         $rooms = self::rows("SELECT * FROM {$base}vikbooking_ordersrooms WHERE idorder=%d ORDER BY id{$tail}", $id);
-        $payments = self::rows("SELECT * FROM {$base}".Krone_Payment_Review::registerName()." WHERE booking_id=%d ORDER BY id{$tail}", $id);
+        $payments = self::rows("SELECT * FROM {$base}".Krone_Payment_Review::registerName($id)." WHERE booking_id=%d ORDER BY id{$tail}", $id);
         $payment = $payments[0] ?? [];
         if (count($payments)>1 || ($payment && ($payment['currency'] !== 'EUR' || $payment['status'] !== 'confirmed'
             || !in_array($payment['source'], $ota?['a4-ota']:['a4-bank','a4-cash','a4-terminal','a4-stripe'], true)))) {
@@ -46,7 +46,7 @@ final class Krone_Refund_Review
             }
         }
         $paid = (int) ($payment['amount_cents'] ?? 0);
-        if ($payment && Krone_Accounting_Profile::live() && ($proof['environment'] ?? '')!=='production') throw new DomainException('Produktivnachweis fehlt.');
+        if ($payment && Krone_Accounting_Profile::live() && ($proof['environment'] ?? '')!==(Krone_Payment_Review::registerName($id)==='krone_invoice_test_payments'?'stripe_sandbox':'production')) throw new DomainException('Produktivnachweis fehlt.');
         if ($payment && (($proof['amount'] ?? null) !== $paid || 'a4-'.$proof['method'] !== $payment['source'])) {
             throw new DomainException('Ursprünglicher Zahlungsnachweis fehlt.');
         }
@@ -212,17 +212,22 @@ final class Krone_Refund_Review
                 $amount=$s['native'];
                 if ($source['intent']!==$input['intent'] || ($source['charge'] && $source['charge']!==$input['reference'])
                     || !preg_match('/^acct_[a-zA-Z0-9]+$/D',$input['account'] ?? '')) throw new DomainException('Stripe-Zuordnung prüfen.');
+                $sandbox=Krone_Accounting_Profile::live() && ($input['stripe_live'] ?? null)===false;
+                if (Krone_Accounting_Profile::live() && (!is_bool($input['stripe_live'] ?? null)
+                    || ($s['payment'] && $sandbox!==($s['proof']['environment']==='stripe_sandbox')))) {
+                    throw new DomainException('Stripe-Umgebung stimmt nicht mit der Zahlung überein.');
+                }
                 if (!$s['payment']) {
                     // A guest can cancel before the first admin visit. Recover only the proven original payment.
                     $used=$wpdb->get_var($wpdb->prepare("SELECT booking_id FROM {$wpdb->prefix}krone_invoice_audit
                         WHERE event_type='payment_review' AND BINARY JSON_UNQUOTE(JSON_EXTRACT(event_message,'$.intent'))=%s LIMIT 1",$input['intent']));
                     if ($used || $wpdb->last_error || $s['number'] || $s['review_id']) throw new DomainException('Ursprüngliche Zahlung manuell zuordnen.');
-                    if (!$wpdb->insert($wpdb->prefix.Krone_Payment_Review::registerName(),[
+                    if (!$wpdb->insert($wpdb->prefix.($sandbox?'krone_invoice_test_payments':Krone_Payment_Review::registerName()),[
                         'booking_id'=>$id,'reference'=>$input['reference'],'original_id'=>0,'amount_cents'=>$amount,
                         'currency'=>'EUR','paid_on'=>substr($input['when'],0,10),'source'=>'a4-stripe','status'=>'confirmed',
                         'confirmed_by'=>get_current_user_id(),'confirmed_at'=>gmdate('Y-m-d H:i:s')])) throw new DomainException('Zahlungsreferenz bereits vergeben.');
                     $store->audit(null,$id,'payment_review',wp_json_encode([
-                        'environment'=>Krone_Accounting_Profile::mode(),'method'=>'stripe','history'=>$source['history'],'verification'=>'stripe_refund_api','expires'=>0,
+                        'environment'=>$sandbox?'stripe_sandbox':Krone_Accounting_Profile::mode(),'method'=>'stripe','history'=>$source['history'],'verification'=>'stripe_refund_api','expires'=>0,
                         'amount'=>$amount,'currency'=>'EUR','intent'=>$input['intent'],'reference'=>$input['reference'],
                         'account'=>$input['account'],'when'=>$input['when']]));
                     $s=self::state($id,true);

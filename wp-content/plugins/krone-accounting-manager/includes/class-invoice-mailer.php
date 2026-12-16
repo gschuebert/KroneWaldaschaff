@@ -315,7 +315,7 @@ final class Krone_Invoice_Mailer
 
         $document = $this->store->byId($documentId);
         if (!$document || $document['status'] !== 'issued'
-            || $local!==(bool)preg_match('/^TST-[A-Z0-9._-]+$/D', (string) $document['invoice_number'])) {
+            || ($local || Krone_Accounting_Profile::sandboxDocument($document))!==(bool)preg_match('/^TST-[A-Z0-9._-]+$/D', (string) $document['invoice_number'])) {
             throw new DomainException('Nur ausgestellte lokale Testbelege dürfen in die Warteschlange übernommen werden.');
         }
         Krone_Accounting_Profile::document($document);
@@ -515,7 +515,7 @@ final class Krone_Invoice_Mailer
         try {
             $attemptId = (int) $claimed['attempt_id'];
             $local=Krone_Accounting_Profile::mode()!=='production';
-            if (!$document || $document['status'] !== 'issued' || $local !== str_starts_with((string)$document['invoice_number'],'TST-')) {
+            if (!$document || $document['status'] !== 'issued' || ($local || Krone_Accounting_Profile::sandboxDocument($document)) !== str_starts_with((string)$document['invoice_number'],'TST-')) {
                 return $this->finish($claimed, $attemptId, 'blocked', 'document_not_test_issued', 'Nur ausgestellte lokale Testbelege dürfen versendet werden.', [], $actorId);
             }
             $correction = $this->store->correctionCase((int) $document['booking_id']);

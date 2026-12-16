@@ -225,6 +225,11 @@ final class Krone_Invoice_Mail_Template
             $message['from_email']=KRONE_TEST_FROM;
             $message['subject']='[TEST] '.$message['subject'];
         }
+        if (Krone_Accounting_Profile::sandboxDocument($document)) {
+            $message['subject']='[TEST] '.$message['subject'];
+            $message['body']="Stripe-Sandbox · Testbeleg\n".$message['body'];
+            $message['html']=str_replace('<h1 ', '<p>Stripe-Sandbox · Testbeleg</p><h1 ', $message['html']);
+        }
         $message['content_hash'] = self::hash($message);
         return $message;
     }
