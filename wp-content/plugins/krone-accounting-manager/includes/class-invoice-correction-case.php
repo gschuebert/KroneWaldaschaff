@@ -29,6 +29,7 @@ final class Krone_Invoice_Correction_Case
     public static function authorize(): void
     {
         Krone_Accounting_Profile::check('correction');
+        if (Krone_Accounting_Profile::live() && current_user_can('manage_options')) return;
         if (!Krone_Accounting_Profile::testSite() || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true
             || (!Krone_Accounting_Profile::staging() && (!defined('KRONE_ACCOUNTING_ISOLATED_TEST') || KRONE_ACCOUNTING_ISOLATED_TEST !== true))
             || !current_user_can('manage_options')) {
@@ -93,7 +94,7 @@ final class Krone_Invoice_Correction_Case
         }
         ksort($change);
         $preview = [
-            'profile' => Krone_Accounting_Profile::name(), 'rule' => self::RULE, 'type' => $type, 'reason' => $reason, 'evidence' => $evidence, 'request' => $change,
+            'profile' => Krone_Accounting_Profile::name(), 'rule' => Krone_Accounting_Profile::live()?'production-correction-v1':self::RULE, 'type' => $type, 'reason' => $reason, 'evidence' => $evidence, 'request' => $change,
             'issue_date' => wp_date('Y-m-d'), 'source_hash' => $source['hash'],
             'original_hash' => hash('sha256', serialize($original)),
             'original_id' => (int) $original['id'], 'original_number' => $original['invoice_number'],
@@ -133,7 +134,7 @@ final class Krone_Invoice_Correction_Case
                 throw new DomainException('Für diese Buchung ist eine Korrektur reserviert oder abgeschlossen.');
             }
             $this->source($original, false, false);
-            $table = $wpdb->prefix . 'krone_invoice_test_payments';
+            $table = $wpdb->prefix . Krone_Payment_Review::registerName();
             $created = $wpdb->query($wpdb->prepare(
                 "INSERT INTO {$table} (reference, booking_id, original_id, amount_cents, currency, paid_on, source, status, confirmed_by, confirmed_at)
                  VALUES (%s, %d, %d, %d, %s, %s, 'synthetic-admin', 'confirmed', %d, %s)
@@ -150,7 +151,7 @@ final class Krone_Invoice_Correction_Case
     private function assertOriginal(array $document, array $draft): void
     {
         if ($document['status'] !== 'issued' || $document['document_type'] !== 'invoice' || !empty($document['original_document_id'])
-            || !preg_match('/^TST-[A-Z0-9._-]+$/D', $document['invoice_number']) || $document['currency'] !== 'EUR'
+            || !preg_match(Krone_Accounting_Profile::live()?'/^RE-202[67]-[0-9]{6}$/D':'/^TST-[A-Z0-9._-]+$/D', $document['invoice_number']) || $document['currency'] !== 'EUR'
             || !self::channel($draft) || ($draft['invoice_design']['version'] ?? '') !== 'krone-native-v1.0'
             || empty($draft['invoice_details']) || ($draft['adjustments'] ?? null) !== [] || !empty($draft['payment_events'])) {
             throw new DomainException('Für die Korrektur ist eine vollständige lokale EUR-Originalrechnung ohne Sonderfälle erforderlich.');
@@ -159,6 +160,7 @@ final class Krone_Invoice_Correction_Case
 
     public static function channel(array $draft): bool
     {
+        if (Krone_Accounting_Profile::live()) return ($draft['issuance_mode'] ?? '')==='production' && ($draft['channel'] ?? '')==='direct';
         return ($draft['channel'] ?? '')==='synthetic-local-test'
             || (Krone_Accounting_Profile::mode()==='local' && in_array($draft['channel']??'',['direct',Krone_OTA_Settlement::CHANNEL],true) && ($draft['issuance_mode'] ?? '')==='local');
     }
@@ -174,7 +176,7 @@ final class Krone_Invoice_Correction_Case
         ), ARRAY_A);
         $review = Krone_Payment_Review::active() ? Krone_Refund_Review::state($bookingId,$lock) : null;
         if ($review && !$review['approved']) throw new DomainException($review['stop'] ?: 'Storno und Rückfluss erneut prüfen.');
-        if ($booking && $review && (empty($booking['channel']) || !empty($review['ota'])) && Krone_Accounting_Profile::mode()==='local') {
+        if ($booking && $review && (empty($booking['channel']) || !empty($review['ota'])) && (Krone_Accounting_Profile::live() || Krone_Accounting_Profile::mode()==='local')) {
             $booking['totpaid']=$booking['totpaid'] ?? '0';
             $booking['chcurrency']=$booking['chcurrency'] ?? '';
             $booking['refund']=$booking['refund'] ?? '0';
@@ -199,7 +201,7 @@ final class Krone_Invoice_Correction_Case
             throw new DomainException('Anzahlung, Schluss- oder Erstattungsbeleg sperrt den Vorgang.');
         }
         $events = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}krone_invoice_test_payments WHERE booking_id = %d ORDER BY id{$tail}", $bookingId
+            "SELECT * FROM {$wpdb->prefix}".Krone_Payment_Review::registerName()." WHERE booking_id = %d ORDER BY id{$tail}", $bookingId
         ), ARRAY_A);
         if ($wpdb->last_error) {
             throw new RuntimeException('Zahlungsereignisse konnten nicht geprüft werden.');
@@ -342,7 +344,7 @@ final class Krone_Invoice_Correction_Case
         return [
             'name' => $name, 'kind' => 'separate_service', 'rate' => $rate, 'evidence' => $evidence,
             'gross' => $gross, 'net' => $tax['net'], 'tax' => $tax['tax'],
-            'service_from' => $from, 'service_to' => $to, 'rule_version' => self::RULE,
+            'service_from' => $from, 'service_to' => $to, 'rule_version' => Krone_Accounting_Profile::live()?'production-correction-v1':self::RULE,
         ];
     }
 

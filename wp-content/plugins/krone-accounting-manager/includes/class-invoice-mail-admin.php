@@ -29,8 +29,7 @@ final class Krone_Invoice_Mail_Admin
 
     private function prepare(): array
     {
-        if (!current_user_can('manage_options') || !Krone_Accounting_Profile::testSite()
-            || !defined('DISABLE_WP_CRON') || DISABLE_WP_CRON !== true) {
+        if (!current_user_can('manage_options') || Krone_Accounting_Profile::reason('settings')!=='') {
             wp_die('Keine Berechtigung.', '', ['response' => 403]);
         }
         $templates = new Krone_Invoice_Mail_Template();
@@ -49,6 +48,7 @@ final class Krone_Invoice_Mail_Admin
         $error = '';
         $recipient = Krone_Invoice_Archive::input($_POST, 'recipient');
         $id = Krone_Invoice_Archive::id(Krone_Invoice_Archive::input($_POST, 'document_id'));
+        if (Krone_Accounting_Profile::live() && !in_array($action,['','save','reset'],true)) wp_die('Versand über das Rechnungsarchiv.');
         if ($action !== '') {
             if (!wp_verify_nonce(Krone_Invoice_Archive::input($_POST, '_wpnonce'), 'krone_mail_template_' . $lang . '_' . $type)) {
                 wp_die('Ungültiger Sicherheitsnonce.', '', ['response' => 403]);
@@ -60,7 +60,7 @@ final class Krone_Invoice_Mail_Admin
                     $profiles[$lang][$type] = $action === 'reset' ? ['standard' => true] : $templates->sanitize(
                         Krone_Invoice_Archive::input($_POST, 'subject'), Krone_Invoice_Archive::input($_POST, 'krone_mail_body')
                     );
-                    update_option(Krone_Invoice_Mail_Template::OPTION, $profiles, false);
+                    update_option(Krone_Accounting_Profile::live()?'krone_live_mail_profiles':Krone_Invoice_Mail_Template::OPTION, $profiles, false);
                     $notice = $action === 'reset' ? 'Standardvorlage wiederhergestellt.' : 'Vorlage gespeichert.';
                 } elseif (in_array($action, ['preview', 'send', 'resend'], true)) {
                     $document = $this->store->byId($id);
@@ -124,6 +124,7 @@ final class Krone_Invoice_Mail_Admin
         echo '</p><label>Ziel <select id="krone-mail-token-target"><option value="body">Nachrichtentext</option><option value="subject">Betreff</option></select></label></details>';
         echo '<p><button class="button button-primary" name="mail_template_action" value="save">Speichern</button> ';
         echo '<button class="button" name="mail_template_action" value="reset" formnovalidate>Standardvorlage wiederherstellen</button></p></form>';
+        if (Krone_Accounting_Profile::live()) { echo '<p>Vorschau und Versand im Rechnungsarchiv.</p></div>'; return; }
         echo '<h2>Gespeicherte Vorlage prüfen und lokal versenden</h2><form method="post" action="' . esc_url($url) . '">';
         wp_nonce_field('krone_mail_template_' . $lang . '_' . $type);
         global $wpdb;

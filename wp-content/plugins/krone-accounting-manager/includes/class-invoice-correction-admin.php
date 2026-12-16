@@ -75,7 +75,8 @@ final class Krone_Invoice_Correction_Admin
 
     public function render(array $document): void
     {
-        if (!Krone_Accounting_Profile::testSite() || !defined('DISABLE_WP_CRON') || !DISABLE_WP_CRON
+        if (Krone_Accounting_Profile::live() && str_starts_with($document['invoice_number'],'TST-')) return;
+        if ((!Krone_Accounting_Profile::live() && (!Krone_Accounting_Profile::testSite() || !defined('DISABLE_WP_CRON') || !DISABLE_WP_CRON))
             || !current_user_can('manage_options')) {
             return;
         }
@@ -93,7 +94,7 @@ final class Krone_Invoice_Correction_Admin
             return;
         }
 
-        echo '<h3>Lokaler Korrekturvorgang</h3>';
+        echo '<h3>Korrekturvorgang</h3>';
         if (Krone_Payment_Review::active() && !$this->preview) {
             try {
                 $state=Krone_Refund_Review::state((int)$document['booking_id']);

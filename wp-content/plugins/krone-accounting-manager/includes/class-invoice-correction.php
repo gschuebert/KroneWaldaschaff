@@ -15,7 +15,7 @@ final class Krone_Invoice_Correction
     public function previewCancellation(array $document, array $references, string $reason): array
     {
         if ($document['status'] !== 'issued' || $document['document_type'] !== 'invoice'
-            || !empty($document['original_document_id']) || !preg_match('/^TST-[A-Z0-9._-]+$/D', $document['invoice_number'])) {
+            || !empty($document['original_document_id']) || !preg_match(Krone_Accounting_Profile::live()?'/^RE-202[67]-[0-9]{6}$/D':'/^TST-[A-Z0-9._-]+$/D', $document['invoice_number'])) {
             throw new DomainException('Die Stornovorschau benötigt eine ausgestellte lokale Test-Originalrechnung.');
         }
         if ($references) {
@@ -125,7 +125,7 @@ final class Krone_Invoice_Correction
         }
 
         $payment = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM {$wpdb->prefix}krone_invoice_test_payments WHERE booking_id = %d LIMIT 1",
+            "SELECT id FROM {$wpdb->prefix}".Krone_Payment_Review::registerName()." WHERE booking_id = %d LIMIT 1",
             $document['booking_id']
         ));
         if ($wpdb->last_error || $payment !== null) {

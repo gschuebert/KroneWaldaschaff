@@ -6,8 +6,12 @@ require_once __DIR__.'/class-invoice-automation.php';
 
 final class Krone_Accounting_Profile
 {
-    // Independent deployment gates. No local option can open them.
-    private const RELEASE = ['issue'=>false,'mail'=>false,'cron'=>false];
+    public static function live(): bool
+    {
+        return self::mode()==='production' && wp_get_environment_type()==='production'
+            && !self::cliTest() && !defined('KRONE_ACCOUNTING_ISOLATED_TEST')
+            && !defined('KRONE_TEST_RECIPIENTS') && !defined('KRONE_TEST_FROM');
+    }
 
     public static function staging(): bool
     {
@@ -46,10 +50,8 @@ final class Krone_Accounting_Profile
 
     public static function productionReason(string $operation): string
     {
-        if (empty(self::RELEASE[$operation])) return 'Produktivfreigabe gesperrt · '.$operation;
-        if (self::mode()!=='production' || wp_get_environment_type()!=='production' || self::cliTest()
-            || defined('KRONE_ACCOUNTING_ISOLATED_TEST')
-            || (!current_user_can('manage_options') && !Krone_Invoice_Automation::scheduled($operation))) {
+        if (!self::live() || !in_array($operation,['issue','mail','cron'],true)) return 'Produktivfreigabe gesperrt · '.$operation;
+        if (!current_user_can('manage_options') && !Krone_Invoice_Automation::scheduled($operation)) {
             return 'Produktionsumgebung oder Berechtigung fehlt.';
         }
         return implode(' · ', Krone_Production::checks(Krone_Production::plan(), Krone_Production::native(),
@@ -84,6 +86,7 @@ final class Krone_Accounting_Profile
         $admin = current_user_can('manage_options');
         if ($action === 'archive') return $admin ? '' : 'Keine Archivberechtigung.';
         if (self::mode()==='production') {
+            if ($admin && self::live() && $action==='settings') return '';
             if (!$admin && $action==='correction') return 'Keine automatische Korrektur.';
             $operation=['invoice'=>'issue','correction'=>'issue','generator'=>'issue','mail'=>'mail','cron'=>'cron'][$action] ?? '';
             return $operation ? self::productionReason($operation) : 'Produktivaktion gesperrt.';
@@ -131,6 +134,9 @@ final class Krone_Accounting_Profile
             throw new DomainException('Unbekannte Belegart.');
         }
         self::check('mail');
+        if (self::live() && (json_decode($document['draft_snapshot'] ?? '{}',true)['issuance_mode'] ?? '')!=='production') {
+            throw new DomainException('Nur Produktivbelege zum Versand zugelassen.');
+        }
         if (in_array($type, self::TEST, true)) self::check($type);
     }
 
@@ -143,6 +149,10 @@ final class Krone_Accounting_Profile
     public static function display(): void
     {
         $reason = self::reason('invoice');
+        if (self::mode()==='production') {
+            echo '<p>Produktion · '.esc_html($reason ?: 'Rechnungsausstellung freigegeben').'</p>';
+            return;
+        }
         echo '<div class="notice notice-info inline"><p><strong>Profil ' . esc_html(self::name())
             . '</strong> · Betriebsart ' . esc_html(wp_get_environment_type()) . ' · Produktion gesperrt</p>';
         echo '<p>Archiv und historische Downloads für Berechtigte. ';

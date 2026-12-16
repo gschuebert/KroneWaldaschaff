@@ -37,7 +37,7 @@ final class Krone_Invoice_Mail_Template
 
     public function profiles(): array
     {
-        $profiles = get_option(self::OPTION, []);
+        $profiles = get_option(Krone_Accounting_Profile::live()?'krone_live_mail_profiles':self::OPTION, []);
         return is_array($profiles) ? $profiles : [];
     }
 
@@ -48,7 +48,7 @@ final class Krone_Invoice_Mail_Template
         if ($saved && empty($saved['standard'])) {
             return $saved;
         }
-        $legacy = get_option('krone_invoice_mail_templates', []);
+        $legacy = Krone_Accounting_Profile::live()?[]:get_option('krone_invoice_mail_templates', []);
         if (!$saved && $type === 'invoice' && !empty($legacy['subject_' . $lang]) && !empty($legacy['body_' . $lang])) {
             $subject = $legacy['subject_' . $lang];
             $body = wpautop(esc_html($legacy['body_' . $lang]));
@@ -212,6 +212,7 @@ final class Krone_Invoice_Mail_Template
             $message['from_name']=$identity['hotel'] ?? '';
             $message['from_email']=$identity['email'] ?? '';
             $message['html']=strtr($html,[
+                'Hotel zur Krone'=>esc_html($message['from_name']),
                 'Hotel Gasthaus Zur Krone'=>esc_html($message['from_name']),
                 'Aschaffenburger Str. 33 · 63857 Waldaschaff'=>esc_html($identity['address']),
                 '06095/9939951'=>esc_html($identity['phone']),

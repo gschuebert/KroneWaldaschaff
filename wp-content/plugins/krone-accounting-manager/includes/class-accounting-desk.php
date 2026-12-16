@@ -134,14 +134,17 @@ final class Krone_Accounting_Desk
 
     public static function nav(): void
     {
-        if (Krone_Accounting_Profile::mode()!=='local') return;
+        if (!Krone_Accounting_Profile::live() && Krone_Accounting_Profile::mode()!=='local') return;
         $current=$_GET['page'] ?? 'krone-accounting';
         echo '<nav class="ka-nav" aria-label="Krone Accounting">';
         foreach (self::PAGES as $slug=>$name) {
             echo '<a '.($current===$slug || ($slug==='krone-settings' && $current==='krone-email-templates')?'aria-current="page"':'')
                 .' href="'.esc_url(self::link($slug)).'">'.esc_html($name).'</a>';
         }
-        echo '<span>'.(Krone_Accounting_Profile::staging()?'Artfiles · TST · SMTP':'TST · Lokaler Versand').'</span></nav>';
+        echo '<span>'.(Krone_Accounting_Profile::live()?'Produktion · SMTP':(Krone_Accounting_Profile::staging()?'Artfiles · TST · SMTP':'TST · Lokaler Versand')).'</span></nav>';
+        if (Krone_Accounting_Profile::live() && ($reason=Krone_Accounting_Profile::reason('invoice'))!=='') {
+            echo '<p class="notice notice-warning inline">Ausstellung und Versand gesperrt · '.esc_html($reason).'</p>';
+        }
     }
 
     private static function money(int $value): string
@@ -385,7 +388,12 @@ final class Krone_Accounting_Desk
     private static function overview(string $page): void
     {
         global $wpdb;
-        $ids=$wpdb->get_col("SELECT id FROM {$wpdb->prefix}vikbooking_orders WHERE closure=0
+        $boundary='';
+        if (Krone_Accounting_Profile::live()) {
+            $plan=Krone_Production::plan();
+            $boundary=isset($plan['cutoff'],$plan['since']) ? $wpdb->prepare(' AND id>%d AND ts>=%d',$plan['cutoff'],$plan['since']) : ' AND 1=0';
+        }
+        $ids=$wpdb->get_col("SELECT id FROM {$wpdb->prefix}vikbooking_orders WHERE closure=0 {$boundary}
             AND COALESCE(channel,'')<>'synthetic-local-test' ORDER BY id DESC");
         $filters=['all'=>'Alle Buchungen','invoice'=>'Ohne Rechnung','check'=>'Zahlung prüfen','due'=>'Offene Beträge',
             'refund'=>'Rückerstattungen','credit'=>'Guthaben','send'=>'Nicht versendet','error'=>'Versandprobleme'];

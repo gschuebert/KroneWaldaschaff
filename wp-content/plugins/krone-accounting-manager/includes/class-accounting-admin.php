@@ -21,7 +21,7 @@ final class Krone_Accounting_Admin
         if (!current_user_can('manage_options')) {
             wp_die('Keine Berechtigung.', '', ['response' => 403]);
         }
-        $desk=class_exists('Krone_Accounting_Desk') && Krone_Accounting_Profile::mode()==='local';
+        $desk=class_exists('Krone_Accounting_Desk') && (Krone_Accounting_Profile::live() || Krone_Accounting_Profile::mode()==='local');
         $page=$_GET['page'] ?? '';
         if ($desk && $page==='krone-accounting' && empty($_POST)) {
             Krone_Accounting_Desk::screen();
@@ -43,7 +43,7 @@ final class Krone_Accounting_Admin
             try {
                 if ($action === 'plan') {
                     Krone_Production::save($input);
-                    $message = 'Planungsentwurf gespeichert. Produktion bleibt gesperrt.';
+                    $message = Krone_Accounting_Profile::live() ? 'Produktionsdaten gespeichert.' : 'Planungsentwurf gespeichert. Produktion bleibt gesperrt.';
                 } elseif ($action === 'save') {
                     $this->rules->save($input);
                     $message = 'Regelstand gespeichert.';
@@ -60,7 +60,7 @@ final class Krone_Accounting_Admin
                     }
                 } elseif ($action === 'payment') {
                     $draft = Krone_Payment_Review::review((int) ($input['booking_id'] ?? 0), $input);
-                    $draft['test_mode'] = true;
+                    $draft['test_mode'] = !Krone_Accounting_Profile::live();
                 } elseif ($action === 'booking') {
                     $draft = (new Krone_Accounting_Booking_Draft())->read((int) ($input['booking_id'] ?? 0), $this->rules);
                     $draft['test_mode'] = (bool) $this->rules->state()['test_mode'];
@@ -80,7 +80,7 @@ final class Krone_Accounting_Admin
                 }
                 else {
                     $draft=(new Krone_Accounting_Booking_Draft())->read($booking,$this->rules);
-                    $draft['test_mode']=true;
+                    $draft['test_mode']=!Krone_Accounting_Profile::live();
                 }
             } catch (DomainException $e) { $error=$error ?: $e->getMessage(); }
         }
@@ -103,13 +103,16 @@ final class Krone_Accounting_Admin
                     echo '<form method="post" action="'.esc_url(Krone_Accounting_Desk::link('krone-invoices')).'">';
                     wp_nonce_field('krone_invoice_issue');
                     echo '<input type="hidden" name="booking_id" value="'.$booking.'"><input type="hidden" name="revision" value="'.esc_attr($draft['booking_revision']).'">
-                        <button class="button button-primary" name="krone_invoice_issue" value="1">Testrechnung erstellen</button></form>';
+                        <button class="button button-primary" name="krone_invoice_issue" value="1">Rechnung erstellen</button></form>';
                 }
             }
             echo '</div>';
             return;
         }
-        if ($desk) {
+        if ($desk && Krone_Accounting_Profile::live()) {
+            echo '<p><a class="button" href="'.esc_url(Krone_Accounting_Desk::link('krone-email-templates')).'">E-Mail-Vorlagen</a></p>';
+        }
+        if ($desk && !Krone_Accounting_Profile::live()) {
             echo '<p><a class="button" href="'.esc_url(Krone_Accounting_Desk::link('krone-email-templates')).'">E-Mail-Vorlagen · Deutsch und Englisch</a></p>';
             echo '<p><a class="button" href="admin.php?page=vikbooking&amp;task=config">Unternehmensdaten und Rechnungsdesign in VikBooking</a> <a class="button" href="'.esc_url(home_url('/krone-testbuchung/')).'">Testbuchung öffnen</a></p>';
             echo '<p>Testbetrieb · TST / TST-STORNO / TST-ERSATZ · kontrollierter Testversand. Logo und Rechnungskopf stammen aus VikBooking.</p><details><summary>Betriebsmodus und technische Einstellungen</summary>';
@@ -165,7 +168,7 @@ final class Krone_Accounting_Admin
         $this->input('valid_from', 'Gültig ab', $input['valid_from'], 'date');
         echo '<tr><th scope="row">Testmodus</th><td><label><input type="checkbox" name="test_mode" value="1"'
             . checked($input['test_mode'] ?? ($state['test_mode'] ? '1' : ''), '1', false)
-            . '> Vorschau als Testentwurf kennzeichnen</label><p class="description">Belegausgabe ist in Phase 2 für beide Einstellungen gesperrt.</p></td></tr>';
+            . '> Vorschau als Testentwurf kennzeichnen</label><p class="description">Für den Produktivbetrieb deaktivieren und den Regelstand speichern.</p></td></tr>';
         echo '</tbody></table>';
         submit_button('Regelstand speichern');
         echo '</form>';

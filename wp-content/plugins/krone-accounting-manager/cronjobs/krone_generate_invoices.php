@@ -84,13 +84,13 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
                 'type' => 'checkbox',
                 'label' => 'Dry-Run ohne Änderungen / Dry-run without changes',
                 'default' => 1,
-                'help' => 'Standardmäßig aktiv. Für eine Ausstellung im lokalen Testmodus deaktivieren. / Enabled by default. Disable only for local synthetic test issuance.',
+                'help' => 'Nur Vorschau. Ausschalten erlaubt die tatsächliche Ausstellung.',
             ],
             'synthetic_only' => [
                 'type' => 'checkbox',
                 'label' => 'Nur synthetische Testbuchungen / Synthetic test bookings only',
                 'default' => 1,
-                'help' => 'Für jede tatsächliche Ausstellung zwingend; filtert auf synthetic-local-test und TST-Nummern. / Required for every issuance; restricts to synthetic-local-test and TST numbers.',
+                'help' => 'Für Produktion ausschalten. Nur im Testprofil für synthetische Buchungen verwenden.',
             ],
             'queue_handoff' => [
                 'type' => 'select',
@@ -98,7 +98,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
                 'default' => (string) ($settings['queue_handoff'] ?? 'disabled'),
                 'options' => [
                     'disabled' => 'Deaktiviert / Disabled',
-                    'local_test_queue' => 'Nur Warteschlange / Queue only',
+                    (Krone_Accounting_Profile::live()?'invoice_queue':'local_test_queue') => 'Nur Warteschlange / Queue only',
                 ],
                 'help' => 'Muss der freigegebenen Generatorregel entsprechen. Kein Versand durch diesen Job. / Must match the approved rule. This job never sends email.',
             ],

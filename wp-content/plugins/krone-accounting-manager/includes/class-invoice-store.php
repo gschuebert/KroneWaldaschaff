@@ -43,22 +43,24 @@ final class Krone_Invoice_Store
             UNIQUE KEY replacement_id (replacement_id)
         ) {$charset};");
 
-        dbDelta("CREATE TABLE {$wpdb->prefix}krone_invoice_test_payments (
-            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            reference varchar(80) NOT NULL,
-            booking_id bigint(20) unsigned NOT NULL,
-            original_id bigint(20) unsigned NOT NULL,
-            amount_cents bigint(20) unsigned NOT NULL,
-            currency char(3) NOT NULL,
-            paid_on date NOT NULL,
-            source varchar(32) NOT NULL,
-            status varchar(16) NOT NULL,
-            confirmed_by bigint(20) unsigned NOT NULL,
-            confirmed_at datetime NOT NULL,
-            PRIMARY KEY (id),
-            UNIQUE KEY reference (reference),
-            KEY booking_id (booking_id)
-        ) {$charset};");
+        foreach (['krone_invoice_test_payments','krone_invoice_payments'] as $register) {
+            dbDelta("CREATE TABLE {$wpdb->prefix}{$register} (
+                id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+                reference varchar(80) NOT NULL,
+                booking_id bigint(20) unsigned NOT NULL,
+                original_id bigint(20) unsigned NOT NULL,
+                amount_cents bigint(20) unsigned NOT NULL,
+                currency char(3) NOT NULL,
+                paid_on date NOT NULL,
+                source varchar(32) NOT NULL,
+                status varchar(16) NOT NULL,
+                confirmed_by bigint(20) unsigned NOT NULL,
+                confirmed_at datetime NOT NULL,
+                PRIMARY KEY (id),
+                UNIQUE KEY reference (reference),
+                KEY booking_id (booking_id)
+            ) {$charset};");
+        }
 
         dbDelta("CREATE TABLE {$wpdb->prefix}krone_invoice_refunds (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -1044,7 +1046,7 @@ final class Krone_Invoice_Store
 
     public function reserveNumber(string $prefix, bool $transaction = true): array
     {
-        if (strpos($prefix,'TST-')!==0) throw new DomainException('Nur TST-Nummern im Testbetrieb.');
+        if (Krone_Accounting_Profile::live() || strpos($prefix,'TST-')!==0) throw new DomainException('Nur TST-Nummern im Testbetrieb.');
         return $this->reserveSequence($prefix,$transaction,1,8,0);
     }
 
@@ -1058,7 +1060,7 @@ final class Krone_Invoice_Store
         if (!$isolated) {
             if (Krone_Accounting_Profile::mode()!=='production' || $plan!==Krone_Production::plan()
                 || $year!==(int)wp_date('Y') || !(int)$wpdb->get_var('SELECT @@in_transaction')) {
-                throw new DomainException('Produktionsnahe Nummern nur im isolierten A6-Test.');
+                throw new DomainException('Ausstellungsjahr, Betriebsdaten oder Transaktion ungültig.');
             }
         }
         if ($booking<=0) throw new DomainException('Buchung fehlt.');

@@ -20,6 +20,9 @@ final class Krone_Production
 
     public static function plan(): array
     {
+        if (Krone_Accounting_Profile::live()) {
+            return (array)get_option('krone_live_plan',[]) + self::defaults();
+        }
         return (array)get_option(self::OPTION, []) + [
             'start'=>'2027-01-01','year'=>'2027','trigger'=>'checkout','transfer'=>false,
             'invoice'=>'RE','cancellation'=>'ST','replacement'=>'ER',
@@ -27,9 +30,82 @@ final class Krone_Production
         ] + array_fill_keys(array_keys(self::FIELDS),'');
     }
 
+    private static function defaults(): array
+    {
+        return [
+            'start'=>wp_date('Y-m-d'),'year'=>'2026','years'=>[2026,2027],'trigger'=>'checkout','transfer'=>false,
+            'invoice'=>'RE','cancellation'=>'ST','replacement'=>'ER',
+            'invoice_start'=>1,'cancellation_start'=>1,'replacement_start'=>1,
+        ] + array_fill_keys(array_keys(self::FIELDS),'');
+    }
+
+    private static function fingerprint(array $plan,array $native,array $rules): string
+    {
+        unset($plan['approval']);
+        return hash('sha256',serialize([$plan,self::identity($plan,$native),$rules,home_url(),KRONE_ACCOUNTING_ARCHIVE_ROOT]));
+    }
+
+    private static function saveLive(array $input): void
+    {
+        global $wpdb;
+        $plan=self::defaults();
+        foreach (self::FIELDS as $key=>$label) $plan[$key]=trim((string)($input[$key] ?? ''));
+        if (($input['activate'] ?? '')!=='1') throw new DomainException('Betriebsdaten und Umstellung bestätigen.');
+        $old=self::plan();
+        if (isset($old['cutoff'])) {
+            $plan['cutoff']=$old['cutoff'];
+            $plan['start']=$old['start'];
+            $plan['since']=$old['since'];
+        } else {
+            $max=$wpdb->get_var("SELECT COALESCE(MAX(id),0) FROM {$wpdb->prefix}vikbooking_orders");
+            if ($max===null || $wpdb->last_error) throw new DomainException('Altbestand nicht bestimmbar.');
+            $plan['cutoff']=(int)$max;
+            $plan['since']=time();
+        }
+        $native=self::native();
+        $rules=(new Krone_Accounting_Rules())->state();
+        $errors=self::liveChecks($plan,$native,$rules,false);
+        if ($errors) throw new DomainException(implode(' · ',$errors));
+        $plan['approved_by']=get_current_user_id();
+        $plan['approved_at']=time();
+        $plan['approval']=self::fingerprint($plan,$native,$rules);
+        if (!isset($old['cutoff'])) {
+            if (!add_option('krone_live_plan',$plan,'',false)) throw new DomainException('Betriebsstart bereits gespeichert. Seite neu laden.');
+        } else {
+            update_option('krone_live_plan',$plan,false);
+        }
+        if (self::plan()!==$plan) throw new DomainException('Betriebsdaten nicht gespeichert.');
+    }
+
+    private static function liveChecks(array $plan,array $native,array $rules,bool $approved=true): array
+    {
+        try {
+            self::identity($plan,$native);
+            self::series($plan,'invoice',(int)wp_date('Y'));
+            if (wp_timezone()->getName()!=='Europe/Berlin') return ['timing'=>'Zeitzone Europe/Berlin einstellen'];
+            if (!empty($rules['test_mode']) || empty($rules['versions'])) return ['rules'=>'Produktive Regeln speichern'];
+            (new Krone_Accounting_Rules())->effective(wp_date('Y-m-d'));
+            Krone_Invoice_Integrity::privateRoot(defined('KRONE_ACCOUNTING_ARCHIVE_ROOT') ? KRONE_ACCOUNTING_ARCHIVE_ROOT : '');
+            Krone_Invoice_Automation::nativeGuard();
+            if ($approved && (!isset($plan['cutoff'],$plan['since'],$plan['approval'])
+                || !hash_equals($plan['approval'],self::fingerprint($plan,$native,$rules)))) {
+                return ['company'=>'Betriebsdaten unter Einstellungen bestätigen'];
+            }
+            return [];
+        } catch (Throwable $e) { return ['company'=>$e->getMessage()]; }
+    }
+
+    public static function eligible(array $order): bool
+    {
+        $plan=self::plan();
+        return isset($plan['cutoff'],$plan['since']) && (int)($order['id'] ?? 0)>$plan['cutoff']
+            && (int)($order['ts'] ?? 0)>=$plan['since'] && empty($order['channel']) && empty($order['idorderota']);
+    }
+
     public static function series(array $plan,string $type,int $year): array
     {
-        if (!isset(self::TYPES[$type]) || (string)$year !== (string)($plan['year'] ?? '') || $year<2000 || $year>9999) {
+        $approvedYear=isset($plan['years']) ? in_array($year,$plan['years'],true) : (string)$year===(string)($plan['year'] ?? '');
+        if (!isset(self::TYPES[$type]) || !$approvedYear || $year<2000 || $year>9999) {
             throw new DomainException('Kein bestätigter Nummernplan für das Ausstellungsjahr.');
         }
         $used=[];
@@ -47,6 +123,7 @@ final class Krone_Production
     public static function save(array $input): void
     {
         Krone_Accounting_Profile::check('settings');
+        if (Krone_Accounting_Profile::live()) { self::saveLive($input); return; }
         if (Krone_Accounting_Profile::name()!=='krone') throw new DomainException('Nur lokaler Planungsentwurf.');
         $plan=array_intersect_key($input,self::plan());
         $plan['transfer']=($input['transfer'] ?? '')==='1';
@@ -89,6 +166,7 @@ final class Krone_Production
 
     public static function checks(array $plan,array $native,array $rules): array
     {
+        if (Krone_Accounting_Profile::live()) return self::liveChecks($plan,$native,$rules);
         $result=[];
         foreach (self::APPROVALS as $key=>$label) $result[$key]='Bestätigung ausstehend';
         try { self::identity($plan,$native); }
@@ -140,9 +218,12 @@ final class Krone_Production
         if (Krone_Accounting_Profile::mode()!=='production') return;
         Krone_Accounting_Profile::check('invoice');
         global $wpdb;
-        $order=$wpdb->get_row($wpdb->prepare("SELECT ts,checkin,checkout,status,channel,idorderota,sid FROM {$wpdb->prefix}vikbooking_orders WHERE id=%d",$draft['booking_id']),ARRAY_A);
-        if (!$order || $order['idorderota'] || $order['channel'] || empty($order['ts'])) throw new DomainException('Buchungsquelle oder Zeitpunkt ungeklärt.');
+        $order=$wpdb->get_row($wpdb->prepare("SELECT id,ts,checkin,checkout,status,channel,idorderota,sid FROM {$wpdb->prefix}vikbooking_orders WHERE id=%d",$draft['booking_id']),ARRAY_A);
+        if (!$order || !self::eligible($order) || $order['idorderota'] || $order['channel'] || empty($order['ts'])) throw new DomainException('Buchungsquelle oder Zeitpunkt ungeklärt.');
         $proof=$draft['payment_review'] ?? [];
+        if (empty($proof['observed']) && empty($proof['confirmed']) && ($proof['source'] ?? '')==='') $proof['source']='open';
+        if (!in_array($proof['source'] ?? '',['a4-cash','a4-terminal','a4-stripe','open'],true)) throw new DomainException('Zahlungsart nicht freigegeben.');
+        $proof['source']=str_replace('a4-','',$proof['source']);
         self::checkProof($proof);
         self::checkPeriod(self::plan(),[
             'booked'=>wp_date('Y-m-d',(int)$order['ts']),'arrival'=>wp_date('Y-m-d',(int)$order['checkin']),
@@ -179,6 +260,20 @@ final class Krone_Production
     {
         $plan=self::plan();
         $native=self::native();
+        if (Krone_Accounting_Profile::live()) {
+            echo '<h2>Rechnungsaussteller · Produktion</h2><p>Ab '.esc_html($plan['start']).' · Check-out · RE, ST und ER · 2026 und 2027 je ab 000001</p>';
+            foreach (self::checks($plan,$native,$rules->state()) as $error) echo '<p>'.esc_html($error).'</p>';
+            echo '<form method="post"><input type="hidden" name="krone_accounting_action" value="plan">';
+            wp_nonce_field('krone_accounting_admin');
+            foreach (self::FIELDS as $key=>$label) {
+                if ($key==='bank') continue;
+                echo '<p><label>'.esc_html($label).' <input class="regular-text" name="'.$key.'" value="'.esc_attr($plan[$key]).'"></label></p>';
+            }
+            echo '<p><label><input required type="checkbox" name="activate" value="1"> Aussteller, VBO-Kopf und Logo, Nummernkreise, Preise, Steuerregeln und Privatarchiv geprüft. Native Rechnungsprozesse ausgeschaltet. Echte Belege und Versand an Buchungsadressen freigeben.</label></p>';
+            echo '<button class="button button-primary">Produktivdaten bestätigen</button></form>';
+            if (isset($plan['cutoff'])) echo '<p>Altbestand bis einschließlich Buchungs-ID '.(int)$plan['cutoff'].' ausgeschlossen.</p>';
+            return;
+        }
         echo '<details><summary><strong>Produktionsvorbereitung · Ausstellung, Versand und Jobs gesperrt</strong></summary><ul>';
         foreach (self::checks($plan,$native,$rules->state()) as $key=>$reason) {
             echo '<li>'.esc_html(self::APPROVALS[$key].' · '.$reason).'</li>';

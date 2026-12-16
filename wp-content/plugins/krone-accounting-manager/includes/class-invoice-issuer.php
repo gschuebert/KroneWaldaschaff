@@ -76,6 +76,7 @@ final class Krone_Invoice_Issuer
             }
             if ($previous) throw new RuntimeException('Für diese Buchung besteht bereits ein nicht wiederholbarer Belegstand.');
 
+            if (Krone_Accounting_Profile::live() && empty($meta['customer'])) throw new DomainException('Rechnungsempfänger fehlt.');
             $customer = $meta['customer'] ?? ['name' => 'Lokaler Testkunde', 'address' => 'Synthetische Daten'];
             $this->validateCustomerSnapshot($customer);
             $invoiceDesign = $this->invoiceDesignSnapshot();
@@ -406,7 +407,7 @@ final class Krone_Invoice_Issuer
                         || $date->format('Y-m-d') !== $day || $day > wp_date('Y-m-d')) {
                         throw new DomainException('Gültige TST-Zahlungsreferenz und tatsächliches synthetisches Eingangsdatum angeben.');
                     }
-                    $table = $wpdb->prefix . 'krone_invoice_test_payments';
+                    $table = $wpdb->prefix . Krone_Payment_Review::registerName();
                     if ($wpdb->query($wpdb->prepare(
                         "INSERT INTO {$table} (reference, booking_id, original_id, amount_cents, currency, paid_on, source, status, confirmed_by, confirmed_at)
                          VALUES (%s, %d, 0, %d, 'EUR', %s, 'synthetic-admin', 'confirmed', %d, %s)

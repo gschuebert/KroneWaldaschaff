@@ -5,20 +5,21 @@ final class Krone_Stripe_Review
 {
     public static function eligible(array $p): bool
     {
-        return Krone_Accounting_Profile::mode()==='local' && !$p['approved'] && !$p['hard_stop']
+        return (Krone_Accounting_Profile::mode()==='local' || Krone_Accounting_Profile::live()) && !$p['approved'] && !$p['hard_stop']
             && in_array($p['event'],['P0','PN'],true) && $p['observed']>0
             && !empty($p['intent']) && in_array($p['reason'],['Noch nicht geprüft','Freigabe abgelaufen oder Register geändert'],true);
     }
 
     public static function evidence(array $session,int $id,string $intent,int $amount,?array $refund=null): array
     {
+        $live=Krone_Accounting_Profile::live();
         $pi=$session['payment_intent'] ?? [];
         $charge=$pi['latest_charge'] ?? [];
-        if (($session['livemode'] ?? null)!==false || ($pi['livemode'] ?? null)!==false || ($charge['livemode'] ?? null)!==false
+        if (($session['livemode'] ?? null)!==$live || ($pi['livemode'] ?? null)!==$live || ($charge['livemode'] ?? null)!==$live
             || ($session['mode'] ?? '')!=='payment' || ($session['metadata']['booking_id'] ?? '')!==(string)$id
             || ($pi['id'] ?? '')!==$intent || ($charge['payment_intent'] ?? '')!==$intent
             || !preg_match('/^ch_[a-zA-Z0-9]+$/D',$charge['id'] ?? '')) {
-            throw new DomainException('Stripe-Zahlung nicht eindeutig zugeordnet. Buchungsnummer und Sandbox-Konto prüfen.');
+            throw new DomainException('Stripe-Zahlung nicht eindeutig zugeordnet. Buchungsnummer und Stripe-Konto prüfen.');
         }
         if (($session['status'] ?? '')!=='complete' || ($session['payment_status'] ?? '')!=='paid'
             || ($pi['status'] ?? '')!=='succeeded' || ($charge['status'] ?? '')!=='succeeded'
@@ -39,7 +40,7 @@ final class Krone_Stripe_Review
         }
         $time=$charge['created'] ?? null;
         if (!is_int($time) || $time<=0 || $time>time()) throw new DomainException('Zeitpunkt der Stripe-Zahlung prüfen.');
-        if ($refund!==null && (($refund['status'] ?? '')!=='succeeded' || ($refund['currency'] ?? '')!=='eur'
+        if ($refund!==null && (($live && ($refund['livemode'] ?? null)!==true) || ($refund['status'] ?? '')!=='succeeded' || ($refund['currency'] ?? '')!=='eur'
             || ($refund['charge'] ?? '')!==$charge['id'] || ($refund['payment_intent'] ?? '')!==$intent
             || ($refund['amount'] ?? null)!==$amount || !preg_match('/^re_[A-Za-z0-9]{3,76}$/D',$refund['id'] ?? '')
             || !is_int($refund['created'] ?? null) || $refund['created']<$time || $refund['created']>time())) {
@@ -51,7 +52,7 @@ final class Krone_Stripe_Review
     public static function reconcile(int $id): array
     {
         Krone_Accounting_Profile::check('settings');
-        if (!current_user_can('manage_options') || Krone_Accounting_Profile::mode()!=='local') throw new DomainException('Nur lokale Administration.');
+        if (!current_user_can('manage_options') || (!Krone_Accounting_Profile::live() && Krone_Accounting_Profile::mode()!=='local')) throw new DomainException('Keine Berechtigung.');
         $draft=(new Krone_Accounting_Booking_Draft())->read($id,new Krone_Accounting_Rules());
         $p=$draft['payment_review'];
         if ($p['approved']) return $draft;
@@ -71,8 +72,8 @@ final class Krone_Stripe_Review
         $params=$wpdb->get_var($wpdb->prepare("SELECT params FROM {$wpdb->prefix}vikbooking_gpayments
             WHERE id=%d AND file='stripe' AND published=1",(int)$p['method']));
         $key=json_decode((string)$params,true)['secretkey'] ?? '';
-        if (!defined('VIKSTRIPEVERSION') || !is_string($key) || !preg_match('/^[sr]k_test_[a-zA-Z0-9]+$/D',$key)) {
-            throw new DomainException('Aktive Stripe-Zahlungsart und Sandbox-Schlüssel in VikBooking prüfen.');
+        if (!defined('VIKSTRIPEVERSION') || !is_string($key) || !preg_match(Krone_Accounting_Profile::live()?'/^[sr]k_live_[a-zA-Z0-9]+$/D':'/^[sr]k_test_[a-zA-Z0-9]+$/D',$key)) {
+            throw new DomainException('Aktive Stripe-Zahlungsart und zum Betriebsprofil passenden Schlüssel in VikBooking prüfen.');
         }
         if (!class_exists('Stripe\Stripe')) require_once WP_PLUGIN_DIR.'/wp-vikstripe/Stripe/Stripe.php';
         if (!\Stripe\Stripe::getVerifySslCerts()) throw new DomainException('Zertifikatsprüfung für Stripe erforderlich.');
@@ -101,7 +102,7 @@ final class Krone_Stripe_Review
         } catch (\Stripe\Exception\ApiConnectionException $e) {
             throw new DomainException('Stripe nicht erreichbar. Verbindung prüfen und erneut versuchen.');
         } catch (\Stripe\Exception\ApiErrorException $e) {
-            throw new DomainException('Stripe-Abfrage abgelehnt. Sandbox-Konto und Leserechte prüfen.');
+            throw new DomainException('Stripe-Abfrage abgelehnt. Stripe-Konto und Leserechte prüfen.');
         } finally {
             $http->setTimeout($timeouts[0]);
             $http->setConnectTimeout($timeouts[1]);
@@ -123,7 +124,7 @@ final class Krone_Stripe_Review
 
     public static function refundEligible(array $s): bool
     {
-        return Krone_Accounting_Profile::mode()==='local' && !empty($s['stripe_refund']) && !$s['case']
+        return (Krone_Accounting_Profile::mode()==='local' || Krone_Accounting_Profile::live()) && !empty($s['stripe_refund']) && !$s['case']
             && !$s['approved'] && !$s['failed'] && !$s['pending'] && (!$s['returned'] || $s['automatic_refund']);
     }
 

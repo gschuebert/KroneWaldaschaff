@@ -20,7 +20,8 @@ final class Krone_Refund_Review
         $tail = $lock ? ' FOR UPDATE' : '';
         $order = self::rows("SELECT * FROM {$base}vikbooking_orders WHERE id=%d{$tail}", $id)[0] ?? [];
         $ota=$order && Krone_OTA_Settlement::local($order)?Krone_OTA_Settlement::read($id):null;
-        if (!$ota && (!$order || !empty($order['idorderota']) || (($order['channel'] ?? '')!=='synthetic-local-test'
+        if (Krone_Accounting_Profile::live() && !Krone_Production::eligible($order)) throw new DomainException('Altbestand oder externe Buchung.');
+        if (!Krone_Accounting_Profile::live() && !$ota && (!$order || !empty($order['idorderota']) || (($order['channel'] ?? '')!=='synthetic-local-test'
             && (Krone_Accounting_Profile::mode()!=='local' || !empty($order['channel']))))) throw new DomainException('Keine lokale Direktbuchung. Buchungskanal prüfen.');
         $order['chcurrency']=$order['chcurrency'] ?? '';
         if (!in_array($order['chcurrency'], ['EUR',''], true)
@@ -29,7 +30,7 @@ final class Krone_Refund_Review
         }
         $history = self::rows("SELECT * FROM {$base}vikbooking_orderhistory WHERE idorder=%d ORDER BY id{$tail}", $id);
         $rooms = self::rows("SELECT * FROM {$base}vikbooking_ordersrooms WHERE idorder=%d ORDER BY id{$tail}", $id);
-        $payments = self::rows("SELECT * FROM {$base}krone_invoice_test_payments WHERE booking_id=%d ORDER BY id{$tail}", $id);
+        $payments = self::rows("SELECT * FROM {$base}".Krone_Payment_Review::registerName()." WHERE booking_id=%d ORDER BY id{$tail}", $id);
         $payment = $payments[0] ?? [];
         if (count($payments)>1 || ($payment && ($payment['currency'] !== 'EUR' || $payment['status'] !== 'confirmed'
             || !in_array($payment['source'], $ota?['a4-ota']:['a4-bank','a4-cash','a4-terminal','a4-stripe'], true)))) {
@@ -45,6 +46,7 @@ final class Krone_Refund_Review
             }
         }
         $paid = (int) ($payment['amount_cents'] ?? 0);
+        if ($payment && Krone_Accounting_Profile::live() && ($proof['environment'] ?? '')!=='production') throw new DomainException('Produktivnachweis fehlt.');
         if ($payment && (($proof['amount'] ?? null) !== $paid || 'a4-'.$proof['method'] !== $payment['source'])) {
             throw new DomainException('Ursprünglicher Zahlungsnachweis fehlt.');
         }
@@ -162,7 +164,7 @@ final class Krone_Refund_Review
                     if ($s['stop']) throw new DomainException($s['stop']);
                     if (!empty($s['ota']) && ($s['pending'] || ($rule==='free' && $s['booking']!=='cancelled')))
                         throw new DomainException('Storno und Rückfluss klären.');
-                    if (($input['hash'] ?? '') !== $s['hash'] || !preg_match('/^TST-[A-Za-z0-9._-]{2,64}$/D',$input['evidence'] ?? '')
+                    if (($input['hash'] ?? '') !== $s['hash'] || !preg_match(Krone_Accounting_Profile::live()?'/^(?!.*TST)[A-Z0-9][A-Z0-9._-]{3,63}$/iD':'/^TST-[A-Za-z0-9._-]{2,64}$/D',$input['evidence'] ?? '')
                         || !in_array($rule,['free','replacement'],true)
                         || ($rule==='replacement' && (!$s['number'] || $s['booking']!=='confirmed' || $s['pending']))) {
                         throw new DomainException('Gebühr, Einbehalt, Nichtantritt oder unklarer Anspruch. Fachliche Prüfung erforderlich.');
@@ -215,12 +217,12 @@ final class Krone_Refund_Review
                     $used=$wpdb->get_var($wpdb->prepare("SELECT booking_id FROM {$wpdb->prefix}krone_invoice_audit
                         WHERE event_type='payment_review' AND BINARY JSON_UNQUOTE(JSON_EXTRACT(event_message,'$.intent'))=%s LIMIT 1",$input['intent']));
                     if ($used || $wpdb->last_error || $s['number'] || $s['review_id']) throw new DomainException('Ursprüngliche Zahlung manuell zuordnen.');
-                    if (!$wpdb->insert($wpdb->prefix.'krone_invoice_test_payments',[
+                    if (!$wpdb->insert($wpdb->prefix.Krone_Payment_Review::registerName(),[
                         'booking_id'=>$id,'reference'=>$input['reference'],'original_id'=>0,'amount_cents'=>$amount,
                         'currency'=>'EUR','paid_on'=>substr($input['when'],0,10),'source'=>'a4-stripe','status'=>'confirmed',
                         'confirmed_by'=>get_current_user_id(),'confirmed_at'=>gmdate('Y-m-d H:i:s')])) throw new DomainException('Zahlungsreferenz bereits vergeben.');
                     $store->audit(null,$id,'payment_review',wp_json_encode([
-                        'method'=>'stripe','history'=>$source['history'],'verification'=>'stripe_refund_api','expires'=>0,
+                        'environment'=>Krone_Accounting_Profile::mode(),'method'=>'stripe','history'=>$source['history'],'verification'=>'stripe_refund_api','expires'=>0,
                         'amount'=>$amount,'currency'=>'EUR','intent'=>$input['intent'],'reference'=>$input['reference'],
                         'account'=>$input['account'],'when'=>$input['when']]));
                     $s=self::state($id,true);
@@ -272,7 +274,7 @@ final class Krone_Refund_Review
                 || ($input['intent'] ?? '') !== $s['proof']['intent'] || ($input['account'] ?? '') !== $s['proof']['account']) {
                 throw new DomainException('Stripe-Referenz, Konto oder Intent widersprüchlich.');
             }
-        } elseif ($source !== substr($p['source'],3) || !preg_match('/^TST-[A-Za-z0-9._-]{3,70}$/D',$ref)) {
+        } elseif ($source !== substr($p['source'],3) || !preg_match(Krone_Accounting_Profile::live()?'/^(?!.*TST)[A-Z0-9][A-Z0-9._-]{3,63}$/iD':'/^TST-[A-Za-z0-9._-]{3,70}$/D',$ref)) {
             throw new DomainException('Einzelbeleg des ursprünglichen Zahlungswegs erforderlich.');
         }
         $table = $wpdb->prefix.'krone_invoice_refunds';
@@ -380,7 +382,7 @@ final class Krone_Refund_Review
             foreach (self::LABELS as $key=>$label) echo '<option value="'.$key.'">'.$label.'</option>';
             echo '</select> <button class="button" name="krone_accounting_action" value="refund">Nachweis speichern</button></p>';
         }
-        echo '<p>Anspruch und Periode geprüft · Nachweis <input name="rule_evidence" placeholder="TST-…">
+        echo '<p>Anspruch und Periode geprüft · Nachweis <input name="rule_evidence" placeholder="Belegreferenz">
             <select name="decision"><option value="">Gebühr / No-Show gesperrt</option><option value="free">Vollständiger Anspruchswegfall</option>
             <option value="replacement">Genehmigte Leistungskorrektur</option></select>
             <button class="button" name="krone_accounting_action" value="decision">Prüfung bestätigen</button></p></form>';

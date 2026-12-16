@@ -24,7 +24,7 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
                 'type' => 'checkbox',
                 'label' => 'Testmodus – nur Vorschau, kein Versand / Test mode – preview only, do not send',
                 'default' => 1,
-                'help' => 'Standardmäßig aktiv. Testversand gemäß Betriebsprofil. / Enabled by default. Test delivery follows the active profile.',
+                'help' => 'Standardmäßig aktiv. Ausschalten erlaubt echten Versand im Produktivprofil. / Enabled by default. Test delivery follows the active profile.',
             ],
             'maximum_retries' => [
                 'type' => 'select',

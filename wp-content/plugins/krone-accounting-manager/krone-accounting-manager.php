@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Krone Accounting Manager
  * Description: Steuerliche Abrechnungsentwürfe und Vorschau für VikBooking.
- * Version: 0.3.26
+ * Version: 0.3.27
  * Requires PHP: 8.1
  */
 
@@ -18,7 +18,7 @@ add_action('admin_menu', static function () {
     (new Krone_Accounting_Admin(new Krone_Accounting_Rules()))->register();
 });
 
-define('KRONE_ACCOUNTING_VERSION', '0.3.26');
+define('KRONE_ACCOUNTING_VERSION', '0.3.27');
 require_once __DIR__ . '/includes/class-refund-review.php';
 require_once __DIR__ . '/includes/class-ota.php';
 require_once __DIR__ . '/includes/class-payment-review.php';
@@ -74,7 +74,7 @@ add_action('plugins_loaded', static function () {
     if (wp_get_environment_type()==='local' && class_exists('Krone_Mailpit_Transport')) {
         add_filter('pre_wp_mail',[Krone_Mailpit_Transport::class,'capture'],PHP_INT_MAX,2);
     }
-    if (Krone_Accounting_Profile::testSite() && Krone_Accounting_Profile::mode()==='local') Krone_Accounting_Desk::register();
+    if (Krone_Accounting_Profile::live() || (Krone_Accounting_Profile::testSite() && Krone_Accounting_Profile::mode()==='local')) Krone_Accounting_Desk::register();
     add_action('admin_init',static function()use($store){
         if (current_user_can('activate_plugins') && get_option('krone_invoice_schema')!==KRONE_ACCOUNTING_VERSION) {
             $store->ensureTables();

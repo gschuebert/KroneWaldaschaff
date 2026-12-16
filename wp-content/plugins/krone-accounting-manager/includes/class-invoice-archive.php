@@ -18,7 +18,7 @@ final class Krone_Invoice_Archive
         'unknown' => 'Unklar', 'blocked' => 'Gesperrt',
     ];
     public const INTEGRITY = ['unchecked' => 'Ungeprüft', 'ok' => 'Bestätigt', 'failed' => 'Fehlgeschlagen'];
-    public const SCOPES = ['test' => 'Testbelege', 'other' => 'Weitere Belege'];
+    public const SCOPES = ['test' => 'Testbelege', 'other' => 'Produktivbelege'];
     public const SORT = [
         'number' => 'd.invoice_number', 'date' => 'd.issue_date', 'booking' => 'd.booking_id',
         'customer' => 'customer', 'gross' => 'd.currency, d.original_gross_cents',
@@ -55,7 +55,7 @@ final class Krone_Invoice_Archive
         foreach (['q', 'channel'] as $key) {
             $filters[$key] = sanitize_text_field(wp_html_excerpt(self::input($source, $key), 120));
         }
-        $filters['scope'] = $filters['scope'] ?: 'test';
+        $filters['scope'] = $filters['scope'] ?: (class_exists('Krone_Accounting_Profile') && Krone_Accounting_Profile::live()?'other':'test');
         $filters['sort'] = $filters['sort'] ?: 'date';
         $filters['direction'] = $filters['direction'] ?: 'desc';
         $filters['size'] = (int) ($filters['size'] ?: 20);
@@ -101,7 +101,7 @@ final class Krone_Invoice_Archive
         }
         $from = "FROM {$documents} d WHERE " . implode(' AND ', $where);
         $allocations = $wpdb->prefix . 'krone_invoice_payment_allocations';
-        $payments = $wpdb->prefix . 'krone_invoice_test_payments';
+        $payments = $wpdb->prefix . Krone_Payment_Review::registerName();
         $unsettled = "d.document_type = 'deposit' AND NOT EXISTS (
             SELECT 1 FROM {$documents} f WHERE f.booking_id = d.booking_id AND f.document_type = 'final' AND f.status = 'issued'
         )";
