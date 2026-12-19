@@ -1,0 +1,12 @@
+.krone-finance .kf-amount { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.krone-finance .kf-note { color: #854500; max-width: 40em; }
+.krone-finance details { margin: 12px 0; }
+.krone-finance summary { cursor: pointer; font-weight: 600; }
+.krone-finance .button { margin-top: 12px; }
+.krone-finance .kf-event { background: white; border-left: 3px solid #2271b1; padding: 12px; margin: 10px 0; overflow-wrap: anywhere; }
+.krone-finance .kf-event small { color: #50575e; }
+.krone-finance .kf-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 16px 0; }
+.krone-finance .kf-filters input { max-width: 155px; }
+.krone-finance td { overflow-wrap: anywhere; }
+.krone-finance .kf-lines :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.krone-finance .kf-lines tfoot th { font-weight: 600; }
