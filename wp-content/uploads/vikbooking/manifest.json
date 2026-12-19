@@ -1,12 +1,12 @@
 {
     "name": "Vik Booking",
     "display": "standalone",
-    "short_name": "zur-krone-waldaschaff.de",
-    "description": "Vik Booking - zur-krone-waldaschaff.de",
-    "start_url": "https:\/\/zur-krone-waldaschaff.de\/wp-admin\/admin.php?page=vikbooking&webapp=1",
+    "short_name": "krone-local.local",
+    "description": "Vik Booking - krone-local.local",
+    "start_url": "http:\/\/krone-local.local\/wp-admin\/admin.php?page=vikbooking&webapp=1",
     "icons": [
         {
-            "src": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/plugins\/vikbooking\/admin\/resources\/channels\/touch-icon-192.png",
+            "src": "http:\/\/krone-local.local\/wp-content\/plugins\/vikbooking\/admin\/resources\/channels\/touch-icon-192.png",
             "sizes": "192x192",
             "type": "image\/png"
         }

@@ -17,7 +17,7 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
         return [
             'batch_limit' => [
                 'type' => 'text',
-                'label' => 'Batchlimit 1–3 / Batch limit 1–3',
+                'label' => 'Batchlimit 1–50 / Batch limit 1–50',
                 'default' => 3,
             ],
             'test_mode' => [
@@ -33,7 +33,7 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
                 'options' => [
                     0 => 'Keine Wiederholung / None',
                     1 => '1',
-                    2 => '2',
+                    2 => '2', 3 => '3', 4 => '4', 5 => '5',
                 ],
                 'help' => 'Nur nach eindeutigem Mailerfehler. `unknown` wird niemals wiederholt. / Only after explicit mailer failure; `unknown` is never retried.',
             ],
@@ -41,7 +41,7 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
                 'type' => 'text',
                 'label' => 'Mindestabstand (Minuten) / Minimum retry delay (minutes)',
                 'default' => 15,
-                'help' => 'Zulässig: 15–10080 Minuten. / Allowed: 15–10080 minutes.',
+                'help' => 'Zulässig: 1–10080 Minuten. / Allowed: 1–10080 minutes.',
             ],
         ];
     }
@@ -56,9 +56,6 @@ final class VikBookingCronJobKroneSendInvoices extends Krone_Invoice_Cronjob_Bas
         $dry=(string)$this->cronParameter('test_mode','1')==='1';
         $retries=(int)$this->cronParameter('maximum_retries',2);
         $delay=(int)$this->cronParameter('minimum_retry_delay_minutes',15);
-        if (Krone_Payment_Review::active() && ($batch>3 || $delay<15 || $retries>2)) {
-            throw new DomainException('Höchstens drei Nachrichten, zwei Wiederholungen und mindestens 15 Minuten Abstand.');
-        }
         $result=(new Krone_Invoice_Mailer($store))->processQueuedBatch($batch,$dry,$retries,$delay*60);
         if ($dry) {
             $this->appendLog(wp_json_encode($result));

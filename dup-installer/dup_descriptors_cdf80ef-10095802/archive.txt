@@ -1,0 +1,2180 @@
+{
+    "CL_-=_-=": "Duplicator\\Installer\\Package\\ArchiveDescriptor",
+    "dup_type": "lite",
+    "created": "2026-12-10 09:58:02",
+    "version_dup": "5.3.0",
+    "version_wp": "7.2",
+    "version_db": "11.8.9",
+    "version_php": "8.4.28",
+    "version_os": "Linux",
+    "blogname": "Gasthaus Krone Waldaschaff",
+    "exportOnlyDB": false,
+    "secure_on": 0,
+    "secure_pass": "",
+    "dbhost": null,
+    "dbname": null,
+    "dbuser": null,
+    "cpnl_host": null,
+    "cpnl_user": null,
+    "cpnl_pass": null,
+    "cpnl_enable": null,
+    "wp_tableprefix": "ntwc_",
+    "mu_mode": 0,
+    "mu_generation": 0,
+    "mu_siteadmins": [
+        "admin"
+    ],
+    "subsites": [
+        {
+            "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorSubsite",
+            "id": 1,
+            "domain": "zur-krone-waldaschaff.de",
+            "path": "\/",
+            "blogname": "Gasthaus Krone Waldaschaff",
+            "blog_prefix": "ntwc_",
+            "filteredTables": [],
+            "adminUsers": [
+                {
+                    "CL_-=_-=": "stdClass",
+                    "ID": "3",
+                    "user_login": "admings",
+                    "id": "3"
+                },
+                {
+                    "CL_-=_-=": "stdClass",
+                    "ID": "1",
+                    "user_login": "KorneliaExner",
+                    "id": "1"
+                }
+            ],
+            "fullHomeUrl": "https:\/\/zur-krone-waldaschaff.de",
+            "fullSiteUrl": "https:\/\/zur-krone-waldaschaff.de",
+            "uploadPath": "wp-content\/uploads",
+            "fullUploadPath": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads",
+            "fullUploadSafePath": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads",
+            "fullUploadUrl": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/uploads",
+            "filteredPaths": []
+        }
+    ],
+    "main_site_id": 1,
+    "mu_is_filtered": false,
+    "license_type": 0,
+    "dbInfo": {
+        "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBInfo",
+        "buildMode": "MYSQLDUMP",
+        "charSetList": [
+            "utf8mb3",
+            "utf8mb4"
+        ],
+        "collationList": [
+            "ascii_general_ci",
+            "utf8mb3_general_ci",
+            "utf8mb3_uca1400_ai_ci",
+            "utf8mb4_general_ci",
+            "utf8mb4_unicode_520_ci",
+            "utf8mb4_unicode_ci"
+        ],
+        "engineList": [
+            "InnoDB"
+        ],
+        "isTablesUpperCase": false,
+        "lowerCaseTableNames": 0,
+        "isNameUpperCase": false,
+        "name": "db365150003",
+        "tablesBaseCount": 179,
+        "tablesFinalCount": 179,
+        "muFilteredTableCount": 0,
+        "tablesRowCount": 174113,
+        "tablesSizeOnDisk": 127090688,
+        "tablesList": {
+            "cerber_acl": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 5,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "cerber_blocks": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "cerber_countries": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "cerber_lab": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "cerber_lab_ip": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "cerber_lab_net": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "cerber_log": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 92069,
+                "insertedRows": 0,
+                "size": 35241984
+            },
+            "cerber_qmem": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "cerber_traffic": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 9165,
+                "insertedRows": 0,
+                "size": 4931584
+            },
+            "ntwc_actionscheduler_actions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 138,
+                "insertedRows": 0,
+                "size": 212992
+            },
+            "ntwc_actionscheduler_claims": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_actionscheduler_groups": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_actionscheduler_logs": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 412,
+                "insertedRows": 0,
+                "size": 98304
+            },
+            "ntwc_asenha_failed_logins": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 777,
+                "insertedRows": 0,
+                "size": 163840
+            },
+            "ntwc_burst_archived_months": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_browsers": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 5,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_browser_versions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 121,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_devices": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 4,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_events": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 81920
+            },
+            "ntwc_burst_event_names": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_goals": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_goal_statistics": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_burst_imports": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_burst_locations": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 253,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_burst_page_urls": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 29,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_burst_page_weights": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 13,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_page_weight_history": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 123,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_platforms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 5,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_query_stats": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 54,
+                "insertedRows": 0,
+                "size": 114688
+            },
+            "ntwc_burst_referrers": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_reports": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_burst_report_logs": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 10,
+                "insertedRows": 0,
+                "size": 98304
+            },
+            "ntwc_burst_searches": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 9,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_burst_sessions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1884,
+                "insertedRows": 0,
+                "size": 638976
+            },
+            "ntwc_burst_statistics": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 4801,
+                "insertedRows": 0,
+                "size": 2916352
+            },
+            "ntwc_burst_statistics_searches": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 98304
+            },
+            "ntwc_burst_uids": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1341,
+                "insertedRows": 0,
+                "size": 196608
+            },
+            "ntwc_burst_visitor_bitmaps": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1330,
+                "insertedRows": 0,
+                "size": 212992
+            },
+            "ntwc_cerber_files": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 33462,
+                "insertedRows": 0,
+                "size": 16334848
+            },
+            "ntwc_cerber_sets": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 44,
+                "insertedRows": 0,
+                "size": 1589248
+            },
+            "ntwc_cerber_uss": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_commentmeta": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_comments": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 98304
+            },
+            "ntwc_duplicator_activity_logs": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 5,
+                "insertedRows": 0,
+                "size": 114688
+            },
+            "ntwc_duplicator_backups": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1,
+                "insertedRows": 0,
+                "size": 196608
+            },
+            "ntwc_duplicator_entities": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 10,
+                "insertedRows": 0,
+                "size": 163840
+            },
+            "ntwc_e_events": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_e_notes": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 196608
+            },
+            "ntwc_e_notes_users_relations": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_e_submissions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1910,
+                "insertedRows": 0,
+                "size": 3112960
+            },
+            "ntwc_e_submissions_actions_log": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 589,
+                "insertedRows": 0,
+                "size": 196608
+            },
+            "ntwc_e_submissions_values": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 3539,
+                "insertedRows": 0,
+                "size": 1818624
+            },
+            "ntwc_grp_google_place": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_grp_google_review": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 7,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_grp_google_review_text": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 6,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_grp_google_stats": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_ilj_linkindex": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 81920
+            },
+            "ntwc_krone_breakfast_tasks": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 24,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_links": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_options": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 726,
+                "insertedRows": 0,
+                "size": 6406144
+            },
+            "ntwc_postmeta": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 6587,
+                "insertedRows": 0,
+                "size": 31326208
+            },
+            "ntwc_posts": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 838,
+                "insertedRows": 0,
+                "size": 11141120
+            },
+            "ntwc_termmeta": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_terms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 17,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_term_relationships": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 31,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_term_taxonomy": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 19,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_tm_taskmeta": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_tm_tasks": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_usermeta": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 199,
+                "insertedRows": 0,
+                "size": 81920
+            },
+            "ntwc_users": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 7,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_vikbooking_adultsdiff": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_busy": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 50,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_calendars_xref": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_categories": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_characteristics": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 7,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_chat_messages": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 9,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_chat_messages_unread": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 31,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_chat_sessions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_condtexts": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_config": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 147,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_countries": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 247,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_vikbooking_coupons": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_critical_dates": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_cronjobs": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_custfields": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 16,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_customers": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 19,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_customers_coupons": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_customers_orders": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 53,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_dispcost": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 482,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_vikbooking_door_access_integrations": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_vikbooking_einvoicing_config": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_einvoicing_data": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_fests_dates": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 15,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_gpayments": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_greview_service": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 6,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_invoices": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 51,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_iva": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_notifications": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 94,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_vikbooking_operators": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 5,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_optionals": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_orderhistory": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 186,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_vikbooking_orders": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 53,
+                "insertedRows": 0,
+                "size": 81920
+            },
+            "ntwc_vikbooking_ordersbusy": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 50,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_ordersrooms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 53,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_packages": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_packages_rooms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_payschedules": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_prices": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_quotations": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_receipts": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_record_history": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 5553,
+                "insertedRows": 0,
+                "size": 262144
+            },
+            "ntwc_vikbooking_record_history_event": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 5318,
+                "insertedRows": 0,
+                "size": 4734976
+            },
+            "ntwc_vikbooking_reminders": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_restrictions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_res_alteration_requests": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_rooms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 3,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_seasons": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_shortenurls": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_states": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 527,
+                "insertedRows": 0,
+                "size": 81920
+            },
+            "ntwc_vikbooking_texts": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 15,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_tmplock": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_tm_areas": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_tm_tasks": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 70,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_vikbooking_tm_task_assignees": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 42,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_tm_task_colortags": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 12,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_trackings": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 8,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_tracking_infos": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 80,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_vikbooking_transient_tokens": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_vikbooking_translations": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikbooking_wpshortcodes": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 1,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_bookings": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_ratelogs": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_rooms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_rules": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_booking_relations": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_call_stats": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_channel": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 2,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_chat_async_jobs": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_config": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 40,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_vikchannelmanager_hotel_details": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 15,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_vikchannelmanager_hotel_multi": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_vikchannelmanager_ical_bookings": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_ical_channels": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_keys": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_listings": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_messaging_accounts": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_messaging_topics": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_messaging_users_pings": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 56,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_notifications": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_notification_child": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_opportunities": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_orders": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_order_messaging_data": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 50,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_otapromotions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_otareviews": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_otarooms_data": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_otascores": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_pendinglocks": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_rar_updates": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_rates_flow": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_vikchannelmanager_reslogs": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_roomsxref": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_rqschedules": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_tac_rooms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_threads": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_threads_cohosts": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_threads_drafts": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_threads_messages": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 3,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_vikchannelmanager_threads_messages_reactions": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_threads_schedules": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_threads_users": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_vikchannelmanager_tri_rooms": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 16384
+            },
+            "ntwc_wpo_404_detector": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_yoast_expiring_store": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_yoast_indexable": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 22,
+                "insertedRows": 0,
+                "size": 114688
+            },
+            "ntwc_yoast_indexable_hierarchy": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 20,
+                "insertedRows": 0,
+                "size": 65536
+            },
+            "ntwc_yoast_migrations": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 27,
+                "insertedRows": 0,
+                "size": 32768
+            },
+            "ntwc_yoast_primary_term": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 0,
+                "insertedRows": 0,
+                "size": 49152
+            },
+            "ntwc_yoast_seo_links": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorDBTableInfo",
+                "inaccurateRows": 86,
+                "insertedRows": 0,
+                "size": 81920
+            }
+        },
+        "dumpFiles": [],
+        "dbEngine": "MariaDB",
+        "version": "11.8.9",
+        "versionComment": "-- Please help get to 10k stars at https:\/\/github.com\/MariaDB\/Server",
+        "viewCount": 0,
+        "procCount": 0,
+        "funcCount": 0,
+        "triggerList": []
+    },
+    "packInfo": {
+        "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPackageInfo",
+        "packageId": 4,
+        "packageName": "20240717_1_gasthauskronewaldaschaff",
+        "packageHash": "cdf80ef-10095802",
+        "secondaryHash": "ca23ddc-10095802"
+    },
+    "fileInfo": {
+        "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorFileInfo",
+        "dirCount": 6179,
+        "fileCount": 30360,
+        "size": 233764033
+    },
+    "wpInfo": {
+        "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorWpInfo",
+        "version": "7.2",
+        "is_multisite": false,
+        "network_id": 1,
+        "targetRoot": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/",
+        "targetPaths": [
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff"
+        ],
+        "adminUsers": [
+            {
+                "CL_-=_-=": "stdClass",
+                "ID": "3",
+                "user_login": "admings",
+                "id": "3"
+            },
+            {
+                "CL_-=_-=": "stdClass",
+                "ID": "1",
+                "user_login": "KorneliaExner",
+                "id": "1"
+            }
+        ],
+        "configs": {
+            "CL_-=_-=": "stdClass",
+            "defines": {
+                "CL_-=_-=": "stdClass",
+                "ABSPATH": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/",
+                    "inWpConfig": true
+                },
+                "DB_CHARSET": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "utf8",
+                    "inWpConfig": true
+                },
+                "DB_COLLATE": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "",
+                    "inWpConfig": true
+                },
+                "AUTH_KEY": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "RiWu6BEXtI5uMZ2yTMDTXQeHNGCtLXmnH1ZAHN9oA92B267JJpMPGgN4wNx5PfoP",
+                    "inWpConfig": true
+                },
+                "SECURE_AUTH_KEY": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "Nsxhl5kwE97aqTEy9nf9iFCANOHDtRUT1IVHvblQtTHfFsqYluQqNuZ0IWlukBBM",
+                    "inWpConfig": true
+                },
+                "LOGGED_IN_KEY": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "vsjo3WYEwedV7f6pVSZHntQ8iv8jIffD0XpkgY7WCkl6yzcu6XHLtBlPVnRDMHrJ",
+                    "inWpConfig": true
+                },
+                "NONCE_KEY": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "JoWvsh8B4S2AW64p3Wl5hHV7paNo73S31dzXt8vYKNGvdqrHsFuXxFNvXHXyN033",
+                    "inWpConfig": true
+                },
+                "AUTH_SALT": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "IQhE7b9jd57qpMWVh7Wr0yVjcjM7shFNLQjsNFjaZQGO8iW0RoCnEsUi9gmj6ojK",
+                    "inWpConfig": true
+                },
+                "SECURE_AUTH_SALT": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "1g4ywUjj50DQl02p5Dpx5Q76BoPsYWjugOLoH5xh7tRI4E7HbUHEr1bxHBjJkBnd",
+                    "inWpConfig": true
+                },
+                "LOGGED_IN_SALT": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "eLe0aNl8qJ7H0PBiXZhLMF1zUj1xobTnnWlIUZx71PvkuMIC1EUmupX7YfR7vDhm",
+                    "inWpConfig": true
+                },
+                "NONCE_SALT": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "f1b5IJyTpaBmv5rEdiK13XqGy8Vr3BOyKKMMGkSMbgBWpZICpo22uivpJcmLpA2I",
+                    "inWpConfig": true
+                },
+                "WP_SITEURL": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "https:\/\/zur-krone-waldaschaff.de",
+                    "inWpConfig": true
+                },
+                "WP_HOME": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "https:\/\/zur-krone-waldaschaff.de",
+                    "inWpConfig": true
+                },
+                "WP_CONTENT_DIR": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content",
+                    "inWpConfig": false
+                },
+                "WP_CONTENT_URL": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "https:\/\/zur-krone-waldaschaff.de\/wp-content",
+                    "inWpConfig": false
+                },
+                "WP_PLUGIN_DIR": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/plugins",
+                    "inWpConfig": false
+                },
+                "WP_PLUGIN_URL": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/plugins",
+                    "inWpConfig": false
+                },
+                "PLUGINDIR": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "wp-content\/plugins",
+                    "inWpConfig": false
+                },
+                "AUTOSAVE_INTERVAL": {
+                    "CL_-=_-=": "stdClass",
+                    "value": 60,
+                    "inWpConfig": false
+                },
+                "WP_POST_REVISIONS": {
+                    "CL_-=_-=": "stdClass",
+                    "value": true,
+                    "inWpConfig": false
+                },
+                "COOKIE_DOMAIN": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "",
+                    "inWpConfig": false
+                },
+                "MULTISITE": {
+                    "CL_-=_-=": "stdClass",
+                    "value": false,
+                    "inWpConfig": false
+                },
+                "WP_DEBUG": {
+                    "CL_-=_-=": "stdClass",
+                    "value": false,
+                    "inWpConfig": true
+                },
+                "SCRIPT_DEBUG": {
+                    "CL_-=_-=": "stdClass",
+                    "value": false,
+                    "inWpConfig": false
+                },
+                "WP_DEBUG_LOG": {
+                    "CL_-=_-=": "stdClass",
+                    "value": false,
+                    "inWpConfig": false
+                },
+                "WP_DEBUG_DISPLAY": {
+                    "CL_-=_-=": "stdClass",
+                    "value": true,
+                    "inWpConfig": false
+                },
+                "WP_MEMORY_LIMIT": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "40M",
+                    "inWpConfig": false
+                },
+                "WP_MAX_MEMORY_LIMIT": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "1G",
+                    "inWpConfig": false
+                },
+                "WP_CACHE": {
+                    "CL_-=_-=": "stdClass",
+                    "value": true,
+                    "inWpConfig": true
+                },
+                "WP_TEMP_DIR": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads",
+                    "inWpConfig": true
+                },
+                "WP_LANG_DIR": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/languages",
+                    "inWpConfig": false
+                },
+                "WP_CRON_LOCK_TIMEOUT": {
+                    "CL_-=_-=": "stdClass",
+                    "value": 60,
+                    "inWpConfig": false
+                },
+                "COOKIEPATH": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/",
+                    "inWpConfig": false
+                },
+                "SITECOOKIEPATH": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/",
+                    "inWpConfig": false
+                },
+                "ADMIN_COOKIE_PATH": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/wp-admin",
+                    "inWpConfig": false
+                },
+                "PLUGINS_COOKIE_PATH": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/wp-content\/plugins",
+                    "inWpConfig": false
+                },
+                "TEMPLATEPATH": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/themes\/astra",
+                    "inWpConfig": false
+                },
+                "STYLESHEETPATH": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/themes\/astra",
+                    "inWpConfig": false
+                },
+                "EMPTY_TRASH_DAYS": {
+                    "CL_-=_-=": "stdClass",
+                    "value": 30,
+                    "inWpConfig": false
+                },
+                "FORCE_SSL_ADMIN": {
+                    "CL_-=_-=": "stdClass",
+                    "value": true,
+                    "inWpConfig": false
+                },
+                "WPMU_PLUGIN_DIR": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/mu-plugins",
+                    "inWpConfig": false
+                },
+                "WPMU_PLUGIN_URL": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/mu-plugins",
+                    "inWpConfig": false
+                },
+                "MUPLUGINDIR": {
+                    "CL_-=_-=": "stdClass",
+                    "value": "wp-content\/mu-plugins",
+                    "inWpConfig": false
+                }
+            },
+            "realValues": {
+                "CL_-=_-=": "stdClass",
+                "siteUrl": "https:\/\/zur-krone-waldaschaff.de",
+                "homeUrl": "https:\/\/zur-krone-waldaschaff.de",
+                "loginUrl": "https:\/\/zur-krone-waldaschaff.de\/backend\/",
+                "contentUrl": "https:\/\/zur-krone-waldaschaff.de\/wp-content",
+                "uploadBaseUrl": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/uploads",
+                "pluginsUrl": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/plugins",
+                "mupluginsUrl": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/mu-plugins",
+                "themesUrl": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/themes",
+                "originalPaths": {
+                    "CL_-=_-=": "stdClass",
+                    "home": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff",
+                    "abs": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff",
+                    "wpconfig": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff",
+                    "wpcontent": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content",
+                    "uploads": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads",
+                    "plugins": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/plugins",
+                    "muplugins": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/mu-plugins",
+                    "themes": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/themes"
+                },
+                "archivePaths": {
+                    "CL_-=_-=": "stdClass",
+                    "home": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff",
+                    "abs": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff",
+                    "wpconfig": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff",
+                    "wpcontent": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content",
+                    "uploads": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads",
+                    "plugins": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/plugins",
+                    "muplugins": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/mu-plugins",
+                    "themes": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/themes"
+                }
+            }
+        },
+        "plugins": {
+            "3d-flipbook-dflip-lite\/3d-flipbook-dflip-lite.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "3d-flipbook-dflip-lite\/3d-flipbook-dflip-lite.php",
+                "name": "3D FlipBook : DearFlip Lite",
+                "version": "2.4.37",
+                "pluginURI": "",
+                "author": "DearHive",
+                "authorURI": "https:\/\/dearflip.com\/go\/wp-lite-author",
+                "description": "Realistic 3D Flip-books for WordPress <a href=\"https:\/\/dearflip.com\/go\/wp-lite-full-version\" >Get Full Version Here<\/a><strong> NOTE : Deactivate this lite version before activating Full Version<\/strong>",
+                "title": "3D FlipBook : DearFlip Lite",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "admin-site-enhancements\/admin-site-enhancements.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "admin-site-enhancements\/admin-site-enhancements.php",
+                "name": "Admin and Site Enhancements (ASE)",
+                "version": "9.5.1",
+                "pluginURI": "https:\/\/www.wpase.com\/plugin-uri",
+                "author": "wpase.com",
+                "authorURI": "https:\/\/www.wpase.com\/author-uri",
+                "description": "Easily enable enhancements and features that usually require multiple plugins.",
+                "title": "Admin and Site Enhancements (ASE)",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "astra-addon\/astra-addon.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "astra-addon\/astra-addon.php",
+                "name": "Astra Pro",
+                "version": "4.13.14",
+                "pluginURI": "https:\/\/wpastra.com\/",
+                "author": "Brainstorm Force",
+                "authorURI": "https:\/\/www.brainstormforce.com",
+                "description": "This plugin is an add-on for the Astra WordPress Theme. It offers premium features & functionalities that enhance your theming experience at next level.",
+                "title": "Astra Pro",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "burst-statistics\/burst.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "burst-statistics\/burst.php",
+                "name": "Burst Statistics - Privacy-Friendly Analytics for WordPress",
+                "version": "3.7.7",
+                "pluginURI": "https:\/\/www.wordpress.org\/plugins\/burst-statistics",
+                "author": "Burst Statistics - Stats & Analytics for WordPress",
+                "authorURI": "https:\/\/burst-statistics.com",
+                "description": "Get detailed insights into visitors\u2019 behavior with Burst Statistics, the privacy-friendly analytics dashboard.",
+                "title": "Burst Statistics - Privacy-Friendly Analytics for WordPress",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "cloudflare\/cloudflare.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "cloudflare\/cloudflare.php",
+                "name": "Cloudflare",
+                "version": "4.14.5",
+                "pluginURI": "https:\/\/blog.cloudflare.com\/new-wordpress-plugin\/",
+                "author": "Cloudflare, Inc.",
+                "authorURI": "",
+                "description": "Cloudflare speeds up and protects your WordPress site.",
+                "title": "Cloudflare",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "duplicator\/duplicator.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "duplicator\/duplicator.php",
+                "name": "Duplicator",
+                "version": "5.3.0",
+                "pluginURI": "https:\/\/duplicator.com\/",
+                "author": "Duplicator",
+                "authorURI": "https:\/\/duplicator.com\/",
+                "description": "Migrate and backup a copy of your WordPress files and database. Duplicate and move a site from one location to another quickly.",
+                "title": "Duplicator",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "e4jconnecttrial\/e4jconnecttrial.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "e4jconnecttrial\/e4jconnecttrial.php",
+                "name": "E4jConnect Trial",
+                "version": "1.2.7",
+                "pluginURI": "https:\/\/vikwp.com",
+                "author": "E4J s.r.l.",
+                "authorURI": "https:\/\/vikwp.com",
+                "description": "Activate the E4jConnect Channel Manager Trial period.",
+                "title": "E4jConnect Trial",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "elementor\/elementor.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "elementor\/elementor.php",
+                "name": "Elementor",
+                "version": "4.4.3",
+                "pluginURI": "https:\/\/elementor.com\/?utm_source=wp-plugins&utm_campaign=plugin-uri&utm_medium=wp-dash",
+                "author": "Elementor.com",
+                "authorURI": "https:\/\/elementor.com\/?utm_source=wp-plugins&utm_campaign=author-uri&utm_medium=wp-dash",
+                "description": "The Elementor Website Builder has it all: drag and drop page builder, Atomic Editor, pixel perfect design, global and reusable style systems, mobile responsive editing, and more. Get started now!",
+                "title": "Elementor",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "elementor-pro\/elementor-pro.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "elementor-pro\/elementor-pro.php",
+                "name": "Elementor Pro",
+                "version": "4.4.3",
+                "pluginURI": "https:\/\/go.elementor.com\/wp-dash-wp-plugins-author-uri\/",
+                "author": "Elementor.com",
+                "authorURI": "https:\/\/go.elementor.com\/wp-dash-wp-plugins-author-uri\/",
+                "description": "Elevate your designs and unlock the full power of the Atomic Editor. Gain access to dozens of Pro widgets, Website Templates, Theme Builder, Pop Ups, Forms, reusable Components, and WooCommerce building capabilities.",
+                "title": "Elementor Pro",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "erecht24\/erecht24.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "erecht24\/erecht24.php",
+                "name": "eRecht24 legal texts for WordPress",
+                "version": "3.3.11",
+                "pluginURI": "https:\/\/www.e-recht24.de\/",
+                "author": "eRecht24, Weslink GmbH",
+                "authorURI": "",
+                "description": "This plugin allows the easy integration of imprint and privacy policy of eRecht24.",
+                "title": "eRecht24 legal texts for WordPress",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "internal-links\/wp-internal-linkjuicer.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "internal-links\/wp-internal-linkjuicer.php",
+                "name": "Internal Link Juicer",
+                "version": "2.26.1",
+                "pluginURI": "https:\/\/www.internallinkjuicer.com",
+                "author": "TeamUpdraft",
+                "authorURI": "https:\/\/www.internallinkjuicer.com",
+                "description": "A performant solution for high class internal linkbuilding automation.",
+                "title": "Internal Link Juicer",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "krone-accounting-manager\/krone-accounting-manager.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "krone-accounting-manager\/krone-accounting-manager.php",
+                "name": "Krone Accounting Manager",
+                "version": "0.2.0",
+                "pluginURI": "",
+                "author": "",
+                "authorURI": "",
+                "description": "Steuerliche Abrechnungsentw\u00fcrfe und Vorschau f\u00fcr VikBooking.",
+                "title": "Krone Accounting Manager",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "krone-breakfast-manager\/krone-breakfast-manager.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "krone-breakfast-manager\/krone-breakfast-manager.php",
+                "name": "Krone Breakfast Manager",
+                "version": "1.1.0",
+                "pluginURI": "",
+                "author": "Gasthaus Zur Krone",
+                "authorURI": "",
+                "description": "Synchronisiert VikBooking-Fr\u00fchst\u00fccksbuchungen als zusammengefasste Aufgaben im VikBooking-Aufgabenmanager.",
+                "title": "Krone Breakfast Manager",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "limit-login-attempts-reloaded\/limit-login-attempts-reloaded.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "limit-login-attempts-reloaded\/limit-login-attempts-reloaded.php",
+                "name": "Limit Login Attempts Reloaded",
+                "version": "3.4.12",
+                "pluginURI": "",
+                "author": "Limit Login Attempts Reloaded",
+                "authorURI": "https:\/\/www.limitloginattempts.com\/",
+                "description": "Block excessive login attempts and protect your site against brute force attacks. Simple, yet powerful tools to improve site performance.",
+                "title": "Limit Login Attempts Reloaded",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "loco-translate\/loco.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "loco-translate\/loco.php",
+                "name": "Loco Translate",
+                "version": "2.8.11",
+                "pluginURI": "https:\/\/wordpress.org\/plugins\/loco-translate\/",
+                "author": "Tim Whitlock",
+                "authorURI": "https:\/\/localise.biz\/wordpress\/plugin",
+                "description": "Translate themes and plugins directly in WordPress",
+                "title": "Loco Translate",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "really-simple-ssl\/rlrsssl-really-simple-ssl.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "really-simple-ssl\/rlrsssl-really-simple-ssl.php",
+                "name": "Really Simple Security",
+                "version": "9.8.5",
+                "pluginURI": "https:\/\/really-simple-ssl.com",
+                "author": "Really Simple Security",
+                "authorURI": "https:\/\/really-simple-ssl.com\/about-us",
+                "description": "Easily improve site security with WordPress Hardening, Two-Factor Authentication (2FA), Login Protection, Vulnerability Detection and SSL certificate generation.",
+                "title": "Really Simple Security",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "widget-google-reviews\/grw.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "widget-google-reviews\/grw.php",
+                "name": "Rich Showcase for Google Reviews",
+                "version": "7.3.3",
+                "pluginURI": "https:\/\/wordpress.org\/plugins\/widget-google-reviews\/",
+                "author": "RichPlugins <support@richplugins.com>",
+                "authorURI": "https:\/\/richplugins.com",
+                "description": "Instantly display Google reviews on your website to increase user confidence and sales.",
+                "title": "Rich Showcase for Google Reviews",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "saa-admin-menu-controls\/saa-admin-menu-controls.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "saa-admin-menu-controls\/saa-admin-menu-controls.php",
+                "name": "SAA Admin Menu Controls",
+                "version": "1.0.1",
+                "pluginURI": "https:\/\/wpplugins.saadigital.com\/saa-admin-menu-controls\/",
+                "author": "SAA Digital",
+                "authorURI": "https:\/\/saadigital.com",
+                "description": "Simplify the WordPress admin for clients by hiding menu items, admin bar nodes, and default dashboard widgets. Configure independent rules per role, add a friendly client dashboard, and preview safely.",
+                "title": "SAA Admin Menu Controls",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "google-site-kit\/google-site-kit.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "google-site-kit\/google-site-kit.php",
+                "name": "Site Kit by Google",
+                "version": "1.193.0",
+                "pluginURI": "https:\/\/sitekit.withgoogle.com",
+                "author": "Google",
+                "authorURI": "https:\/\/opensource.google.com",
+                "description": "Site Kit is a one-stop solution for WordPress users to use everything Google has to offer to make them successful on the web.",
+                "title": "Site Kit by Google",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "updraftplus\/updraftplus.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "updraftplus\/updraftplus.php",
+                "name": "UpdraftPlus - Backup\/Restore",
+                "version": "1.26.17",
+                "pluginURI": "https:\/\/teamupdraft.com\/updraftplus",
+                "author": "TeamUpdraft, DavidAnderson",
+                "authorURI": "https:\/\/teamupdraft.com\/updraftplus",
+                "description": "Backup and restore: take backups locally, or backup to Amazon S3, Dropbox, Google Drive, Rackspace, (S)FTP, WebDAV & email, on automatic schedules.",
+                "title": "UpdraftPlus - Backup\/Restore",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "user-role-editor\/user-role-editor.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "user-role-editor\/user-role-editor.php",
+                "name": "User Role Editor",
+                "version": "4.68",
+                "pluginURI": "https:\/\/www.role-editor.com",
+                "author": "Vladimir Garagulya",
+                "authorURI": "https:\/\/www.role-editor.com",
+                "description": "Change\/add\/delete WordPress user roles and capabilities.",
+                "title": "User Role Editor",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "vikbooking\/vikbooking.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "vikbooking\/vikbooking.php",
+                "name": "VikBooking",
+                "version": "1.8.23",
+                "pluginURI": "https:\/\/vikwp.com\/plugin\/vikbooking",
+                "author": "E4J s.r.l.",
+                "authorURI": "https:\/\/vikwp.com",
+                "description": "Certified Booking Engine for Hotels and Accommodations.",
+                "title": "VikBooking",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "vikbooking-invoice-salutation\/vikbooking-invoice-salutation.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "vikbooking-invoice-salutation\/vikbooking-invoice-salutation.php",
+                "name": "VikBooking Invoice Salutation",
+                "version": "1.0.1",
+                "pluginURI": "",
+                "author": "Gasthaus Zur Krone",
+                "authorURI": "",
+                "description": "Replaces {anrede} in VikBooking invoice emails with booking custom field 15.",
+                "title": "VikBooking Invoice Salutation",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "vikchannelmanager\/vikchannelmanager.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "vikchannelmanager\/vikchannelmanager.php",
+                "name": "VikChannelManager",
+                "version": "1.9.30",
+                "pluginURI": "https:\/\/vikwp.com",
+                "author": "E4J s.r.l.",
+                "authorURI": "https:\/\/vikwp.com",
+                "description": "Hotels Channel Manager complementary plugin of Vik Booking.",
+                "title": "VikChannelManager",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "wp-vikstripe\/vikstripe.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "wp-vikstripe\/vikstripe.php",
+                "name": "VikStripe",
+                "version": "2.2.7",
+                "pluginURI": "",
+                "author": "E4J s.r.l.",
+                "authorURI": "https:\/\/vikwp.com",
+                "description": "Stripe integration to collect payments through the Vik plugins",
+                "title": "VikStripe",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "vikupdater\/vikupdater.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "vikupdater\/vikupdater.php",
+                "name": "VikUpdater",
+                "version": "2.0.6",
+                "pluginURI": "https:\/\/vikwp.com",
+                "author": "E4J s.r.l.",
+                "authorURI": "https:\/\/vikwp.com",
+                "description": "Plugin used to update commercial plugins that are not part of the official wordpress.org repository.",
+                "title": "VikUpdater",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "wp-optimize\/wp-optimize.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "wp-optimize\/wp-optimize.php",
+                "name": "WP-Optimize - Clean, Compress, Cache",
+                "version": "4.7.2",
+                "pluginURI": "https:\/\/teamupdraft.com\/wp-optimize",
+                "author": "TeamUpdraft, DavidAnderson",
+                "authorURI": "https:\/\/teamupdraft.com\/wp-optimize?utm_source=wpo-wp-dir&utm_medium=referral&utm_campaign=plugin-dir&utm_content=teamupdraft&utm_creative_format=author",
+                "description": "WP-Optimize makes your site fast and efficient. It cleans the database, compresses images and caches pages. Fast sites attract more traffic and users.",
+                "title": "WP-Optimize - Clean, Compress, Cache",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "wp-cerber\/wp-cerber.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "wp-cerber\/wp-cerber.php",
+                "name": "WP Cerber Security",
+                "version": "10.3.0",
+                "pluginURI": "https:\/\/wpcerber.com",
+                "author": "Cerber Tech Inc.",
+                "authorURI": "https:\/\/talk.wpcerber.com",
+                "description": "A continuously evolving security solution that orchestrates multiple layers of defense to harden WordPress resilience against cyber threats, spam, and malware. WP Cerber provides a multi-layered security symphony: robust login protection, 2FA, and GeoIP policies working in harmony with an integrity checker and anti-spam. Features deterministic bot detection and reCAPTCHA to block automated spam, providing real-time alerts via email and mobile notifications for efficient incident triage. Every component is synchronized to log events with forensic precision, ensuring you stay informed about user and intruder activity.",
+                "title": "WP Cerber Security",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "insert-headers-and-footers\/ihaf.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "insert-headers-and-footers\/ihaf.php",
+                "name": "WPCode Lite",
+                "version": "2.4.3",
+                "pluginURI": "https:\/\/www.wpcode.com\/",
+                "author": "WPCode",
+                "authorURI": "https:\/\/www.wpcode.com\/",
+                "description": "Easily add code snippets in WordPress. Insert scripts to the header and footer, add PHP code snippets with conditional logic, insert ads pixel, custom content, and more.",
+                "title": "WPCode Lite",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "duplicate-post\/duplicate-post.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "duplicate-post\/duplicate-post.php",
+                "name": "Yoast Duplicate Post",
+                "version": "4.7",
+                "pluginURI": "https:\/\/yoast.com\/wordpress\/plugins\/duplicate-post\/",
+                "author": "Enrico Battocchi & Team Yoast",
+                "authorURI": "https:\/\/yoa.st\/team-yoast-duplicate",
+                "description": "The go-to tool for cloning posts and pages, including the powerful Rewrite & Republish feature.",
+                "title": "Yoast Duplicate Post",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "wordpress-seo\/wp-seo.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "wordpress-seo\/wp-seo.php",
+                "name": "Yoast SEO",
+                "version": "29.0",
+                "pluginURI": "https:\/\/yoa.st\/1uj",
+                "author": "Team Yoast",
+                "authorURI": "https:\/\/yoa.st\/1uk",
+                "description": "The first true all-in-one SEO solution for WordPress, including on-page content analysis, XML sitemaps and much more.",
+                "title": "Yoast SEO",
+                "networkActive": false,
+                "active": true,
+                "mustUse": false,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "burst_rest_api_optimizer.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "burst_rest_api_optimizer.php",
+                "name": "Burst REST API Optimizer",
+                "version": "1.3.0",
+                "pluginURI": "https:\/\/burst-statistics.com",
+                "author": "Burst Statistics",
+                "authorURI": "https:\/\/burst-statistics.com",
+                "description": "Must-use plugin installed by Burst Pro to keep the Burst REST API fast by skipping unrelated plugins on Burst REST requests.",
+                "title": "Burst REST API Optimizer",
+                "networkActive": false,
+                "active": false,
+                "mustUse": true,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "elementor-safe-mode.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "elementor-safe-mode.php",
+                "name": "Elementor Safe Mode",
+                "version": "1.0.0",
+                "pluginURI": "https:\/\/elementor.com\/?utm_source=safe-mode&utm_campaign=plugin-uri&utm_medium=wp-dash",
+                "author": "Elementor.com",
+                "authorURI": "https:\/\/elementor.com\/?utm_source=safe-mode&utm_campaign=author-uri&utm_medium=wp-dash",
+                "description": "Safe Mode allows you to troubleshoot issues by only loading the editor, without loading the theme or any other plugin.",
+                "title": "Elementor Safe Mode",
+                "networkActive": false,
+                "active": false,
+                "mustUse": true,
+                "dropIns": false,
+                "isInArchive": true
+            },
+            "advanced-cache.php": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorPlugin",
+                "slug": "advanced-cache.php",
+                "name": "advanced-cache.php",
+                "version": "",
+                "pluginURI": "",
+                "author": "",
+                "authorURI": "",
+                "description": "",
+                "title": "",
+                "networkActive": false,
+                "active": false,
+                "mustUse": false,
+                "dropIns": true,
+                "isInArchive": true
+            }
+        },
+        "themes": {
+            "astra": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorTheme",
+                "slug": "astra",
+                "themeName": "Astra",
+                "version": "4.14.2",
+                "themeURI": "https:\/\/wpastra.com\/",
+                "parentTheme": false,
+                "template": "astra",
+                "stylesheet": "astra",
+                "description": "The Astra WordPress theme is lightning-fast and highly customizable. It has over 1 million downloads and the only theme in the world with 6,000+ five-star reviews! It\u2019s ideal for professional web designers, solopreneurs, small businesses, eCommerce, membership sites and any type of website. It offers special features and templates so it works perfectly with all page builders like Spectra, Elementor, Beaver Builder, etc. Fast performance, clean code, mobile-first design and schema markup are all built-in, making the theme exceptionally SEO-friendly. It\u2019s fully compatible with WooCommerce, SureCart and other eCommerce plugins and comes with lots of store-friendly features and templates. Astra also provides expert support for free users. A dedicated team of fully trained WordPress experts are on hand to help with every aspect of the theme. Try the live demo of Astra: https:\/\/zipwp.org\/themes\/astra\/",
+                "author": "Brainstorm Force",
+                "authorURI": "https:\/\/wpastra.com\/about\/?utm_source=theme_preview&utm_medium=author_link&utm_campaign=astra_theme",
+                "tags": [
+                    "custom-menu",
+                    "custom-logo",
+                    "entertainment",
+                    "one-column",
+                    "two-columns",
+                    "left-sidebar",
+                    "e-commerce",
+                    "right-sidebar",
+                    "custom-colors",
+                    "editor-style",
+                    "featured-images",
+                    "full-width-template",
+                    "microformats",
+                    "post-formats",
+                    "rtl-language-support",
+                    "theme-options",
+                    "threaded-comments",
+                    "translation-ready",
+                    "blog"
+                ],
+                "isAllowed": true,
+                "isActive": true,
+                "defaultTheme": false
+            },
+            "hello-elementor": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorTheme",
+                "slug": "hello-elementor",
+                "themeName": "Hello Elementor",
+                "version": "3.5.2",
+                "themeURI": "https:\/\/elementor.com\/hello-theme\/?utm_source=wp-themes&utm_campaign=theme-uri&utm_medium=wp-dash",
+                "parentTheme": false,
+                "template": "hello-elementor",
+                "stylesheet": "hello-elementor",
+                "description": "Hello Elementor is a lightweight and minimalist WordPress theme that was built specifically to work seamlessly with the Elementor site builder plugin. The theme is free, open-source, and designed for users who want a flexible, easy-to-use, and customizable website. The theme, which is optimized for performance, provides a solid foundation for users to build their own unique designs using the Elementor drag-and-drop site builder. Its simplicity and flexibility make it a great choice for both beginners and experienced Web Creators.",
+                "author": "Elementor Team",
+                "authorURI": "https:\/\/elementor.com\/?utm_source=wp-themes&utm_campaign=author-uri&utm_medium=wp-dash",
+                "tags": [
+                    "accessibility-ready",
+                    "flexible-header",
+                    "custom-colors",
+                    "custom-menu",
+                    "custom-logo",
+                    "featured-images",
+                    "rtl-language-support",
+                    "threaded-comments",
+                    "translation-ready"
+                ],
+                "isAllowed": true,
+                "isActive": false,
+                "defaultTheme": false
+            },
+            "ipsum": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorTheme",
+                "slug": "ipsum",
+                "themeName": "Ipsum",
+                "version": "1.0",
+                "themeURI": "https:\/\/wordpress.org\/themes\/ipsum\/",
+                "parentTheme": false,
+                "template": "ipsum",
+                "stylesheet": "ipsum",
+                "description": "Ipsum is a blank canvas built around the blogging experience, our proposal for what a default theme should be. Named after lorem ipsum, the placeholder that fills a page until real content arrives, it is composed enough to stand on its own and to be transformed the moment people start writing.",
+                "author": "the WordPress team",
+                "authorURI": "https:\/\/wordpress.org",
+                "tags": [
+                    "one-column",
+                    "featured-images",
+                    "full-site-editing",
+                    "block-patterns",
+                    "rtl-language-support",
+                    "sticky-post",
+                    "threaded-comments",
+                    "translation-ready",
+                    "wide-blocks",
+                    "block-styles",
+                    "style-variations",
+                    "blog"
+                ],
+                "isAllowed": true,
+                "isActive": false,
+                "defaultTheme": true
+            },
+            "twentytwentyfive": {
+                "CL_-=_-=": "Duplicator\\Installer\\Package\\DescriptorTheme",
+                "slug": "twentytwentyfive",
+                "themeName": "Twenty Twenty-Five",
+                "version": "1.5",
+                "themeURI": "https:\/\/wordpress.org\/themes\/twentytwentyfive\/",
+                "parentTheme": false,
+                "template": "twentytwentyfive",
+                "stylesheet": "twentytwentyfive",
+                "description": "Twenty Twenty-Five emphasizes simplicity and adaptability. It offers flexible design options, supported by a variety of patterns for different page types, such as services and landing pages, making it ideal for building personal blogs, professional portfolios, online magazines, or business websites. Its templates cater to various blog styles, from text-focused to image-heavy layouts. Additionally, it supports international typography and diverse color palettes, ensuring accessibility and customization for users worldwide.",
+                "author": "the WordPress team",
+                "authorURI": "https:\/\/wordpress.org",
+                "tags": [
+                    "one-column",
+                    "custom-colors",
+                    "custom-menu",
+                    "custom-logo",
+                    "editor-style",
+                    "featured-images",
+                    "full-site-editing",
+                    "block-patterns",
+                    "rtl-language-support",
+                    "sticky-post",
+                    "threaded-comments",
+                    "translation-ready",
+                    "wide-blocks",
+                    "block-styles",
+                    "style-variations",
+                    "accessibility-ready",
+                    "blog",
+                    "portfolio",
+                    "news"
+                ],
+                "isAllowed": true,
+                "isActive": false,
+                "defaultTheme": false
+            }
+        }
+    },
+    "defaultStorageId": 3,
+    "components": [
+        "package_component_db",
+        "package_component_core",
+        "package_component_plugins",
+        "package_component_themes",
+        "package_component_uploads",
+        "package_component_other"
+    ],
+    "forceActivatePlugins": [
+        "duplicator\/duplicator.php"
+    ],
+    "opts_delete": [
+        "dupli_opt_ui_view_state",
+        "dupli_opt_settings"
+    ],
+    "header": {
+        "name": "Duplicator",
+        "isDefault": true,
+        "logo": "",
+        "enabled": false,
+        "style": []
+    },
+    "overwriteInstallerParams": {
+        "cpnl-dbaction": {
+            "value": "create"
+        }
+    },
+    "installer_base_name": "",
+    "installer_backup_name": "20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_installer-backup.php",
+    "package_name": "20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_archive.zip",
+    "package_hash": "cdf80ef-10095802",
+    "package_notes": "",
+    "sourceIdentifier": "f+7;TKCS;QlKApgsJC7co&Z=MVuF2nISnp+9y2_J+S2D",
+    "telemetryUrl": "https:\/\/duplicator-telemetry.seedprod-account.workers.dev",
+    "telemetryEnabled": false
+}

@@ -1,0 +1,53 @@
+{
+    "report": {
+        "pass": 0,
+        "chunk": 1,
+        "chunkPos": {
+            "l0": "final_report",
+            "l1": null,
+            "l2": null
+        },
+        "progress_perc": 100,
+        "scan_tables": 179,
+        "scan_rows": 193310,
+        "scan_cells": 2420392,
+        "updt_tables": 19,
+        "updt_rows": 43469,
+        "updt_cells": 44455,
+        "errsql": [],
+        "errser": [],
+        "errkey": [],
+        "errsql_sum": 0,
+        "errser_sum": 0,
+        "errkey_sum": 0,
+        "profile_start": 1796899306.0753939,
+        "profile_end": 1796899393.7697561,
+        "time": "87.6944 sec.",
+        "err_all": 0,
+        "warn_all": 0,
+        "warnlist": []
+    },
+    "cTableParams": null,
+    "replaceData": [
+        {
+            "id": 0,
+            "prority": 12,
+            "scope": [
+                "___!GLOBAL!___!SCOPE!___"
+            ],
+            "type": "path",
+            "search": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff",
+            "replace": "D:\/dev\/kronelocal\/app\/public"
+        },
+        {
+            "id": 1,
+            "prority": 12,
+            "scope": [
+                "___!GLOBAL!___!SCOPE!___"
+            ],
+            "type": "urlnd",
+            "search": "https:\/\/zur-krone-waldaschaff.de",
+            "replace": "http:\/\/krone-local.local"
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+[Dec 10 10:37:25] 
+[Dec 10 10:37:25] ==DUPLICATOR INSTALLER BOOTSTRAP v5.3.0==
+[Dec 10 10:37:25] ----------------------------------------------------
+[Dec 10 10:37:25] Installer bootstrap start
+[Dec 10 10:37:25] Target dir dup folder "D:/dev/kronelocal/app/public/dup-installer"
+[Dec 10 10:37:25] Manual extract found so not going to extract D:/dev/kronelocal/app/public/dup-installer dir
+[Dec 10 10:37:25] EXTRACT D:/dev/kronelocal/app/public/dup-installer dir
+[Dec 10 10:37:25] NOTICE: Didn't need to extract the installer.
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/addons<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/api<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/assets<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/classes<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/ctrls<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/dup_descriptors_[HASH]<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/favicon<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/libs<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/src<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/templates<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/vendor<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/vendor-prefixed<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/dup-installer-log__[HASH].txt<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/index.php<br/>
+[Dec 10 10:37:25] Set permissions of D:/dev/kronelocal/app/public/dup-installer/main.installer.php<br/>
+[Dec 10 10:37:25] DONE: No detected errors so redirecting to the main installer. Main Installer URI = http://krone-local.local/dup-installer/main.installer.php

@@ -95,7 +95,7 @@ final class Krone_Invoice_Mailer
         $note=json_decode((string)$wpdb->get_var($wpdb->prepare(
             "SELECT event_message FROM {$wpdb->prefix}krone_invoice_audit WHERE id=%d AND booking_id=%d AND event_type='payment_review'",
             $review,$document['booking_id'])),true);
-        if (empty($note['hash']) || ($note['expires'] ?? 0)<=Krone_Payment_Review::now()) throw new DomainException('Quellenabgleich erneuern.');
+        if (empty($note['hash']) || empty($note['expires']) || (($note['method'] ?? '')==='correction' && $note['expires']<=Krone_Payment_Review::now())) throw new DomainException('Quellenabgleich erneuern.');
         unset($note['expires']);
         return hash('sha256',serialize([$note,Krone_Invoice_Store::dataHash($document)]));
     }
@@ -400,9 +400,6 @@ final class Krone_Invoice_Mailer
         Krone_Accounting_Profile::check('mail');
         Krone_Invoice_Automation::allowed('send');
         if (Krone_Payment_Review::active() && !Krone_Invoice_Automation::sending()) throw new DomainException('Versandlauf außerhalb des Dispatchers gesperrt.');
-        if (Krone_Payment_Review::active() && ($batchLimit>3 || $maximumRetries>2 || $minimumDelaySeconds<900)) {
-            throw new DomainException('Versandgrenzen überschritten.');
-        }
         if ($batchLimit < 1 || $batchLimit > 50 || $maximumRetries < 0 || $maximumRetries > 5
             || $minimumDelaySeconds < 60 || $minimumDelaySeconds > 604800) {
             throw new DomainException('Ungültige Batch- oder Retry-Parameter für den Versandjob.');

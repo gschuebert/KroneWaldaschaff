@@ -5,38 +5,6 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 final class Krone_Production_Mail implements Krone_Invoice_Mail_Transport
 {
-    // Import only authenticated SMTP settings. Never inherit recipients or MIME parts from hooks.
-    private function prepare(PHPMailer $config,array $m,string $bytes,string $hash,int $size): PHPMailer
-    {
-        if ($config->Mailer!=='smtp' || !$config->SMTPAuth || !$config->Username || !$config->Password
-            || !preg_match('/^[a-z0-9.-]+$/iD',$config->Host)
-            || !in_array($config->Port.'/'.$config->SMTPSecure,['587/tls','465/ssl'],true)
-            || $config->getAllRecipientAddresses() || $config->getReplyToAddresses()
-            || $config->getCustomHeaders() || $config->getAttachments()
-            || !is_email($m['from_email']) || !is_email($m['recipient'])
-            || strlen($bytes)!==$size || !str_starts_with($bytes,'%PDF-') || !hash_equals($hash,hash('sha256',$bytes))) {
-            throw new DomainException('SMTP-Konfiguration oder Anlage prüfen.');
-        }
-        $logo=base64_decode($m['logo'],true);
-        if (!$logo || strlen($logo)>262144 || !str_starts_with($logo,"\x89PNG\r\n\x1a\n")) throw new DomainException('Logo prüfen.');
-        $mail=new PHPMailer(true);
-        $mail->isSMTP();
-        foreach (['Host','Port','SMTPAuth','Username','Password','SMTPSecure'] as $key) $mail->$key=$config->$key;
-        $mail->Timeout=8;
-        $mail->CharSet='UTF-8';
-        $mail->setFrom($m['from_email'],$m['from_name'],false);
-        $mail->Sender=$m['from_email'];
-        $mail->addReplyTo($m['from_email'],$m['from_name']);
-        $mail->addAddress($m['recipient']);
-        $mail->isHTML(true);
-        $mail->Subject=$m['subject'];
-        $mail->Body=$m['html'];
-        $mail->AltBody=$m['body'];
-        $mail->addStringEmbeddedImage($logo,'krone-hotel-logo','krone-logo.png','base64','image/png');
-        $mail->addStringAttachment($bytes,$m['filename'],'base64','application/pdf');
-        return $mail;
-    }
-
     public function send(array $message,string $pdfPath,string $expectedHash,int $expectedBytes): array
     {
         Krone_Accounting_Profile::check('mail');
@@ -58,20 +26,65 @@ final class Krone_Production_Mail implements Krone_Invoice_Mail_Transport
                 $identity=Krone_Production::identity(Krone_Production::plan(),Krone_Production::native());
                 if ($message['from_email']!==$identity['email'] || $message['from_name']!==$identity['hotel']) throw new DomainException();
             }
-            $config=new PHPMailer(true);
-            do_action_ref_array('phpmailer_init',[&$config]);
-            $mail=$this->prepare($config,$message,(string)@file_get_contents($pdfPath),$expectedHash,$expectedBytes);
-            $smtp=new Krone_Tracked_SMTP();
-            $mail->setSMTPInstance($smtp);
-            if (!$mail->preSend()) throw new DomainException();
+            if (!is_email($message['from_email']) || !is_email($message['recipient'])
+                || preg_match('/[\r\n<>]/',$message['from_name']) || preg_match('/[\r\n]/',$message['subject'])) {
+                throw new DomainException();
+            }
         } catch (Throwable $e) {
-            return ['status'=>'blocked','error_code'=>'smtp_configuration','message'=>'Absender, SMTP-Konfiguration oder Anlage prüfen.'];
+            return ['status'=>'blocked','error_code'=>'mail_identity','message'=>'Absender und Empfänger mit der Versandvorschau abgleichen.'];
         }
-        try { $mail->postSend(); }
-        catch (Throwable $e) { /* Only use the SMTP transaction outcome. */ }
-        $status=$smtp->outcome();
-        if ($status==='accepted_by_mailer') return ['status'=>$status,'message_id'=>$mail->getLastMessageID()];
-        return ['status'=>$status,'error_code'=>$smtp->failureCode(),
-            'message'=>$status==='unknown' ? 'SMTP-Annahme unklar. Manuell klären.' : 'SMTP-Versand fehlgeschlagen.'];
+        $bytes=(string)@file_get_contents($pdfPath);
+        if (strlen($bytes)!==$expectedBytes || !str_starts_with($bytes,'%PDF-') || !hash_equals($expectedHash,hash('sha256',$bytes))) {
+            return ['status'=>'blocked','error_code'=>'pdf_integrity_failed','message'=>'Archiv-PDF fehlt oder wurde verändert.'];
+        }
+        $logo=base64_decode($message['logo'],true);
+        if (!$logo || strlen($logo)>262144 || !str_starts_with($logo,"\x89PNG\r\n\x1a\n")) {
+            return ['status'=>'blocked','error_code'=>'mail_logo','message'=>'Das Logo der Versandvorschau ist ungültig.'];
+        }
+
+        // WordPress selects the transport. Keep invoice MIME parts separate from other site mail.
+        $previous=$GLOBALS['phpmailer'] ?? null;
+        unset($GLOBALS['phpmailer']);
+        $preparing=false;
+        $smtp=null;
+        $init=static function(PHPMailer $mail) use ($message,$bytes,$logo,$pdfPath,&$preparing,&$smtp) {
+            if ($mail->Subject!==$message['subject'] && !in_array($pdfPath,array_column($mail->getAttachments(),0),true)) return;
+            $preparing=true;
+            if (array_keys($mail->getAllRecipientAddresses())!==[strtolower($message['recipient'])]
+                || count($mail->getToAddresses())!==1 || $mail->getCcAddresses() || $mail->getBccAddresses()) {
+                throw new DomainException('Empfänger geändert.');
+            }
+            $mail->AltBody=$message['body'];
+            $mail->clearAttachments();
+            $mail->addStringEmbeddedImage($logo,'krone-hotel-logo','krone-logo.png','base64','image/png');
+            $mail->addStringAttachment($bytes,$message['filename'],'base64','application/pdf');
+            if ($mail->Mailer==='smtp' && get_class($mail->getSMTPInstance())===\PHPMailer\PHPMailer\SMTP::class) {
+                $smtp=new Krone_Tracked_SMTP();
+                $mail->setSMTPInstance($smtp);
+            }
+            $preparing=false;
+        };
+        add_action('phpmailer_init',$init,PHP_INT_MAX);
+        try {
+            $sender=$message['from_name'].' <'.$message['from_email'].'>';
+            $ok=wp_mail($message['recipient'],$message['subject'],$message['html'],
+                ['Content-Type: text/html; charset=UTF-8','From: '.$sender,'Reply-To: '.$sender],
+                [$message['filename']=>$pdfPath]);
+            if ($ok===true) return ['status'=>'accepted_by_mailer','message_id'=>($GLOBALS['phpmailer'] ?? null)?->getLastMessageID() ?? ''];
+            if ($smtp) {
+                $status=$smtp->outcome();
+                if ($status==='accepted_by_mailer') return ['status'=>$status];
+                return ['status'=>$status,'error_code'=>$smtp->failureCode(),
+                    'message'=>$status==='unknown'?'SMTP-Annahme unklar. Manuell klären.':'SMTP-Versand fehlgeschlagen.'];
+            }
+            if ($ok!==false) return ['status'=>'unknown','error_code'=>'wp_mail_unknown','message'=>'Annahme durch WordPress unklar. Mailprotokoll prüfen.'];
+            return ['status'=>'failed','error_code'=>'wp_mail_failed','message'=>'WordPress meldet einen Versandfehler. Mailprotokoll beim Hoster prüfen.'];
+        } catch (Throwable $e) {
+            if ($preparing) return ['status'=>'blocked','error_code'=>'mail_preparation','message'=>'Empfänger oder MIME-Anlagen wurden beim Versand nicht übernommen.'];
+            return ['status'=>'unknown','error_code'=>'wp_mail_unknown','message'=>'WordPress-Versand unklar. Vor Neuversand Mailprotokoll prüfen.'];
+        } finally {
+            remove_action('phpmailer_init',$init,PHP_INT_MAX);
+            $GLOBALS['phpmailer']=$previous;
+        }
     }
 }

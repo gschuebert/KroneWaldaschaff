@@ -23,6 +23,19 @@ final class Krone_OTA_Settlement
             :'Zahlungsstatus in Prüfung · Payment under review').'</p>';
     }
 
+    // Native Channel Manager imports carry both the channel and its reservation ID.
+    public static function imported(array $order): bool
+    {
+        $channel=trim((string)($order['channel'] ?? ''));
+        return Krone_Accounting_Profile::live() && !empty($order['idorderota']) && $channel!==''
+            && !in_array($channel,[self::CHANNEL,'synthetic-local-test'],true);
+    }
+
+    public static function bookingCom(string $channel): bool
+    {
+        return in_array(strtolower(explode('_',trim($channel),2)[0]),['booking.com','bookingcom'],true);
+    }
+
     public static function local(array $o): bool
     {
         return ($o['channel']??'')===self::CHANNEL && Krone_Accounting_Profile::mode()==='local'

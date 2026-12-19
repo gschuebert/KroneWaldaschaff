@@ -1,0 +1,2757 @@
+********************************************************************************
+* DUPLICATOR-PRO: Install-Log
+* STEP-0 START @ 10:37:25
+* NOTICE: Do NOT post to public sites or forums!!
+********************************************************************************
+PACKAGE INFO________ ORIGINAL SERVER                        |CURRENT SERVER
+OS__________________: Linux                                 |WINNT
+PHP VERSION_________: 8.4.28                                |8.4.28
+********************************************************************************
+CURRENT SERVER INFO
+PHP_________________: 8.4.28 | SAPI: cgi-fcgi
+PHP MEMORY__________: 4294967296 | SUHOSIN: disabled
+ARCHITECTURE________: 64-bit
+SERVER______________: Apache/2.4.43 (Win32) mod_fcgid/2.3.9a
+DOC ROOT____________: "D:/dev/kronelocal/app/public"
+REQUEST URL_________: "http://krone-local.local"
+********************************************************************************
+OVERWRITE PARAMS
+ *** FROM PACKAGE
+PARAM SET KEY[cpnl-dbaction]
+********************************************************************************
+MAINTENANCE MODE DISABLE
+INSTALLER INFO
+
+INSTALL MODES_______: CLASSIC, OVERWRITE
+ADDONS______________: LiteBase
+TEMPLATE____________: "base"
+VALIDATE ON START___: "normal"
+PATH_NEW____________: "D:/dev/kronelocal/app/public"
+URL_NEW_____________: "http://krone-local.local"
+********************************************************************************
+ARCHIVE INFO
+
+ARCHIVE NAME________: "D:/dev/kronelocal/app/public/20240717_1_gasthauskronewaldaschaff_[HASH]_20261210095802_archive.zip"
+ARCHIVE SIZE________: 237.89MB
+CREATED_____________: 2026-12-10 09:58:02
+WP VERSION__________: 7.2
+DUP VERSION_________: 5.3.0
+LICENSE_____________: Free version
+PACKAGE COMPONENTS__: Database, Core, Plugins, Themes, Media, Other
+DB VERSION__________: 11.8.9
+DB FILE SIZE________: 121.2MB
+DB TABLES___________: 179
+DB ROWS_____________: 174113
+URL HOME____________: https://zur-krone-waldaschaff.de
+URL CORE____________: https://zur-krone-waldaschaff.de
+URL CONTENT_________: https://zur-krone-waldaschaff.de/wp-content
+URL UPLOAD__________: https://zur-krone-waldaschaff.de/wp-content/uploads
+URL PLUGINS_________: https://zur-krone-waldaschaff.de/wp-content/plugins
+URL MU PLUGINS______: https://zur-krone-waldaschaff.de/wp-content/mu-plugins
+URL THEMES__________: https://zur-krone-waldaschaff.de/wp-content/themes
+PATH HOME___________: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff
+PATH ABS____________: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff
+PATH WPCONFIG_______: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff
+PATH WPCONTENT______: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content
+PATH UPLOADS________: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/uploads
+PATH PLUGINS________: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/plugins
+PATH MUPLUGINS______: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/mu-plugins
+PATH THEMES_________: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff/wp-content/themes
+
+SUBSITES
+SUBSITE [ID:   1] "zur-krone-waldaschaff.de/"
+
+PLUGINS
+PLUGIN [SLUG:3d-flipbook-dflip-lite/3d-flipbook-dflip-lite.php ][ON:true ]  3D FlipBook : DearFlip Lite
+PLUGIN [SLUG:admin-site-enhancements/admin-site-enhancements.php][ON:true ]  Admin and Site Enhancements (ASE)
+PLUGIN [SLUG:astra-addon/astra-addon.php                       ][ON:true ]  Astra Pro
+PLUGIN [SLUG:burst-statistics/burst.php                        ][ON:true ]  Burst Statistics - Privacy-Friendly Analytics for WordPress
+PLUGIN [SLUG:cloudflare/cloudflare.php                         ][ON:true ]  Cloudflare
+PLUGIN [SLUG:duplicator/duplicator.php                         ][ON:true ]  Duplicator
+PLUGIN [SLUG:e4jconnecttrial/e4jconnecttrial.php               ][ON:true ]  E4jConnect Trial
+PLUGIN [SLUG:elementor/elementor.php                           ][ON:true ]  Elementor
+PLUGIN [SLUG:elementor-pro/elementor-pro.php                   ][ON:true ]  Elementor Pro
+PLUGIN [SLUG:erecht24/erecht24.php                             ][ON:true ]  eRecht24 legal texts for WordPress
+PLUGIN [SLUG:internal-links/wp-internal-linkjuicer.php         ][ON:true ]  Internal Link Juicer
+PLUGIN [SLUG:krone-accounting-manager/krone-accounting-manager.php][ON:true ]  Krone Accounting Manager
+PLUGIN [SLUG:krone-breakfast-manager/krone-breakfast-manager.php][ON:true ]  Krone Breakfast Manager
+PLUGIN [SLUG:limit-login-attempts-reloaded/limit-login-attempts-reloaded.php][ON:true ]  Limit Login Attempts Reloaded
+PLUGIN [SLUG:loco-translate/loco.php                           ][ON:true ]  Loco Translate
+PLUGIN [SLUG:really-simple-ssl/rlrsssl-really-simple-ssl.php   ][ON:true ]  Really Simple Security
+PLUGIN [SLUG:widget-google-reviews/grw.php                     ][ON:true ]  Rich Showcase for Google Reviews
+PLUGIN [SLUG:saa-admin-menu-controls/saa-admin-menu-controls.php][ON:true ]  SAA Admin Menu Controls
+PLUGIN [SLUG:google-site-kit/google-site-kit.php               ][ON:true ]  Site Kit by Google
+PLUGIN [SLUG:updraftplus/updraftplus.php                       ][ON:true ]  UpdraftPlus - Backup/Restore
+PLUGIN [SLUG:user-role-editor/user-role-editor.php             ][ON:true ]  User Role Editor
+PLUGIN [SLUG:vikbooking/vikbooking.php                         ][ON:true ]  VikBooking
+PLUGIN [SLUG:vikbooking-invoice-salutation/vikbooking-invoice-salutation.php][ON:true ]  VikBooking Invoice Salutation
+PLUGIN [SLUG:vikchannelmanager/vikchannelmanager.php           ][ON:true ]  VikChannelManager
+PLUGIN [SLUG:wp-vikstripe/vikstripe.php                        ][ON:true ]  VikStripe
+PLUGIN [SLUG:vikupdater/vikupdater.php                         ][ON:true ]  VikUpdater
+PLUGIN [SLUG:wp-optimize/wp-optimize.php                       ][ON:true ]  WP-Optimize - Clean, Compress, Cache
+PLUGIN [SLUG:wp-cerber/wp-cerber.php                           ][ON:true ]  WP Cerber Security
+PLUGIN [SLUG:insert-headers-and-footers/ihaf.php               ][ON:true ]  WPCode Lite
+PLUGIN [SLUG:duplicate-post/duplicate-post.php                 ][ON:true ]  Yoast Duplicate Post
+PLUGIN [SLUG:wordpress-seo/wp-seo.php                          ][ON:true ]  Yoast SEO
+PLUGIN [SLUG:burst_rest_api_optimizer.php                      ][ON:false]  Burst REST API Optimizer
+PLUGIN [SLUG:elementor-safe-mode.php                           ][ON:false]  Elementor Safe Mode
+PLUGIN [SLUG:advanced-cache.php                                ][ON:false]  advanced-cache.php
+
+********************************************************************************
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\ctrls\ctrl.base.php:203][DELTA:   6.49408]  MESSAGE:END RENDER PAGE
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [sparam_s1] START
+AJAX ACTION [sparam_s1] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+STEP ACTION: "on-validate"
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\ctrls\ctrl.base.php:203][DELTA:   0.14014]  MESSAGE:END RENDER PAGE
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [validate] START
+START TEST "Archive Check" [CLASS: DUPX_Validation_test_archive_check]
+LOG-TIME[DELTA:   0.00004]  MESSAGE:TEST "Archive Check" RESULT: passed
+
+START TEST "Duplicator importer version" [CLASS: DUPX_Validation_test_importer_version]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Duplicator importer version" RESULT: skip
+
+START TEST "Overwrite Install" [CLASS: DUPX_Validation_test_owrinstall]
+LOG-TIME[DELTA:   0.00002]  MESSAGE:TEST "Overwrite Install" RESULT: soft warning
+
+START TEST "Disaster Recovery" [CLASS: DUPX_Validation_test_recovery]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Disaster Recovery" RESULT: skip
+
+START TEST "Partial Backup Check" [CLASS: DUPX_Validation_test_importable]
+LOG-TIME[DELTA:   0.00140]  MESSAGE:TEST "Partial Backup Check" RESULT: passed
+
+START TEST "REST API test" [CLASS: DUPX_Validation_test_rest_api]
+LOG-TIME[DELTA:   0.00005]  MESSAGE:TEST "REST API test" RESULT: skip
+
+START TEST "Manual extraction detected" [CLASS: DUPX_Validation_test_manual_extraction]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Manual extraction detected" RESULT: good
+
+START TEST "Database Only" [CLASS: DUPX_Validation_test_dbonly_iswordpress]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Database Only" RESULT: skip
+
+START TEST "Package Age" [CLASS: DUPX_Validation_test_package_age]
+LOG-TIME[DELTA:   0.00002]  MESSAGE:TEST "Package Age" RESULT: good
+
+START TEST "Replace PATHs in database" [CLASS: DUPX_Validation_test_replace_paths]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Replace PATHs in database" RESULT: skip
+
+START TEST "Managed hosting supported" [CLASS: DUPX_Validation_test_managed_supported]
+LOG-TIME[DELTA:   0.00012]  MESSAGE:TEST "Managed hosting supported" RESULT: skip
+
+START TEST "Siteground" [CLASS: DUPX_Validation_test_siteground]
+LOG-TIME[DELTA:   0.00009]  MESSAGE:TEST "Siteground" RESULT: skip
+
+START TEST "Subomain multisite installation in subfolder" [CLASS: DUPX_Validation_test_multisite_subfolder]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Subomain multisite installation in subfolder" RESULT: skip
+
+START TEST "Addon Sites" [CLASS: DUPX_Validation_test_addon_sites]
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+LOG-TIME[DELTA:   2.95925]  MESSAGE:TEST "Addon Sites" RESULT: good
+
+START TEST "Wordfence" [CLASS: DUPX_Validation_test_wordfence]
+LOG-TIME[DELTA:   0.00301]  MESSAGE:TEST "Wordfence" RESULT: good
+
+START TEST "Table prefix of managed hosting" [CLASS: DUPX_Validation_test_managed_tprefix]
+LOG-TIME[DELTA:   0.00018]  MESSAGE:TEST "Table prefix of managed hosting" RESULT: skip
+
+START TEST "Wordpress Configuration" [CLASS: DUPX_Validation_test_wp_config]
+LOG-TIME[DELTA:   0.00235]  MESSAGE:TEST "Wordpress Configuration" RESULT: passed
+
+START TEST "PHP Version Mismatch" [CLASS: DUPX_Validation_test_php_version]
+LOG-TIME[DELTA:   0.00002]  MESSAGE:TEST "PHP Version Mismatch" RESULT: good
+
+START TEST "PHP Open Base" [CLASS: DUPX_Validation_test_open_basedir]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "PHP Open Base" RESULT: good
+
+START TEST "PHP Memory Limit" [CLASS: DUPX_Validation_test_memory_limit]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "PHP Memory Limit" RESULT: good
+
+START TEST "PHP Extensions" [CLASS: DUPX_Validation_test_extensions]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "PHP Extensions" RESULT: good
+
+START TEST "PHP Mysqli" [CLASS: DUPX_Validation_test_mysql_connect]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "PHP Mysqli" RESULT: passed
+
+START TEST "PHP Functions and Classes" [CLASS: DUPX_Validation_test_php_functionalities]
+LOG-TIME[DELTA:   0.00002]  MESSAGE:TEST "PHP Functions and Classes" RESULT: passed
+
+START TEST "PHP Timeout" [CLASS: DUPX_Validation_test_timeout]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "PHP Timeout" RESULT: good
+
+START TEST "Disk Space" [CLASS: DUPX_Validation_test_disk_space]
+LOG-TIME[DELTA:   0.00015]  MESSAGE:TEST "Disk Space" RESULT: good
+
+START TEST "Permissions: General" [CLASS: DUPX_Validation_test_iswritable]
+LOG-TIME[DELTA:   0.67203]  MESSAGE:TEST "Permissions: General" RESULT: passed
+
+START TEST "Permissions: Configs Files " [CLASS: DUPX_Validation_test_iswritable_configs]
+LOG-TIME[DELTA:   0.00050]  MESSAGE:TEST "Permissions: Configs Files " RESULT: passed
+
+START TEST "Extract only files" [CLASS: DUPX_Validation_test_db_excluded]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Extract only files" RESULT: passed
+
+START TEST "Cpanel connection" [CLASS: DUPX_Validation_test_cpnl_connection]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Cpanel connection" RESULT: skip
+
+START TEST "Create Database User" [CLASS: DUPX_Validation_test_cpnl_new_user]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Create Database User" RESULT: skip
+
+START TEST "Host Name" [CLASS: DUPX_Validation_test_db_host_name]
+LOG-TIME[DELTA:   0.00002]  MESSAGE:TEST "Host Name" RESULT: passed
+
+START TEST "Host Connection" [CLASS: DUPX_Validation_test_db_connection]
+LOG-TIME[DELTA:   2.10278]  MESSAGE:TEST "Host Connection" RESULT: passed
+
+START TEST "Staging Sites" [CLASS: DUPX_Validation_test_staging_sites]
+LOG-TIME[DELTA:   0.00197]  MESSAGE:TEST "Staging Sites" RESULT: passed
+
+START TEST "Database Version" [CLASS: DUPX_Validation_test_db_version]
+LOG-TIME[DELTA:   0.00079]  MESSAGE:TEST "Database Version" RESULT: soft warning
+
+START TEST "Create New Database" [CLASS: DUPX_Validation_test_db_create]
+LOG-TIME[DELTA:   0.00003]  MESSAGE:TEST "Create New Database" RESULT: skip
+
+START TEST "Database Engine Support" [CLASS: DUPX_Validation_test_db_supported_engine]
+LOG-TIME[DELTA:   0.00019]  MESSAGE:TEST "Database Engine Support" RESULT: passed
+
+START TEST "Database GTID Mode" [CLASS: DUPX_Validation_test_db_gtid_mode]
+LOG-TIME[DELTA:   0.00028]  MESSAGE:TEST "Database GTID Mode" RESULT: passed
+
+START TEST "Privileges: User Visibility" [CLASS: DUPX_Validation_test_db_visibility]
+LOG-TIME[DELTA:   0.00017]  MESSAGE:TEST "Privileges: User Visibility" RESULT: passed
+
+START TEST "Manual Table Check" [CLASS: DUPX_Validation_test_db_manual_tables_count]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Manual Table Check" RESULT: skip
+
+START TEST "Multiple WP Installs" [CLASS: DUPX_Validation_test_db_multiple_wp_installs]
+LOG-TIME[DELTA:   0.00358]  MESSAGE:TEST "Multiple WP Installs" RESULT: soft warning
+
+START TEST "Privileges: User Resources" [CLASS: DUPX_Validation_test_db_user_resources]
+LOG-TIME[DELTA:   0.00073]  MESSAGE:TEST "Privileges: User Resources" RESULT: passed
+
+START TEST "Privileges: User Table Access" [CLASS: DUPX_Validation_test_db_user_perms]
+LOG-TIME[DELTA:   0.02779]  MESSAGE:TEST "Privileges: User Table Access" RESULT: passed
+
+START TEST "Privileges: 'Show Variables' Query" [CLASS: DUPX_Validation_test_db_custom_queries]
+LOG-TIME[DELTA:   0.00050]  MESSAGE:TEST "Privileges: 'Show Variables' Query" RESULT: passed
+
+START TEST "Source Database Triggers" [CLASS: DUPX_Validation_test_db_triggers]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Source Database Triggers" RESULT: passed
+
+START TEST "Character Set and Collation Support" [CLASS: DUPX_Validation_test_db_supported_default_charset]
+LOG-TIME[DELTA:   0.00270]  MESSAGE:TEST "Character Set and Collation Support" RESULT: passed
+
+START TEST "Character Set and  Collation Capability" [CLASS: DUPX_Validation_test_db_supported_charset]
+LOG-TIME[DELTA:   0.00058]  MESSAGE:TEST "Character Set and  Collation Capability" RESULT: hard warning
+
+START TEST "Tables Case Sensitivity" [CLASS: DUPX_Validation_test_db_case_sensitive_tables]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Tables Case Sensitivity" RESULT: skip
+
+START TEST "Tables Flagged for Removal or Backup" [CLASS: DUPX_Validation_test_db_affected_tables]
+LOG-TIME[DELTA:   0.00350]  MESSAGE:TEST "Tables Flagged for Removal or Backup" RESULT: soft warning
+
+START TEST "Prefix too long" [CLASS: DUPX_Validation_test_db_prefix_too_long]
+LOG-TIME[DELTA:   0.00041]  MESSAGE:TEST "Prefix too long" RESULT: passed
+
+START TEST "Database cleanup" [CLASS: DUPX_Validation_test_db_cleanup]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "Database cleanup" RESULT: skip
+
+START TEST "User created cleanup" [CLASS: DUPX_Validation_test_db_user_cleanup]
+LOG-TIME[DELTA:   0.00001]  MESSAGE:TEST "User created cleanup" RESULT: skip
+
+
+CTRL PARAMS AFTER VALIDATION
+AJAX ACTION [validate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [proceed_confirm_dialog] START
+AJAX ACTION [proceed_confirm_dialog] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [sparam_s1] START
+AJAX ACTION [sparam_s1] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [dbgunzip] START
+AJAX ACTION [dbgunzip] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+findDupInstallerFolder error; set no subfolder
+INITIALIZE FILTERS
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+********************************************************************************
+* DUPLICATOR-PRO: Install-Log
+* STEP-1 START @ 10:38:51
+* NOTICE: Do NOT post to public sites or forums!!
+********************************************************************************
+USER INPUTS
+INSTALL TYPE________: single site
+BLOG NAME___________: "Gasthaus Krone Waldaschaff"
+HOME URL NEW________: "http://krone-local.local"
+SITE URL NEW________: "http://krone-local.local"
+CONTENT URL NEW_____: "http://krone-local.local/wp-content"
+UPLOAD URL NEW______: "http://krone-local.local/wp-content/uploads"
+PLUGINS URL NEW_____: "http://krone-local.local/wp-content/plugins"
+MUPLUGINS URL NEW___: "http://krone-local.local/wp-content/mu-plugins"
+HOME PATH NEW_______: "D:/dev/kronelocal/app/public"
+SITE PATH NEW_______: "D:/dev/kronelocal/app/public"
+CONTENT PATH NEW____: "D:/dev/kronelocal/app/public/wp-content"
+UPLOAD PATH NEW_____: "D:/dev/kronelocal/app/public/wp-content/uploads"
+PLUGINS PATH NEW____: "D:/dev/kronelocal/app/public/wp-content/plugins"
+MUPLUGINS PATH NEW__: "D:/dev/kronelocal/app/public/wp-content/mu-plugins"
+ARCHIVE ACTION______: "donothing"
+SKIP WP FILES_______: "none"
+ARCHIVE ENGINE______: "ziparchivechunking"
+SET DIR PERMS_______: false
+DIR PERMS VALUE_____: 0755
+SET FILE PERMS______: false
+FILE PERMS VALUE____: 0644
+SAFE MODE___________: 0
+LOGGING_____________: 1
+ZIP THROTTLING______: false
+WP CONFIG___________: "modify"
+HTACCESS CONFIG_____: "new"
+OTHER CONFIG________: "new"
+FILE TIME___________: "current"
+REMOVE RENDUNDANT___: false
+********************************************************************************
+
+REMOVE FILTERS
+	DIR : "D:/dev/kronelocal/app/public/dup-installer"
+	FILE: "D:/dev/kronelocal/app/public/20240717_1_gasthauskronewaldaschaff_[HASH]_20261210095802_installer-backup.php"
+	FILE: "D:/dev/kronelocal/app/public/20240717_1_gasthauskronewaldaschaff_[HASH]_20261210095802_archive.zip"
+	FILE: "D:/dev/kronelocal/app/public/installer.php"
+	FILE: "D:/dev/kronelocal/app/public/dup-installer-bootlog__61ff294-10095802.txt"
+EXTRACTION FILTERS
+	DIR : "dup-installer"
+	FILE: "20240717_1_gasthauskronewaldaschaff_[HASH]_20261210095802_installer-backup.php"
+--------------------------------------
+
+
+EXTRACTION: ZIP CHUNKING >>> START
+BEFORE EXTRACION ACTIONS
+
+*** RESET CONFIG FILES IN CURRENT HOSTING
+RESET CONFIG FILES: I'M GOING TO MOVE CONFIG FILE "wp-config.php" IN ORIGINAL FOLDER
+	CONFIG FILE HAS BEEN RESET
+RESET CONFIG FILES: I'M GOING TO MOVE CONFIG FILE ".htaccess" IN ORIGINAL FOLDER
+	CONFIG FILE HAS BEEN RESET
+*** RESET CONFIG FILES END
+REMOVE DONOTHING FILES
+LOG-TIME RESET TIME
+REMOVE FILES
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/3d-flipbook-dflip-lite"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/admin-site-enhancements"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/astra-addon"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/burst-statistics"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/cloudflare"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/duplicator"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/e4jconnecttrial"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/elementor"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/elementor-pro"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/erecht24"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/internal-links"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/krone-accounting-manager"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/krone-breakfast-manager"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/limit-login-attempts-reloaded"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/loco-translate"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/really-simple-ssl"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/widget-google-reviews"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/saa-admin-menu-controls"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/google-site-kit"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/updraftplus"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/user-role-editor"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/vikbooking"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/vikbooking-invoice-salutation"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/vikchannelmanager"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/wp-vikstripe"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/vikupdater"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/wp-optimize"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/wp-cerber"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/insert-headers-and-footers"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/duplicate-post"
+REMOVE FOLDER "D:/dev/kronelocal/app/public/wp-content/plugins/wordpress-seo"
+REMOVE FILE "D:/dev/kronelocal/app/public/wp-content/mu-plugins/burst_rest_api_optimizer.php"
+REMOVE FILE "D:/dev/kronelocal/app/public/wp-content/mu-plugins/elementor-safe-mode.php"
+REMOVE FILE "D:/dev/kronelocal/app/public/wp-content/advanced-cache.php"
+LOG-TIME[DELTA:   4.70861]  MESSAGE:FOLDERS REMOVED
+MAINTENANCE MODE ENABLE
+
+*** CREATE FOLDER AND PERMISSION PREPARE
+FOLDER PREPARE DONE
+ARCHIVE OFFSET 0
+CHUNK COMPLETE - RUNTIME: 6.8853 sec. - Files processed: 1 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 1
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0135 sec. - Files processed: 6,861 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 6861
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0155 sec. - Files processed: 8,007 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 8007
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0162 sec. - Files processed: 9,337 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 9337
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0118 sec. - Files processed: 10,269 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 10269
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0210 sec. - Files processed: 11,430 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 11430
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0138 sec. - Files processed: 12,500 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 12500
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0116 sec. - Files processed: 13,484 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 13484
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0111 sec. - Files processed: 14,456 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 14456
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0152 sec. - Files processed: 14,927 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 14927
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0142 sec. - Files processed: 16,030 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 16030
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0135 sec. - Files processed: 17,260 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 17260
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0140 sec. - Files processed: 18,341 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 18341
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0144 sec. - Files processed: 19,432 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 19432
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0190 sec. - Files processed: 20,507 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 20507
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0142 sec. - Files processed: 21,789 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 21789
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0151 sec. - Files processed: 22,891 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 22891
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0148 sec. - Files processed: 24,130 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 24130
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0231 sec. - Files processed: 25,160 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 25160
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0165 sec. - Files processed: 26,053 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 26053
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0113 sec. - Files processed: 27,269 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 27269
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0117 sec. - Files processed: 28,301 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 28301
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0142 sec. - Files processed: 29,495 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 29495
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0160 sec. - Files processed: 30,499 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 30499
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0147 sec. - Files processed: 31,684 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 31684
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0148 sec. - Files processed: 32,898 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 32898
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0119 sec. - Files processed: 33,796 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 33796
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0288 sec. - Files processed: 34,965 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 34965
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0167 sec. - Files processed: 35,583 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 35583
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+CHUNK COMPLETE - RUNTIME: 5.0141 sec. - Files processed: 36,288 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [extract] START
+ARCHIVE OFFSET 36288
+--------------------------------------
+PATHS MAPPING : "D:/dev/kronelocal/app/public"
+--------------------------------------
+FILE EXTRACTION: done processing last file in list of 37364
+
+EXTRACTION: ZIP CHUNKING >>> DONE
+
+EXTRACTION COMPLETE @ 10:41:30 - RUNTIME: 161.4083 sec. - Files processed: 36,539 of 36,539
+AJAX ACTION [extract] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [dbinstall] START
+ADD PREFIX META MAP ID 0 ntwc_
+
+
+
+********************************************************************************
+* DUPLICATOR INSTALL-LOG
+* STEP-2 START @ 10:41:30
+* NOTICE: Do NOT post to public sites or forums!!
+********************************************************************************
+USER INPUTS
+DB ENGINE___________: "chunk"
+VIEW MODE___________: "basic"
+DB ACTION___________: "empty"
+DB HOST_____________: "**OBSCURED**"
+DB NAME_____________: "**OBSCURED**"
+DB PASS_____________: "**OBSCURED**"
+DB PORT_____________: "**OBSCURED**"
+USER MODE___________: "overwrite"
+TABLE PREFIX________: "ntwc_"
+MYSQL MODE__________: "DEFAULT"
+MYSQL MODE OPTS_____: ""
+CHARSET_____________: "utf8"
+COLLATE_____________: ""
+CUNKING_____________: true
+VIEW CREATION_______: true
+STORED PROCEDURE____: true
+FUNCTIONS___________: true
+REMOVE DEFINER______: false
+SPLIT CREATES_______: true
+SQL FILES___________: 1 (76.08MB)
+	1)20261210095802-dump.sql (76.08MB)
+--------------------------------------
+TABLES
+--------------------------------------
+TABLE "cerber_acl"______________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_acl]
+TABLE "cerber_blocks"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_blocks]
+TABLE "cerber_countries"________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_countries]
+TABLE "cerber_lab"______________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_lab]
+TABLE "cerber_lab_ip"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_lab_ip]
+TABLE "cerber_lab_net"__________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_lab_net]
+TABLE "cerber_log"______________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_log]
+TABLE "cerber_qmem"_____________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_qmem]
+TABLE "cerber_traffic"__________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: cerber_traffic]
+TABLE "ntwc_actionscheduler_actions"____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_actionscheduler_actions]
+TABLE "ntwc_actionscheduler_claims"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_actionscheduler_claims]
+TABLE "ntwc_actionscheduler_groups"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_actionscheduler_groups]
+TABLE "ntwc_actionscheduler_logs"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_actionscheduler_logs]
+TABLE "ntwc_asenha_failed_logins"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_asenha_failed_logins]
+TABLE "ntwc_burst_archived_months"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_archived_months]
+TABLE "ntwc_burst_browsers"_____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_browsers]
+TABLE "ntwc_burst_browser_versions"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_browser_versions]
+TABLE "ntwc_burst_devices"______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_devices]
+TABLE "ntwc_burst_events"_______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_events]
+TABLE "ntwc_burst_event_names"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_event_names]
+TABLE "ntwc_burst_goals"________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_goals]
+TABLE "ntwc_burst_goal_statistics"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_goal_statistics]
+TABLE "ntwc_burst_imports"______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_imports]
+TABLE "ntwc_burst_locations"____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_locations]
+TABLE "ntwc_burst_page_urls"____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_page_urls]
+TABLE "ntwc_burst_page_weights"_________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_page_weights]
+TABLE "ntwc_burst_page_weight_history"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_page_weight_history]
+TABLE "ntwc_burst_platforms"____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_platforms]
+TABLE "ntwc_burst_query_stats"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_query_stats]
+TABLE "ntwc_burst_referrers"____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_referrers]
+TABLE "ntwc_burst_reports"______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_reports]
+TABLE "ntwc_burst_report_logs"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_report_logs]
+TABLE "ntwc_burst_searches"_____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_searches]
+TABLE "ntwc_burst_sessions"_____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_sessions]
+TABLE "ntwc_burst_statistics"___________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_statistics]
+TABLE "ntwc_burst_statistics_searches"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_statistics_searches]
+TABLE "ntwc_burst_uids"_________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_uids]
+TABLE "ntwc_burst_visitor_bitmaps"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_burst_visitor_bitmaps]
+TABLE "ntwc_cerber_files"_______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_cerber_files]
+TABLE "ntwc_cerber_sets"________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_cerber_sets]
+TABLE "ntwc_cerber_uss"_________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_cerber_uss]
+TABLE "ntwc_commentmeta"________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_commentmeta]
+TABLE "ntwc_comments"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_comments]
+TABLE "ntwc_duplicator_activity_logs"___________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_duplicator_activity_logs]
+TABLE "ntwc_duplicator_backups"_________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_duplicator_backups]
+TABLE "ntwc_duplicator_entities"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_duplicator_entities]
+TABLE "ntwc_e_events"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_e_events]
+TABLE "ntwc_e_notes"____________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_e_notes]
+TABLE "ntwc_e_notes_users_relations"____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_e_notes_users_relations]
+TABLE "ntwc_e_submissions"______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_e_submissions]
+TABLE "ntwc_e_submissions_actions_log"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_e_submissions_actions_log]
+TABLE "ntwc_e_submissions_values"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_e_submissions_values]
+TABLE "ntwc_grp_google_place"___________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_grp_google_place]
+TABLE "ntwc_grp_google_review"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_grp_google_review]
+TABLE "ntwc_grp_google_review_text"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_grp_google_review_text]
+TABLE "ntwc_grp_google_stats"___________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_grp_google_stats]
+TABLE "ntwc_ilj_linkindex"______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_ilj_linkindex]
+TABLE "ntwc_krone_breakfast_tasks"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_krone_breakfast_tasks]
+TABLE "ntwc_links"______________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_links]
+TABLE "ntwc_options"____________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_options]
+TABLE "ntwc_postmeta"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_postmeta]
+TABLE "ntwc_posts"______________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_posts]
+TABLE "ntwc_termmeta"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_termmeta]
+TABLE "ntwc_terms"______________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_terms]
+TABLE "ntwc_term_relationships"_________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_term_relationships]
+TABLE "ntwc_term_taxonomy"______________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_term_taxonomy]
+TABLE "ntwc_tm_taskmeta"________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_tm_taskmeta]
+TABLE "ntwc_tm_tasks"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_tm_tasks]
+TABLE "ntwc_usermeta"___________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_usermeta]
+TABLE "ntwc_users"______________________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_users]
+TABLE "ntwc_vikbooking_adultsdiff"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_adultsdiff]
+TABLE "ntwc_vikbooking_busy"____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_busy]
+TABLE "ntwc_vikbooking_calendars_xref"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_calendars_xref]
+TABLE "ntwc_vikbooking_categories"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_categories]
+TABLE "ntwc_vikbooking_characteristics"_________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_characteristics]
+TABLE "ntwc_vikbooking_chat_messages"___________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_chat_messages]
+TABLE "ntwc_vikbooking_chat_messages_unread"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_chat_messages_unread]
+TABLE "ntwc_vikbooking_chat_sessions"___________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_chat_sessions]
+TABLE "ntwc_vikbooking_condtexts"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_condtexts]
+TABLE "ntwc_vikbooking_config"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_config]
+TABLE "ntwc_vikbooking_countries"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_countries]
+TABLE "ntwc_vikbooking_coupons"_________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_coupons]
+TABLE "ntwc_vikbooking_critical_dates"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_critical_dates]
+TABLE "ntwc_vikbooking_cronjobs"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_cronjobs]
+TABLE "ntwc_vikbooking_custfields"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_custfields]
+TABLE "ntwc_vikbooking_customers"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_customers]
+TABLE "ntwc_vikbooking_customers_coupons"_______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_customers_coupons]
+TABLE "ntwc_vikbooking_customers_orders"________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_customers_orders]
+TABLE "ntwc_vikbooking_dispcost"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_dispcost]
+TABLE "ntwc_vikbooking_door_access_integrations"________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_door_access_integrations]
+TABLE "ntwc_vikbooking_einvoicing_config"_______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_einvoicing_config]
+TABLE "ntwc_vikbooking_einvoicing_data"_________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_einvoicing_data]
+TABLE "ntwc_vikbooking_fests_dates"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_fests_dates]
+TABLE "ntwc_vikbooking_gpayments"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_gpayments]
+TABLE "ntwc_vikbooking_greview_service"_________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_greview_service]
+TABLE "ntwc_vikbooking_invoices"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_invoices]
+TABLE "ntwc_vikbooking_iva"_____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_iva]
+TABLE "ntwc_vikbooking_notifications"___________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_notifications]
+TABLE "ntwc_vikbooking_operators"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_operators]
+TABLE "ntwc_vikbooking_optionals"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_optionals]
+TABLE "ntwc_vikbooking_orderhistory"____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_orderhistory]
+TABLE "ntwc_vikbooking_orders"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_orders]
+TABLE "ntwc_vikbooking_ordersbusy"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_ordersbusy]
+TABLE "ntwc_vikbooking_ordersrooms"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_ordersrooms]
+TABLE "ntwc_vikbooking_packages"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_packages]
+TABLE "ntwc_vikbooking_packages_rooms"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_packages_rooms]
+TABLE "ntwc_vikbooking_payschedules"____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_payschedules]
+TABLE "ntwc_vikbooking_prices"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_prices]
+TABLE "ntwc_vikbooking_quotations"______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_quotations]
+TABLE "ntwc_vikbooking_receipts"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_receipts]
+TABLE "ntwc_vikbooking_record_history"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_record_history]
+TABLE "ntwc_vikbooking_record_history_event"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_record_history_event]
+TABLE "ntwc_vikbooking_reminders"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_reminders]
+TABLE "ntwc_vikbooking_restrictions"____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_restrictions]
+TABLE "ntwc_vikbooking_res_alteration_requests"_________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_res_alteration_requests]
+TABLE "ntwc_vikbooking_rooms"___________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_rooms]
+TABLE "ntwc_vikbooking_seasons"_________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_seasons]
+TABLE "ntwc_vikbooking_shortenurls"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_shortenurls]
+TABLE "ntwc_vikbooking_states"__________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_states]
+TABLE "ntwc_vikbooking_texts"___________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_texts]
+TABLE "ntwc_vikbooking_tmplock"_________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_tmplock]
+TABLE "ntwc_vikbooking_tm_areas"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_tm_areas]
+TABLE "ntwc_vikbooking_tm_tasks"________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_tm_tasks]
+TABLE "ntwc_vikbooking_tm_task_assignees"_______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_tm_task_assignees]
+TABLE "ntwc_vikbooking_tm_task_colortags"_______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_tm_task_colortags]
+TABLE "ntwc_vikbooking_trackings"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_trackings]
+TABLE "ntwc_vikbooking_tracking_infos"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_tracking_infos]
+TABLE "ntwc_vikbooking_transient_tokens"________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_transient_tokens]
+TABLE "ntwc_vikbooking_translations"____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_translations]
+TABLE "ntwc_vikbooking_wpshortcodes"____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikbooking_wpshortcodes]
+TABLE "ntwc_vikchannelmanager_balancer_bookings"________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_balancer_bookings]
+TABLE "ntwc_vikchannelmanager_balancer_ratelogs"________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_balancer_ratelogs]
+TABLE "ntwc_vikchannelmanager_balancer_rooms"___________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_balancer_rooms]
+TABLE "ntwc_vikchannelmanager_balancer_rules"___________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_balancer_rules]
+TABLE "ntwc_vikchannelmanager_booking_relations"________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_booking_relations]
+TABLE "ntwc_vikchannelmanager_call_stats"_______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_call_stats]
+TABLE "ntwc_vikchannelmanager_channel"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_channel]
+TABLE "ntwc_vikchannelmanager_chat_async_jobs"__________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_chat_async_jobs]
+TABLE "ntwc_vikchannelmanager_config"___________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_config]
+TABLE "ntwc_vikchannelmanager_hotel_details"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_hotel_details]
+TABLE "ntwc_vikchannelmanager_hotel_multi"______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_hotel_multi]
+TABLE "ntwc_vikchannelmanager_ical_bookings"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_ical_bookings]
+TABLE "ntwc_vikchannelmanager_ical_channels"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_ical_channels]
+TABLE "ntwc_vikchannelmanager_keys"_____________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_keys]
+TABLE "ntwc_vikchannelmanager_listings"_________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_listings]
+TABLE "ntwc_vikchannelmanager_messaging_accounts"_______[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_messaging_accounts]
+TABLE "ntwc_vikchannelmanager_messaging_topics"_________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_messaging_topics]
+TABLE "ntwc_vikchannelmanager_messaging_users_pings"____[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_messaging_users_pings]
+TABLE "ntwc_vikchannelmanager_notifications"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_notifications]
+TABLE "ntwc_vikchannelmanager_notification_child"_______[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_notification_child]
+TABLE "ntwc_vikchannelmanager_opportunities"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_opportunities]
+TABLE "ntwc_vikchannelmanager_orders"___________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_orders]
+TABLE "ntwc_vikchannelmanager_order_messaging_data"_____[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_order_messaging_data]
+TABLE "ntwc_vikchannelmanager_otapromotions"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_otapromotions]
+TABLE "ntwc_vikchannelmanager_otareviews"_______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_otareviews]
+TABLE "ntwc_vikchannelmanager_otarooms_data"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_otarooms_data]
+TABLE "ntwc_vikchannelmanager_otascores"________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_otascores]
+TABLE "ntwc_vikchannelmanager_pendinglocks"_____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_pendinglocks]
+TABLE "ntwc_vikchannelmanager_rar_updates"______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_rar_updates]
+TABLE "ntwc_vikchannelmanager_rates_flow"_______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_rates_flow]
+TABLE "ntwc_vikchannelmanager_reslogs"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_reslogs]
+TABLE "ntwc_vikchannelmanager_roomsxref"________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_roomsxref]
+TABLE "ntwc_vikchannelmanager_rqschedules"______________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_rqschedules]
+TABLE "ntwc_vikchannelmanager_tac_rooms"________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_tac_rooms]
+TABLE "ntwc_vikchannelmanager_threads"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_threads]
+TABLE "ntwc_vikchannelmanager_threads_cohosts"__________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_threads_cohosts]
+TABLE "ntwc_vikchannelmanager_threads_drafts"___________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_threads_drafts]
+TABLE "ntwc_vikchannelmanager_threads_messages"_________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_threads_messages]
+TABLE "ntwc_vikchannelmanager_threads_messages_reactions"[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_threads_messages_reactions]
+TABLE "ntwc_vikchannelmanager_threads_schedules"________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_threads_schedules]
+TABLE "ntwc_vikchannelmanager_threads_users"____________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_threads_users]
+TABLE "ntwc_vikchannelmanager_tri_rooms"________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_vikchannelmanager_tri_rooms]
+TABLE "ntwc_wpo_404_detector"___________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_wpo_404_detector]
+TABLE "ntwc_yoast_expiring_store"_______________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_yoast_expiring_store]
+TABLE "ntwc_yoast_indexable"____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_yoast_indexable]
+TABLE "ntwc_yoast_indexable_hierarchy"__________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_yoast_indexable_hierarchy]
+TABLE "ntwc_yoast_migrations"___________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_yoast_migrations]
+TABLE "ntwc_yoast_primary_term"_________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_yoast_primary_term]
+TABLE "ntwc_yoast_seo_links"____________________________[ROWS:       0] [EXTRACT|REPLACE] [INST NAME: ntwc_yoast_seo_links]
+********************************************************************************
+
+--------------------------------------
+DATABASE-ENVIRONMENT
+--------------------------------------
+MYSQL VERSION:	This Server: 10.4.32 -- Build Server: 11.8.9
+TIMEOUT:	5000
+MAXPACK:	268435456
+SQLMODE-GLOBAL:	STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+SQLMODE-SESSION:NO_AUTO_VALUE_ON_ZERO
+DROP ALL TABLES
+DROP TABLE cerber_acl
+DROP TABLE cerber_blocks
+DROP TABLE cerber_countries
+DROP TABLE cerber_lab
+DROP TABLE cerber_lab_ip
+DROP TABLE cerber_lab_net
+DROP TABLE cerber_log
+DROP TABLE cerber_qmem
+DROP TABLE cerber_traffic
+DROP TABLE ntwc_actionscheduler_actions
+DROP TABLE ntwc_actionscheduler_claims
+DROP TABLE ntwc_actionscheduler_groups
+DROP TABLE ntwc_actionscheduler_logs
+DROP TABLE ntwc_asenha_failed_logins
+DROP TABLE ntwc_burst_archived_months
+DROP TABLE ntwc_burst_browser_versions
+DROP TABLE ntwc_burst_browsers
+DROP TABLE ntwc_burst_devices
+DROP TABLE ntwc_burst_event_names
+DROP TABLE ntwc_burst_events
+DROP TABLE ntwc_burst_goal_statistics
+DROP TABLE ntwc_burst_goals
+DROP TABLE ntwc_burst_imports
+DROP TABLE ntwc_burst_locations
+DROP TABLE ntwc_burst_page_urls
+DROP TABLE ntwc_burst_page_weight_history
+DROP TABLE ntwc_burst_page_weights
+DROP TABLE ntwc_burst_platforms
+DROP TABLE ntwc_burst_query_stats
+DROP TABLE ntwc_burst_referrers
+DROP TABLE ntwc_burst_report_logs
+DROP TABLE ntwc_burst_reports
+DROP TABLE ntwc_burst_searches
+DROP TABLE ntwc_burst_sessions
+DROP TABLE ntwc_burst_statistics
+DROP TABLE ntwc_burst_statistics_searches
+DROP TABLE ntwc_burst_uids
+DROP TABLE ntwc_burst_visitor_bitmaps
+DROP TABLE ntwc_cerber_files
+DROP TABLE ntwc_cerber_sets
+DROP TABLE ntwc_cerber_uss
+DROP TABLE ntwc_commentmeta
+DROP TABLE ntwc_comments
+DROP TABLE ntwc_duplicator_activity_logs
+DROP TABLE ntwc_duplicator_backups
+DROP TABLE ntwc_duplicator_entities
+DROP TABLE ntwc_e_events
+DROP TABLE ntwc_e_notes
+DROP TABLE ntwc_e_notes_users_relations
+DROP TABLE ntwc_e_submissions
+DROP TABLE ntwc_e_submissions_actions_log
+DROP TABLE ntwc_e_submissions_values
+DROP TABLE ntwc_grp_google_place
+DROP TABLE ntwc_grp_google_review
+DROP TABLE ntwc_grp_google_review_text
+DROP TABLE ntwc_grp_google_stats
+DROP TABLE ntwc_ilj_linkindex
+DROP TABLE ntwc_krone_breakfast_tasks
+DROP TABLE ntwc_links
+DROP TABLE ntwc_options
+DROP TABLE ntwc_postmeta
+DROP TABLE ntwc_posts
+DROP TABLE ntwc_term_relationships
+DROP TABLE ntwc_term_taxonomy
+DROP TABLE ntwc_termmeta
+DROP TABLE ntwc_terms
+DROP TABLE ntwc_tm_taskmeta
+DROP TABLE ntwc_tm_tasks
+DROP TABLE ntwc_usermeta
+DROP TABLE ntwc_users
+DROP TABLE ntwc_vikbooking_adultsdiff
+DROP TABLE ntwc_vikbooking_busy
+DROP TABLE ntwc_vikbooking_calendars_xref
+DROP TABLE ntwc_vikbooking_categories
+DROP TABLE ntwc_vikbooking_characteristics
+DROP TABLE ntwc_vikbooking_chat_messages
+DROP TABLE ntwc_vikbooking_chat_messages_unread
+DROP TABLE ntwc_vikbooking_chat_sessions
+DROP TABLE ntwc_vikbooking_condtexts
+DROP TABLE ntwc_vikbooking_config
+DROP TABLE ntwc_vikbooking_countries
+DROP TABLE ntwc_vikbooking_coupons
+DROP TABLE ntwc_vikbooking_critical_dates
+DROP TABLE ntwc_vikbooking_cronjobs
+DROP TABLE ntwc_vikbooking_custfields
+DROP TABLE ntwc_vikbooking_customers
+DROP TABLE ntwc_vikbooking_customers_coupons
+DROP TABLE ntwc_vikbooking_customers_orders
+DROP TABLE ntwc_vikbooking_dispcost
+DROP TABLE ntwc_vikbooking_door_access_integrations
+DROP TABLE ntwc_vikbooking_einvoicing_config
+DROP TABLE ntwc_vikbooking_einvoicing_data
+DROP TABLE ntwc_vikbooking_fests_dates
+DROP TABLE ntwc_vikbooking_gpayments
+DROP TABLE ntwc_vikbooking_greview_service
+DROP TABLE ntwc_vikbooking_invoices
+DROP TABLE ntwc_vikbooking_iva
+DROP TABLE ntwc_vikbooking_notifications
+DROP TABLE ntwc_vikbooking_operators
+DROP TABLE ntwc_vikbooking_optionals
+DROP TABLE ntwc_vikbooking_orderhistory
+DROP TABLE ntwc_vikbooking_orders
+DROP TABLE ntwc_vikbooking_ordersbusy
+DROP TABLE ntwc_vikbooking_ordersrooms
+DROP TABLE ntwc_vikbooking_packages
+DROP TABLE ntwc_vikbooking_packages_rooms
+DROP TABLE ntwc_vikbooking_payschedules
+DROP TABLE ntwc_vikbooking_prices
+DROP TABLE ntwc_vikbooking_quotations
+DROP TABLE ntwc_vikbooking_receipts
+DROP TABLE ntwc_vikbooking_record_history
+DROP TABLE ntwc_vikbooking_record_history_event
+DROP TABLE ntwc_vikbooking_reminders
+DROP TABLE ntwc_vikbooking_res_alteration_requests
+DROP TABLE ntwc_vikbooking_restrictions
+DROP TABLE ntwc_vikbooking_rooms
+DROP TABLE ntwc_vikbooking_seasons
+DROP TABLE ntwc_vikbooking_shortenurls
+DROP TABLE ntwc_vikbooking_states
+DROP TABLE ntwc_vikbooking_texts
+DROP TABLE ntwc_vikbooking_tm_areas
+DROP TABLE ntwc_vikbooking_tm_task_assignees
+DROP TABLE ntwc_vikbooking_tm_task_colortags
+DROP TABLE ntwc_vikbooking_tm_tasks
+DROP TABLE ntwc_vikbooking_tmplock
+DROP TABLE ntwc_vikbooking_tracking_infos
+DROP TABLE ntwc_vikbooking_trackings
+DROP TABLE ntwc_vikbooking_transient_tokens
+DROP TABLE ntwc_vikbooking_translations
+DROP TABLE ntwc_vikbooking_wpshortcodes
+DROP TABLE ntwc_vikchannelmanager_balancer_bookings
+DROP TABLE ntwc_vikchannelmanager_balancer_ratelogs
+DROP TABLE ntwc_vikchannelmanager_balancer_rooms
+DROP TABLE ntwc_vikchannelmanager_balancer_rules
+DROP TABLE ntwc_vikchannelmanager_booking_relations
+DROP TABLE ntwc_vikchannelmanager_call_stats
+DROP TABLE ntwc_vikchannelmanager_channel
+DROP TABLE ntwc_vikchannelmanager_chat_async_jobs
+DROP TABLE ntwc_vikchannelmanager_config
+DROP TABLE ntwc_vikchannelmanager_hotel_details
+DROP TABLE ntwc_vikchannelmanager_hotel_multi
+DROP TABLE ntwc_vikchannelmanager_ical_bookings
+DROP TABLE ntwc_vikchannelmanager_ical_channels
+DROP TABLE ntwc_vikchannelmanager_keys
+DROP TABLE ntwc_vikchannelmanager_listings
+DROP TABLE ntwc_vikchannelmanager_messaging_accounts
+DROP TABLE ntwc_vikchannelmanager_messaging_topics
+DROP TABLE ntwc_vikchannelmanager_messaging_users_pings
+DROP TABLE ntwc_vikchannelmanager_notification_child
+DROP TABLE ntwc_vikchannelmanager_notifications
+DROP TABLE ntwc_vikchannelmanager_opportunities
+DROP TABLE ntwc_vikchannelmanager_order_messaging_data
+DROP TABLE ntwc_vikchannelmanager_orders
+DROP TABLE ntwc_vikchannelmanager_otapromotions
+DROP TABLE ntwc_vikchannelmanager_otareviews
+DROP TABLE ntwc_vikchannelmanager_otarooms_data
+DROP TABLE ntwc_vikchannelmanager_otascores
+DROP TABLE ntwc_vikchannelmanager_pendinglocks
+DROP TABLE ntwc_vikchannelmanager_rar_updates
+DROP TABLE ntwc_vikchannelmanager_rates_flow
+DROP TABLE ntwc_vikchannelmanager_reslogs
+DROP TABLE ntwc_vikchannelmanager_roomsxref
+DROP TABLE ntwc_vikchannelmanager_rqschedules
+DROP TABLE ntwc_vikchannelmanager_tac_rooms
+DROP TABLE ntwc_vikchannelmanager_threads
+DROP TABLE ntwc_vikchannelmanager_threads_cohosts
+DROP TABLE ntwc_vikchannelmanager_threads_drafts
+DROP TABLE ntwc_vikchannelmanager_threads_messages
+DROP TABLE ntwc_vikchannelmanager_threads_messages_reactions
+DROP TABLE ntwc_vikchannelmanager_threads_schedules
+DROP TABLE ntwc_vikchannelmanager_threads_users
+DROP TABLE ntwc_vikchannelmanager_tri_rooms
+DROP TABLE ntwc_wpo_404_detector
+DROP TABLE ntwc_yoast_expiring_store
+DROP TABLE ntwc_yoast_indexable
+DROP TABLE ntwc_yoast_indexable_hierarchy
+DROP TABLE ntwc_yoast_migrations
+DROP TABLE ntwc_yoast_primary_term
+DROP TABLE ntwc_yoast_seo_links
+DROP TABLE wp_commentmeta
+DROP TABLE wp_comments
+DROP TABLE wp_links
+DROP TABLE wp_options
+DROP TABLE wp_postmeta
+DROP TABLE wp_posts
+DROP TABLE wp_term_relationships
+DROP TABLE wp_term_taxonomy
+DROP TABLE wp_termmeta
+DROP TABLE wp_terms
+DROP TABLE wp_usermeta
+DROP TABLE wp_users
+--------------------------------------
+DATABASE RESULTS
+--------------------------------------
+QUERY FIXES
+GLOBAL RULES ADDED: PROC AND VIEWS
+GLOBAL RULES ADDED: INVALID COLLATIONS
+
+QUERY FIXES GLOBAL RULES
+	SEARCH  => /^(\s*(?:\/\*!\d+\s)?\s*(?:CREATE.+)?DEFINER\s*=)([^\*\s]+)(.*)$/m
+	REPLACE => $1`root`@`localhost`$3
+
+	SEARCH  => /^(\s*CREATE.+(?:PROCEDURE|FUNCTION)[\s\S]*)(BEGIN)([\s\S]*)$/
+	REPLACE => $1SQL SECURITY INVOKER
+$2$3
+
+	SEARCH  => /(^.*(?:CHARSET|CHARACTER SET)\s*[\s=]\s*[`'"]?)([^`'"\s;,\\]+)([`'"]?\s.*COLLATE\s*[\s=]\s*[`'"]?)((?:utf8mb3_uca1400_ai_ci))([`'"]?[\s;,].*$)/m
+	REPLACE => $1utf8$3utf8_general_ci$5
+
+	SEARCH  => /(^.*COLLATE\s*[\s=]\s*[`'"]?)((?:utf8mb3_uca1400_ai_ci))([`'"]?\s.*(?:CHARSET|CHARACTER SET)\s*[\s=]\s*[`'"]?)([^`'"\s;,\\]+)([`'"]?.*$)/m
+	REPLACE => $1utf8_general_ci$3utf8$5
+
+	SEARCH  => /(^.*COLLATE\s*[\s=]\s*[`'"]?)((?:utf8mb3_uca1400_ai_ci))([`'"]?[\s;,].*$)/m
+	REPLACE => $1utf8_general_ci$3
+
+--------------------------------------
+** DATABASE CHUNK install start
+--------------------------------------
+Auto Commit set to false successfully
+PROCESSING SQL FILE 20261210095802-dump.sql (1 of 1)
+OFFSET 0 OF 79778183
+NO TABLE TO SKIP
+DATABASE CHUNK: CREATION TABLE MARKER FOUND
+Auto Commit set to true successfully
+--------------------------------------
+** DATABASE CHUNK install end
+--------------------------------------
+AJAX ACTION [dbinstall] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [dbinstall] START
+--------------------------------------
+** DATABASE CHUNK install start
+--------------------------------------
+Auto Commit set to false successfully
+NO TABLE TO SKIP
+PROCESSING SQL FILE 20261210095802-dump.sql (1 of 1)
+OFFSET 33316324 OF 79778183
+ALL SQL FILES PROCESSED
+Auto Commit set to true successfully
+--------------------------------------
+** DATABASE CHUNK install end
+--------------------------------------
+ERRORS FOUND:	0
+DROPPED TABLES:	191
+RENAMED TABLES:	0
+QUERIES RAN:	2722
+
+TABLES ROWS IN DATABASE AFTER EXTRACTION
+
+TABLE "cerber_acl"______________________________________[ROWS:     5]
+TABLE "cerber_blocks"___________________________________[ROWS:     0]
+TABLE "cerber_countries"________________________________[ROWS:     0]
+TABLE "cerber_lab"______________________________________[ROWS:     0]
+TABLE "cerber_lab_ip"___________________________________[ROWS:     0]
+TABLE "cerber_lab_net"__________________________________[ROWS:     0]
+TABLE "cerber_log"______________________________________[ROWS: 91322]
+TABLE "cerber_qmem"_____________________________________[ROWS:     0]
+TABLE "cerber_traffic"__________________________________[ROWS:  9540]
+TABLE "ntwc_actionscheduler_actions"____________________[ROWS:   138]
+TABLE "ntwc_actionscheduler_claims"_____________________[ROWS:     0]
+TABLE "ntwc_actionscheduler_groups"_____________________[ROWS:     3]
+TABLE "ntwc_actionscheduler_logs"_______________________[ROWS:   412]
+TABLE "ntwc_asenha_failed_logins"_______________________[ROWS:   792]
+TABLE "ntwc_burst_archived_months"______________________[ROWS:     0]
+TABLE "ntwc_burst_browser_versions"_____________________[ROWS:   121]
+TABLE "ntwc_burst_browsers"_____________________________[ROWS:     8]
+TABLE "ntwc_burst_devices"______________________________[ROWS:     4]
+TABLE "ntwc_burst_event_names"__________________________[ROWS:     0]
+TABLE "ntwc_burst_events"_______________________________[ROWS:     0]
+TABLE "ntwc_burst_goal_statistics"______________________[ROWS:     0]
+TABLE "ntwc_burst_goals"________________________________[ROWS:     1]
+TABLE "ntwc_burst_imports"______________________________[ROWS:     0]
+TABLE "ntwc_burst_locations"____________________________[ROWS:   253]
+TABLE "ntwc_burst_page_urls"____________________________[ROWS:    29]
+TABLE "ntwc_burst_page_weight_history"__________________[ROWS:   123]
+TABLE "ntwc_burst_page_weights"_________________________[ROWS:    13]
+TABLE "ntwc_burst_platforms"____________________________[ROWS:     8]
+TABLE "ntwc_burst_query_stats"__________________________[ROWS:    54]
+TABLE "ntwc_burst_referrers"____________________________[ROWS:     0]
+TABLE "ntwc_burst_report_logs"__________________________[ROWS:    10]
+TABLE "ntwc_burst_reports"______________________________[ROWS:     1]
+TABLE "ntwc_burst_searches"_____________________________[ROWS:     9]
+TABLE "ntwc_burst_sessions"_____________________________[ROWS:  1884]
+TABLE "ntwc_burst_statistics"___________________________[ROWS:  4812]
+TABLE "ntwc_burst_statistics_searches"__________________[ROWS:     2]
+TABLE "ntwc_burst_uids"_________________________________[ROWS:  1341]
+TABLE "ntwc_burst_visitor_bitmaps"______________________[ROWS:  1330]
+TABLE "ntwc_cerber_files"_______________________________[ROWS: 34090]
+TABLE "ntwc_cerber_sets"________________________________[ROWS:    46]
+TABLE "ntwc_cerber_uss"_________________________________[ROWS:     1]
+TABLE "ntwc_commentmeta"________________________________[ROWS:     0]
+TABLE "ntwc_comments"___________________________________[ROWS:     0]
+TABLE "ntwc_duplicator_activity_logs"___________________[ROWS:     8]
+TABLE "ntwc_duplicator_backups"_________________________[ROWS:     1]
+TABLE "ntwc_duplicator_entities"________________________[ROWS:    10]
+TABLE "ntwc_e_events"___________________________________[ROWS:     0]
+TABLE "ntwc_e_notes"____________________________________[ROWS:     0]
+TABLE "ntwc_e_notes_users_relations"____________________[ROWS:     0]
+TABLE "ntwc_e_submissions"______________________________[ROWS:  1975]
+TABLE "ntwc_e_submissions_actions_log"__________________[ROWS:  1975]
+TABLE "ntwc_e_submissions_values"_______________________[ROWS: 19062]
+TABLE "ntwc_grp_google_place"___________________________[ROWS:     1]
+TABLE "ntwc_grp_google_review"__________________________[ROWS:     7]
+TABLE "ntwc_grp_google_review_text"_____________________[ROWS:     6]
+TABLE "ntwc_grp_google_stats"___________________________[ROWS:     1]
+TABLE "ntwc_ilj_linkindex"______________________________[ROWS:     0]
+TABLE "ntwc_krone_breakfast_tasks"______________________[ROWS:    24]
+TABLE "ntwc_links"______________________________________[ROWS:     0]
+TABLE "ntwc_options"____________________________________[ROWS:   745]
+TABLE "ntwc_postmeta"___________________________________[ROWS:  8306]
+TABLE "ntwc_posts"______________________________________[ROWS:  1307]
+TABLE "ntwc_term_relationships"_________________________[ROWS:    40]
+TABLE "ntwc_term_taxonomy"______________________________[ROWS:    19]
+TABLE "ntwc_termmeta"___________________________________[ROWS:     0]
+TABLE "ntwc_terms"______________________________________[ROWS:    19]
+TABLE "ntwc_tm_taskmeta"________________________________[ROWS:     0]
+TABLE "ntwc_tm_tasks"___________________________________[ROWS:     0]
+TABLE "ntwc_usermeta"___________________________________[ROWS:   199]
+TABLE "ntwc_users"______________________________________[ROWS:     7]
+TABLE "ntwc_vikbooking_adultsdiff"______________________[ROWS:     1]
+TABLE "ntwc_vikbooking_busy"____________________________[ROWS:    50]
+TABLE "ntwc_vikbooking_calendars_xref"__________________[ROWS:     0]
+TABLE "ntwc_vikbooking_categories"______________________[ROWS:     4]
+TABLE "ntwc_vikbooking_characteristics"_________________[ROWS:     7]
+TABLE "ntwc_vikbooking_chat_messages"___________________[ROWS:     9]
+TABLE "ntwc_vikbooking_chat_messages_unread"____________[ROWS:    31]
+TABLE "ntwc_vikbooking_chat_sessions"___________________[ROWS:     0]
+TABLE "ntwc_vikbooking_condtexts"_______________________[ROWS:     0]
+TABLE "ntwc_vikbooking_config"__________________________[ROWS:   147]
+TABLE "ntwc_vikbooking_countries"_______________________[ROWS:   247]
+TABLE "ntwc_vikbooking_coupons"_________________________[ROWS:     0]
+TABLE "ntwc_vikbooking_critical_dates"__________________[ROWS:     0]
+TABLE "ntwc_vikbooking_cronjobs"________________________[ROWS:     2]
+TABLE "ntwc_vikbooking_custfields"______________________[ROWS:    16]
+TABLE "ntwc_vikbooking_customers"_______________________[ROWS:    19]
+TABLE "ntwc_vikbooking_customers_coupons"_______________[ROWS:     0]
+TABLE "ntwc_vikbooking_customers_orders"________________[ROWS:    53]
+TABLE "ntwc_vikbooking_dispcost"________________________[ROWS:   482]
+TABLE "ntwc_vikbooking_door_access_integrations"________[ROWS:     0]
+TABLE "ntwc_vikbooking_einvoicing_config"_______________[ROWS:     0]
+TABLE "ntwc_vikbooking_einvoicing_data"_________________[ROWS:     0]
+TABLE "ntwc_vikbooking_fests_dates"_____________________[ROWS:    16]
+TABLE "ntwc_vikbooking_gpayments"_______________________[ROWS:     2]
+TABLE "ntwc_vikbooking_greview_service"_________________[ROWS:     6]
+TABLE "ntwc_vikbooking_invoices"________________________[ROWS:    51]
+TABLE "ntwc_vikbooking_iva"_____________________________[ROWS:     2]
+TABLE "ntwc_vikbooking_notifications"___________________[ROWS:    94]
+TABLE "ntwc_vikbooking_operators"_______________________[ROWS:     5]
+TABLE "ntwc_vikbooking_optionals"_______________________[ROWS:     2]
+TABLE "ntwc_vikbooking_orderhistory"____________________[ROWS:   186]
+TABLE "ntwc_vikbooking_orders"__________________________[ROWS:    53]
+TABLE "ntwc_vikbooking_ordersbusy"______________________[ROWS:    50]
+TABLE "ntwc_vikbooking_ordersrooms"_____________________[ROWS:    53]
+TABLE "ntwc_vikbooking_packages"________________________[ROWS:     0]
+TABLE "ntwc_vikbooking_packages_rooms"__________________[ROWS:     0]
+TABLE "ntwc_vikbooking_payschedules"____________________[ROWS:     0]
+TABLE "ntwc_vikbooking_prices"__________________________[ROWS:     1]
+TABLE "ntwc_vikbooking_quotations"______________________[ROWS:     0]
+TABLE "ntwc_vikbooking_receipts"________________________[ROWS:     0]
+TABLE "ntwc_vikbooking_record_history"__________________[ROWS:  5553]
+TABLE "ntwc_vikbooking_record_history_event"____________[ROWS:  5579]
+TABLE "ntwc_vikbooking_reminders"_______________________[ROWS:     0]
+TABLE "ntwc_vikbooking_res_alteration_requests"_________[ROWS:     0]
+TABLE "ntwc_vikbooking_restrictions"____________________[ROWS:     0]
+TABLE "ntwc_vikbooking_rooms"___________________________[ROWS:     4]
+TABLE "ntwc_vikbooking_seasons"_________________________[ROWS:     0]
+TABLE "ntwc_vikbooking_shortenurls"_____________________[ROWS:     2]
+TABLE "ntwc_vikbooking_states"__________________________[ROWS:   543]
+TABLE "ntwc_vikbooking_texts"___________________________[ROWS:    17]
+TABLE "ntwc_vikbooking_tm_areas"________________________[ROWS:     2]
+TABLE "ntwc_vikbooking_tm_task_assignees"_______________[ROWS:    42]
+TABLE "ntwc_vikbooking_tm_task_colortags"_______________[ROWS:    13]
+TABLE "ntwc_vikbooking_tm_tasks"________________________[ROWS:    70]
+TABLE "ntwc_vikbooking_tmplock"_________________________[ROWS:     0]
+TABLE "ntwc_vikbooking_tracking_infos"__________________[ROWS:    80]
+TABLE "ntwc_vikbooking_trackings"_______________________[ROWS:     8]
+TABLE "ntwc_vikbooking_transient_tokens"________________[ROWS:     0]
+TABLE "ntwc_vikbooking_translations"____________________[ROWS:     0]
+TABLE "ntwc_vikbooking_wpshortcodes"____________________[ROWS:     2]
+TABLE "ntwc_vikchannelmanager_balancer_bookings"________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_balancer_ratelogs"________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_balancer_rooms"___________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_balancer_rules"___________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_booking_relations"________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_call_stats"_______________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_channel"__________________[ROWS:     2]
+TABLE "ntwc_vikchannelmanager_chat_async_jobs"__________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_config"___________________[ROWS:    40]
+TABLE "ntwc_vikchannelmanager_hotel_details"____________[ROWS:    15]
+TABLE "ntwc_vikchannelmanager_hotel_multi"______________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_ical_bookings"____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_ical_channels"____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_keys"_____________________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_listings"_________________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_messaging_accounts"_______[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_messaging_topics"_________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_messaging_users_pings"____[ROWS:    56]
+TABLE "ntwc_vikchannelmanager_notification_child"_______[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_notifications"____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_opportunities"____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_order_messaging_data"_____[ROWS:    50]
+TABLE "ntwc_vikchannelmanager_orders"___________________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_otapromotions"____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_otareviews"_______________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_otarooms_data"____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_otascores"________________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_pendinglocks"_____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_rar_updates"______________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_rates_flow"_______________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_reslogs"__________________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_roomsxref"________________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_rqschedules"______________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_tac_rooms"________________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_threads"__________________[ROWS:     2]
+TABLE "ntwc_vikchannelmanager_threads_cohosts"__________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_threads_drafts"___________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_threads_messages"_________[ROWS:     3]
+TABLE "ntwc_vikchannelmanager_threads_messages_reactions"[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_threads_schedules"________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_threads_users"____________[ROWS:     0]
+TABLE "ntwc_vikchannelmanager_tri_rooms"________________[ROWS:     0]
+TABLE "ntwc_wpo_404_detector"___________________________[ROWS:     0]
+TABLE "ntwc_yoast_expiring_store"_______________________[ROWS:     0]
+TABLE "ntwc_yoast_indexable"____________________________[ROWS:    22]
+TABLE "ntwc_yoast_indexable_hierarchy"__________________[ROWS:    20]
+TABLE "ntwc_yoast_migrations"___________________________[ROWS:    27]
+TABLE "ntwc_yoast_primary_term"_________________________[ROWS:     0]
+TABLE "ntwc_yoast_seo_links"____________________________[ROWS:    86]
+
+INSERT DATA RUNTIME: 12.6364 sec.
+STEP-2 COMPLETE @ 10:41:43 - RUNTIME: 12.6364 sec.
+AJAX ACTION [dbinstall] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+
+====================================
+SET SEARCH AND REPLACE LIST INSTALL TYPE single site
+====================================
+SEARCH ITEM[T:path |P:12] SEARCH: /home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff REPLACE: D:/dev/kronelocal/app/public [SCOPE: ALL]
+SEARCH ITEM[T:urlnd|P:12] SEARCH: https://zur-krone-waldaschaff.de REPLACE: http://krone-local.local [SCOPE: ALL]
+CHUNK ACTION: CURRENT [start][][]
+
+
+********************************************************************************
+DUPLICATOR INSTALL-LOG
+STEP-3 START @ 10:41:45
+NOTICE: Do NOT post to public sites or forums
+********************************************************************************
+CHARSET SERVER:	"utf8"
+CHARSET CLIENT:	"utf8"
+********************************************************************************
+OPTIONS:
+SKIP PATH REPLACE_____: false
+DISALLOW_FILE_EDIT____: [value = ], [inWpConfig = ]
+DISALLOW_FILE_MODS____: [value = ], [inWpConfig = ]
+AUTOSAVE_INTERVAL_____: [value = 60], [inWpConfig = ]
+WP_POST_REVISIONS_____: [value = 9223372036854775807], [inWpConfig = ]
+FORCE_SSL_ADMIN_______: [value = 1], [inWpConfig = ]
+WP_AUTO_UPDATE_CORE___: [value = false], [inWpConfig = ]
+WP_CACHE______________: [value = 1], [inWpConfig = 1]
+WPCACHEHOME___________: [value = /], [inWpConfig = ]
+WP_DEBUG______________: [value = ], [inWpConfig = 1]
+WP_DEBUG_LOG__________: [value = ], [inWpConfig = ]
+WP_DEBUG_DISPLAY______: [value = 1], [inWpConfig = ]
+WP_DISABLE_FATAL_ERROR_HANDLER: [value = ], [inWpConfig = ]
+SCRIPT_DEBUG__________: [value = ], [inWpConfig = ]
+CONCATENATE_SCRIPTS___: [value = ], [inWpConfig = ]
+SAVEQUERIES___________: [value = ], [inWpConfig = ]
+ALTERNATE_WP_CRON_____: [value = ], [inWpConfig = ]
+DISABLE_WP_CRON_______: [value = ], [inWpConfig = ]
+WP_CRON_LOCK_TIMEOUT__: [value = 60], [inWpConfig = ]
+COOKIE_DOMAIN_________: [value = ], [inWpConfig = ]
+WP_MEMORY_LIMIT_______: [value = 40M], [inWpConfig = ]
+WP_MAX_MEMORY_LIMIT___: [value = 1G], [inWpConfig = ]
+WP_TEMP_DIR___________: [value = D:/dev/kronelocal/app/public/wp-content/uploads], [inWpConfig = 1]
+********************************************************************************
+
+********************************************************************************
+CHUNK PARAMS:
+maxIteration__________: 0
+timeOut_______________: 5000000
+throttling____________: 2000
+rowsPerPage___________: 1000
+********************************************************************************
+
+CHUNK ACTION: CURRENT [cleanup_trans][][]
+CLEAN OPTIONS [ntwc_options]
+	`option_name` = "dupli_opt_plugin_data_stats"
+	`option_name` = "dupli_opt_unique_id"
+	`option_name` LIKE "\_transient%"
+	`option_name` LIKE "\_site\_transient%"
+	`option_name` IN ("dupli_opt_ui_view_state","dupli_opt_settings")
+DATABASE OPTIONS DELETED [ROWS:   142]
+DATABASE ACTIVITY LOGS DELETED [ROWS:     8]
+CHUNK ACTION: CURRENT [cleanup_extra][][]
+CLEANUP EXTRA
+	- SKIP DROP VIEWS
+	- SKIP DROP PROCS
+	- SKIP DROP FUNCS
+CHUNK ACTION: CURRENT [cleanup_packages][][]
+EMPTY PACKAGES TABLE
+CLEAN PACKAGES
+DATABASE PACKAGE DELETED [ROWS:     1]
+CHUNK ACTION: CURRENT [init][][]
+
+EVALUATE TABLE: "cerber_acl"______________________________________[ROWS:     5][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][cerber_acl][0]
+
+EVALUATE TABLE: "cerber_blocks"___________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "cerber_countries"________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "cerber_lab"______________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "cerber_lab_ip"___________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "cerber_lab_net"__________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "cerber_log"______________________________________[ROWS: 91322][PG:  92][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][0]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][1]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][2]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][3]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][4]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][5]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][6]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][7]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][8]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][9]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][10]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][11]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][12]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][13]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][14]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][15]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][16]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][17]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][18]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][19]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][20]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][21]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][22]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][23]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][24]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][25]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][26]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][27]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][28]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][29]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][30]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][31]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][32]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][33]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][34]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][35]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][36]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][37]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][38]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][39]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][40]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][41]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][42]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][43]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][44]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][45]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][46]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][47]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][48]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][49]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][50]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][51]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][52]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][53]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][54]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][55]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][56]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][57]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][58]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][59]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][60]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][61]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][62]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][63]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][64]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][65]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][66]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][67]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][68]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][69]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][70]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][71]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][72]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][73]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][74]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][75]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][76]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][77]
+	CHUNK ACTION: CURRENT [search_replace][cerber_log][78]
+	
+STEP-3 CHUNK STOP @ 10:41:48 - RUNTIME: 5.0341 sec. 
+
+
+	AJAX ACTION [webupdate] SUCCESS
+	-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][cerber_log][79]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][80]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][81]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][82]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][83]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][84]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][85]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][86]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][87]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][88]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][89]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][90]
+CHUNK ACTION: CURRENT [search_replace][cerber_log][91]
+
+EVALUATE TABLE: "cerber_qmem"_____________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "cerber_traffic"__________________________________[ROWS:  9540][PG:  10][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][cerber_traffic][0]
+	CHUNK ACTION: CURRENT [search_replace][cerber_traffic][1]
+	CHUNK ACTION: CURRENT [search_replace][cerber_traffic][2]
+	CHUNK ACTION: CURRENT [search_replace][cerber_traffic][3]
+	CHUNK ACTION: CURRENT [search_replace][cerber_traffic][4]
+	
+STEP-3 CHUNK STOP @ 10:41:54 - RUNTIME: 5.3269 sec. 
+
+
+	AJAX ACTION [webupdate] SUCCESS
+	-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][cerber_traffic][5]
+CHUNK ACTION: CURRENT [search_replace][cerber_traffic][6]
+CHUNK ACTION: CURRENT [search_replace][cerber_traffic][7]
+CHUNK ACTION: CURRENT [search_replace][cerber_traffic][8]
+CHUNK ACTION: CURRENT [search_replace][cerber_traffic][9]
+
+STEP-3 CHUNK STOP @ 10:41:59 - RUNTIME: 5.2035 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+
+EVALUATE TABLE: "ntwc_actionscheduler_actions"____________________[ROWS:   138][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_actionscheduler_actions][0]
+
+EVALUATE TABLE: "ntwc_actionscheduler_claims"_____________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_actionscheduler_groups"_____________________[ROWS:     3][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_actionscheduler_groups][0]
+
+EVALUATE TABLE: "ntwc_actionscheduler_logs"_______________________[ROWS:   412][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_actionscheduler_logs][0]
+
+EVALUATE TABLE: "ntwc_asenha_failed_logins"_______________________[ROWS:   792][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_asenha_failed_logins][0]
+
+EVALUATE TABLE: "ntwc_burst_archived_months"______________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_browsers"_____________________________[ROWS:     8][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_browsers][0]
+
+EVALUATE TABLE: "ntwc_burst_browser_versions"_____________________[ROWS:   121][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_browser_versions][0]
+
+EVALUATE TABLE: "ntwc_burst_devices"______________________________[ROWS:     4][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_devices][0]
+
+EVALUATE TABLE: "ntwc_burst_events"_______________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_event_names"__________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_goals"________________________________[ROWS:     1][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_goals][0]
+
+EVALUATE TABLE: "ntwc_burst_goal_statistics"______________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_imports"______________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_locations"____________________________[ROWS:   253][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_locations][0]
+
+EVALUATE TABLE: "ntwc_burst_page_urls"____________________________[ROWS:    29][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_page_urls][0]
+
+EVALUATE TABLE: "ntwc_burst_page_weights"_________________________[ROWS:    13][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_page_weight_history"__________________[ROWS:   123][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_platforms"____________________________[ROWS:     8][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_platforms][0]
+
+EVALUATE TABLE: "ntwc_burst_query_stats"__________________________[ROWS:    54][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_query_stats][0]
+
+EVALUATE TABLE: "ntwc_burst_referrers"____________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_reports"______________________________[ROWS:     1][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_reports][0]
+
+EVALUATE TABLE: "ntwc_burst_report_logs"__________________________[ROWS:    10][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_report_logs][0]
+
+EVALUATE TABLE: "ntwc_burst_searches"_____________________________[ROWS:     9][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_searches][0]
+
+EVALUATE TABLE: "ntwc_burst_sessions"_____________________________[ROWS:  1884][PG:   2][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_sessions][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_sessions][1]
+
+EVALUATE TABLE: "ntwc_burst_statistics"___________________________[ROWS:  4812][PG:   5][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_statistics][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_statistics][1]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_statistics][2]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_statistics][3]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_statistics][4]
+
+EVALUATE TABLE: "ntwc_burst_statistics_searches"__________________[ROWS:     2][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_burst_uids"_________________________________[ROWS:  1341][PG:   2][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_uids][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_uids][1]
+
+EVALUATE TABLE: "ntwc_burst_visitor_bitmaps"______________________[ROWS:  1330][PG:   2][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_visitor_bitmaps][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_burst_visitor_bitmaps][1]
+
+EVALUATE TABLE: "ntwc_cerber_files"_______________________________[ROWS: 34090][PG:  35][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][1]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][2]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][3]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][4]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][5]
+	
+STEP-3 CHUNK STOP @ 10:42:07 - RUNTIME: 8.0498 sec. 
+
+
+	AJAX ACTION [webupdate] SUCCESS
+	-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][6]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][7]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][8]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][9]
+
+STEP-3 CHUNK STOP @ 10:42:14 - RUNTIME: 6.1001 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][10]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][11]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][12]
+
+STEP-3 CHUNK STOP @ 10:42:19 - RUNTIME: 5.3091 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][13]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][14]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][15]
+
+STEP-3 CHUNK STOP @ 10:42:25 - RUNTIME: 5.5933 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][16]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][17]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][18]
+
+STEP-3 CHUNK STOP @ 10:42:30 - RUNTIME: 5.1496 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][19]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][20]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][21]
+
+STEP-3 CHUNK STOP @ 10:42:36 - RUNTIME: 5.2908 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][22]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][23]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][24]
+
+STEP-3 CHUNK STOP @ 10:42:42 - RUNTIME: 5.8989 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][25]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][26]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][27]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][28]
+
+STEP-3 CHUNK STOP @ 10:42:48 - RUNTIME: 5.6434 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][29]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][30]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][31]
+
+STEP-3 CHUNK STOP @ 10:42:53 - RUNTIME: 5.1232 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][32]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][33]
+CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_files][34]
+
+EVALUATE TABLE: "ntwc_cerber_sets"________________________________[ROWS:    46][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_sets][0]
+
+EVALUATE TABLE: "ntwc_cerber_uss"_________________________________[ROWS:     1][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_cerber_uss][0]
+
+EVALUATE TABLE: "ntwc_commentmeta"________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_comments"___________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_duplicator_activity_logs"___________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_duplicator_backups"_________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_duplicator_entities"________________________[ROWS:     9][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_duplicator_entities][0]
+
+EVALUATE TABLE: "ntwc_e_events"___________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_e_notes"____________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_e_notes_users_relations"____________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_e_submissions"______________________________[ROWS:  1975][PG:   2][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions][0]
+	
+STEP-3 CHUNK STOP @ 10:42:59 - RUNTIME: 5.3987 sec. 
+
+
+	AJAX ACTION [webupdate] SUCCESS
+	-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions][1]
+
+EVALUATE TABLE: "ntwc_e_submissions_actions_log"__________________[ROWS:  1975][PG:   2][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_actions_log][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_actions_log][1]
+
+EVALUATE TABLE: "ntwc_e_submissions_values"_______________________[ROWS: 19062][PG:  20][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][1]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][2]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][3]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][4]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][5]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][6]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][7]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][8]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][9]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][10]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][11]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][12]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][13]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][14]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][15]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][16]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][17]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][18]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_e_submissions_values][19]
+
+EVALUATE TABLE: "ntwc_grp_google_place"___________________________[ROWS:     1][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_grp_google_place][0]
+
+EVALUATE TABLE: "ntwc_grp_google_review"__________________________[ROWS:     7][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_grp_google_review][0]
+
+EVALUATE TABLE: "ntwc_grp_google_review_text"_____________________[ROWS:     6][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_grp_google_review_text][0]
+
+EVALUATE TABLE: "ntwc_grp_google_stats"___________________________[ROWS:     1][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_ilj_linkindex"______________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_krone_breakfast_tasks"______________________[ROWS:    24][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_krone_breakfast_tasks][0]
+
+EVALUATE TABLE: "ntwc_links"______________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_options"____________________________________[ROWS:   603][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_options][0]
+
+EVALUATE TABLE: "ntwc_postmeta"___________________________________[ROWS:  8306][PG:   9][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][1]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][2]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][3]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][4]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][5]
+	
+STEP-3 CHUNK STOP @ 10:43:04 - RUNTIME: 5.4829 sec. 
+
+
+	AJAX ACTION [webupdate] SUCCESS
+	-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][6]
+CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][7]
+CHUNK ACTION: CURRENT [search_replace][ntwc_postmeta][8]
+
+EVALUATE TABLE: "ntwc_posts"______________________________________[ROWS:  1307][PG:   2][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_posts][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_posts][1]
+
+EVALUATE TABLE: "ntwc_termmeta"___________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_terms"______________________________________[ROWS:    19][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_terms][0]
+
+EVALUATE TABLE: "ntwc_term_relationships"_________________________[ROWS:    40][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_term_taxonomy"______________________________[ROWS:    19][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_term_taxonomy][0]
+
+EVALUATE TABLE: "ntwc_tm_taskmeta"________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_tm_tasks"___________________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_usermeta"___________________________________[ROWS:   199][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_usermeta][0]
+
+EVALUATE TABLE: "ntwc_users"______________________________________[ROWS:     7][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_users][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_adultsdiff"______________________[ROWS:     1][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_busy"____________________________[ROWS:    50][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_calendars_xref"__________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_categories"______________________[ROWS:     4][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_categories][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_characteristics"_________________[ROWS:     7][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_characteristics][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_chat_messages"___________________[ROWS:     9][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_chat_messages][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_chat_messages_unread"____________[ROWS:    31][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_chat_sessions"___________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_condtexts"_______________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_config"__________________________[ROWS:   147][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_config][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_countries"_______________________[ROWS:   247][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_countries][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_coupons"_________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_critical_dates"__________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_cronjobs"________________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_cronjobs][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_custfields"______________________[ROWS:    16][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_custfields][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_customers"_______________________[ROWS:    19][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_customers][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_customers_coupons"_______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_customers_orders"________________[ROWS:    53][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_customers_orders][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_dispcost"________________________[ROWS:   482][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_dispcost][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_door_access_integrations"________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_einvoicing_config"_______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_einvoicing_data"_________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_fests_dates"_____________________[ROWS:    16][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_fests_dates][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_gpayments"_______________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_gpayments][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_greview_service"_________________[ROWS:     6][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_greview_service][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_invoices"________________________[ROWS:    51][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_invoices][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_iva"_____________________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_iva][0]
+	
+STEP-3 CHUNK STOP @ 10:43:10 - RUNTIME: 5.0364 sec. 
+
+
+	AJAX ACTION [webupdate] SUCCESS
+	-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [webupdate] START
+
+EVALUATE TABLE: "ntwc_vikbooking_notifications"___________________[ROWS:    94][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_notifications][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_operators"_______________________[ROWS:     5][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_operators][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_optionals"_______________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_optionals][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_orderhistory"____________________[ROWS:   186][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_orderhistory][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_orders"__________________________[ROWS:    53][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_orders][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_ordersbusy"______________________[ROWS:    50][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_ordersrooms"_____________________[ROWS:    53][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_ordersrooms][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_packages"________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_packages_rooms"__________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_payschedules"____________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_prices"__________________________[ROWS:     1][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_prices][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_quotations"______________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_receipts"________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_record_history"__________________[ROWS:  5553][PG:   6][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history][1]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history][2]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history][3]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history][4]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history][5]
+
+EVALUATE TABLE: "ntwc_vikbooking_record_history_event"____________[ROWS:  5579][PG:   6][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history_event][0]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history_event][1]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history_event][2]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history_event][3]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history_event][4]
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_record_history_event][5]
+
+EVALUATE TABLE: "ntwc_vikbooking_reminders"_______________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_restrictions"____________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_res_alteration_requests"_________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_rooms"___________________________[ROWS:     4][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_rooms][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_seasons"_________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_shortenurls"_____________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_shortenurls][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_states"__________________________[ROWS:   543][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_states][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_texts"___________________________[ROWS:    17][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_texts][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_tmplock"_________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_tm_areas"________________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_tm_areas][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_tm_tasks"________________________[ROWS:    70][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_tm_tasks][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_tm_task_assignees"_______________[ROWS:    42][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_tm_task_colortags"_______________[ROWS:    13][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_tm_task_colortags][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_trackings"_______________________[ROWS:     8][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_trackings][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_tracking_infos"__________________[ROWS:    80][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_tracking_infos][0]
+
+EVALUATE TABLE: "ntwc_vikbooking_transient_tokens"________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_translations"____________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikbooking_wpshortcodes"____________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikbooking_wpshortcodes][0]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_balancer_bookings"________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_balancer_ratelogs"________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_balancer_rooms"___________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_balancer_rules"___________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_booking_relations"________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_call_stats"_______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_channel"__________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikchannelmanager_channel][0]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_chat_async_jobs"__________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_config"___________________[ROWS:    40][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikchannelmanager_config][0]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_hotel_details"____________[ROWS:    15][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikchannelmanager_hotel_details][0]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_hotel_multi"______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_ical_bookings"____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_ical_channels"____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_keys"_____________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_listings"_________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_messaging_accounts"_______[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_messaging_topics"_________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_messaging_users_pings"____[ROWS:    56][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_notifications"____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_notification_child"_______[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_opportunities"____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_orders"___________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_order_messaging_data"_____[ROWS:    50][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikchannelmanager_order_messaging_data][0]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_otapromotions"____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_otareviews"_______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_otarooms_data"____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_otascores"________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_pendinglocks"_____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_rar_updates"______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_rates_flow"_______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_reslogs"__________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_roomsxref"________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_rqschedules"______________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_tac_rooms"________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_threads"__________________[ROWS:     2][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikchannelmanager_threads][0]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_threads_cohosts"__________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_threads_drafts"___________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_threads_messages"_________[ROWS:     3][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_vikchannelmanager_threads_messages][0]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_threads_messages_reactions"[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_threads_schedules"________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_threads_users"____________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_vikchannelmanager_tri_rooms"________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_wpo_404_detector"___________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_yoast_expiring_store"_______________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_yoast_indexable"____________________________[ROWS:    22][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_yoast_indexable][0]
+
+EVALUATE TABLE: "ntwc_yoast_indexable_hierarchy"__________________[ROWS:    20][PG:   1][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_yoast_migrations"___________________________[ROWS:    27][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_yoast_migrations][0]
+
+EVALUATE TABLE: "ntwc_yoast_primary_term"_________________________[ROWS:     0][PG:   0][SCAN:no columns  ]
+
+EVALUATE TABLE: "ntwc_yoast_seo_links"____________________________[ROWS:    86][PG:   1][SCAN:text columns]
+	--- BASE STRINGS ---
+	SEARCH[path ]  1:"/home/www/doc/36515/zur-krone-waldaschaff.de/apps/KroneWaldaschaff" => "D:/dev/kronelocal/app/public"
+	SEARCH[urlnd]  2:"https://zur-krone-waldaschaff.de" ================> "http://krone-local.local"
+	CHUNK ACTION: CURRENT [search_replace][ntwc_yoast_seo_links][0]
+--------------------------------------
+SCANNED:	Tables:179 	|	 Rows:193310 	|	 Cells:2420392 
+UPDATED:	Tables:19 	|	 Rows:43469 	|	 Cells:44455 
+ERRORS:		0 
+RUNTIME:	87.694400 sec
+CHUNK ACTION: CURRENT [rem_maintenance][][]
+
+====================================
+REMOVE MAINTENANCE MODE
+====================================
+MAINTENANCE MODE DISABLE
+CHUNK ACTION: CURRENT [config_update][][]
+SET CONFIG FILES
+Retained original entry wpconfig target:D:/dev/kronelocal/app/public/wp-config.php
+New .htaccess file created:D:/dev/kronelocal/app/public/.htaccess
+
+====================================
+CONFIGURATION FILE UPDATES
+====================================
+	UPDATE ABSPATH "__DIR__ . '/'"
+	UPDATE WP_HOME "http://krone-local.local"
+	UPDATE WP_SITEURL "http://krone-local.local"
+	UPDATE DB_NAME ""local""
+	UPDATE DB_USER "** OBSCURED **"
+	UPDATE DB_PASSWORD "** OBSCURED **"
+	UPDATE DB_HOST ""localhost""
+	UPDATE DB_CHARSET "utf8"
+	UPDATE DB_COLLATE ""
+	WP CONFIG UPDATE WP_CACHE "true"
+	WP CONFIG UPDATE WP_DEBUG "false"
+	WP CONFIG UPDATE WP_TEMP_DIR "D:/dev/kronelocal/app/public/wp-content/uploads"
+	
+*** UPDATED WP CONFIG FILE ***
+
+====================================
+HTACCESS UPDATE
+====================================
+
+WEB SERVER CONFIGURATION FILE UPDATED:
+- Preparing .htaccess file with basic setup.
+HTACCESS FILE - Successfully updated the .htaccess file setting.
+
+====================================
+INDEX.PHP UPDATE
+====================================
+INDEX.PHP updated with new blog header "__DIR__ . '/wp-blog-header.php'"
+
+CHUNK ACTION: CURRENT [gen_update][][]
+
+====================================
+GENERAL UPDATES
+====================================
+UPDATE OPTION home ON TABLE ntwc_options
+UPDATE OPTION siteurl ON TABLE ntwc_options
+UPDATE OPTION dupli_opt_exe_safe_mode ON TABLE ntwc_options
+
+====================================
+MANAGE PLUGINS
+====================================
+AUTO ACTION WAS TRIGGERED
+Active plugins: Array
+(
+    [0] => 3d-flipbook-dflip-lite/3d-flipbook-dflip-lite.php
+    [1] => admin-site-enhancements/admin-site-enhancements.php
+    [2] => astra-addon/astra-addon.php
+    [3] => burst-statistics/burst.php
+    [4] => cloudflare/cloudflare.php
+    [5] => e4jconnecttrial/e4jconnecttrial.php
+    [6] => elementor/elementor.php
+    [7] => elementor-pro/elementor-pro.php
+    [8] => erecht24/erecht24.php
+    [9] => internal-links/wp-internal-linkjuicer.php
+    [10] => krone-accounting-manager/krone-accounting-manager.php
+    [11] => krone-breakfast-manager/krone-breakfast-manager.php
+    [12] => limit-login-attempts-reloaded/limit-login-attempts-reloaded.php
+    [13] => loco-translate/loco.php
+    [14] => widget-google-reviews/grw.php
+    [15] => saa-admin-menu-controls/saa-admin-menu-controls.php
+    [16] => google-site-kit/google-site-kit.php
+    [17] => updraftplus/updraftplus.php
+    [18] => user-role-editor/user-role-editor.php
+    [19] => vikbooking/vikbooking.php
+    [20] => vikbooking-invoice-salutation/vikbooking-invoice-salutation.php
+    [21] => vikchannelmanager/vikchannelmanager.php
+    [22] => wp-vikstripe/vikstripe.php
+    [23] => vikupdater/vikupdater.php
+    [24] => wp-optimize/wp-optimize.php
+    [25] => wp-cerber/wp-cerber.php
+    [26] => insert-headers-and-footers/ihaf.php
+    [27] => duplicate-post/duplicate-post.php
+    [28] => wordpress-seo/wp-seo.php
+    [29] => duplicator/duplicator.php
+)
+
+CHUNK ACTION: CURRENT [gen_clean][][]
+
+====================================
+GENERAL CLEANUP
+====================================
+ - REMOVED 1 storage items
+ - REMOVED 0 schedule items
+RESET ALL USERS SESSION TOKENS
+MIGRATION INFO SET
+CHUNK ACTION: CURRENT [create_admin][][]
+
+====================================
+RESET USERS PASSWORD
+====================================
+CHUNK ACTION: CURRENT [notice_test][][]
+
+====================================
+CHECK FOR INDEX.HTML
+====================================
+NO INDEX.HTML WAS FOUND
+
+====================================
+NOTICES TEST
+====================================
+No General Notices Found
+
+CHUNK ACTION: CURRENT [cleanup_tmp_files][][]
+
+====================================
+CLEANUP TMP FILES
+====================================
+CHUNK ACTION: CURRENT [set_files_perms][][]
+
+====================================
+SET PARAMS PERMISSION
+====================================
+\n SKIP FOLDER PERMISSION AFTER EXTRACTION
+CHUNK ACTION: CURRENT [final_report][][]
+
+====================================
+FINAL REPORT NOTICES
+====================================
+
+STEP-3 COMPLETE @ 10:43:13 - RUNTIME: 3.5122 sec. 
+
+
+AJAX ACTION [webupdate] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [finalpre] START
+AJAX ACTION [finalpre] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+
+-------------------------
+AJAX ACTION [finalafter] START
+AJAX ACTION [finalafter] SUCCESS
+-------------------------
+
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\src\Core\Bootstrap.php:76] RESET TIME
+STEP ACTION: "on-validate"
+
+====================================
+FINAL REPORT NOTICES LIST
+====================================
+-----------------------
+[WARNING] Deactivated plugin: Really Simple Security
+	SECTIONS: plugins
+	LONG MSG: The plugin 'Really Simple Security' has been deactivated because you are migrating from SSL (HTTPS) to Non-SSL (HTTP).If it was not deactivated, you would not be able to login.
+
+-----------------------
+[NOTICE] Warnings or notices on WordPress backend tests!
+	SECTIONS: general
+	LONG MSG: SCRIPT FILE TEST: D:/dev/kronelocal/app/public/wp-login.php
+E_DEPRECATED Puc_v4p11_UpdateChecker::fixSupportedWordpressVersion(): Implicitly marking parameter $update as nullable is deprecated, the explicit nullable type must be used instead
+	FILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\vendor\yahnis-elsts\plugin-update-checker\Puc\v4p11\UpdateChecker.php[360]
+	--- TRACE ---
+	FUNCTION: include                       FILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\vendor\yahnis-elsts\plugin-update-checker\Puc\v4p11\Autoloader.php[57]
+	CLASS___: Puc_v4p11_Autoloader->autoloadFILE: [-1]
+	FUNCTION: class_exists                  FILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\App\Helper.php[247]
+	CLASS___: eRecht24\LegalTexts\App\Helper::includeUpdateCheckerFilesFILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\erecht24.php[117]
+	FUNCTION: include_once                  FILE: D:\dev\kronelocal\app\public\wp-settings.php[625]
+	FUNCTION: require_once                  FILE: D:\dev\kronelocal\app\public\wp-config.php[94]
+	FUNCTION: require_once                  FILE: D:\dev\kronelocal\app\public\wp-load.php[50]
+	FUNCTION: require                       FILE: D:\dev\kronelocal\app\public\wp-login.php[12]
+	FUNCTION: require_once                  FILE: D:\dev\kronelocal\app\public\wp-content\wp_test_script_61ff294-10095802.php[135]
+-----
+For solutions to these issues see the online FAQs 
+https://duplicator.com/knowledge-base 
+E_DEPRECATED Puc_v4p11_StateStore::setUpdate(): Implicitly marking parameter $update as nullable is deprecated, the explicit nullable type must be used instead
+	FILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\vendor\yahnis-elsts\plugin-update-checker\Puc\v4p11\StateStore.php[79]
+	--- TRACE ---
+	FUNCTION: include                       FILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\vendor\yahnis-elsts\plugin-update-checker\Puc\v4p11\Autoloader.php[57]
+	CLASS___: Puc_v4p11_Autoloader->autoloadFILE: [-1]
+	FUNCTION: class_exists                  FILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\App\Helper.php[247]
+	CLASS___: eRecht24\LegalTexts\App\Helper::includeUpdateCheckerFilesFILE: D:\dev\kronelocal\app\public\wp-content\plugins\erecht24\erecht24.php[117]
+	FUNCTION: include_once                  FILE: D:\dev\kronelocal\app\public\wp-settings.php[625]
+	FUNCTION: require_once                  FILE: D:\dev\kronelocal\app\public\wp-config.php[94]
+	FUNCTION: require_once                  FILE: D:\dev\kronelocal\app\public\wp-load.php[50]
+	FUNCTION: require                       FILE: D:\dev\kronelocal\app\public\wp-login.php[12]
+	FUNCTION: require_once                  FILE: D:\dev\kronelocal\app\public\wp-content\wp_test_script_61ff294-10095802.php[135]
+-----
+For solutions to these issues see the online FAQs 
+https://duplicator.com/knowledge-base 
+
+
+====================================
+LOG-TIME[D:\dev\kronelocal\app\public\dup-installer\ctrls\ctrl.base.php:203][DELTA:   0.15816]  MESSAGE:END RENDER PAGE

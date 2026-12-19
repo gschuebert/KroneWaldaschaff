@@ -38,9 +38,8 @@ final class Krone_Invoice_Generator
     public function settings(): array
     {
         $saved = get_option(Krone_Accounting_Profile::live()?'krone_live_generator':self::OPTION, []);
-        // Apply current local limits to previously approved settings without changing approval records.
+        // Local mail uses its own recipient binding.
         if (is_array($saved) && $saved && Krone_Accounting_Profile::mode()==='local') {
-            $saved['batch_limit']=min(3,(int)$saved['batch_limit']);
             $saved['handoff_recipient']='';
         }
         return is_array($saved) ? $saved : [];
@@ -97,7 +96,7 @@ final class Krone_Invoice_Generator
     }
 
     // VikBooking writes orderhistory.dt in UTC. Creation alone is not a confirmation.
-    private const CONFIRMATION_EVENTS="'NC','NB','P0','TC','AC','AN'";
+    private const CONFIRMATION_EVENTS="'NC','NB','P0','TC','AC','AN','NO'";
 
     public static function triggerTime(array $booking,string $trigger): int
     {
@@ -112,7 +111,7 @@ final class Krone_Invoice_Generator
         return $date && $date->format('Y-m-d H:i:s')===$dt ? $date->getTimestamp() : 0;
     }
 
-    public function preview(int $afterBookingId = 0, bool $syntheticOnly = false): array
+    public function preview(int $afterBookingId = 0, bool $syntheticOnly = false, bool $reconcile = false): array
     {
         Krone_Accounting_Profile::check('generator');
         $this->assertLocalOnly();
@@ -131,7 +130,7 @@ final class Krone_Invoice_Generator
 
         global $wpdb;
         $table = $wpdb->prefix . 'vikbooking_orders';
-        $timezone = new DateTimeZone($settings['timezone']);
+        $timezone = wp_timezone();
         $start = (new DateTimeImmutable($settings['start_date'] . ' 00:00:00', $timezone))->getTimestamp();
         $now = time();
         $triggerColumn = [
@@ -147,7 +146,10 @@ final class Krone_Invoice_Generator
                     AND h.type IN (".self::CONFIRMATION_EVENTS."))";
             }
             $plan=Krone_Production::plan();
-            $syntheticFilter.=" AND id>".(int)$plan['cutoff']." AND ts>=".(int)$plan['since']." AND COALESCE(channel,'')='' AND COALESCE(idorderota,0)=0";
+            $syntheticFilter.=" AND id>".(int)$plan['cutoff']." AND ts>=".(int)$plan['since'];
+            if (!in_array('ota',$settings['channels'],true)) {
+                $syntheticFilter.=" AND COALESCE(channel,'')='' AND COALESCE(idorderota,'') IN ('','0')";
+            }
         }
         if (Krone_Invoice_Automation::generating() && Krone_Payment_Review::active()) {
             if (!$syntheticOnly && Krone_Accounting_Profile::mode()==='local') {
@@ -185,7 +187,20 @@ final class Krone_Invoice_Generator
         }
         $items = [];
         foreach ($rows as $booking) {
-            $items[] = $this->inspectBooking($booking, $settings, $syntheticOnly);
+            $problem='';
+            if ($reconcile && $booking['status']==='confirmed' && empty($booking['closure'])
+                && in_array(self::channelType($booking),$settings['channels'],true)
+                && in_array('confirmed',$settings['statuses'],true) && in_array('paid',$settings['payments'],true)
+                && $this->paymentStatus($booking)==='paid') {
+                try {
+                    Krone_Payment_Review::reconcileScheduled((int)$booking['id']);
+                } catch (DomainException $e) {
+                    $problem='Zahlungsabgleich · '.$e->getMessage();
+                }
+            }
+            $item=$this->inspectBooking($booking,$settings,$syntheticOnly);
+            if ($problem && $item['outcome']==='blocked') $item['reason']=$problem;
+            $items[]=$item;
         }
         $nextCursor = $hasMore && $rows ? (int) end($rows)['id'] : 0;
         $fingerprint = array_map(static function (array $item): array {
@@ -368,12 +383,11 @@ final class Krone_Invoice_Generator
                 } elseif ($action === 'save_settings') {
                     $input = isset($_POST['settings']) && is_array($_POST['settings']) ? wp_unslash($_POST['settings']) : [];
                     $settings = $this->sanitizeSettings($input);
-                    if (Krone_Payment_Review::active() && $settings['batch_limit']>3) throw new DomainException('Bitte höchstens drei Vorgänge wählen.');
                     $settings['policy_approved_by'] = $settings['policy_approved'] ? get_current_user_id() : 0;
                     $settings['policy_approved_at'] = $settings['policy_approved'] ? current_time('mysql', true) : '';
                     Krone_Accounting_Profile::check('settings');
                     update_option(Krone_Accounting_Profile::live()?'krone_live_generator':self::OPTION, $settings, false);
-                    $message = 'Generatorregeln gespeichert. Veröffentlichte Jobs mit passenden Parametern können automatisch laufen.';
+                    $message = 'Generatorregeln gespeichert. Aktive Cronjobs nutzen die bestätigten Regeln beim nächsten Lauf.';
                 } elseif ($action === 'preview' || $action === 'execute') {
                     $cursor = max(0, (int) ($_POST['cursor'] ?? 0));
                     $syntheticOnly = (string) ($_POST['synthetic_test'] ?? '') === '1';
@@ -422,7 +436,7 @@ final class Krone_Invoice_Generator
             $paused=get_option('krone_pause_'.$kind,false);
             echo '<button class="button" name="krone_generator_action" value="'.($paused?'resume_':'pause_').$kind.'">'.$label.($paused?' fortsetzen':' pausieren').'</button> ';
         }
-        echo '</form><p>Pro Automatiklauf werden bis zu drei Vorgänge verarbeitet. <a href="admin.php?page=vikbooking&amp;view=crons">Versandparameter und Laufprotokolle in VikBooking</a>. Diese Ansicht aktiviert keine Zeitgeber. Laufende Einzelvorgänge können noch abschließen.</p>';
+        echo '</form><p>Die Anzahl je Lauf stellst du unter „Vorgänge je Lauf“ ein. Bei erreichtem Zeitbudget setzt der nächste Lauf die Verarbeitung fort. <a href="admin.php?page=vikbooking&amp;view=crons">Versandparameter und Laufprotokolle in VikBooking</a>. Diese Ansicht aktiviert keine Zeitgeber. Laufende Einzelvorgänge können noch abschließen.</p>';
         if ($message !== '') echo '<div class="notice notice-success"><p>' . esc_html($message) . '</p></div>';
         if ($error !== '') echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
         if (Krone_Accounting_Profile::live()) {
@@ -449,12 +463,12 @@ final class Krone_Invoice_Generator
         echo '</td></tr><tr><th>Zahlungsstatus (beobachtet)</th><td>';
         $this->renderChecks('payments', ['unpaid' => 'Unbezahlt', 'partial' => 'Teilbezahlt', 'paid' => 'Vollständig bezahlt'], $settings['payments']);
         echo '<p class="description">Erstattungen und nicht lesbare Zahlungswerte bleiben unabhängig von dieser Auswahl blockiert.</p></td></tr><tr><th>Buchungskanäle</th><td>';
-        $this->renderChecks('channels', ['direct' => 'Direktbuchung', 'manual' => 'Manuell erfasst'] + (Krone_Accounting_Profile::live()?[]:['ota'=>'OTA','synthetic_test'=>'Synthetische lokale Testbuchung']), $settings['channels']);
-        echo '</td></tr><tr><th><label for="generator-limit">Vorgänge je Lauf</label></th><td><input id="generator-limit" type="number" min="1" max="' . (Krone_Payment_Review::active()?3:50) . '" name="settings[batch_limit]" value="' . (int) $settings['batch_limit'] . '"></td></tr>';
+        $this->renderChecks('channels', ['direct' => 'Direktbuchung', 'manual' => 'Manuell erfasst'] + (Krone_Accounting_Profile::live()?['ota'=>'Channel Manager (z. B. Booking.com)']:['ota'=>'OTA','synthetic_test'=>'Synthetische lokale Testbuchung']), $settings['channels']);
+        echo '</td></tr><tr><th><label for="generator-limit">Vorgänge je Lauf</label></th><td><input id="generator-limit" type="number" min="1" max="50" name="settings[batch_limit]" value="' . (int) $settings['batch_limit'] . '"></td></tr>';
         $approval = !empty($settings['policy_approved'])
             ? 'freigegeben durch Administrator #' . (int) ($settings['policy_approved_by'] ?? 0) . ' am ' . (string) ($settings['policy_approved_at'] ?? '')
             : 'nicht freigegeben';
-        echo '<tr><th>Fachliche Freigabe</th><td><p>Die Status-, Zahlungs- und Kanalauswahl ist kein Ersatz für die fachliche Freigabe. Ungeklärte Steuerfälle werden weiterhin durch die Rechnungsprüfung blockiert.</p><label><input type="checkbox" name="settings[approval_phrase]" value="' . esc_attr(self::APPROVAL_PHRASE) . '"> Regeln für die Ausstellung bestätigen</label><p>Aktueller Freigabestatus: <strong>' . esc_html($approval) . '</strong></p></td></tr>';
+        echo '<tr><th>Fachliche Freigabe</th><td><p>Die Auswahl filtert die Vorschau. Für eine automatische Standardrechnung muss die Buchung bestätigt und der Zahlungsstand geklärt sein. Teilzahlungen und Stornos brauchen eine separate Prüfung.</p><label><input type="checkbox" name="settings[approval_phrase]" value="' . esc_attr(self::APPROVAL_PHRASE) . '"> Regeln für die Ausstellung bestätigen</label><p>Aktueller Freigabestatus: <strong>' . esc_html($approval) . '</strong></p></td></tr>';
         echo '<tr><th>Übergabe an Versandwarteschlange</th><td><select name="settings[queue_handoff]"><option value="disabled"' . selected($settings['queue_handoff'], 'disabled', false) . '>Deaktiviert</option><option value="'.(Krone_Accounting_Profile::live()?'invoice_queue':'local_test_queue').'"' . selected($settings['queue_handoff'], Krone_Accounting_Profile::live()?'invoice_queue':'local_test_queue', false) . '>'.(Krone_Accounting_Profile::live()?'Rechnungsversand':'Testwarteschlange').'</option></select><p>' . (Krone_Payment_Review::active() ? 'Empfänger aus VikBooking' : '<label>Testempfänger <input type="email" name="settings[handoff_recipient]" value="' . esc_attr($settings['handoff_recipient']) . '"></label>') . ' <label>Sprache <select name="settings[handoff_language]"><option value="auto"' . selected($settings['handoff_language'], 'auto', false) . '>Automatisch</option><option value="de"' . selected($settings['handoff_language'], 'de', false) . '>Deutsch</option><option value="en"' . selected($settings['handoff_language'], 'en', false) . '>English</option></select></label></p><p class="description">Der Versand startet erst mit einem eigenen Lauf.</p></td></tr>';
         echo '</tbody></table><p><button class="button button-primary">Regeln speichern</button></p></form>';
     }
@@ -518,7 +532,7 @@ final class Krone_Invoice_Generator
         $status = sanitize_key((string) ($booking['status'] ?? 'unknown'));
         $channel = $this->channelType($booking);
         $payment = $this->paymentStatus($booking);
-        if ($channel==='ota') {
+        if ($channel==='ota' && !Krone_OTA_Settlement::imported($booking)) {
             $payment='unknown';
             try {
                 $ota=Krone_OTA_Settlement::read($id);
@@ -526,7 +540,7 @@ final class Krone_Invoice_Generator
             } catch (DomainException $e) { /* Unverified contract. */ }
         }
         $triggerTimestamp = self::triggerTime($booking,$settings['trigger']);
-        $timezone = new DateTimeZone($settings['timezone']);
+        $timezone = wp_timezone();
         $stay = (new DateTimeImmutable('@' . (int) $booking['checkin']))->setTimezone($timezone)->format('Y-m-d')
             . ' – ' . (new DateTimeImmutable('@' . (int) $booking['checkout']))->setTimezone($timezone)->format('Y-m-d');
         $customer = $this->customerDetails($booking);
@@ -688,10 +702,9 @@ final class Krone_Invoice_Generator
     private function validatedSettings(): array
     {
         $settings = $this->settings();
-        if (!isset($settings['trigger'], $settings['start_date'], $settings['timezone'], $settings['batch_limit'])
+        if (!isset($settings['trigger'], $settings['start_date'], $settings['batch_limit'])
             || !Krone_Accounting_Rules::validDate((string) $settings['start_date'])
             || !in_array($settings['trigger'], ['checkout', 'checkin', 'booking_confirmation'], true)
-            || !in_array($settings['timezone'], timezone_identifiers_list(), true)
             || (int) $settings['batch_limit'] < 1 || (int) $settings['batch_limit'] > 50) {
             throw new DomainException('Generatorregeln sind unvollständig oder ungültig.');
         }

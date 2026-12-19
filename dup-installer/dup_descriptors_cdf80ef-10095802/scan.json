@@ -1,0 +1,1235 @@
+{
+    "Status": 1,
+    "ARC": {
+        "Size": "593.01MB",
+        "DirCount": "6,179",
+        "FileCount": "30,360",
+        "FullCount": "36,539",
+        "USize": 621817550,
+        "UDirCount": 6179,
+        "UFileCount": 30360,
+        "UFullCount": 36539,
+        "UnreadableDirCount": 0,
+        "UnreadableFileCount": 0,
+        "FilterDirsAll": [
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/.opcache",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/.tmb",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/ai1wm-backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/backups-dup-lite",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/backups-dup-pro",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/backupwordpress",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/bps-backup",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/cache",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/content\/cache",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/contents\/cache",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/duplicator-backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/infinitewp\/backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/managewp\/backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/old-cache",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/plugins\/all-in-one-wp-migration\/storage",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/plugins\/really-simple-captcha\/tmp",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/plugins\/wordfence\/tmp",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/updraft",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/aiowps_backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/backup-guard",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/backupbuddy_backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/backupbuddy_temp",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/ithemes-security\/backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/mainwp\/backup",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/pb_backupbuddy",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/snapshots",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/sucuri",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/wp-clone",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/wp_all_backup",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads\/wpbackitup_backups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/wfcache",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/wishlist-backup",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/wpvividbackups",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-snapshots"
+        ],
+        "FilterFilesAll": [
+            ".DS_Store",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/.htaccess",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/.user.ini",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/php.ini",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/web.config",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-config.php",
+            "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/debug.log",
+            "dbcache",
+            "debug_log",
+            "error_log",
+            "objectcache",
+            "pgcache",
+            "ws_ftp.log"
+        ],
+        "FilterExtsAll": [],
+        "FilteredCoreDirs": [],
+        "RecursiveLinks": [],
+        "UnreadableItems": [],
+        "PathsOutOpenbaseDir": [],
+        "Subsites": [
+            {
+                "id": 1,
+                "domain": "zur-krone-waldaschaff.de",
+                "path": "\/",
+                "blogname": "Gasthaus Krone Waldaschaff",
+                "blog_prefix": "ntwc_",
+                "filteredTables": [],
+                "adminUsers": [
+                    {
+                        "ID": "3",
+                        "user_login": "admings",
+                        "id": "3"
+                    },
+                    {
+                        "ID": "1",
+                        "user_login": "KorneliaExner",
+                        "id": "1"
+                    }
+                ],
+                "fullHomeUrl": "https:\/\/zur-krone-waldaschaff.de",
+                "fullSiteUrl": "https:\/\/zur-krone-waldaschaff.de",
+                "uploadPath": "wp-content\/uploads",
+                "fullUploadPath": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads",
+                "fullUploadSafePath": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/uploads",
+                "fullUploadUrl": "https:\/\/zur-krone-waldaschaff.de\/wp-content\/uploads",
+                "filteredPaths": []
+            }
+        ],
+        "Status": {
+            "Size": false,
+            "Big": false,
+            "AddonSites": true,
+            "UnreadableItems": true,
+            "showCreateFuncStatus": true,
+            "showCreateFunc": true,
+            "HasImportableSites": true,
+            "HasNotImportableSites": false,
+            "HasFilteredCoreFolders": false,
+            "HasFilteredSiteTables": false,
+            "IsDBOnly": false,
+            "PackageIsNotImportable": false
+        }
+    },
+    "DB": {
+        "Status": {
+            "Success": true,
+            "Size": false,
+            "Rows": true,
+            "Excluded": true,
+            "Triggers": true,
+            "mysqlDumpMemoryCheck": true,
+            "requiredMysqlDumpLimit": "171.2MB"
+        },
+        "SizeInBytes": 127090688,
+        "Size": "121.2MB",
+        "Rows": "174,113",
+        "TableCount": 179,
+        "TableList": {
+            "cerber_acl": {
+                "Case": 0,
+                "Rows": "5",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "cerber_blocks": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "cerber_countries": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "cerber_lab": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "cerber_lab_ip": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "cerber_lab_net": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "cerber_log": {
+                "Case": 0,
+                "Rows": "92,069",
+                "Size": "33.61MB",
+                "USize": 35241984
+            },
+            "cerber_qmem": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "cerber_traffic": {
+                "Case": 0,
+                "Rows": "9,165",
+                "Size": "4.7MB",
+                "USize": 4931584
+            },
+            "ntwc_actionscheduler_actions": {
+                "Case": 0,
+                "Rows": "138",
+                "Size": "208KB",
+                "USize": 212992
+            },
+            "ntwc_actionscheduler_claims": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_actionscheduler_groups": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_actionscheduler_logs": {
+                "Case": 0,
+                "Rows": "412",
+                "Size": "96KB",
+                "USize": 98304
+            },
+            "ntwc_asenha_failed_logins": {
+                "Case": 0,
+                "Rows": "777",
+                "Size": "160KB",
+                "USize": 163840
+            },
+            "ntwc_burst_archived_months": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_browsers": {
+                "Case": 0,
+                "Rows": "5",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_browser_versions": {
+                "Case": 0,
+                "Rows": "121",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_devices": {
+                "Case": 0,
+                "Rows": "4",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_events": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "80KB",
+                "USize": 81920
+            },
+            "ntwc_burst_event_names": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_goals": {
+                "Case": 0,
+                "Rows": "1",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_goal_statistics": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_burst_imports": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_burst_locations": {
+                "Case": 0,
+                "Rows": "253",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_burst_page_urls": {
+                "Case": 0,
+                "Rows": "29",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_burst_page_weights": {
+                "Case": 0,
+                "Rows": "13",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_page_weight_history": {
+                "Case": 0,
+                "Rows": "123",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_platforms": {
+                "Case": 0,
+                "Rows": "5",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_query_stats": {
+                "Case": 0,
+                "Rows": "54",
+                "Size": "112KB",
+                "USize": 114688
+            },
+            "ntwc_burst_referrers": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_reports": {
+                "Case": 0,
+                "Rows": "1",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_burst_report_logs": {
+                "Case": 0,
+                "Rows": "10",
+                "Size": "96KB",
+                "USize": 98304
+            },
+            "ntwc_burst_searches": {
+                "Case": 0,
+                "Rows": "9",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_burst_sessions": {
+                "Case": 0,
+                "Rows": "1,884",
+                "Size": "624KB",
+                "USize": 638976
+            },
+            "ntwc_burst_statistics": {
+                "Case": 0,
+                "Rows": "4,801",
+                "Size": "2.78MB",
+                "USize": 2916352
+            },
+            "ntwc_burst_statistics_searches": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "96KB",
+                "USize": 98304
+            },
+            "ntwc_burst_uids": {
+                "Case": 0,
+                "Rows": "1,341",
+                "Size": "192KB",
+                "USize": 196608
+            },
+            "ntwc_burst_visitor_bitmaps": {
+                "Case": 0,
+                "Rows": "1,330",
+                "Size": "208KB",
+                "USize": 212992
+            },
+            "ntwc_cerber_files": {
+                "Case": 0,
+                "Rows": "33,462",
+                "Size": "15.58MB",
+                "USize": 16334848
+            },
+            "ntwc_cerber_sets": {
+                "Case": 0,
+                "Rows": "44",
+                "Size": "1.52MB",
+                "USize": 1589248
+            },
+            "ntwc_cerber_uss": {
+                "Case": 0,
+                "Rows": "1",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_commentmeta": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_comments": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "96KB",
+                "USize": 98304
+            },
+            "ntwc_duplicator_activity_logs": {
+                "Case": 0,
+                "Rows": "5",
+                "Size": "112KB",
+                "USize": 114688
+            },
+            "ntwc_duplicator_backups": {
+                "Case": 0,
+                "Rows": "1",
+                "Size": "192KB",
+                "USize": 196608
+            },
+            "ntwc_duplicator_entities": {
+                "Case": 0,
+                "Rows": "10",
+                "Size": "160KB",
+                "USize": 163840
+            },
+            "ntwc_e_events": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_e_notes": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "192KB",
+                "USize": 196608
+            },
+            "ntwc_e_notes_users_relations": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_e_submissions": {
+                "Case": 0,
+                "Rows": "1,910",
+                "Size": "2.97MB",
+                "USize": 3112960
+            },
+            "ntwc_e_submissions_actions_log": {
+                "Case": 0,
+                "Rows": "589",
+                "Size": "192KB",
+                "USize": 196608
+            },
+            "ntwc_e_submissions_values": {
+                "Case": 0,
+                "Rows": "3,539",
+                "Size": "1.73MB",
+                "USize": 1818624
+            },
+            "ntwc_grp_google_place": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_grp_google_review": {
+                "Case": 0,
+                "Rows": "7",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_grp_google_review_text": {
+                "Case": 0,
+                "Rows": "6",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_grp_google_stats": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_ilj_linkindex": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "80KB",
+                "USize": 81920
+            },
+            "ntwc_krone_breakfast_tasks": {
+                "Case": 0,
+                "Rows": "24",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_links": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_options": {
+                "Case": 0,
+                "Rows": "726",
+                "Size": "6.11MB",
+                "USize": 6406144
+            },
+            "ntwc_postmeta": {
+                "Case": 0,
+                "Rows": "6,587",
+                "Size": "29.88MB",
+                "USize": 31326208
+            },
+            "ntwc_posts": {
+                "Case": 0,
+                "Rows": "838",
+                "Size": "10.63MB",
+                "USize": 11141120
+            },
+            "ntwc_termmeta": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_terms": {
+                "Case": 0,
+                "Rows": "17",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_term_relationships": {
+                "Case": 0,
+                "Rows": "31",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_term_taxonomy": {
+                "Case": 0,
+                "Rows": "19",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_tm_taskmeta": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_tm_tasks": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_usermeta": {
+                "Case": 0,
+                "Rows": "199",
+                "Size": "80KB",
+                "USize": 81920
+            },
+            "ntwc_users": {
+                "Case": 0,
+                "Rows": "7",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_vikbooking_adultsdiff": {
+                "Case": 0,
+                "Rows": "1",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_busy": {
+                "Case": 0,
+                "Rows": "50",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_calendars_xref": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_categories": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_characteristics": {
+                "Case": 0,
+                "Rows": "7",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_chat_messages": {
+                "Case": 0,
+                "Rows": "9",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_chat_messages_unread": {
+                "Case": 0,
+                "Rows": "31",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_chat_sessions": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_condtexts": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_config": {
+                "Case": 0,
+                "Rows": "147",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_countries": {
+                "Case": 0,
+                "Rows": "247",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_vikbooking_coupons": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_critical_dates": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_cronjobs": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_custfields": {
+                "Case": 0,
+                "Rows": "16",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_customers": {
+                "Case": 0,
+                "Rows": "19",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_customers_coupons": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_customers_orders": {
+                "Case": 0,
+                "Rows": "53",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_dispcost": {
+                "Case": 0,
+                "Rows": "482",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_vikbooking_door_access_integrations": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_vikbooking_einvoicing_config": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_einvoicing_data": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_fests_dates": {
+                "Case": 0,
+                "Rows": "15",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_gpayments": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_greview_service": {
+                "Case": 0,
+                "Rows": "6",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_invoices": {
+                "Case": 0,
+                "Rows": "51",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_iva": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_notifications": {
+                "Case": 0,
+                "Rows": "94",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_vikbooking_operators": {
+                "Case": 0,
+                "Rows": "5",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_optionals": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_orderhistory": {
+                "Case": 0,
+                "Rows": "186",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_vikbooking_orders": {
+                "Case": 0,
+                "Rows": "53",
+                "Size": "80KB",
+                "USize": 81920
+            },
+            "ntwc_vikbooking_ordersbusy": {
+                "Case": 0,
+                "Rows": "50",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_ordersrooms": {
+                "Case": 0,
+                "Rows": "53",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_packages": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_packages_rooms": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_payschedules": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_prices": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_quotations": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_receipts": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_record_history": {
+                "Case": 0,
+                "Rows": "5,553",
+                "Size": "256KB",
+                "USize": 262144
+            },
+            "ntwc_vikbooking_record_history_event": {
+                "Case": 0,
+                "Rows": "5,318",
+                "Size": "4.52MB",
+                "USize": 4734976
+            },
+            "ntwc_vikbooking_reminders": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_restrictions": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_res_alteration_requests": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_rooms": {
+                "Case": 0,
+                "Rows": "3",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_seasons": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_shortenurls": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_states": {
+                "Case": 0,
+                "Rows": "527",
+                "Size": "80KB",
+                "USize": 81920
+            },
+            "ntwc_vikbooking_texts": {
+                "Case": 0,
+                "Rows": "15",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_tmplock": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_tm_areas": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_tm_tasks": {
+                "Case": 0,
+                "Rows": "70",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_vikbooking_tm_task_assignees": {
+                "Case": 0,
+                "Rows": "42",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_tm_task_colortags": {
+                "Case": 0,
+                "Rows": "12",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_trackings": {
+                "Case": 0,
+                "Rows": "8",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_tracking_infos": {
+                "Case": 0,
+                "Rows": "80",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_vikbooking_transient_tokens": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_vikbooking_translations": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikbooking_wpshortcodes": {
+                "Case": 0,
+                "Rows": "1",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_bookings": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_ratelogs": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_rooms": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_balancer_rules": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_booking_relations": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_call_stats": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_channel": {
+                "Case": 0,
+                "Rows": "2",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_chat_async_jobs": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_config": {
+                "Case": 0,
+                "Rows": "40",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_vikchannelmanager_hotel_details": {
+                "Case": 0,
+                "Rows": "15",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_vikchannelmanager_hotel_multi": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_vikchannelmanager_ical_bookings": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_ical_channels": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_keys": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_listings": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_messaging_accounts": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_messaging_topics": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_messaging_users_pings": {
+                "Case": 0,
+                "Rows": "56",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_notifications": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_notification_child": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_opportunities": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_orders": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_order_messaging_data": {
+                "Case": 0,
+                "Rows": "50",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_otapromotions": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_otareviews": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_otarooms_data": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_otascores": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_pendinglocks": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_rar_updates": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_rates_flow": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_vikchannelmanager_reslogs": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_roomsxref": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_rqschedules": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_tac_rooms": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_threads": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_threads_cohosts": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_threads_drafts": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_threads_messages": {
+                "Case": 0,
+                "Rows": "3",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_vikchannelmanager_threads_messages_reactions": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_threads_schedules": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_threads_users": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_vikchannelmanager_tri_rooms": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "16KB",
+                "USize": 16384
+            },
+            "ntwc_wpo_404_detector": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_yoast_expiring_store": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_yoast_indexable": {
+                "Case": 0,
+                "Rows": "22",
+                "Size": "112KB",
+                "USize": 114688
+            },
+            "ntwc_yoast_indexable_hierarchy": {
+                "Case": 0,
+                "Rows": "20",
+                "Size": "64KB",
+                "USize": 65536
+            },
+            "ntwc_yoast_migrations": {
+                "Case": 0,
+                "Rows": "27",
+                "Size": "32KB",
+                "USize": 32768
+            },
+            "ntwc_yoast_primary_term": {
+                "Case": 0,
+                "Rows": "0",
+                "Size": "48KB",
+                "USize": 49152
+            },
+            "ntwc_yoast_seo_links": {
+                "Case": 0,
+                "Rows": "86",
+                "Size": "80KB",
+                "USize": 81920
+            }
+        },
+        "FilteredTables": [],
+        "DBExcluded": false
+    },
+    "SRV": {
+        "HOST": [],
+        "PHP": {
+            "websrv": true,
+            "openbase": true,
+            "maxtime": true,
+            "mysqli": true,
+            "allowurlfopen": true,
+            "curlavailable": true,
+            "minMemory": true,
+            "version": true,
+            "ALL": true
+        },
+        "WP": {
+            "version": true,
+            "core": true,
+            "ismu": false,
+            "ismuplus": true,
+            "ALL": true
+        },
+        "SELF_REQUEST": true
+    },
+    "RPT": {
+        "ScanCreated": "2026-12-10 09:59:22",
+        "ScanTime": "0.009 sec.",
+        "ScanPath": "\/home\/www\/doc\/36515\/zur-krone-waldaschaff.de\/apps\/KroneWaldaschaff\/wp-content\/duplicator-backups\/tmp\/20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_scan.json",
+        "ScanFile": "20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_scan.json"
+    }
+}

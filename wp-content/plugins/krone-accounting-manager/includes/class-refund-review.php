@@ -33,7 +33,7 @@ final class Krone_Refund_Review
         $payments = self::rows("SELECT * FROM {$base}".Krone_Payment_Review::registerName($id)." WHERE booking_id=%d ORDER BY id{$tail}", $id);
         $payment = $payments[0] ?? [];
         if (count($payments)>1 || ($payment && ($payment['currency'] !== 'EUR' || $payment['status'] !== 'confirmed'
-            || !in_array($payment['source'], $ota?['a4-ota']:['a4-bank','a4-cash','a4-terminal','a4-stripe'], true)))) {
+            || !in_array($payment['source'], $ota?['a4-ota']:['a4-bank','a4-cash','a4-terminal','a4-channel','a4-stripe'], true)))) {
             throw new DomainException('Kein eindeutiger A4-Zahlungseingang.');
         }
         $reviews = self::rows("SELECT id,event_message FROM {$base}krone_invoice_audit WHERE booking_id=%d AND event_type='payment_review' ORDER BY id DESC", $id);
@@ -78,6 +78,11 @@ final class Krone_Refund_Review
             if ($event['type']==='RF') {
                 if (!isset($data['amount_paid'])) $mismatch = true;
                 else $nativeRefunds += Krone_Accounting_Rules::decimal((string)$data['amount_paid']);
+            }
+            if ($event['type']==='NO' && ($payment['source']??'')==='a4-channel') {
+                ++$incoming;
+                if (!Krone_OTA_Settlement::imported($order) || (int)$event['id']!==($proof['history']??null)
+                    || Krone_Accounting_Rules::decimal((string)$event['totpaid'])!==$paid) $mismatch=true;
             }
             if (in_array($event['type'],['P0','PN','PU'],true)) {
                 ++$incoming;

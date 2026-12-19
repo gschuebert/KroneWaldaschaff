@@ -13,7 +13,7 @@ final class Krone_Stripe_Review
     {
         return (Krone_Accounting_Profile::mode()==='local' || Krone_Accounting_Profile::live()) && !$p['approved'] && !$p['hard_stop']
             && in_array($p['event'],['P0','PN'],true) && $p['observed']>0
-            && !empty($p['intent']) && in_array($p['reason'],['Noch nicht geprüft','Freigabe abgelaufen oder Register geändert'],true);
+            && !empty($p['intent']) && $p['reason']==='Noch nicht geprüft';
     }
 
     public static function evidence(array $session,int $id,string $intent,int $amount,?array $refund=null,?bool $live=null): array
@@ -57,8 +57,8 @@ final class Krone_Stripe_Review
 
     public static function reconcile(int $id): array
     {
-        Krone_Accounting_Profile::check('settings');
-        if (!current_user_can('manage_options') || (!Krone_Accounting_Profile::live() && Krone_Accounting_Profile::mode()!=='local')) throw new DomainException('Keine Berechtigung.');
+        Krone_Accounting_Profile::check(Krone_Payment_Review::background()?'generator':'settings');
+        if ((!current_user_can('manage_options') && !Krone_Payment_Review::background()) || (!Krone_Accounting_Profile::live() && Krone_Accounting_Profile::mode()!=='local')) throw new DomainException('Keine Berechtigung.');
         $draft=(new Krone_Accounting_Booking_Draft())->read($id,new Krone_Accounting_Rules());
         $p=$draft['payment_review'];
         if ($p['approved']) return $draft;

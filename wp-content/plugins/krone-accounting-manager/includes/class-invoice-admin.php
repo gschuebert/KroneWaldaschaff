@@ -273,6 +273,9 @@ final class Krone_Invoice_Admin
                 'failed'=>'Versand fehlgeschlagen','unknown'=>'Versandstatus unklar – manuell klären','blocked'=>'Erneute Prüfung erforderlich'];
             echo '<p><strong>'.esc_html($labels[$last['status']] ?? 'Status prüfen').'</strong> '.esc_html($last['last_error_message'] ?? '')
                 .'<br>Letzter Versuch · '.esc_html($attempt['started_at'] ?? '–').' UTC</p>';
+            if ($enabled && $last['status']==='blocked' && $last['last_error_code']==='smtp_configuration') {
+                echo '<p>Der frühere Versuch wurde vor dem Versand abgebrochen. Jetzt über WordPress senden: „Versandvorschau und Versand“ öffnen, Vorschau prüfen und „Versand“ bestätigen.</p>';
+            }
             if ($enabled && $last['status']==='blocked' && $last['last_error_code']==='payment_review') {
                 echo '<form method="post"><input type="hidden" name="job_id" value="'.(int)$last['id'].'">';
                 wp_nonce_field('krone_invoice_mail');

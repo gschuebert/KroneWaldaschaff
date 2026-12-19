@@ -77,8 +77,8 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             ],
             'batch_limit' => [
                 'type' => 'text',
-                'label' => 'Batchlimit 1–3 / Batch limit 1–3',
-                'default' => (string) min(3,$settings['batch_limit'] ?? 3),
+                'label' => 'Batchlimit 1–50 / Batch limit 1–50',
+                'default' => (string) ($settings['batch_limit'] ?? 3),
             ],
             'dry_run' => [
                 'type' => 'checkbox',
@@ -116,8 +116,10 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             ],
         ];
         if (Krone_Accounting_Profile::live()) {
-            unset($form['trigger'],$form['start_date']);
-            $form['cron_info']['html']='<p>Ausstellungszeitpunkt und Startdatum werden aus Krone Accounting → Automatisierung übernommen. Die übrigen Abrechnungsregeln müssen übereinstimmen.</p>';
+            $form['synthetic_only']['default']=0;
+            $form['synthetic_only']['help']='Nur für lokale Testdaten. Für VikBooking-Buchungen ausgeschaltet lassen, auch bei Stripe-Sandbox.';
+            $form=array_intersect_key($form,array_flip(['cron_info','dry_run','synthetic_only']));
+            $form['cron_info']['html']='<p>Die bestätigten Regeln unter Krone Accounting → Automatisierung bestimmen Auswahl, Zeitpunkt, Anzahl und Versandübergabe. Den Zeitplan legst du hier in VikBooking fest.</p>';
         }
         return $form;
     }
@@ -131,16 +133,21 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
         $generator=new Krone_Invoice_Generator($store);
         $settings=$this->approvedSettings($generator);
         $dry=(string)$this->cronParameter('dry_run','1')==='1';
-        $synthetic=(string)$this->cronParameter('synthetic_only','1')==='1';
+        $synthetic=(string)$this->cronParameter('synthetic_only',Krone_Accounting_Profile::live()?'0':'1')==='1';
         $production=Krone_Accounting_Profile::mode()==='production';
+        if ($production && $synthetic) {
+            if (!$dry) throw new DomainException('In VikBooking „Nur synthetische Testbuchungen“ ausschalten, um reguläre Buchungen zu verarbeiten.');
+            $this->appendLog('Vorschau der freigegebenen Buchungskanäle. Für die spätere Ausstellung „Nur synthetische Testbuchungen“ ausschalten.');
+            $synthetic=false;
+        }
         if (!$dry && $production===$synthetic && !Krone_Accounting_Desk::overrides($this->cronId())) throw new DomainException('Betriebsart und Buchungsauswahl widersprechen sich.');
-        if ($production && array_diff($settings['channels'],['direct','manual'])) {
+        if ($production && array_diff($settings['channels'],['direct','manual','ota'])) {
             throw new DomainException('Produktionsplan oder Kanalauswahl prüfen.');
         }
         $config=hash('sha256',wp_json_encode([$settings,$synthetic,Krone_Accounting_Profile::name()]));
         $target=Krone_Accounting_Desk::localTarget();
         $cursor=$target?0:$store->invoiceCronCursor($this->cronId(),self::KIND,$config);
-        $preview=$generator->preview($cursor,$synthetic);
+        $preview=$generator->preview($cursor,$synthetic,$production && !$dry);
         $blocked=array_filter($preview['items'],static fn($item)=>$item['outcome']==='blocked');
         $this->summary=['counts'=>['processed'=>count($preview['items']),'blocked'=>count($blocked)],
             'reasons'=>array_values(array_unique(array_map(static function($item) {
@@ -157,7 +164,7 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
         $store->recoverGeneratorRuns();
         $next=$preview['next_cursor'];
         if ($preview['eligible_count']) {
-            $result=$generator->execute($preview,$preview['preview_hash'],true,0);
+            $result=$generator->execute($preview,$preview['preview_hash'],true,get_current_user_id());
             $counts=$result['counts'];
             $counts['failed']+=$counts['queue_failed'];
             $this->summary['counts']+=$counts;
@@ -165,7 +172,46 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             $next=$result['next_cursor'];
         }
         if (!$target) $store->saveInvoiceCronCursor($this->cronId(),self::KIND,$config,(int)$next);
+        if ($production) $this->summary['counts']['prepayments']=$this->reconcileUpcoming($settings);
         return empty($this->summary['counts']['failed']);
+    }
+
+    // Prepayments can arrive long before the invoice trigger. No issue or queue handoff here.
+    private function reconcileUpcoming(array $settings): int
+    {
+        global $wpdb;
+        if (!in_array($settings['trigger'],['checkin','checkout'],true)
+            || !in_array('paid',$settings['payments'],true) || !in_array('confirmed',$settings['statuses'],true)
+            || !Krone_Payment_Review::background() || !Krone_Invoice_Automation::canStart()) return 0;
+        $plan=Krone_Production::plan();
+        $key='krone_prepaid_cursor_'.$this->cronId();
+        $cursor=(int)get_option($key,0);
+        $limit=(int)$settings['batch_limit'];
+        $trigger=$settings['trigger'];
+        $rows=$wpdb->get_results($wpdb->prepare(
+            "SELECT o.id,o.channel,o.idorderota FROM {$wpdb->prefix}vikbooking_orders o
+             WHERE o.id>%d AND o.ts>=%d AND o.status='confirmed' AND COALESCE(o.closure,0)=0
+               AND o.{$trigger}>%d AND o.total>0 AND o.totpaid=o.total AND COALESCE(o.refund,0)=0
+               AND EXISTS (SELECT 1 FROM {$wpdb->prefix}vikbooking_orderhistory h
+                   WHERE h.idorder=o.id AND h.type IN ('NO','PN','P0'))
+               AND NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}krone_invoice_audit a
+                   WHERE a.booking_id=o.id AND a.event_type='payment_review')
+             ORDER BY o.id LIMIT %d",max($cursor,(int)$plan['cutoff']),(int)$plan['since'],
+            max(time(),(new DateTimeImmutable($settings['start_date'],wp_timezone()))->getTimestamp()-1),$limit),ARRAY_A);
+        if ($wpdb->last_error) throw new RuntimeException('Vorauszahlungen nicht lesbar.');
+        $count=0;
+        foreach ($rows as $row) {
+            if (!Krone_Invoice_Automation::canStart()) break;
+            $cursor=(int)$row['id'];
+            if (!in_array(Krone_Invoice_Generator::channelType($row),$settings['channels'],true)) continue;
+            try {
+                if (Krone_Payment_Review::reconcileScheduled($cursor)) ++$count;
+            } catch (DomainException $e) {
+                $this->summary['reasons'][]='Vorauszahlung für Buchung '.$cursor.' prüfen.';
+            }
+        }
+        update_option($key,count($rows)<$limit ? 0 : $cursor,false);
+        return $count;
     }
 
     private function approvedSettings(Krone_Invoice_Generator $generator): array
@@ -176,9 +222,11 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             throw new DomainException('Im manuellen Rechnungsgenerator fehlen bestätigte Abrechnungsregeln. / Approved central billing rules are required.');
         }
 
+        // The generator validates the approved rules on each preview and again before issue.
+        if (Krone_Accounting_Profile::live()) return $approved;
         $candidate = $generator->sanitizeSettings([
-            'trigger' => Krone_Accounting_Profile::live() ? $approved['trigger'] : $this->cronParameter('trigger', ''),
-            'start_date' => Krone_Accounting_Profile::live() ? $approved['start_date'] : $this->cronParameter('start_date', ''),
+            'trigger' => $this->cronParameter('trigger', ''),
+            'start_date' => $this->cronParameter('start_date', ''),
             'statuses' => $this->cronParameter('statuses', []),
             'payments' => $this->cronParameter('payments', []),
             'channels' => $this->cronParameter('channels', []),
@@ -194,15 +242,12 @@ final class VikBookingCronJobKroneGenerateInvoices extends Krone_Invoice_Cronjob
             sort($saved);
             $approved[$key] = $saved;
         }
-        foreach (['trigger', 'start_date', 'statuses', 'payments', 'channels', 'batch_limit', 'queue_handoff', 'handoff_recipient', 'handoff_language', 'timezone'] as $key) {
+        foreach (['trigger', 'start_date', 'statuses', 'payments', 'channels', 'batch_limit', 'queue_handoff', 'handoff_recipient', 'handoff_language'] as $key) {
             if (($candidate[$key] ?? null) !== ($approved[$key] ?? null)) {
                 throw new DomainException('Cronjob-Regeln stimmen nicht mit der freigegebenen manuellen Konfiguration überein: ' . $key . '. / Update the cron parameters or approved generator settings.');
             }
         }
 
-        if (Krone_Payment_Review::active() && ($approved['batch_limit']>3 || $approved['timezone']!=='Europe/Berlin')) {
-            throw new DomainException('Maximal drei Buchungen und Europe/Berlin erforderlich.');
-        }
         return $approved;
     }
 }

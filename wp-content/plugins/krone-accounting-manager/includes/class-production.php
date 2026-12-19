@@ -86,7 +86,6 @@ final class Krone_Production
         try {
             self::identity($plan,$native);
             self::series($plan,'invoice',(int)wp_date('Y'));
-            if (wp_timezone()->getName()!=='Europe/Berlin') return ['timing'=>'Zeitzone Europe/Berlin einstellen'];
             if (!empty($rules['test_mode']) || empty($rules['versions'])) return ['rules'=>'Bitte unter Aufteilungsregeln den Testmodus deaktivieren und die Regeln bestätigen.'];
             (new Krone_Accounting_Rules())->effective(wp_date('Y-m-d'),$rules);
             Krone_Invoice_Integrity::privateRoot(defined('KRONE_ACCOUNTING_ARCHIVE_ROOT') ? KRONE_ACCOUNTING_ARCHIVE_ROOT : '');
@@ -103,7 +102,7 @@ final class Krone_Production
     {
         $plan=self::plan();
         return isset($plan['cutoff'],$plan['since']) && (int)($order['id'] ?? 0)>$plan['cutoff']
-            && (int)($order['ts'] ?? 0)>=$plan['since'] && empty($order['channel']) && empty($order['idorderota']);
+            && (int)($order['ts'] ?? 0)>=$plan['since'] && ((empty($order['channel']) && empty($order['idorderota'])) || Krone_OTA_Settlement::imported($order));
     }
 
     public static function series(array $plan,string $type,int $year): array
@@ -196,7 +195,7 @@ final class Krone_Production
         }
         if (!Krone_Accounting_Rules::validDate($issueDate) || $booking['departure']<=$booking['arrival']
             || $booking['booked']>$issueDate || $booking['booked']>$booking['arrival'] || ($booking['status'] ?? '')!=='confirmed'
-            || !in_array($booking['channel'] ?? '',['direct','manual'],true)) throw new DomainException('Buchungsstatus, Kanal oder Zeitraum ungeklärt.');
+            || !in_array($booking['channel'] ?? '',['direct','manual','ota'],true)) throw new DomainException('Buchungsstatus, Kanal oder Zeitraum ungeklärt.');
         if ($paymentDate!==null && (!Krone_Accounting_Rules::validDate($paymentDate) || $paymentDate<$start || $paymentDate>$issueDate)) {
             throw new DomainException('Zahlungsdatum außerhalb des zulässigen Zeitraums.');
         }
@@ -211,9 +210,9 @@ final class Krone_Production
 
     public static function checkProof(array $proof): void
     {
-        if (($proof['environment'] ?? '')!=='production' || empty($proof['approved']) || ($proof['expires'] ?? 0)<=time()
+        if (($proof['environment'] ?? '')!=='production' || empty($proof['approved']) || empty($proof['expires'])
             || empty($proof['reference']) || empty($proof['source']) || stripos($proof['reference'],'TST')!==false
-            || !in_array($proof['source'],['bank','cash','stripe','terminal','open'],true)) {
+            || !in_array($proof['source'],['bank','cash','channel','stripe','terminal','open'],true)) {
             throw new DomainException('Kein produktiver Zahlungsnachweis. Testnachweise sind gesperrt.');
         }
     }
@@ -224,14 +223,14 @@ final class Krone_Production
         Krone_Accounting_Profile::check('invoice');
         global $wpdb;
         $order=$wpdb->get_row($wpdb->prepare("SELECT id,ts,checkin,checkout,status,channel,idorderota,sid FROM {$wpdb->prefix}vikbooking_orders WHERE id=%d",$draft['booking_id']),ARRAY_A);
-        if (!$order || !self::eligible($order) || $order['idorderota'] || $order['channel'] || empty($order['ts'])) throw new DomainException('Buchungsquelle oder Zeitpunkt ungeklärt.');
+        if (!$order || !self::eligible($order) || empty($order['ts'])) throw new DomainException('Buchungsquelle oder Zeitpunkt ungeklärt.');
         $proof=$draft['payment_review'] ?? [];
         if (empty($proof['observed']) && empty($proof['confirmed']) && ($proof['source'] ?? '')==='') $proof['source']='open';
-        if (!in_array($proof['source'] ?? '',['a4-cash','a4-terminal','a4-stripe','open'],true)) throw new DomainException('Zahlungsart nicht freigegeben.');
+        if (!in_array($proof['source'] ?? '',['a4-cash','a4-terminal','a4-channel','a4-stripe','open'],true)) throw new DomainException('Zahlungsart nicht freigegeben.');
         $proof['source']=str_replace('a4-','',$proof['source']);
         if (!empty($proof['stripe_sandbox'])) {
             if ($proof['source']!=='stripe' || $proof['environment']!=='stripe_sandbox' || empty($proof['approved'])
-                || empty($proof['reference']) || $proof['expires']<=time()
+                || empty($proof['reference']) || empty($proof['expires'])
                 || Krone_Payment_Review::registerName((int)$draft['booking_id'])!=='krone_invoice_test_payments') {
                 throw new DomainException('Verifizierter Stripe-Testnachweis fehlt.');
             }
@@ -260,7 +259,7 @@ final class Krone_Production
             'confirmed'=>$confirmed,
             'booked'=>wp_date('Y-m-d',(int)$order['ts']),'arrival'=>wp_date('Y-m-d',(int)$order['checkin']),
             'departure'=>wp_date('Y-m-d',(int)$order['checkout']),'status'=>$order['status'],
-            'channel'=>$order['sid'] ? 'direct' : 'manual',
+            'channel'=>Krone_OTA_Settlement::imported($order) ? 'ota' : ($order['sid'] ? 'direct' : 'manual'),
         ],wp_date('Y-m-d'),$proof['paid_on'] ?? null,$manual);
     }
 

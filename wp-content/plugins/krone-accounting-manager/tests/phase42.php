@@ -4,6 +4,10 @@ declare(strict_types=1);
 if (PHP_SAPI!=='cli' || defined('ABSPATH')) exit(1);
 require __DIR__.'/../includes/class-accounting-profile.php';
 require __DIR__.'/../includes/class-production.php';
+define('ABSPATH',__DIR__.'/');
+require __DIR__.'/../includes/class-ota.php';
+require __DIR__.'/../includes/class-mail-recipient.php';
+function is_email($mail) {return filter_var($mail,FILTER_VALIDATE_EMAIL);}
 require __DIR__.'/../includes/class-accounting-rules.php';
 require __DIR__.'/../includes/class-stripe-review.php';
 function wp_get_environment_type(): string {return 'production';}
@@ -16,6 +20,15 @@ function expectBlocked(callable $fn): void {
 }
 define('KRONE_ACCOUNTING_PROFILE','production');
 $plan=Krone_Production::plan();
+foreach (['booking.com_Booking.com'=>true,'bookingcom_Booking.com'=>true,'other_Booking.com'=>false,'krone-ota-test_Booking.com'=>false] as $channel=>$expected) {
+    if (Krone_OTA_Settlement::bookingCom($channel)!==$expected) throw new RuntimeException('Automatic channel selection');
+}
+$ota=['id'=>56,'ts'=>101,'channel'=>'bookingcom_Booking.com','idorderota'=>'123456','custmail'=>'guest@guest.booking.com'];
+if (!Krone_Production::eligible($ota) || Krone_Mail_Recipient::resolve($ota,['email'=>'prior@example.org'],false)!==$ota['custmail']) throw new RuntimeException('Channel Manager import');
+foreach ([['idorderota'=>''],['channel'=>''],['channel'=>Krone_OTA_Settlement::CHANNEL],['ts'=>99]] as $change) {
+    if (Krone_Production::eligible($change+$ota)) throw new RuntimeException('Incomplete, simulated or historic import');
+}
+expectBlocked(fn()=>Krone_Mail_Recipient::resolve(['custmail'=>'invalid']+$ota,[],false));
 $stay=['booked'=>'2026-12-16','confirmed'=>'2026-12-16','arrival'=>'2026-12-19',
     'departure'=>'2026-12-20','status'=>'confirmed','channel'=>'direct'];
 foreach (['checkout'=>'2026-12-20','checkin'=>'2026-12-19','booking_confirmation'=>'2026-12-16'] as $trigger=>$date) {
@@ -40,6 +53,7 @@ foreach ([[55,101,'',false],[56,99,'',false],[56,101,'OTA',false],[56,101,'',tru
 }
 $proof=['environment'=>'production','source'=>'cash','reference'=>'Bar-123','approved'=>true,'expires'=>time()+60];
 Krone_Production::checkProof($proof);
+Krone_Production::checkProof(['expires'=>time()-86400]+$proof); // unchanged approval from yesterday
 foreach ([['reference'=>'TST-123'],['environment'=>'local'],['approved'=>false],['expires'=>0]] as $bad) expectBlocked(fn()=>Krone_Production::checkProof($bad+$proof));
 $charge=['id'=>'ch_Test','payment_intent'=>'pi_Test','status'=>'succeeded','paid'=>true,
     'captured'=>true,'refunded'=>false,'disputed'=>false,'livemode'=>false,'currency'=>'eur',

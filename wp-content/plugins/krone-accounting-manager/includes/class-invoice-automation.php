@@ -6,6 +6,12 @@ final class Krone_Invoice_Automation
 {
     private static $started;
     private static $kind;
+    private static bool $manual=false;
+
+    public static function manual(): bool
+    {
+        return self::$manual && is_admin() && current_user_can('manage_options');
+    }
     private static $stopped=false;
     public const LOCK='krone_invoice_generator_run';
 
@@ -56,16 +62,18 @@ final class Krone_Invoice_Automation
         $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)',self::LOCK));
     }
 
-    public static function begin(string $kind): void
+    public static function begin(string $kind,bool $manual=false): void
     {
         self::$started=hrtime(true);
         self::$kind=$kind;
+        self::$manual=$manual;
         self::$stopped=false;
     }
 
     public static function finish(): void
     {
         self::$kind=null;
+        self::$manual=false;
     }
 
     public static function generating(): bool
@@ -101,20 +109,20 @@ final class Krone_Invoice_Automation
     {
         global $wpdb;
         if (!current_user_can('manage_options')) return;
-        echo '<h2>Automatik · Europe/Berlin</h2>';
+        echo '<h2>Automatik · '.esc_html(wp_timezone()->getName()).'</h2>';
         foreach (['generate'=>'Rechnungsgenerator','send'=>'Versand'] as $kind=>$label) {
             $name='krone_'.$kind.'_invoices';
-            $rows=$wpdb->get_results($wpdb->prepare("SELECT id,schedule_key FROM {$wpdb->prefix}vikbooking_cronjobs
+            $rows=$wpdb->get_results($wpdb->prepare("SELECT id FROM {$wpdb->prefix}vikbooking_cronjobs
                 WHERE published=1 AND class_file IN (%s,%s)",$name,$name.'.php'),ARRAY_A);
             $last=get_option('krone_last_'.$kind,[]);
             $next=count($rows)===1 ? wp_next_scheduled('vikbooking_cron_'.$name.'_'.$rows[0]['id']) : false;
-            $date=static fn($ts)=>$ts ? wp_date('d.m.Y H:i:s',$ts,new DateTimeZone('Europe/Berlin')) : '–';
+            $date=static fn($ts)=>$ts ? wp_date('d.m.Y H:i:s',$ts,wp_timezone()) : '–';
             $note=!$rows?'Nicht veröffentlicht':(count($rows)>1?'Mehrere Instanzen':(!$next?'Zeitgeber prüfen':''));
-            if ($next && ($next<time()-60 || time()-($last['start'] ?? 0)>($kind==='generate'?1800:600))) $note='Überfällig';
+            if ($next && $next<time()-60) $note='Überfällig';
             try { self::allowed($kind); } catch (DomainException $e) { $note.=' '.$e->getMessage(); }
             $counts=$last['counts'] ?? [];
             $summary=[];
-            foreach (['processed'=>'Geprüft','issued'=>'Erstellt','queued'=>'Eingereiht','accepted_by_mailer'=>'Angenommen',
+            foreach (['prepayments'=>'Vorauszahlungen','processed'=>'Geprüft','issued'=>'Erstellt','queued'=>'Eingereiht','accepted_by_mailer'=>'Angenommen',
                 'failed'=>'Fehler','blocked'=>'Blockiert','unknown'=>'Unklar'] as $key=>$title) {
                 $summary[]=$title.' '.(int)($counts[$key] ?? 0);
             }

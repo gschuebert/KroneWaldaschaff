@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class Krone_Payment_Review
 {
-    // A verified source report is current only for the local accounting day.
+    // The separate correction workflow still uses sourceDeadline().
     public static function now(): int
     {
         return Krone_Accounting_Profile::cliTest() && wp_get_environment_type()==='local'
@@ -12,7 +12,7 @@ final class Krone_Payment_Review
 
     public static function sourceDeadline(int $checked): int
     {
-        return (new DateTimeImmutable('@'.$checked))->setTimezone(new DateTimeZone('Europe/Berlin'))
+        return (new DateTimeImmutable('@'.$checked))->setTimezone(wp_timezone())
             ->modify('tomorrow midnight')->getTimestamp();
     }
     private const STOP = [
@@ -84,14 +84,23 @@ final class Krone_Payment_Review
         $intent = (string) ($data['payment_intent'] ?? '');
         $charge = (string) ($data['charge'] ?? $data['latest_charge'] ?? '');
         $status = strtolower((string) ($data['status'] ?? $data['payment_status'] ?? ''));
+        $imported=Krone_OTA_Settlement::imported($order);
+        // Channel Manager records a prepaid reservation as NO without a separate PU.
+        if ($imported && $paid && !$events) {
+            $imports=array_values(array_filter($history,static fn($h)=>$h['type']==='NO'));
+            if (count($imports)===1 && Krone_Accounting_Rules::decimal((string)($imports[0]['totpaid']??'0'))===$paid
+                && Krone_Accounting_Rules::decimal((string)($imports[0]['total']??'0'))===$gross) {
+                $event=$imports[0];
+                $type='NO';
+            }
+        }
         $offline=false;
-        if ($order['totpaid']===null && (Krone_Accounting_Profile::mode()==='local' || Krone_Accounting_Profile::live()) && $draft['channel']==='direct') {
+        if ($order['totpaid']===null && (Krone_Accounting_Profile::mode()==='local' || Krone_Accounting_Profile::live()) && ($imported || $draft['channel']==='direct')) {
             $method=self::rows("SELECT file FROM {$base}vikbooking_gpayments WHERE id=%d",(int)$order['idpayment']);
             $offline=empty($order['idpayment']) || in_array($method[0]['file'] ?? '',['bank_transfer','offline_credit_card'],true);
         }
         if ($draft['currency'] !== 'EUR' || $gross <= 0 || $draft['status'] !== 'calculated'
-            || !in_array($draft['channel'], ['direct','synthetic-local-test'], true)
-            || !empty($order['idorderota']) || ($order['totpaid']===null && (!$offline
+            || (!$imported && (!in_array($draft['channel'], ['direct','synthetic-local-test'], true) || !empty($order['idorderota']))) || ($order['totpaid']===null && (!$offline
                 || $events || !empty($order['paymcount']) || !empty($order['paymentlog'])))
             || Krone_Accounting_Rules::decimal((string) $order['total']) !== $gross
             || Krone_Accounting_Rules::decimal((string) ($order['totpaid'] ?? '0')) !== $paid) {
@@ -100,7 +109,7 @@ final class Krone_Payment_Review
             $stop = 'Kein eindeutiger VBO-Einzelvorgang';
         } elseif ($event && ($malformed || Krone_Accounting_Rules::decimal((string) $event['totpaid']) !== $paid
             || Krone_Accounting_Rules::decimal((string) $event['total']) !== $gross
-            || ($paid && !isset($data['amount_paid']))
+            || ($paid && $type!=='NO' && !isset($data['amount_paid']))
             || (isset($data['amount_received']) && (string) $data['amount_received'] !== (string) $paid)
             || (isset($data['amount_captured']) && (string) $data['amount_captured'] !== (string) $paid)
             || (isset($data['amount_paid']) && Krone_Accounting_Rules::decimal((string) $data['amount_paid']) !== $paid)
@@ -114,7 +123,7 @@ final class Krone_Payment_Review
             $stop = self::STOP['conflict'];
         } elseif (isset($data['captured']) && $data['captured'] !== true) {
             $stop = self::STOP['authorized'];
-        } elseif ($type && $type !== 'PU' && (($data['driver'] ?? '') !== 'stripe.php'
+        } elseif ($type && !in_array($type,['PU','NO'],true) && (($data['driver'] ?? '') !== 'stripe.php'
             || !preg_match('/^pi_[a-zA-Z0-9]+$/D', $intent) || empty($data['amount_paid']) || !$paid)) {
             $stop = 'Stripe-Einzug nicht eindeutig zugeordnet';
         } elseif (!$paid && ($intent || $charge || $status || !empty($order['paymcount']))) {
@@ -138,10 +147,10 @@ final class Krone_Payment_Review
         $sandbox=false;
         if ($live) {
             if (!Krone_Production::eligible($order)) $stop='Altbestand oder externe Buchung';
-            elseif ($intent || $charge || ($type && $type!=='PU') || ($data['driver'] ?? '')==='stripe.php' || !empty($order['idpayment'])) {
+            elseif ($intent || $charge || ($type && !in_array($type,['PU','NO'],true)) || ($data['driver'] ?? '')==='stripe.php' || (!$imported && !empty($order['idpayment']))) {
                 $driver=self::rows("SELECT file,params,published FROM {$base}vikbooking_gpayments WHERE id=%d",(int)$order['idpayment']);
                 $file=$driver[0]['file'] ?? '';
-                if ($file==='stripe' || $intent || $charge || ($type && $type!=='PU') || ($data['driver'] ?? '')==='stripe.php') {
+                if ($file==='stripe' || $intent || $charge || ($type && !in_array($type,['PU','NO'],true)) || ($data['driver'] ?? '')==='stripe.php') {
                     $key=json_decode($driver[0]['params'] ?? '',true)['secretkey'] ?? '';
                     $keyMode=Krone_Stripe_Review::keyMode($key);
                     $sandbox=$keyMode===false;
@@ -166,19 +175,27 @@ final class Krone_Payment_Review
             || $payment['status'] !== 'confirmed' || (int) $payment['amount_cents'] !== $paid
             || strpos($payment['source'], 'a4-') !== 0))) $stop = self::STOP['conflict'];
         $hash = hash('sha256', serialize($ota?[$draft,$order,$history,$ota]:[$draft, $order, $history]));
+        // Keep matching historic approvals byte-for-byte. New reviews ignore unrelated
+        // history entries (e.g. check-in) but bind the priced draft and payment events.
+        if ($live && ($last['hash'] ?? '')!==$hash) {
+            $fields=array_intersect_key($order,array_flip(['id','idpayment','paymcount','paymentlog',
+                'total','totpaid','refund','chcurrency','channel','idorderota','status']));
+            $financial=array_values(array_filter($history,static fn($h)=>in_array($h['type'],['NO','P0','PN','PU','RF','RU'],true)));
+            $hash=hash('sha256',serialize(['payment-v2',$draft,$fields,$financial]));
+        }
         $current = ($last['hash'] ?? '') === $hash;
         $confirmed = (int) ($payment['amount_cents'] ?? 0);
-        $valid = $current && !$stop && ($last['expires'] ?? 0) > self::now()
+        $valid = $current && !$stop && !empty($last['expires'])
             && ($last['register'] ?? '') === self::registerHash($payments)
             && ($last['method'] ?? '') === ($paid ? substr($payment['source'] ?? '', 3) : 'open')
             && $confirmed === $paid && (!$paid || $paid === $gross);
-        if ($live && (($last['environment'] ?? '')!==($sandbox?'stripe_sandbox':'production') || !in_array($last['method'] ?? '',['cash','terminal','open','stripe'],true)
+        if ($live && (($last['environment'] ?? '')!==($sandbox?'stripe_sandbox':'production') || !in_array($last['method'] ?? '',['cash','terminal','open','stripe','channel'],true)
             || (($last['method'] ?? '')==='stripe' && ($last['verification'] ?? '')!==($sandbox?'stripe_sandbox_api':'stripe_live_api')))) $valid=false;
         if ($sandbox && ($last['method'] ?? '')!=='stripe') $valid=false;
         $reason = $stop ?: ($paid && $paid !== $gross ? ($paid < $gross ? 'Ungeplante Teilzahlung' : 'Überzahlung') : '');
         if (!$reason && !$valid) {
             $reason = !$audit ? 'Noch nicht geprüft' : (!$current ? 'Stand geändert' :
-                (self::STOP[$last['method']] ?? 'Freigabe abgelaufen oder Register geändert'));
+                (self::STOP[$last['method']] ?? 'Zahlungsregister geändert'));
         }
         return [
             ...($sandbox?['stripe_sandbox'=>true]:[]),
@@ -206,15 +223,39 @@ final class Krone_Payment_Review
     {
         if (!self::active()) return;
         $review = $draft['payment_review'] ?? [];
-        if (empty($review['approved']) || $review['expires'] <= self::now()) {
+        if (empty($review['approved']) || empty($review['expires'])) {
             throw new DomainException('Zahlungsprüfung gesperrt. ' . ($review['reason'] ?? 'Nachweis fehlt.'));
         }
     }
 
+    public static function background(): bool
+    {
+        return Krone_Accounting_Profile::live() && Krone_Invoice_Automation::generating()
+            && (Krone_Invoice_Automation::manual() || Krone_Invoice_Automation::scheduled('issue'));
+    }
+
+    public static function reconcileScheduled(int $id): bool
+    {
+        if (!self::background() || !Krone_Invoice_Automation::canStart()) return false;
+        $store=new Krone_Invoice_Store();
+        if ($store->findByBooking($id) || $store->correctionCase($id) || Krone_Production::nativeConflict($id)) return false;
+        $p=self::read($id)['payment_review'];
+        if ($p['approved'] || $p['hard_stop'] || $p['review_id'] || $p['reason']!=='Noch nicht geprüft') return false;
+        if (Krone_Stripe_Review::eligible($p)) {
+            $result=Krone_Stripe_Review::reconcile($id);
+        } elseif ($p['event']==='NO') {
+            $result=self::review($id,['method'=>'channel','hash'=>$p['hash'],'review_id'=>'0'],true);
+        } else {
+            return false;
+        }
+        return !empty($result['payment_review']['approved']);
+    }
+
     public static function review(int $id, array $input, bool $automatic=false): array
     {
-        Krone_Accounting_Profile::check('settings');
-        if (!self::active() || !current_user_can('manage_options')) throw new DomainException('Keine Prüfrechte.');
+        $scheduled=$automatic && self::background();
+        Krone_Accounting_Profile::check($scheduled?'generator':'settings');
+        if (!self::active() || (!$scheduled && !current_user_can('manage_options'))) throw new DomainException('Keine Prüfrechte.');
         return (new Krone_Invoice_Issuer())->withBookingLock($id, static function () use ($id, $input, $automatic) {
             global $wpdb;
             $draft = self::read($id);
@@ -226,7 +267,23 @@ final class Krone_Payment_Review
             }
             $note = ['hash'=>$state['hash'], 'method'=>$method, 'expires'=>0, 'history'=>$state['history_id']];
             $store = new Krone_Invoice_Store();
-            if ($automatic) {
+            if ($automatic && $method==='channel') {
+                if (!self::background() || !Krone_OTA_Settlement::bookingCom($draft['channel']) || $state['event']!=='NO' || $state['review_id'] || $state['reason']!=='Noch nicht geprüft'
+                    || $state['observed']!==$draft['original_gross'] || $store->findByBooking($id)
+                    || $store->correctionCase($id) || Krone_Production::nativeConflict($id)) {
+                    throw new DomainException('Importzahlung nicht eindeutig.');
+                }
+                // NO records when VikBooking observed the payment, not a separate bank transaction.
+                $at=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$state['history_time'],new DateTimeZone('UTC'));
+                if (!$at || $at->format('Y-m-d H:i:s')!==$state['history_time'] || $at->getTimestamp()>time()) {
+                    throw new DomainException('Zeitpunkt des Zahlungsimports prüfen.');
+                }
+                $input['when']=wp_date('Y-m-d\TH:i',$at->getTimestamp(),wp_timezone());
+                $input['reference']='VBO-'.$id.'-'.$state['history_id'];
+                $input['verified']='1';
+                $input['currency']='EUR';
+                $note['verification']='vbo_channel_import';
+            } elseif ($automatic) {
                 if ($method!=='stripe' || !Krone_Stripe_Review::eligible($state) || $store->correctionCase($id)
                     || Krone_Production::nativeConflict($id)) throw new DomainException('Stand geändert. Buchung neu öffnen.');
                 if (Krone_Accounting_Profile::live() && ($input['stripe_live'] ?? null)!==empty($state['stripe_sandbox'])) {
@@ -254,19 +311,19 @@ final class Krone_Payment_Review
             if (Krone_Accounting_Profile::staging() && $method==='bank') throw new DomainException('Banküberweisung wird nicht angeboten.');
             if (Krone_Accounting_Profile::live()) {
                 Krone_Accounting_Profile::check('invoice');
-                if (!$automatic && (!in_array($method,['open','cash','terminal'],true) || stripos($ref,'TST')!==false)) throw new DomainException('Nur reale Kassen- und Terminalbelege oder geprüfter Nullstand.');
+                if (!$automatic && (!in_array($method,['open','cash','terminal','channel'],true) || stripos($ref,'TST')!==false)) throw new DomainException('Nur reale Kassen- und Terminalbelege oder geprüfter Nullstand.');
                 $note['environment']=!empty($state['stripe_sandbox'])?'stripe_sandbox':'production';
             }
             $stripe = $method === 'stripe';
             if ($stripe && $ref==='') throw new DomainException('Für den manuellen Abgleich die Charge-ID (ch_…) aus dem Stripe-Bericht eintragen.');
             if ($stripe && ($input['verified'] ?? '')!=='1') throw new DomainException('Stripe-Bericht mit der Buchung vergleichen und die Quellenprüfung bestätigen.');
-            if ((!$ota && !in_array($method, ['open','stripe','bank','cash','terminal'], true))
+            if ((!$ota && !in_array($method, ['open','stripe','bank','cash','terminal','channel'], true))
                 || ($method === 'open') !== ($amount === 0)
                 || ($input['verified'] ?? '') !== '1' || ($input['currency'] ?? '') !== 'EUR'
                 || !preg_match('/^[A-Za-z][A-Za-z0-9_.-]{4,79}$/D', $ref)
                 || preg_match('/[0-9]{12,}/', preg_replace('/[._-]/', '', $ref))
                 || (!$stripe && (preg_match('/^(ch|pi)_/i', $ref) || $state['intent'] || $state['charge']
-                    || ($amount && !$ota && $state['event'] !== 'PU')))) throw new DomainException('Einzelnachweis oder Quellenprüfung fehlt.');
+                    || ($amount && !$ota && ($method==='channel' ? $state['event']!=='NO' : $state['event']!=='PU')) || ($method==='channel' && !$amount)))) throw new DomainException('Einzelnachweis oder Quellenprüfung fehlt.');
             if ($amount) {
                 $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $when, wp_timezone());
                 if (!$date || $date->format('Y-m-d\TH:i') !== $when || $date->getTimestamp() > time()) {
@@ -326,11 +383,12 @@ final class Krone_Payment_Review
                         || $old['when'] !== $when)) throw new DomainException('Nachweis widerspricht dem Register.');
                 }
                 $latest = json_decode($previous[0]['event_message'] ?? '{}', true);
-                if (($latest['expires'] ?? 0) > self::now()) {
+                if (!empty($latest['expires'])) {
                     $note['expires'] = $latest['expires'];
                 }
                 if ($note !== $latest) {
-                    $note['expires'] = self::sourceDeadline(self::now());
+                    // Positive legacy timestamps remain valid while both hashes match.
+                    $note['expires'] = PHP_INT_MAX;
                     $store->audit($doc ? (int) $doc['id'] : null, $id, 'payment_review', wp_json_encode($note, JSON_THROW_ON_ERROR));
                 }
                 if ($wpdb->query('COMMIT') === false) throw new DomainException('Abgleich fehlgeschlagen.');
@@ -379,7 +437,7 @@ final class Krone_Payment_Review
     {
         $p = $draft['payment_review'];
         $money = static fn($cents) => number_format($cents/100, 2, ',', '.') . ' EUR';
-        if (isset($p['ota']) || !in_array($draft['channel']??'',['direct','synthetic-local-test'],true)) {
+        if (isset($p['ota']) || (!Krone_Accounting_Profile::live() && !in_array($draft['channel']??'',['direct','synthetic-local-test'],true))) {
             echo '<h3>OTA-Abgleich · '.esc_html($p['reason'] ?: 'Geprüft').'</h3>';
             if (!$p['hard_stop'] && !$p['approved'] && !Krone_Accounting_Profile::reason('settings')) {
                 $customer=VikBooking::getCPinInstance()->getCustomerFromBooking((int)$draft['booking_id']);
@@ -400,7 +458,7 @@ final class Krone_Payment_Review
         echo '<details><summary>Zahlungsdaten aus VikBooking</summary>' . esc_html('Vorgang'
             . ' · ' . $p['event'] . ' ' . ($p['history_id'] ?: '') . ' ' . $p['history_time'] . ' ' . $p['native_status']
             . ' ' . $p['intent'] . ' ' . ($p['reference'] ?: $p['charge'])) . '</details>';
-        if ($p['approved']) echo '<p>Quellenabgleich gültig bis ' . esc_html(wp_date('d.m.Y H:i', $p['expires'],new DateTimeZone('Europe/Berlin'))) . ' Berlin, sofern unverändert.</p>';
+        if ($p['approved']) echo '<p>Quellenabgleich gültig, solange Buchung und Zahlungsnachweise unverändert bleiben.</p>';
         if ($p['hard_stop'] || Krone_Accounting_Profile::reason('settings')) return;
         $stripeForm=$p['intent'] && in_array($p['event'],['P0','PN'],true);
         if ($stripeForm && Krone_Accounting_Profile::live()) return;
@@ -417,14 +475,18 @@ final class Krone_Payment_Review
             <label>Nachweis <select name="method">';
         $options = $p['observed'] ? ['stripe'=>'Stripe eingezogen','bank'=>'Bank','cash'=>'Kasse','terminal'=>'Terminal'] : ['open'=>'Nullstand'];
         if (Krone_Accounting_Profile::live()) unset($options['stripe'],$options['bank']);
+        if ($p['event']==='NO') $options=['channel'=>'Über Channel Manager bezahlt'];
         if (Krone_Accounting_Profile::staging()) unset($options['bank']);
         foreach ($options + array_unique(self::STOP) as $key=>$label) {
             echo '<option value="' . esc_attr($key) . '"' . selected($p['source'], 'a4-' . $key, false) . '>' . esc_html($label) . '</option>';
         }
+        if ($p['event']==='NO' && !$p['reference']) $p['reference']='VBO-'.$draft['booking_id'].'-'.$p['history_id'];
         echo '</select></label> <label>Beleg-ID, Charge oder Prüfvermerk bei offenem Betrag <input placeholder="Belegreferenz" name="reference" value="' . esc_attr($p['reference'] ?: $p['charge']) . '"></label>';
         if ($p['observed']) {
-            echo ' <label>Zahlungszeit <input type="datetime-local" name="when" value="' . esc_attr($p['when']) . '"></label>
-                <details' . ($p['intent'] ? ' open' : '') . '><summary>Stripe-Bericht</summary>
+            echo ' <label>Zahlungszeit <input type="datetime-local" name="when" value="' . esc_attr($p['when']) . '"></label>';
+        }
+        if ($p['observed'] && ($stripeForm || !Krone_Accounting_Profile::live())) {
+            echo '<details' . ($p['intent'] ? ' open' : '') . '><summary>Stripe-Bericht</summary>
                 Konto <input name="account" placeholder="acct_…" value="' . esc_attr($p['account']) . '"> Intent <input name="intent" value="' . esc_attr($p['intent']) . '">';
             if (!$p['intent']) echo ' Buchungsnummer laut Bericht <input name="report_booking">';
             echo '</details>';

@@ -160,7 +160,7 @@ final class Krone_Invoice_Correction_Case
 
     public static function channel(array $draft): bool
     {
-        if (Krone_Accounting_Profile::live()) return ($draft['issuance_mode'] ?? '')==='production' && ($draft['channel'] ?? '')==='direct';
+        if (Krone_Accounting_Profile::live()) return ($draft['issuance_mode'] ?? '')==='production' && !in_array($draft['channel'] ?? '',['',Krone_OTA_Settlement::CHANNEL,'synthetic-local-test'],true);
         return ($draft['channel'] ?? '')==='synthetic-local-test'
             || (Krone_Accounting_Profile::mode()==='local' && in_array($draft['channel']??'',['direct',Krone_OTA_Settlement::CHANNEL],true) && ($draft['issuance_mode'] ?? '')==='local');
     }
@@ -171,17 +171,17 @@ final class Krone_Invoice_Correction_Case
         $bookingId = (int) $document['booking_id'];
         $tail = $lock ? ' FOR UPDATE' : '';
         $booking = $wpdb->get_row($wpdb->prepare(
-            "SELECT id, status, channel, totpaid, refund, chcurrency, total, checkin, checkout, custdata, coupon, pkg, split_stay
+            "SELECT id, status, channel, idorderota, totpaid, refund, chcurrency, total, checkin, checkout, custdata, coupon, pkg, split_stay
              FROM {$wpdb->prefix}vikbooking_orders WHERE id = %d{$tail}", $bookingId
         ), ARRAY_A);
         $review = Krone_Payment_Review::active() ? Krone_Refund_Review::state($bookingId,$lock) : null;
         if ($review && !$review['approved']) throw new DomainException($review['stop'] ?: 'Storno und Rückfluss erneut prüfen.');
-        if ($booking && $review && (empty($booking['channel']) || !empty($review['ota'])) && (Krone_Accounting_Profile::live() || Krone_Accounting_Profile::mode()==='local')) {
+        if ($booking && $review && (empty($booking['channel']) || Krone_OTA_Settlement::imported($booking) || !empty($review['ota'])) && (Krone_Accounting_Profile::live() || Krone_Accounting_Profile::mode()==='local')) {
             $booking['totpaid']=$booking['totpaid'] ?? '0';
             $booking['chcurrency']=$booking['chcurrency'] ?? '';
             $booking['refund']=$booking['refund'] ?? '0';
         }
-        if (!$booking || ($booking['channel'] !== 'synthetic-local-test' && (!$review || (!empty($booking['channel']) && empty($review['ota'])))) || !is_numeric($booking['refund'])
+        if (!$booking || ($booking['channel'] !== 'synthetic-local-test' && (!$review || (!empty($booking['channel']) && !Krone_OTA_Settlement::imported($booking) && empty($review['ota'])))) || !is_numeric($booking['refund'])
             || (!$review && Krone_Accounting_Rules::decimal((string) $booking['refund']) !== 0)
             || !is_numeric($booking['totpaid']) || !in_array($booking['chcurrency'], ['', 'EUR'], true)
             || !empty($booking['coupon']) || !empty($booking['pkg']) || !empty($booking['split_stay'])) {

@@ -7,9 +7,10 @@ final class Krone_Mail_Recipient
     public static function resolve(array $order,array $customer,bool $local): string
     {
         $channel=(string)($order['channel'] ?? '');
+        $imported=!$local && Krone_OTA_Settlement::imported($order);
         if ($local && !empty($order['id']) && Krone_OTA_Settlement::local($order)) {
             Krone_OTA_Settlement::read((int)$order['id']);
-        } elseif (!empty($order['idorderota']) || ($channel!=='' && (!$local || $channel!=='synthetic-local-test'))) {
+        } elseif (!$imported && (!empty($order['idorderota']) || ($channel!=='' && (!$local || $channel!=='synthetic-local-test')))) {
             throw new DomainException('OTA oder unbekannter Buchungskanal. Empfänger gesperrt.');
         }
         $email=trim((string)($order['custmail'] ?? ''));
@@ -17,13 +18,12 @@ final class Krone_Mail_Recipient
             throw new DomainException('Nur ausdrücklich freigegebene eigene Testadressen sind zulässig.');
         }
         if (!is_email($email) || strlen($email)>254 || preg_match('/[\r\n,;<>]/',$email)
-            || preg_match('/@(?:[a-z0-9-]+\.)*booking\.com$/iD',$email)
             || ($local && Krone_Accounting_Profile::mode()!=='local' && !preg_match('/@example\.test$/iD',$email))
             || (!$local && preg_match('/\.(test|invalid|localhost)$/iD',$email))) {
             throw new DomainException('Keine eindeutige zulässige VBO-Rechnungsadresse.');
         }
         $fields=json_decode($order['custdata'] ?? '{}',true);
-        foreach ([$customer['email'] ?? '',$fields['email'] ?? '',$fields['invoice_email'] ?? '',$fields['billing_email'] ?? ''] as $other) {
+        foreach ([$imported?'':($customer['email'] ?? ''),$imported?'':($fields['email'] ?? ''),$fields['invoice_email'] ?? '',$fields['billing_email'] ?? ''] as $other) {
             if ($other!=='' && (!is_string($other) || strcasecmp(trim($other),$email)!==0)) {
                 throw new DomainException('Abweichenden Rechnungsempfänger in VBO klären.');
             }

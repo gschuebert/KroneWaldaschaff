@@ -657,12 +657,14 @@ final class Krone_Invoice_Store
                 "SELECT job.* FROM {$jobs} AS job
                  WHERE job.status='failed'" . $this->mailProfileFilter() . "
                    AND NOT EXISTS (SELECT 1 FROM {$jobs} newer WHERE newer.document_id=job.document_id AND newer.id>job.id)
-                   AND job.last_error_code='smtp_temporary'
+                   AND job.last_error_code IN ('smtp_temporary','wp_mail_failed')
+                   AND NOT EXISTS (SELECT 1 FROM {$attempts} prior_attempt WHERE prior_attempt.job_id=job.id
+                       AND (prior_attempt.finished_at IS NULL OR prior_attempt.status IN ('accepted_by_mailer','unknown')))
                    AND job.attempt_count < %d
                    AND EXISTS (
                        SELECT 1 FROM {$attempts} AS attempt
                        WHERE attempt.job_id=job.id
-                         AND attempt.attempt_number=job.attempt_count
+                         AND attempt.attempt_number=job.attempt_count AND attempt.status='failed' AND attempt.error_code=job.last_error_code
                          AND attempt.finished_at IS NOT NULL
                          AND attempt.finished_at <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d SECOND)
                    )
@@ -889,7 +891,11 @@ final class Krone_Invoice_Store
         }
         $attempts = $this->mailAttemptsForJob($jobId);
         $latest = $attempts[0] ?? null;
-        if (!$latest || empty($latest['finished_at'])) return false;
+        if (!$latest || empty($latest['finished_at']) || $latest['status']!=='failed'
+            || (int)$latest['attempt_number']!==(int)$job['attempt_count'] || $latest['error_code']!==$job['last_error_code']) return false;
+        foreach ($attempts as $attempt) {
+            if (!$attempt['finished_at'] || in_array($attempt['status'],['accepted_by_mailer','unknown'],true)) return false;
+        }
         $finishedAt = strtotime((string) $latest['finished_at'] . ' UTC');
         if ($finishedAt === false || time() - $finishedAt < max(60, $minimumDelaySeconds)) return false;
 

@@ -141,7 +141,7 @@ final class Krone_Accounting_Desk
             echo '<a '.($current===$slug || ($slug==='krone-settings' && $current==='krone-email-templates')?'aria-current="page"':'')
                 .' href="'.esc_url(self::link($slug)).'">'.esc_html($name).'</a>';
         }
-        echo '<span>'.(Krone_Accounting_Profile::live()?'Produktion · SMTP':(Krone_Accounting_Profile::staging()?'Artfiles · TST · SMTP':'TST · Lokaler Versand')).'</span></nav>';
+        echo '<span>'.(Krone_Accounting_Profile::live()?'Produktion · WordPress-Mail':(Krone_Accounting_Profile::staging()?'Artfiles · TST · WordPress-Mail':'TST · Lokaler Versand')).'</span></nav>';
         if ($current!=='krone-settings' && Krone_Accounting_Profile::live() && ($reason=Krone_Accounting_Profile::reason('invoice'))!=='') {
             echo '<p class="notice notice-warning inline">Ausstellung und Versand gesperrt · '.esc_html($reason).'</p>';
         }
@@ -168,7 +168,7 @@ final class Krone_Accounting_Desk
         $paid=$returned=$pending=0;
         $reason='';
         $review=$refund=[];
-        $direct=empty($row['idorderota']) && empty($row['channel']);
+        $direct=(empty($row['idorderota']) && empty($row['channel'])) || Krone_OTA_Settlement::imported($row);
         $ota=null;
         if (!$direct) {
             try {
@@ -293,7 +293,7 @@ final class Krone_Accounting_Desk
         }
         $source=Krone_Invoice_Generator::channelType($s['row']);
         $html='<section id="krone-booking" class="ka-card"><p>Buchungsquelle · '
-            .(['manual'=>'Rezeption','direct'=>'Homepage'][$source]??'Ungeklärt').'</p><div class="ka-stats">';
+            .(['manual'=>'Rezeption','direct'=>'Homepage','ota'=>esc_html($s['row']['channel'].' · '.$s['row']['idorderota'])][$source]??'Ungeklärt').'</p><div class="ka-stats">';
         $label=$s['cancelled'] && !empty($s['refund']['automatic_refund']) && $s['approved']?'Ursprünglicher Betrag':'Buchung '.$id;
         $simulated=!empty($s['review']['stripe_sandbox']) || ($s['refund']['proof']['environment'] ?? '')==='stripe_sandbox';
         foreach ([$label=>self::money($s['total']),($simulated?'Simulierte Zahlung':'Zahlungen bestätigt')=>self::money($s['paid']),

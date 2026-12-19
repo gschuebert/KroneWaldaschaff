@@ -1,0 +1,75 @@
+{
+    "CL_-=_-=": "DUPX_Extraction",
+    "archive_action": "donothing",
+    "archive_engine": "ziparchivechunking",
+    "extractonStart": 1796899129.040967,
+    "chunkStart": 1796899283.5954571,
+    "root_path": "D:\/dev\/kronelocal\/app\/public\/",
+    "archive_path": "D:\/dev\/kronelocal\/app\/public\/20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_archive.zip",
+    "ajax1_error_level": 30719,
+    "dawn_status": null,
+    "archive_offset": 36288,
+    "do_chunking": false,
+    "chunkedExtractionCompleted": false,
+    "num_files": 37364,
+    "sub_folder_archive": "",
+    "max_size_extract_at_a_time": 2097152,
+    "zip_arc_chunk_notice_no": -1,
+    "zip_arc_chunk_notice_change_last_time": 0,
+    "zip_arc_chunks_extract_rates": [
+        0,
+        2513943.9345491538,
+        8142918.3246177137,
+        3570680.7581472779,
+        4866733.7405424435,
+        3104045.7205657596,
+        1756578.6701521315,
+        2253158.7952158223,
+        3830377.481136384,
+        8028573.7178470623,
+        3601556.3933917014,
+        1900090.1878658205,
+        5552351.2762448722,
+        1014644.4716750778,
+        2490040.4471519343,
+        2470800.5800181865,
+        4906623.5437333751,
+        1657094.1811286248,
+        2914725.6092361608,
+        3481131.0731332325,
+        2684620.7623104043,
+        3427885.5952798366,
+        944489.75863186049,
+        2088710.6769249039,
+        3862582.7190187792,
+        7743781.0082008699,
+        13925777.166298755,
+        2071504.4742423997,
+        10983026.625174418,
+        7435392.2899414347
+    ],
+    "archive_items_count": 36539,
+    "filters": {
+        "CL_-=_-=": "Duplicator\\Installer\\Core\\Deploy\\Files\\Filters",
+        "files": [
+            "20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_installer-backup.php"
+        ],
+        "dirsWithoutChilds": [],
+        "dirs": [
+            "dup-installer"
+        ]
+    },
+    "removeFilters": {
+        "CL_-=_-=": "Duplicator\\Installer\\Core\\Deploy\\Files\\Filters",
+        "files": [
+            "D:\/dev\/kronelocal\/app\/public\/20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_installer-backup.php",
+            "D:\/dev\/kronelocal\/app\/public\/20240717_1_gasthauskronewaldaschaff_cdf80efe7192f3748840_20261210095802_archive.zip",
+            "D:\/dev\/kronelocal\/app\/public\/installer.php",
+            "D:\/dev\/kronelocal\/app\/public\/dup-installer-bootlog__61ff294-10095802.txt"
+        ],
+        "dirsWithoutChilds": [],
+        "dirs": [
+            "D:\/dev\/kronelocal\/app\/public\/dup-installer"
+        ]
+    }
+}
