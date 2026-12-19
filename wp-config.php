@@ -90,9 +90,9 @@ define( 'WP_HOME', 'https://krone-local.local' );
 define( 'WP_SITEURL', 'https://krone-local.local' );
 define( 'FORCE_SSL_ADMIN', true );
 define( 'DISABLE_WP_CRON', true );
-// Krone Accounting: explicit isolation for this LocalWP installation only.
-if ( WP_ENVIRONMENT_TYPE === 'local' && DISABLE_WP_CRON && ! defined( 'KRONE_ACCOUNTING_ISOLATED_TEST' ) ) {
-    define( 'KRONE_ACCOUNTING_ISOLATED_TEST', true );
+// Krone OTA Simulator: explicit isolation for this LocalWP installation only.
+if ( WP_ENVIRONMENT_TYPE === 'local' && DISABLE_WP_CRON && ! defined( 'KRONE_OTA_ISOLATED_TEST' ) ) {
+    define( 'KRONE_OTA_ISOLATED_TEST', true );
 }
 /* That's all, stop editing! Happy publishing. */
 /** Absolute path to the WordPress directory. */

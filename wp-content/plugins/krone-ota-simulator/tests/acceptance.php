@@ -28,11 +28,6 @@ foreach (['open','open','open','paid','expected','payout','provided','charged','
         [22000,22000,3300,18700,18700,18700] && count(array_keys($before,'PO'))===1,'Auszahlung');
     if ($index===8) Krone_OTA::check($o['status']==='cancelled' && $d['refund']===22000 &&
         array_values(array_intersect($before,['MC','PU','CC','RU','RF']))===['MC','MC','MC','PU','CC','RU','RF'],'Storno');
-    else {
-        $draft=(new Krone_Accounting_Booking_Draft())->read($id,new Krone_Accounting_Rules());
-        $p=$draft['payment_review'];
-        Krone_OTA::check(!empty($p['hard_stop']) || (isset($p['ota']) && $p['event']==='OTA'
-            && (!$p['approved'] || $p['review_id']>0)), "OTA-Nachweis $id");
-    }
+
 }
-WP_CLI::success('9 OTA-Testfälle, Zugriff, Belegung, Wiederholung, Frühstück, Auszahlung, Storno und OTA-Sperre');
+WP_CLI::success('9 OTA-Testfälle, Zugriff, Belegung, Wiederholung, Frühstück, Auszahlung und Storno');

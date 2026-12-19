@@ -18,7 +18,7 @@ final class Krone_OTA {
         'card'=>['provided','locked','ready','declined','charged']];
 
     static function local(){
-        return wp_get_environment_type()==='local' && defined('KRONE_ACCOUNTING_ISOLATED_TEST') && KRONE_ACCOUNTING_ISOLATED_TEST===true
+        return wp_get_environment_type()==='local' && defined('KRONE_OTA_ISOLATED_TEST') && KRONE_OTA_ISOLATED_TEST===true
             && defined('DISABLE_WP_CRON') && DISABLE_WP_CRON && wp_parse_url(home_url(),PHP_URL_HOST)==='krone-local.local';
     }
 

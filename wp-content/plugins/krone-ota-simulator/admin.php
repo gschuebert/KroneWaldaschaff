@@ -70,13 +70,6 @@ function krone_ota_details($id){
     return $html.'<p>Alle Zahlungsdaten sind simuliert. Den Abrechnungsstatus zeigt VikBooking unter „Rechnung und Zahlung“.</p></div>';
 }
 
-add_filter('krone_accounting_ota_panel',static function($html,$id){
-    if (!current_user_can('manage_options')) return $html;
-    try {
-        return krone_ota_details($id).'<a class="button" href="'.esc_url(krone_ota_url($id)).'">Im Simulator öffnen</a>';
-    }catch(Throwable $e){return $html;}
-},10,2);
-
 function krone_ota_screen(){
     global $wpdb;
     try{
