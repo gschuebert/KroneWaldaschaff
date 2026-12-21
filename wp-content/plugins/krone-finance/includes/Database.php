@@ -4,6 +4,134 @@ namespace Krone\Finance;
 defined( 'ABSPATH' ) || exit;
 
 final class Database {
+	public static function invoice_selections(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'krone_finance_invoice_selections';
+	}
+
+	/** Explicit installation. Each decision appends a successor to the booking's history. */
+	public static function install_invoice_selections( bool $temporary = false ): void {
+		global $wpdb;
+		$table = self::invoice_selections();
+		$create = $temporary ? 'CREATE TEMPORARY TABLE' : 'CREATE TABLE';
+		$sql = "$create $table (
+			id bigint unsigned NOT NULL AUTO_INCREMENT,
+			booking_id bigint unsigned NOT NULL,
+			previous_id bigint unsigned NOT NULL,
+			document_id bigint unsigned NOT NULL,
+			compared_ids text NOT NULL,
+			snapshot char(64) NOT NULL,
+			reason text NOT NULL,
+			user_id bigint unsigned NOT NULL,
+			created_at datetime NOT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY successor (booking_id,previous_id)
+		) ENGINE=InnoDB " . $wpdb->get_charset_collate();
+		if ( false === $wpdb->query( $sql ) ) {
+			throw new \RuntimeException( 'Zuordnungstabelle konnte nicht angelegt werden.' );
+		}
+	}
+
+	public static function refund_operations(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'krone_finance_refund_operations';
+	}
+
+	/** Explicit installation only. An unresolved operation keeps the booking reserved. */
+	public static function install_refund_operations( bool $temporary = false ): void {
+		global $wpdb;
+		$table = self::refund_operations();
+		$create = $temporary ? 'CREATE TEMPORARY TABLE' : 'CREATE TABLE';
+		$sql = "$create $table (
+			request_key char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+			booking_id bigint unsigned NOT NULL,
+			active_booking bigint unsigned NULL,
+			payment_id bigint unsigned NOT NULL,
+			payment_intent varchar(191) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+			currency char(3) NOT NULL,
+			amount_minor bigint unsigned NOT NULL,
+			snapshot char(64) NOT NULL,
+			approved_by bigint unsigned NOT NULL,
+			approved_at datetime NOT NULL,
+			refund_id varchar(191) CHARACTER SET ascii COLLATE ascii_bin NULL,
+			confirmed_at datetime NULL,
+			history_id bigint unsigned NULL,
+			completed_at datetime NULL,
+			PRIMARY KEY (request_key),
+			UNIQUE KEY pending (active_booking),
+			UNIQUE KEY provider_refund (refund_id),
+			UNIQUE KEY history (history_id)
+		) ENGINE=InnoDB " . $wpdb->get_charset_collate();
+		if ( false === $wpdb->query( $sql ) ) {
+			throw new \RuntimeException( 'Erstattungstabelle konnte nicht angelegt werden.' );
+		}
+	}
+
+	public static function operations(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'krone_finance_document_operations';
+	}
+
+	/** Explicit installation only. One confirmed successor per chain tip. */
+	public static function install_operations( bool $temporary = false ): void {
+		global $wpdb;
+		$table = self::operations();
+		$create = $temporary ? 'CREATE TEMPORARY TABLE' : 'CREATE TABLE';
+		$sql = "$create $table (
+			id bigint unsigned NOT NULL AUTO_INCREMENT,
+			original_id bigint unsigned NOT NULL,
+			start_id bigint unsigned NOT NULL,
+			previous_id bigint unsigned NOT NULL,
+			approved_at datetime NOT NULL,
+			approved_by bigint unsigned NOT NULL,
+			pending longtext NULL,
+			staged longtext NULL,
+			completed_at datetime NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY successor (original_id,start_id)
+		) ENGINE=InnoDB " . $wpdb->get_charset_collate();
+		if ( false === $wpdb->query( $sql ) ) {
+			throw new \RuntimeException( 'Vorgangstabelle konnte nicht angelegt werden.' );
+		}
+	}
+
+	public static function numbers(): string {
+		global $wpdb;
+		return $wpdb->prefix . 'krone_finance_document_numbers';
+	}
+
+	/**
+	 * Explicit installation only. Retain reservations even without a finished PDF.
+	 * Document IDs refer to the archive. No cascading changes on deletion.
+	 */
+	public static function install_numbers(): void {
+		global $wpdb;
+		$table = self::numbers();
+		$sql = "CREATE TABLE $table (
+			id bigint unsigned NOT NULL AUTO_INCREMENT,
+			document_type varchar(32) NOT NULL,
+			issue_year smallint unsigned NOT NULL,
+			sequence_number bigint unsigned NOT NULL,
+			document_number varchar(40) NOT NULL,
+			operation_key varbinary(191) NOT NULL,
+			original_document_id bigint unsigned NOT NULL,
+			previous_document_id bigint unsigned NOT NULL,
+			document_id bigint unsigned NULL,
+			status varchar(24) NOT NULL,
+			created_at datetime NOT NULL,
+			created_by bigint unsigned NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY number_series (document_type,issue_year,sequence_number),
+			UNIQUE KEY number_value (document_number),
+			UNIQUE KEY operation (operation_key),
+			UNIQUE KEY document (document_id),
+			KEY original (original_document_id), KEY previous (previous_document_id)
+		) ENGINE=InnoDB " . $wpdb->get_charset_collate();
+		if ( false === $wpdb->query( $sql ) ) {
+			throw new \RuntimeException( 'Nummerntabelle konnte nicht angelegt werden.' );
+		}
+	}
+
 	public static function lines(): string {
 		global $wpdb;
 		return $wpdb->prefix . 'krone_finance_document_lines';

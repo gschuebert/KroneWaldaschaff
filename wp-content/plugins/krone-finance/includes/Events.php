@@ -107,6 +107,7 @@ final class Events {
 		$amount = null;
 		$provider = null;
 		$reference = null;
+		$parent = null;
 		if ( in_array( $type, array( 'P0', 'PN', 'RF', 'PU', 'RU' ), true ) ) {
 			$amount = Finance::cents( $data['amount_paid'] ?? null );
 			$driver = $data['driver'] ?? '';
@@ -126,7 +127,12 @@ final class Events {
 			if ( in_array( $type, array( 'PU', 'RU' ), true ) ) {
 				$issues[] = 'Manuelle Änderung, kein Transaktionsnachweis';
 			} elseif ( 'RF' === $type ) {
-				$issues[] = 'Erstattungsreferenz nicht nachgewiesen';
+				if ( isset( $data['kf_refund'] ) && is_string( $data['kf_refund'] ) && $reference && 'stripe.php' === $provider ) {
+					$parent = RefundOperations::parent_payment( $data['kf_refund'], $row, $reference, $currency, $amount );
+				}
+				if ( ! $parent ) {
+					$issues[] = 'Erstattungsreferenz nicht nachgewiesen';
+				}
 			} elseif ( ! $reference ) {
 				$issues[] = 'Zahlungsreferenz fehlt';
 			}
@@ -155,7 +161,7 @@ final class Events {
 			'currency' => $currency,
 			'provider' => $provider,
 			'transaction_reference' => $reference,
-			'parent_event_id' => null,
+			'parent_event_id' => $parent,
 			'status' => $issues ? 'review' : 'recorded',
 			'details' => wp_json_encode( $info ),
 		);

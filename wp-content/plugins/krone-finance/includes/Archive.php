@@ -46,6 +46,31 @@ final class Archive {
 		return $bytes;
 	}
 
+	/** Publish only complete bytes. A retry verifies any previously published copy. */
+	public static function publish( array $document, string $bytes ): void {
+		$file = self::path( $document['storage_reference'], true );
+		if ( ! file_exists( $file ) && ! is_link( $file ) ) {
+			$temp = $file . '.' . wp_generate_uuid4() . '.part';
+			$handle = @fopen( $temp, 'xb' );
+			if ( ! $handle ) {
+				throw new \RuntimeException( 'Archivspeicher nicht beschreibbar.' );
+			}
+			try {
+				$ok = fwrite( $handle, $bytes ) === strlen( $bytes ) && fflush( $handle );
+				fclose( $handle );
+				if ( ! $ok || self::pdf( $temp ) !== $bytes || ! @link( $temp, $file ) ) {
+					throw new \RuntimeException( 'Archivkopie konnte nicht bereitgestellt werden.' );
+				}
+			} finally {
+				if ( is_resource( $handle ) ) {
+					fclose( $handle );
+				}
+				@unlink( $temp );
+			}
+		}
+		self::verified( $document );
+	}
+
 	/** Exclusively create a new copy. An existing file is never opened for writing. */
 	public static function write( array $document, string $bytes ): void {
 		$file = self::path( $document['storage_reference'], true );

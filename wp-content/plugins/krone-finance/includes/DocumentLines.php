@@ -42,7 +42,7 @@ final class DocumentLines {
 		global $wpdb;
 		$table = Database::lines();
 		$rows = $wpdb->get_results( $wpdb->prepare(
-			"SELECT room_number AS room, description AS label, tax_rate AS rate, net_minor AS net,
+			"SELECT id AS line_id, original_line_id, room_number AS room, description AS label, tax_rate AS rate, net_minor AS net,
 			tax_minor AS tax, gross_minor AS gross, currency, verification_status, source
 			FROM $table WHERE document_id = %d ORDER BY line_number", $id
 		), ARRAY_A );
@@ -50,11 +50,31 @@ final class DocumentLines {
 			throw new \RuntimeException( 'Positionen nicht verfügbar.' );
 		}
 		foreach ( $rows as &$row ) {
-			foreach ( array( 'room', 'rate', 'net', 'tax', 'gross' ) as $field ) {
+			if ( null !== $row['original_line_id'] ) {
+				$row['original_line_id'] = (int) $row['original_line_id'];
+			}
+			foreach ( array( 'line_id', 'room', 'rate', 'net', 'tax', 'gross' ) as $field ) {
 				$row[ $field ] = (int) $row[ $field ];
 			}
 		}
 		return $rows;
+	}
+
+	/** Signed rows from the confirmed calculation. Called inside the archive transaction. */
+	public static function save_issued( int $id, array $lines ): void {
+		global $wpdb;
+		foreach ( array_values( $lines ) as $index => $line ) {
+			$row = array(
+				'document_id' => $id, 'line_number' => $index + 1, 'original_line_id' => $line['line_id'] ?? null,
+				'room_number' => $line['room'], 'description' => $line['label'], 'tax_rate' => $line['rate'],
+				'net_minor' => $line['net'], 'tax_minor' => $line['tax'], 'gross_minor' => $line['gross'],
+				'currency' => 'EUR', 'source' => 'krone_finance', 'verification_status' => 'verified',
+				'created_at' => gmdate( 'Y-m-d H:i:s' ),
+			);
+			if ( 1 !== $wpdb->insert( Database::lines(), $row ) ) {
+				throw new \RuntimeException( 'Belegposition konnte nicht archiviert werden.' );
+			}
+		}
 	}
 
 	/** One atomic insert per document. The original import additionally runs in a transaction. */
@@ -95,6 +115,16 @@ final class DocumentLines {
 		return true;
 	}
 
+	/** Called inside the transaction that records the corresponding PDF check. */
+	public static function update_pending( int $id, array $lines, string $status ): void {
+		global $wpdb;
+		$pending = array( 'document_id' => $id, 'verification_status' => 'pending', 'source' => 'steuer2027', 'currency' => 'EUR' );
+		if ( ! $lines || ! in_array( $status, array( 'verified', 'mismatch' ), true ) ||
+			count( $lines ) !== $wpdb->update( Database::lines(), array( 'verification_status' => $status ), $pending ) ) {
+			throw new \RuntimeException( 'Positionsstatus nicht vollständig gespeichert.' );
+		}
+	}
+
 	public static function status( array $doc, array $lines ): string {
 		if ( ! $lines ) {
 			return 'Keine Positionsdaten';
@@ -104,8 +134,13 @@ final class DocumentLines {
 		} catch ( \DomainException $error ) {
 			return 'Abweichung';
 		}
+		$check = json_decode( $doc['details'] ?? '{}', true )['pdf_check'] ?? array();
+		if ( 'mismatch' === ( $check['status'] ?? '' ) || in_array( 'mismatch', array_column( $lines, 'verification_status' ), true ) ) {
+			return 'Abweichung';
+		}
 		foreach ( $lines as $line ) {
-			if ( 'verified' !== $line['verification_status'] || 'original_pdf' !== $line['source'] ) {
+			$confirmed = 'steuer2027' === $line['source'] && 'verified' === ( $check['status'] ?? '' );
+			if ( 'verified' !== $line['verification_status'] || ( 'original_pdf' !== $line['source'] && ! $confirmed ) ) {
 				return 'Prüfung ausstehend';
 			}
 			if ( $line['currency'] !== $doc['currency'] ) {

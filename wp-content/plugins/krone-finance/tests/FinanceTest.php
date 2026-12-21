@@ -34,6 +34,66 @@ $base = array(
 	'history'  => array( event( 'NC', 330 ), event( 'P0', 330, 330, 'pi_a' ) ),
 );
 check( 'Paid', $base, array( 'balance' => 0 ) );
+$unpaid = array( 'totpaid' => 0, 'history' => array( event( 'NC', 330 ) ) ) + $base;
+check( 'N01', $unpaid, array( 'net' => 0, 'balance' => -33000, 'status' => 'Offene Forderung' ) );
+$manual = $unpaid;
+$manual['history'][0] = event( 'NB', 330 );
+check( 'N12', $manual, array( 'original' => 33000, 'balance' => -33000 ) );
+$manual['totpaid'] = 330;
+$manual['history'][] = event( 'PU', 330, 330 );
+check( 'Z11', $manual, array( 'paid' => 0, 'balance' => null ) );
+$instalments = $unpaid;
+foreach ( array( '100.05', '129.95', '100.00' ) as $index => $amount ) {
+	$instalments['history'][] = event( $index ? 'PN' : 'P0', 330, $amount, 'pi_part_' . $index );
+	$instalments['totpaid'] = array( '100.05', 230, 330 )[ $index ];
+	check( 'N04 part ' . ( $index + 1 ), $instalments, array( 'balance' => array( -22995, -10000, 0 )[ $index ] ) );
+}
+foreach ( array( 'P0', 'PN', 'RF' ) as $type ) {
+	foreach ( array( 'failed', 'pending', 'unknown' ) as $state ) {
+		$attempt = 'P0' === $type ? $unpaid : $base;
+		$attempt['history'][] = array(
+			'data' => json_encode( array( 'amount_paid' => 50, 'payment_intent' => 'pi_attempt', 'status' => $state ) ),
+		) + event( $type, 330 );
+		check( "$type $state", $attempt, array(
+			'net' => 'P0' === $type ? 0 : 33000, 'refund' => 0, 'balance' => null, 'status' => 'Prüfung erforderlich',
+		) );
+	}
+}
+$conflict = $base;
+$conflict['history'][] = event( 'PN', 330, 50, 'pi_a' );
+check( 'Conflicting reference', $conflict, array( 'paid' => 33000, 'balance' => null ) );
+check( 'External refund mismatch', array( 'refund' => 50, 'totpaid' => 280 ) + $base, array( 'refund' => 0, 'balance' => null ) );
+check( 'Z16', array( 'history' => array( event( 'NC', 330 ), event( 'P0', 330, 330 ) ) ) + $base, array( 'paid' => 0, 'balance' => null ) );
+check( 'Damage deposit', array( 'tot_damage_dep' => 50 ) + $base, array( 'balance' => null ) );
+check( 'Missing currency', array( 'currency' => '' ) + $base, array( 'balance' => null ) );
+check( 'Excess precision', array( 'total' => '330.001' ) + $base, array( 'due' => null, 'balance' => null ) );
+
+// Only the confirmed change and its financial effect are simulated here.
+foreach ( array(
+	// New total in euros and expected signed balance in cents.
+	'M01' => array( 330, 0 ), 'M04' => array( 410, -8000 ), 'M05' => array( 250, 8000 ),
+	'M06' => array( 330, 0 ), 'M07' => array( 370, -4000 ), 'M08' => array( 360, -3000 ),
+	'M09' => array( 495, -16500 ), 'M10' => array( 165, 16500 ), 'M11' => array( 355, -2500 ),
+	'M12' => array( 305, 2500 ), 'M13' => array( 350, -2000 ), 'M14' => array( 297, 3300 ),
+	'M15' => array( 330, 0 ), 'M16' => array( 330, 0 ), 'S03' => array( 220, 11000 ), 'S15' => array( 250, 8000 ),
+) as $case => [ $total, $balance ] ) {
+	$change = $base;
+	$change['total'] = $total;
+	$change['history'][] = event( in_array( $case, array( 'M11', 'M13' ), true ) ? 'UE' : 'MB', $total );
+	check( $case, $change, array( 'original' => 33000, 'due' => $total * 100, 'net' => 33000, 'balance' => $balance ) );
+}
+$channel = $base;
+$channel['channel'] = 'Booking.com';
+$channel['history'][] = event( 'MC', 160 );
+$channel['total'] = 160;
+check( 'M20', $channel, array( 'balance' => null ) );
+$channel['status'] = 'cancelled';
+$channel['canc_fee'] = 0;
+$channel['history'][] = event( 'CC', 160 );
+check( 'S11', $channel, array( 'balance' => null ) );
+check( 'S05', array( 'status' => 'cancelled', 'canc_fee' => 0 ) + $unpaid, array( 'net' => 0, 'balance' => 0 ) );
+check( 'S04', array( 'status' => 'cancelled', 'canc_fee' => null ) + $base, array( 'net' => 33000, 'due' => null, 'balance' => null ) );
+check( 'S08', array( 'status' => 'cancelled', 'canc_fee' => 330 ) + $base, array( 'net' => 33000, 'balance' => 0 ) );
 $a = $base;
 $a['total'] = 160;
 $a['history'][] = event( 'MW', 160 );
@@ -53,11 +113,20 @@ $b['history'][] = event( 'PN', 240, 80, 'pi_c' );
 $b['totpaid'] = 240;
 check( 'B after', $b, array( 'balance' => 0, 'net' => 24000 ) );
 $c = $base;
-array_push( $c['history'], event( 'MW', 280 ), event( 'RF', 280, 50 ), event( 'MW', 160 ), event( 'RF', 160, 120 ) );
+$c['total'] = 280;
+$c['history'][] = event( 'MW', 280 );
+check( 'C first due', $c, array( 'balance' => 5000 ) );
+$c['history'][] = event( 'RF', 280, 50 );
+$c['refund'] = 50;
+$c['totpaid'] = 280;
+check( 'C first settled', $c, array( 'balance' => 0, 'net' => 28000, 'total' => 28000 ) );
+$c['total'] = 160;
+$c['history'][] = event( 'MW', 160 );
+check( 'C second due', $c, array( 'balance' => 12000, 'refund' => 5000, 'net' => 28000 ) );
+$c['history'][] = event( 'RF', 160, 120 );
 $c['refund'] = 170;
 $c['totpaid'] = 160;
-$c['total'] = 160;
-check( 'C', $c, array( 'refund' => 17000, 'net' => 16000, 'balance' => 0 ) );
+check( 'C', $c, array( 'refund' => 17000, 'net' => 16000, 'balance' => 0, 'total' => 16000 ) );
 foreach ( array( 'D' => 0, 'E' => 80 ) as $label => $fee ) {
 	$d = $base;
 	$d['status'] = 'cancelled';

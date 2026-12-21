@@ -60,6 +60,20 @@ try {
 	$lines[0]['rate'] = 7000;
 	DocumentLines::save( $doc, $lines );
 	lines_check( 'Prüfung ausstehend' === DocumentLines::status( $doc, DocumentLines::read( $doc['id'] ) ), 'Pending' );
+	$snapshot = DocumentLines::read( $doc['id'] );
+	$snapshot[0]['verification_status'] = 'mismatch';
+	lines_check( 'Abweichung' === DocumentLines::status( $doc, $snapshot ), 'PDF mismatch' );
+	$snapshot[0]['verification_status'] = 'verified';
+	lines_check( 'Prüfung ausstehend' === DocumentLines::status( $doc, $snapshot ), 'Missing PDF evidence' );
+	DocumentLines::update_pending( $doc['id'], $lines, 'verified' );
+	$confirmed = DocumentLines::read( $doc['id'] );
+	lines_check( array( 'verified' ) === array_unique( array_column( $confirmed, 'verification_status' ) ), 'Confirm pending' );
+	try {
+		DocumentLines::update_pending( $doc['id'], $lines, 'mismatch' );
+		lines_check( false, 'Confirmed positions overwritten' );
+	} catch ( \RuntimeException $error ) {
+		lines_check( $confirmed === DocumentLines::read( $doc['id'] ), 'Confirmed positions preserved' );
+	}
 } finally {
 	unlink( $root . $ref );
 	rmdir( dirname( $root . $ref ) );

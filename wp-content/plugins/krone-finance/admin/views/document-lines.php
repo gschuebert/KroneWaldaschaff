@@ -4,12 +4,20 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <h2>Leistungs- und Steuerpositionen</h2>
 <p><?php echo esc_html( $status ); ?></p>
+<?php if ( ! empty( $meta['pdf_check']['reason'] ) ) : ?>
+<p><?php echo esc_html( $meta['pdf_check']['reason'] ); ?></p>
+<?php endif; ?>
+<?php if ( $lines ) : ?>
+<p><?php echo $issued ? 'Quelle: archivierte Belegpositionen von Krone Finance.' : ( 'original_pdf' === $lines[0]['source'] ? 'Quelle: archiviertes PDF' : 'Quelle: Steuer2027 bei Ausstellung.' ); ?></p>
+<?php endif; ?>
 <?php if ( $lines && 'Abweichung' !== $status ) :
 	$currency = $lines[0]['currency'];
-	$sum = DocumentLines::totals( $lines );
+	// Signed amounts have already been checked against the chain and the archived totals.
+	$sum = $issued ? array(
+		'net' => (int) $doc['net_minor'], 'tax' => (int) $doc['tax_minor'], 'gross' => (int) $doc['gross_minor'],
+	) : DocumentLines::totals( $lines );
 	$rate_label = static fn( $rate ) => rtrim( rtrim( sprintf( '%d,%03d', intdiv( $rate, 1000 ), $rate % 1000 ), '0' ), ',' ) . ' %';
 	?>
-<p><?php echo 'original_pdf' === $lines[0]['source'] ? 'Quelle: archiviertes PDF' : 'Quelle: Steuer2027 bei Ausstellung. Der Abgleich mit dem PDF steht aus.'; ?></p>
 <table class="widefat striped kf-lines">
 <thead><tr><th>Leistung</th><th>USt.</th><th>Netto</th><th>Steuer</th><th>Brutto</th></tr></thead>
 <tbody>

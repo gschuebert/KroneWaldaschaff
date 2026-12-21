@@ -1,5 +1,13 @@
 .krone-finance .kf-amount { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .krone-finance .kf-note { color: #854500; max-width: 40em; }
+.krone-finance .kf-open-balance { display: inline-block; padding: 3px 8px; color: #783700; background: #ffe6cc; border-radius: 4px; }
+.krone-finance .kf-overpaid { display: inline-block; padding: 3px 8px; color: #58218c; background: #efe3ff; border-radius: 4px; }
+.krone-finance .kf-refunds[open] { padding: 10px; border-left: 4px solid #7952a4; background: #faf8fd; }
+.krone-finance .kf-refunds :is(td, th):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.krone-finance .kf-payment { padding: 12px; margin: 12px 0; background: #fff7eb; border-left: 4px solid #b65300; }
+.krone-finance .kf-payment p { margin: 6px 0 0; }
+.krone-finance .kf-payment .button { margin: 8px 4px 0 0; }
+.krone-finance .kf-copy-status { display: block; margin-top: 6px; }
 .krone-finance details { margin: 12px 0; }
 .krone-finance summary { cursor: pointer; font-weight: 600; }
 .krone-finance .button { margin-top: 12px; }
@@ -10,3 +18,44 @@
 .krone-finance td { overflow-wrap: anywhere; }
 .krone-finance .kf-lines :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .krone-finance .kf-lines tfoot th { font-weight: 600; }
+.krone-finance .kf-preview { margin-top: 24px; padding: 16px 20px; background: #fff; border: 1px solid #c3c4c7; }
+.krone-finance .kf-preview h2 { margin-top: 0; }
+.krone-finance .kf-preview fieldset { margin: 16px 0; }
+.krone-finance .kf-preview legend { font-weight: 600; }
+.krone-finance .kf-preview label { display: block; margin: 8px 0; }
+.krone-finance .kf-preview .kf-result { padding: 12px; background: #f0f6fc; border-left: 4px solid #2271b1; }
+.krone-finance .kf-chain .kf-amount { text-align: right; font-variant-numeric: tabular-nums; }
+.krone-finance .kf-chain tfoot th { font-weight: 600; }
+.krone-finance .kf-chain tr.kf-current { background: #e7f3ff; box-shadow: inset 4px 0 #2271b1; }
+.krone-finance .kf-document-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.krone-finance .kf-archive { overflow-x: auto; }
+.krone-finance .kf-archive table { min-width: 1080px; }
+.krone-finance .kf-archive .button { margin: 2px 0; white-space: nowrap; }
+.krone-finance .kf-state { display: inline-block; padding: 3px 9px; border-radius: 12px; font-weight: 600; }
+.krone-finance .kf-state-invoice { color: #155e37; background: #dcf5e6; }
+.krone-finance .kf-state-partial { color: #893600; background: #ffe6cc; }
+.krone-finance .kf-state-full { color: #58218c; background: #efe3ff; }
+.krone-finance .kf-state-cancelled { color: #922020; background: #ffe1e1; }
+.krone-finance .kf-state-replacement { color: #114f85; background: #deefff; }
+.krone-finance .kf-state-review { color: #664a00; background: #fff0b5; }
+.krone-finance .kf-state-legacy { color: #454c54; background: #e9ebee; }
+.krone-finance .kf-preview textarea { display: block; margin-bottom: 12px; }
+.krone-finance .kf-addresses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.krone-finance .kf-addresses > div { background: #f6f7f7; border-left: 3px solid #c3c4c7; padding: 12px; overflow-wrap: anywhere; }
+.krone-finance .kf-addresses p { margin: 6px 0 0; }
+.krone-finance .kf-draft-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.krone-finance .kf-issue { margin: 18px 0; padding: 16px; background: #fff; border-left: 4px solid #996800; }
+.krone-finance .kf-issue label { display: block; margin-bottom: 12px; }
+.krone-finance .kf-summary { margin-bottom: 8px; padding: 10px 12px; border-left: 4px solid currentColor; }
+.krone-finance .kf-summary p { margin: 4px 0 0; }
+.krone-finance .kf-balanced { color: #155d36; background: #eaf7ed; }
+.krone-finance .kf-review { color: #794200; background: #fff4d9; }
+.krone-finance .kf-summary + table tr:nth-last-child(-n+2) { font-weight: 600; }
+.krone-finance .kf-summary .kf-finance-link { margin: 6px 0; max-width: 100%; white-space: normal; }
+.krone-finance :is(#kf-payment, #kf-refunds) { scroll-margin-top: 6rem; }
+.krone-finance #kf-comparison { padding: 16px; margin: 16px 0; background: white; scroll-margin-top: 4rem; }
+.krone-finance .kf-compare-scroll { overflow-x: auto; }
+.krone-finance .kf-compare-scroll td { min-width: 16rem; }
+.krone-finance .kf-compare-scroll tr.kf-different { background: #fff4d9; }
+.krone-finance #kf-comparison label { display: block; margin: 8px 0; }
+.krone-finance #kf-comparison textarea { display: block; width: min(100%, 42rem); }

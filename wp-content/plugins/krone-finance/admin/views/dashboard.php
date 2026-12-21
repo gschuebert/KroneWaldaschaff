@@ -4,6 +4,9 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <div class="wrap krone-finance">
 <h1>Krone Finance</h1>
+<?php if ( current_user_can( 'manage_options' ) ) : ?>
+<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=krone-finance&tab=settings' ) ); ?>">Einstellungen</a>
+<?php endif; ?>
 <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=krone-finance-archive' ) ); ?>">Dokumentenarchiv</a>
 <a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=krone-finance-journal' ) ); ?>">Finanzjournal öffnen</a>
 <p>Abgleich mit der lokalen VikBooking-Historie. Kein Live-Abgleich mit Zahlungsanbietern. Positive Salden bedeuten Überzahlungen, negative Salden offene Forderungen.</p>
@@ -19,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 	<?php foreach ( array( 'due', 'recorded', 'returned', 'balance' ) as $key ) : ?>
 <td class="kf-amount"><?php echo esc_html( self::money( $f[ $key ], (string) $row['currency'] ) ); ?></td>
 	<?php endforeach; ?>
-<td><strong><?php echo esc_html( $f['status'] ); ?></strong><div class="kf-note"><?php echo esc_html( implode( ' · ', $f['issues'] ) ); ?></div></td></tr>
+<td><strong<?php if ( $f['balance'] ) : ?> class="<?php echo $f['balance'] > 0 ? 'kf-overpaid' : 'kf-open-balance'; ?>"<?php endif; ?>><?php echo esc_html( $f['status'] ); ?></strong><div class="kf-note"><?php echo esc_html( implode( ' · ', $f['issues'] ) ); ?></div></td></tr>
 <?php endforeach; ?>
 </tbody></table>
 <?php

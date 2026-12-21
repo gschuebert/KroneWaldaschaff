@@ -4,6 +4,88 @@ namespace Krone\Finance;
 defined( 'ABSPATH' ) || exit;
 
 final class VikBooking {
+	/** Called inside the refund transaction with the booking row locked. */
+	public static function record_refund( array $before, array $operation ): void {
+		$id = (int) $before['id'];
+		$amount = (int) $operation['amount_minor'];
+		$update = (object) array(
+			'id'      => $id,
+			'totpaid' => number_format( ( Finance::cents( $before['totpaid'] ) - $amount ) / 100, 2, '.', '' ),
+			'refund'  => number_format( ( Finance::cents( $before['refund'] ?? 0 ) + $amount ) / 100, 2, '.', '' ),
+		);
+		if ( ! \JFactory::getDbo()->updateObject( '#__vikbooking_orders', $update, 'id' ) ) {
+			throw new \RuntimeException( 'Zahlungsstand konnte nicht gespeichert werden.' );
+		}
+		$history = \VikBooking::getBookingHistoryInstance( $id );
+		$history->setPrevBooking( $before );
+		$history->setBookingInfo( array_replace( $before, (array) $update ) );
+		$history->setExtraData( array(
+			'amount_paid'    => number_format( $amount / 100, 2, '.', '' ),
+			'driver'         => 'stripe.php',
+			'payment_intent' => $operation['payment_intent'],
+			'kf_refund'      => $operation['request_key'],
+		) );
+		if ( ! $history->store( 'RF', 'Krone Finance · Stripe-Sandbox' ) ) {
+			throw new \RuntimeException( 'Erstattungshistorie konnte nicht gespeichert werden.' );
+		}
+	}
+
+	public static function preview_recipient( array $doc ): string {
+		$customer = \VikBooking::getCPinInstance()->getCustomerFromBooking( (int) $doc['booking_id'] );
+		if ( empty( $customer['id'] ) || (int) $customer['id'] !== (int) $doc['customer_id'] ) {
+			throw new \DomainException( 'Empfänger nicht eindeutig zugeordnet.' );
+		}
+		$company = trim( (string) ( $customer['company'] ?? '' ) );
+		$name = trim( $customer['first_name'] . ' ' . $customer['last_name'] );
+		if ( ( '' === $company && '' === $name ) || empty( $customer['address'] ) || empty( $customer['city'] ) ) {
+			throw new \DomainException( 'Die aktuelle Empfängeranschrift ist unvollständig.' );
+		}
+		$rows = array(
+			$company, $name, $customer['address'], trim( $customer['zip'] . ' ' . $customer['city'] ),
+			$customer['country_name'] ?? $customer['country'] ?? '',
+		);
+		return implode( "\n", array_filter( array_map( 'sanitize_text_field', $rows ) ) );
+	}
+
+	/** Current branding for a draft. Do not infer the original invoice recipient. */
+	public static function pdf_resources(): array {
+		if ( ! class_exists( \VikBooking::class ) || ! defined( 'VBO_SITE_PATH' ) || ! defined( 'VBO_ADMIN_PATH' ) ) {
+			throw new \RuntimeException( 'VikBooking ist nicht verfügbar.' );
+		}
+		if ( ! class_exists( \TCPDF::class ) ) {
+			$library = VBO_SITE_PATH . '/helpers/tcpdf/tcpdf.php';
+			if ( ! is_readable( $library ) ) {
+				throw new \RuntimeException( 'TCPDF ist nicht verfügbar.' );
+			}
+			require_once $library;
+		}
+		$company = preg_replace( '~<br\s*/?>|</p>~i', "\n", \VikBooking::getInvoiceCompanyInfo() );
+		$company = trim( html_entity_decode( wp_strip_all_tags( $company ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( '' === $company ) {
+			throw new \RuntimeException( 'Ausstellerangaben in VikBooking fehlen.' );
+		}
+		$logo = '';
+		$name = (string) \VikBooking::getSiteLogo();
+		if ( '' !== $name && basename( $name ) === $name ) {
+			foreach ( array( VBO_ADMIN_PATH, VBO_SITE_PATH ) as $base ) {
+				$file = $base . '/resources/' . $name;
+				if ( is_file( $file ) && is_readable( $file ) ) {
+					$logo = $file;
+					break;
+				}
+			}
+		}
+		$values = get_option( 'krone_finance_issuer', array() );
+		$details = array();
+		foreach ( array( 'operator' => 'Betreiber', 'vat_id' => 'USt-IdNr.' ) as $key => $label ) {
+			if ( '' !== ( $values[ $key ] ?? '' ) ) {
+				$details[] = $label . ': ' . $values[ $key ];
+			}
+		}
+		$issuer = implode( ' · ', $details );
+		return compact( 'company', 'logo', 'issuer' );
+	}
+
 	public static function invoices( int $booking = 0 ): array {
 		global $wpdb;
 		$base = $wpdb->prefix . 'vikbooking_';
@@ -56,6 +138,74 @@ final class VikBooking {
 			throw new \RuntimeException( 'Historie nicht verfügbar.' );
 		}
 		return $rows;
+	}
+
+	/** Match the archive version to the native invoice before comparing prices. */
+	public static function correction_booking( array $doc ): array {
+		global $wpdb;
+		$base = $wpdb->prefix . 'vikbooking_';
+		$row = $wpdb->get_row( $wpdb->prepare(
+			"SELECT o.id, o.status, o.total, o.canc_fee, o.chcurrency, o.checkin, o.checkout, i.number
+			FROM {$base}orders o JOIN {$base}invoices i ON i.idorder = o.id
+			WHERE o.id = %d AND i.id = %d",
+			$doc['booking_id'], $doc['native_invoice_id']
+		), ARRAY_A );
+		if ( ! $row || $wpdb->last_error || $row['number'] !== $doc['invoice_number'] ) {
+			return array();
+		}
+		$currency = $row['chcurrency'] ?: ( is_callable( array( \VikBooking::class, 'getCurrencyCodePp' ) ) ? \VikBooking::getCurrencyCodePp() : '' );
+		$cancelled = 'cancelled' === $row['status'];
+		$total = Finance::cents( $cancelled ? $row['canc_fee'] : $row['total'] );
+		if ( strtoupper( (string) $currency ) !== $doc['currency'] || null === $total || $total < 0 ||
+			! in_array( $row['status'], array( 'confirmed', 'cancelled' ), true ) ) {
+			return array();
+		}
+		$lines = $cancelled ? array() : DocumentLines::snapshot( (int) $row['id'], $row['total'] );
+		$period = $row['checkin'] && $row['checkout'] ? array(
+			wp_date( 'Y-m-d', (int) $row['checkin'] ), wp_date( 'Y-m-d', (int) $row['checkout'] ),
+		) : null;
+		$stay = $period ? DocumentPdf::period_text( $period ) : '';
+		return compact( 'total', 'cancelled', 'lines', 'stay', 'period' );
+	}
+
+	/** Use the same booking and room data as VikBooking's editorder view. */
+	public static function payment_balance( array $finance, array $order, array $rooms ): ?array {
+		if ( null === $finance['balance'] || $finance['balance'] >= 0 || 'confirmed' !== $order['status'] ) {
+			return null;
+		}
+		$result = array( 'amount' => -$finance['balance'], 'notice' => '', 'url' => '' );
+		try {
+			$registry = \VBOBookingRegistry::getInstance( $order, $rooms );
+			$native = $registry->getOutstandingBalance();
+			// The registry subtracts floats. Allow only machine precision at the source amounts.
+			$precision = PHP_FLOAT_EPSILON * max( 1, abs( (float) $order['total'] ), abs( (float) $order['totpaid'] ) ) * 2;
+			if ( null === $native || abs( $native - $result['amount'] / 100 ) > $precision ) {
+				$result['notice'] = 'Der offene Betrag ist mit VikBooking abzugleichen. Bitte die Buchung prüfen.';
+			} elseif ( ! \VikBooking::multiplePayments() ) {
+				$result['notice'] = 'Mehrfachzahlungen sind in VikBooking deaktiviert.';
+			} elseif ( empty( $order['paymcount'] ) || $finance['recorded'] <= 0 ) {
+				$result['notice'] = 'Keine bestätigte Erstzahlung für eine Nachzahlung vorhanden.';
+			} elseif ( empty( $order['idpayment'] ) || ! \VikBooking::getPayment( $order['idpayment'] ) ) {
+				$result['notice'] = 'Bitte die Zahlungsart in VikBooking prüfen.';
+			} elseif ( empty( $order['sid'] ) || empty( $order['ts'] ) ) {
+				$result['notice'] = 'Buchungslink nicht verfügbar.';
+			} else {
+				// getOutstandingBalance() does not apply the frontend's deposit payment window.
+				$days = (int) \VBOFactory::getConfig()->get( 'depbalancedays' );
+				$from = $days > 0 ? strtotime( "-$days days", (int) $order['checkin'] ) : 0;
+				if ( $from > time() ) {
+					$result['notice'] = 'Restzahlung möglich ab ' . wp_date( 'd.m.Y H:i', $from ) . ' Uhr.';
+				} else {
+					$result['url'] = esc_url_raw( $registry->getBookingLink(), array( 'https', 'http' ) );
+					if ( ! $result['url'] ) {
+						$result['notice'] = 'Buchungslink nicht verfügbar.';
+					}
+				}
+			}
+		} catch ( \Throwable $error ) {
+			$result['notice'] = 'Nachzahlung derzeit nicht prüfbar. Bitte die Buchung in VikBooking prüfen.';
+		}
+		return $result;
 	}
 
 	/** Read one page or the booking selected by VikBooking. */
