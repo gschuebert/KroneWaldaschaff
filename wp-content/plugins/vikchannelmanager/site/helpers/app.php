@@ -80,7 +80,7 @@ class AppE4jConnect
         // handle CORS
         VCMAuthHelper::handleCORS();
 
-        $this->response = new stdClass();
+        $this->response = new stdClass;
         $this->response->res  = 'e4j.error';
         $this->response->body = null;
 
@@ -195,6 +195,9 @@ class AppE4jConnect
             case 'get_messaging_templates':
             case 'send_messaging_template':
             case 'update_reservation_alteration_request':
+            case 'cancel_reservation_alteration_request':
+            case 'get_app_translations':
+            case 'read_app_translation':
                 return $req;
         }
 
@@ -213,7 +216,7 @@ class AppE4jConnect
 
     /**
      * Main method called by the controller.
-     * Execute the request and sends the response to output.
+     * Executes the request and sends the response to output.
      *
      * @return  void
      *
@@ -522,7 +525,7 @@ class AppE4jConnect
         // if supported, otherwise always load the lang defs of VBO
         $lang = JFactory::getLanguage();
         $load_lang = '';
-        $deflang   = $this->input->getString('deflang', '');
+        $deflang   = $this->input->getString('deflang', '') ?: JFactory::getApplication()->input->getString('lang', '');
 
         if (!empty($deflang)) {
             // make language syntax safe (e.g. [az-AZ])
@@ -655,7 +658,7 @@ class AppE4jConnect
         $rq_email = $this->input->getString('email', '');
         $rq_pwd   = $this->input->getString('pwd', '');
 
-        // fallback onto query string values (useful for file upload requests not supporting headers)
+        // fallback onto query string values (only for legacy requests not supporting headers)
         $rq_email = $rq_email ?: $query->getString('email', '');
         $rq_pwd   = $rq_pwd ?: $query->getString('pwd', '');
 
@@ -695,7 +698,7 @@ class AppE4jConnect
         }
 
         // check if the password matches
-        if ($validate_pwd != $credentials[$req_email]) {
+        if (!hash_equals($credentials[$req_email], $validate_pwd)) {
             $this->setError(JText::_('VCMAPPINVALIDPASS'));
             return false;
         }
@@ -948,8 +951,9 @@ class AppE4jConnect
             'modify_listings_pricing' => 'core.vcm.modify_room_rates',
             // graphs data is allowed with "finance" permission
             'get_graphsdata' => 'core.app.finance',
-            // update reservation alteration request requires modify booking permission
+            // update/cancel reservation alteration request requires modify booking permission
             'update_reservation_alteration_request' => 'core.vcm.modify_booking',
+            'cancel_reservation_alteration_request' => 'core.vcm.modify_booking',
         ];
 
         // validate ACL
@@ -1021,7 +1025,7 @@ class AppE4jConnect
      */
     protected function appCheck() 
     {
-        $response = new stdClass();
+        $response = new stdClass;
         $response->vcm_version = VIKCHANNELMANAGER_SOFTWARE_VERSION;
 
         // try loading VBO lib
@@ -1055,7 +1059,7 @@ class AppE4jConnect
      */
     protected function appArrivalsDepartures()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         // gather request values
         $requestDate = $this->input->getString('date', '');
@@ -1253,7 +1257,7 @@ class AppE4jConnect
      */
     protected function appBookingDetails()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         // get the request parameters ('bid' must be a string as it could be a non-numeric OTA Booking ID)
         $order_id = $this->input->getString('bid', '');
@@ -1691,10 +1695,19 @@ class AppE4jConnect
          */
         if ($orderInfo['status'] == 'confirmed' && $orderInfo['closure'] < 1) {
             $use_sid = $orderInfo['sid'] ?: $orderInfo['idorderota'];
-            $invoice_exists = is_file(VBO_SITE_PATH . DIRECTORY_SEPARATOR . 'helpers' . DIRECTORY_SEPARATOR . 'invoices' . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $orderInfo['id'] . '_' . $use_sid . '.pdf');
+            $invoicePath = implode(DIRECTORY_SEPARATOR, [VBO_SITE_PATH, 'helpers', 'invoices', 'generated', $orderInfo['id'] . '_' . $use_sid . '.pdf']);
+            if (class_exists('VBOModelMediafiles')) {
+                // computer invoice path
+                $invoicePath = (new VBOModelMediafiles)->buildMediaPath('invoices', $orderInfo['id'] . '_' . $use_sid . '.pdf');
+            }
+            $invoice_exists = is_file($invoicePath);
             $invoice_url = null;
             if ($invoice_exists) {
                 $invoice_url = VBO_SITE_URI . 'helpers/invoices/generated/' . $orderInfo['id'] . '_' . $use_sid . '.pdf';
+                if (class_exists('VBOModelMediafiles')) {
+                    // computer invoice URL
+                    $invoice_url = (new VBOModelMediafiles)->buildMediaUrl('invoices', $orderInfo['id'] . '_' . $use_sid . '.pdf');
+                }
             }
             $response->invoice = $invoice_exists ? $invoice_url : 0;
         }
@@ -1795,7 +1808,7 @@ class AppE4jConnect
      */
     protected function appBookingsList()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         // gather request values
         $requestDateFrom = $this->input->getString('fdate', '');
@@ -2027,7 +2040,7 @@ class AppE4jConnect
      */
     protected function bookingSearch()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         // get the keyword and status filters
         $requestKeyword = $this->input->getString('keyword', '');
@@ -2245,7 +2258,7 @@ class AppE4jConnect
      */
     protected function appGetRooms()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         $response->rooms = [];
 
@@ -4540,7 +4553,7 @@ class AppE4jConnect
         // Trigger auto bulk actions
         VikChannelManager::autoBulkActions();
 
-        $response = new stdClass();
+        $response = new stdClass;
 
         /**
          * This method can also return the information about the expiration of the subscription.
@@ -4729,7 +4742,7 @@ class AppE4jConnect
      */
     protected function appCloseRoom()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         $room_id        = $this->input->getInt('room_id', 0);
         $date_from      = $this->input->getString('fdate', '');
@@ -6352,7 +6365,7 @@ class AppE4jConnect
      */
     protected function customersSearch()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         // get the keyword filter
         $requestKeyword = $this->input->getString('keyword', '');
@@ -6712,7 +6725,7 @@ class AppE4jConnect
      */
     protected function getReviews()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         // pagination/limit filters
         $requestLim  = $this->input->getInt('lim', 20);
@@ -8537,15 +8550,22 @@ class AppE4jConnect
      */
     protected function appInvoicesList()
     {
-        $response = new stdClass();
+        $response = new stdClass;
 
         /**
-         * Clean up temporary files used to produce a URL to an
-         * electronic invoice so that it could be downloaded by the App.
+         * Clean up temporary files used to produce a URL to read an
+         * electronic invoice through the App client. Contents are
+         * immediately deleted although they do not contain guest
+         * related information.
          */
         $tmp_einvoice = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'tmp_einvoice.xml';
         if (is_file($tmp_einvoice)) {
             @unlink($tmp_einvoice);
+        }
+        $tmp_einvoice_dir = implode(DIRECTORY_SEPARATOR, [dirname(__FILE__), 'tmp-einvoices']);
+        if (is_dir($tmp_einvoice_dir)) {
+            // delete directory right after reading
+            JFolder::delete($tmp_einvoice_dir);
         }
 
         // get request filters
@@ -8730,7 +8750,14 @@ class AppE4jConnect
             $booking_info->id = !empty($book['id']) ? (int)$book['id'] : null;
             $booking_info->invoice_id = $book['invoice_id'];
             $booking_info->number = $book['number'];
+
+            // invoice URI
             $booking_info->uri = VBO_SITE_URI .  'helpers/invoices/generated/' . $book['file_name'];
+            if (class_exists('VBOModelMediafiles')) {
+                // computer invoice URL
+                $booking_info->uri = (new VBOModelMediafiles)->buildMediaUrl('invoices', $book['file_name']);
+            }
+
             $booking_info->created_on = date('Y-m-d H:i', $book['created_on']);
             $booking_info->for_date = date('Y-m-d', $book['for_date']);
             $booking_info->emailed = (int)$book['emailed'];
@@ -8872,16 +8899,13 @@ class AppE4jConnect
                         $content = ob_get_contents();
                         ob_end_clean();
                         // write the buffer (e-invoice content) onto a temporary file
-                        $fp = fopen(dirname(__FILE__) . DIRECTORY_SEPARATOR . 'tmp_einvoice.xml', 'w+');
-                        fwrite($fp, $content);
-                        fclose($fp);
+                        $tmpFileName = 'tmp_einvoice-' . VikChannelManager::uuid() . '.xml';
+                        JFile::write(implode(DIRECTORY_SEPARATOR, [dirname(__FILE__), 'tmp-einvoices', $tmpFileName]), $content);
                         // set response result and body
                         $current_response->res  = 'e4j.ok';
-                        $current_response->body = VCM_SITE_URI . 'helpers/tmp_einvoice.xml';
-                        // send headers
-                        header('Content-type:application/json;charset=utf-8');
+                        $current_response->body = VCM_SITE_URI . 'helpers/tmp-einvoices/' . $tmpFileName;
                         // output response
-                        echo json_encode($current_response);
+                        VCMHttpDocument::getInstance()->json($current_response);
                     });
 
                 }
@@ -8896,13 +8920,30 @@ class AppE4jConnect
 
         // output the PDF version of the invoice
         $pdf_invoice = VBO_SITE_PATH . DIRECTORY_SEPARATOR . 'helpers' . DIRECTORY_SEPARATOR . 'invoices' . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $invoice_data['file_name'];
+        if (class_exists('VBOModelMediafiles')) {
+            // compute invoice path
+            $pdf_invoice = (new VBOModelMediafiles)->buildMediaPath('invoices', (string) $invoice_data['file_name']);
+        }
         if (!is_file($pdf_invoice)) {
             $this->setError('PDF invoice not found');
             return false;
         }
-        header("Content-type:application/pdf");
+
+        // clean any buffered output
+        while (ob_get_level()) {
+            ob_end_clean();
+        }
+
+        // set necessary headers for rendering the file content (display inline)
+        header('Content-Type: application/pdf');
+        header('Content-Length: ' . filesize($pdf_invoice));
+        header('Content-Disposition: inline; filename="invoice.pdf"');
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox");
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store, max-age=0');
+        header('Pragma: no-cache');
+
         readfile($pdf_invoice);
-        
         exit;
     }
 
@@ -8948,9 +8989,16 @@ class AppE4jConnect
         array_push($removed, 'invoice');
 
         $pdfpath = VBO_SITE_PATH . DIRECTORY_SEPARATOR . 'helpers' . DIRECTORY_SEPARATOR . 'invoices' . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $invoice_data['file_name'];
-        if (is_file($pdfpath)) {
-            @unlink($pdfpath);
+        if (class_exists('VBOModelMediafiles')) {
+            // delete computed invoice file
+            (new VBOModelMediafiles)->deleteMediaFile($pdfpath);
             array_push($removed, 'pdf');
+        } else {
+            // legacy behaviour
+            if (is_file($pdfpath)) {
+                @unlink($pdfpath);
+                array_push($removed, 'pdf');
+            }
         }
 
         // check if an electronic version exists
@@ -8999,6 +9047,10 @@ class AppE4jConnect
         }
 
         $pdfpath = VBO_SITE_PATH . DIRECTORY_SEPARATOR . 'helpers' . DIRECTORY_SEPARATOR . 'invoices' . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $invoice_data['file_name'];
+        if (class_exists('VBOModelMediafiles')) {
+            // compute invoice path
+            $pdfpath = (new VBOModelMediafiles)->buildMediaPath('invoices', (string) $invoice_data['file_name']);
+        }
         if (!is_file($pdfpath)) {
             $this->setError('PDF invoice not found');
             return false;
@@ -9386,8 +9438,16 @@ class AppE4jConnect
             }
             if (!empty($checkin_extra['checkindoc'])) {
                 $checkindoc_path = VBO_SITE_PATH . DIRECTORY_SEPARATOR . 'helpers' . DIRECTORY_SEPARATOR . 'checkins' . DIRECTORY_SEPARATOR . 'generated' . DIRECTORY_SEPARATOR . $checkin_extra['checkindoc'];
+                if (class_exists('VBOModelMediafiles')) {
+                    // computer document path
+                    $checkindoc_path = (new VBOModelMediafiles)->buildMediaPath('checkins', $checkin_extra['checkindoc']);
+                }
                 if (is_file($checkindoc_path)) {
                     $pax_fields->checkindoc = VBO_SITE_URI . 'helpers/checkins/generated/' . $checkin_extra['checkindoc'];
+                    if (class_exists('VBOModelMediafiles')) {
+                        // computer document URL
+                        $pax_fields->checkindoc = (new VBOModelMediafiles)->buildMediaUrl('checkins', $checkin_extra['checkindoc']);
+                    }
                 }
             }
         }
@@ -9570,7 +9630,7 @@ class AppE4jConnect
                     $cont_type_parts = explode('image/', $parts[0]);
                     $cont_type = $cont_type_parts[1];
                     if (!empty($parts[1])) {
-                        $signature_data = base64_decode($parts[1]);
+                        $signature_data = method_exists('VikBooking', 'sanitizeImageBytes') ? VikBooking::sanitizeImageBytes((string) base64_decode($parts[1]), $cont_type) : null;
                     }
                 }
                 if (!empty($signature_data) && !empty($cont_type)) {
@@ -10769,7 +10829,7 @@ class AppE4jConnect
                 // create attachment from JSON
                 $attachment = new VBOChatAttachment($attachment);
                 // destroy reference
-                unlink($attachment);
+                unset($attachment);
             }
 
             // build the message
@@ -10902,17 +10962,23 @@ class AppE4jConnect
                 'application/pdf' => '.pdf',
             ];
 
-            // get mime-type from data-uri
-            if (preg_match('/data:(.+);base64,?/', $datauri, $matches) && isset($allowed_mime_types[$matches[1]])) {
+            // get mime-type from data-uri by preventing regex errors like "Backtrack limit exhausted" for large files
+            if (preg_match('/data:(.+);base64,?/', substr($datauri, 0, 64), $matches) && isset($allowed_mime_types[$matches[1]])) {
                 do {
                     // use a random (probable) unique ID as file name
                     $filename = VikChannelManager::uuid() . $allowed_mime_types[$matches[1]];
                     // repeat in case we have been so unlucky
                 } while (is_file($base_dest . $filename));
 
-                // turn data-uri into image decoded content
-                $datauri = base64_decode(str_replace($matches[0], '', $datauri));
-                if ($datauri === false) {
+                // turn data-uri into "image" decoded content
+                $datauri = (string) base64_decode(str_replace($matches[0], '', $datauri));
+
+                if (preg_match('/^image\/([a-z]+)/i', $matches[1], $imgTypeData)) {
+                    // sanitize image content
+                    $datauri = VikBooking::sanitizeImageBytes($datauri, strtolower($imgTypeData[1]), false);
+                }
+
+                if (!$datauri) {
                     // something went wrong, raise an error
                     throw new Exception('Could not decode file data-uri', 400);
                 }
@@ -11872,6 +11938,132 @@ class AppE4jConnect
         // set response
         $this->response->body = [
             'success' => true,
+        ];
+    }
+
+    /**
+     * Cancels (deletes) a reservation alteration request record.
+     * 
+     * @return  void
+     * 
+     * @throws  Exception
+     * 
+     * @since   1.9.35
+     */
+    protected function appCancelReservationAlterationRequest()
+    {
+        // collect request values
+        $bookingId = $this->input->getUInt('bid', 0);
+        $alterationId = $this->input->getUInt('alteration_id', 0);
+
+        if (!$bookingId || !$alterationId) {
+            throw new Exception('Missing booking or alteration ID.', 400);
+        }
+
+        // access model
+        $model = VBOMvcModel::getInstance('alterationrequest');
+
+        // load booking registry
+        $registry = VBOBookingRegistry::getInstance(['id' => $bookingId]);
+
+        // load reservation alteration request record
+        $alterationRequest = $model->getItem($alterationId);
+        if (!$alterationRequest) {
+            throw new Exception('Could not find the reservation alteration request record requested.', 404);
+        }
+
+        // remove alteration request record
+        $model->removeAlterationRecord($registry, $alterationRequest, ['author' => $this->accountEmail]);
+
+        // set response
+        $this->response->body = [
+            'success' => true,
+        ];
+    }
+
+    /**
+     * Returns a list of custom and published App language translations.
+     * 
+     * @return  void
+     * 
+     * @throws  Exception
+     * 
+     * @since   1.9.35
+     */
+    protected function appGetAppTranslations()
+    {
+        // build pool of custom App language translations, if any
+        $customLanguages = [];
+
+        // access models
+        $languagesModel = VCMMvcModel::getInstance('apptnlanguages');
+        $stringsModel = VCMMvcModel::getInstance('apptnstrings');
+
+        // load and count active strings once
+        $activeStrings = $stringsModel->getActive();
+        $totalStrings = count($activeStrings);
+
+        // iterate all published languages
+        foreach ($languagesModel->getPublished() as $languageRecord) {
+            try {
+                // pack language translation strings
+                $languagePack = $languagesModel->buildPack($languageRecord->id, $activeStrings);
+            } catch (Exception $e) {
+                // skip language on error
+                continue;
+            }
+
+            // push language data by calculating the completion and by computing its hash
+            $customLanguages[] = [
+                'locale' => $languageRecord->locale,
+                'completion' => $totalStrings ? (int) floor(count($languagePack) / $totalStrings * 100) : 0,
+                'hash' => md5(json_encode($languagePack, JSON_UNESCAPED_UNICODE)),
+            ];
+        }
+
+        // set response
+        $this->response->body = [
+            'translations' => $customLanguages,
+        ];
+    }
+
+    /**
+     * Reads the content of an App language and its translations.
+     * 
+     * @return  void
+     * 
+     * @throws  Exception
+     * 
+     * @since   1.9.35
+     */
+    protected function appReadAppTranslation()
+    {
+        // collect request value
+        $locale = $this->input->getString('locale', '');
+
+        if (!$locale) {
+            throw new Exception('Missing language locale to read.', 400);
+        }
+
+        // access models
+        $languagesModel = VCMMvcModel::getInstance('apptnlanguages');
+        $stringsModel = VCMMvcModel::getInstance('apptnstrings');
+
+        // load requested language record
+        $languageRecord = $languagesModel->getItem(['locale' => $locale, 'published' => 1]);
+
+        if (!$languageRecord) {
+            throw new Exception('Language record not found.', 404);
+        }
+
+        // attempt to pack language translation strings
+        $languagePack = $languagesModel->buildPack($languageRecord->id);
+
+        // set response
+        $this->response->body = [
+            'locale' => $languageRecord->locale,
+            'hash' => md5(json_encode($languagePack, JSON_UNESCAPED_UNICODE)),
+            'strings' => $languagePack,
         ];
     }
 

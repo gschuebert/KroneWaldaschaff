@@ -264,7 +264,7 @@ if (is_object($hotel_info)) {
 						?>
 						<div class="vcm-param-container">
 							<div class="vcm-param-setting">
-								<img src="<?php echo $default_logo; ?>" class="vcm-nice-picture" />
+								<img src="<?php echo $default_logo; ?>" class="vcm-nice-picture" loading="lazy" />
 							</div>
 						</div>
 						<?php

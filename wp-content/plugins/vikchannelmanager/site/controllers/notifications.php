@@ -27,7 +27,7 @@ class VikChannelManagerControllerNotifications extends JControllerAdmin
 	{
 		$app = JFactory::getApplication();
 
-		if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+		if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
 			// 401 - Unauthorized
 			VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
 		}

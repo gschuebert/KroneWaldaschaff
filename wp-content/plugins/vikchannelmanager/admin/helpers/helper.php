@@ -871,6 +871,16 @@ abstract class VCM
 									</a>
 								</div>
 							</li>
+							<li>
+								<div class="<?php echo ($highlight == 'apptranslations' ? "vmenulinkactive" : "vmenulink"); ?>">
+									<a href="index.php?option=com_vikchannelmanager&amp;view=apptranslations">
+										<?php VikBookingIcons::e('language'); ?>
+										<span class="vcm-submenu-item">
+											<span class="vcm-submenu-item-txt"><?php echo JText::_('VCM_CUSTOM_TNS'); ?></span>
+										</span>
+									</a>
+								</div>
+							</li>
 						</ul>
 					</div>
 				</li><?php
@@ -1542,6 +1552,8 @@ JS
 	{
 		$av_task = array(
 			'appconfig',
+			'apptranslations',
+			'appmngtranslation',
 		);
 		return (in_array($task, $av_task));
 	}

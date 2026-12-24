@@ -21,12 +21,16 @@ $currency = (string) $row['currency'];
 	'Originalrechnung'       => $summary['original'],
 	'Änderungen laut Belegen' => $summary['changes'],
 	'Aktueller Rechnungswert' => $summary['invoice'],
+	'Gebühr laut Beleg'       => $summary['fee'],
 	'Zahlungseingänge'       => $f['paid'],
 	'Rückerstattungen'       => $f['refund'],
 	'Zahlungsstand'          => $f['net'],
 	'Rechnungsdifferenz'     => $summary['difference'],
 	'Zahlungsdifferenz'      => $f['balance'],
 ) as $label => $value ) :
+	if ( 'Gebühr laut Beleg' === $label && 0 === $value && ! $summary['cancellation'] ) {
+		continue;
+	}
 	if ( 'Zahlbarer Betrag' === $label && $f['due'] === $f['total'] ) {
 		continue;
 	}
@@ -34,7 +38,7 @@ $currency = (string) $row['currency'];
 <tr><td><?php echo esc_html( $label ); ?></td><td class="kf-amount"><?php echo esc_html( self::money( $value, $currency ) ); ?></td></tr>
 <?php endforeach; ?>
 </tbody></table>
-<small>Positive Rechnungsdifferenz bedeutet zu wenig berechnet, positive Zahlungsdifferenz bedeutet zu viel bezahlt. Ein Strich steht für einen ungeklärten Betrag.</small>
+<small>Die Rechnungsdifferenz berücksichtigt Rechnungswert und Gebührenbeleg. Positive Zahlungsdifferenz bedeutet zu viel bezahlt. Ein Strich steht für einen ungeklärten Betrag.</small>
 <p class="kf-note"><?php echo esc_html( implode( ' · ', $f['issues'] ) ); ?></p>
 <?php if ( $balance ) : ?>
 <div id="kf-payment" class="kf-payment">
@@ -71,6 +75,15 @@ Zahlungsart: <?php echo esc_html( $row['idpayment'] ?: 'Nicht hinterlegt' ); ?><
 Rechnungseinträge: <?php echo esc_html( implode( ', ', $row['invoices'] ) ?: 'Keine' ); ?></p>
 <details id="kf-refunds" class="kf-refunds" <?php if ( $pending || isset( $_GET['kf_refund'] ) || $refunds['need'] > 0 || $refunds['review'] || $stripe_results ) : ?>open<?php endif; ?>>
 	<summary>Rückerstattungsübersicht</summary>
+	<?php $notices = get_option( 'kf_notice_history_' . $id, array() ); ?>
+	<?php if ( $notices ) : ?>
+		<details>
+			<summary>Benachrichtigungen zur Buchung · Mailpit</summary>
+			<?php foreach ( array_reverse( $notices ) as $notice ) : ?>
+				<p><?php echo esc_html( wp_date( 'd.m.Y H:i:s', $notice['time'] ) . ' · ' . DocumentMail::LABELS[ $notice['type'] ] . ' · ' . DocumentMail::RESULTS[ $notice['result'] ] ); ?></p>
+			<?php endforeach; ?>
+		</details>
+	<?php endif; ?>
 	<?php if ( $pending ) : ?>
 	<p><strong>Offener Sandbox-Vorgang · Zahlung #<?php echo (int) $pending['payment_id']; ?> ·
 		<?php echo esc_html( self::money( (int) $pending['amount_minor'], $pending['currency'] ) ); ?></strong><br>
@@ -119,6 +132,14 @@ Rechnungseinträge: <?php echo esc_html( implode( ', ', $row['invoices'] ) ?: 'K
 			<?php if ( $result['differs'] ) : ?><br><strong>Abweichung vom lokalen Journal. Bitte prüfen.</strong><?php endif; ?>
 		<?php endif; ?>
 	</p>
+	<?php foreach ( $result['imports'] ?? array() as $refund_id => $import ) : ?>
+		<p><strong>Externe Erstattung für Zahlung #<?php echo (int) $entry_id; ?> erkannt</strong><br>
+			Stripe hat <?php echo esc_html( self::money( $import['amount'], $currency ) ); ?> bereits erstattet.<br>
+			<small><?php echo esc_html( $refund_id ); ?></small></p>
+		<p><label><input type="checkbox" required form="<?php echo esc_attr( $import['form'] ); ?>" name="kf_confirm" value="import">
+			Ich bestätige die lokale Verbuchung. Es wird kein Geld überwiesen und keine E-Mail versendet.</label></p>
+		<p><button type="submit" class="button" form="<?php echo esc_attr( $import['form'] ); ?>">Erstattung lokal übernehmen</button></p>
+	<?php endforeach; ?>
 	<?php endforeach; ?>
 	<?php if ( $stripe_results && ! $pending ) : ?>
 	<h4>Rückerstattungsvorschau</h4>
@@ -178,7 +199,8 @@ if ( ! $docs ) {
 }
 foreach ( (array) $docs as $doc ) {
 	$url = admin_url( 'admin.php?page=krone-finance-archive&document=' . (int) $doc['id'] );
-	echo '<p><a href="' . esc_url( $url ) . '">' . esc_html( 'Rechnung ' . $doc['invoice_number'] . ' · Archiv #' . $doc['id'] ) . '</a></p>';
+	$label = 'fee' === $doc['document_type'] ? 'Gebührenbeleg ' : 'Rechnung ';
+	echo '<p><a href="' . esc_url( $url ) . '">' . esc_html( $label . $doc['invoice_number'] . ' · Archiv #' . $doc['id'] ) . '</a></p>';
 	$status = $checks[ $doc['id'] ];
 	echo '<p>' . esc_html( $status );
 	if ( 'Original geprüft' === $status ) {

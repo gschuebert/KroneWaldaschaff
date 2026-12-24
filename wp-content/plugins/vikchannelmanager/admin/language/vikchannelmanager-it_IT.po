@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: VikChannelManager\n"
-"POT-Creation-Date: 2026-10-01 18:07+0200\n"
-"PO-Revision-Date: 2026-10-01 18:17+0200\n"
+"POT-Creation-Date: 2026-11-03 16:23+0100\n"
+"PO-Revision-Date: 2026-11-03 16:25+0100\n"
 "Last-Translator: \n"
 "Language-Team: extensionsforjoomla.com\n"
 "Language: it\n"
@@ -13844,6 +13844,68 @@ msgstr "Questo ordine non è associato ad alcuna prenotazione di una camera."
 #: admin.php:9014
 msgid "This order is assigned to a room booking."
 msgstr "Questo ordine è associato a una prenotazione di una camera."
+
+#: admin.php:9017
+msgid "If you notice any suspicious activity, regenerate your API key."
+msgstr "Se noti attività sospette, rigenera la tua chiave API."
+
+#: admin.php:9020
+msgid "Regenerate API key"
+msgstr "Rigenera chiave API"
+
+#: admin.php:9023
+msgid ""
+"Your API key is a secret token used to authenticate requests, not a "
+"password. Keep it confidential and never share it. It may be rotated "
+"automatically periodically."
+msgstr ""
+"La tua chiave API è un token segreto utilizzato per autenticare le "
+"richieste, non una password. Mantienila riservata e non condividerla mai. "
+"Potrebbe essere rigenerata automaticamente di tanto in tanto."
+
+#: admin.php:9026
+msgid "Do you want to regenerate your API key?"
+msgstr "Vuoi rigenerare la tua chiave API?"
+
+#: admin.php:9029
+msgid ""
+"Your API key was successfully regenerated! No more actions should be taken "
+"from your side."
+msgstr ""
+"La tua chiave API è stata rigenerata con successo! Non sono necessarie altre "
+"azioni da parte tua."
+
+#: admin.php:9032
+msgid "iCal Export URL"
+msgstr "iCal Export URL"
+
+#: admin.php:9035
+msgid "iCal Export URL Format"
+msgstr "Formato iCal Export URL"
+
+#: admin.php:9038
+msgid "Same authentication for all listings"
+msgstr "Stessa autenticazione per alloggio"
+
+#: admin.php:9041
+msgid "Per-listing authentication"
+msgstr "Autenticazione univoca per alloggio"
+
+#: admin.php:9044
+msgid "Regenerate Authentication Hash"
+msgstr "Rigenera valore di autenticazione"
+
+#: admin.php:9047
+msgid "This action will invalidate the previous iCal export URLs."
+msgstr "Questa azione invaliderà i precedenti iCal export URL."
+
+#: admin.php:9050
+msgid ""
+"Choose the required authentication URL data type for allowing third-parties "
+"to access booking data."
+msgstr ""
+"Seleziona il tipo di dato richiesto per l’autenticazione tramite URL per "
+"consentire a terze parti di accedere alle informazioni delle prenotazioni."
 
 #: adminsys.php:45
 msgid "Vik Channel Manager"

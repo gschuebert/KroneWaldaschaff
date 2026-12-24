@@ -282,7 +282,7 @@ class VikchannelmanagerController extends JControllerUI
 		$config['channel'] = array_merge($channel, (array)json_decode($channel['params'], true));
 
 		$checkauth = md5($config['apikey']);
-		if ($checkauth != $pe4jauth) {
+		if (!hash_equals($checkauth, $pe4jauth)) {
 			VCMHttpDocument::getInstance()->close(403, 'e4j.error.Authentication');
 		}
 
@@ -376,7 +376,7 @@ class VikchannelmanagerController extends JControllerUI
 		$config['channel'] = array_merge($channel, (array)json_decode($channel['params'], true));
 
 		$checkauth = md5($config['apikey']);
-		if ($checkauth != $pe4jauth) {
+		if (!hash_equals($checkauth, $pe4jauth)) {
 			VCMHttpDocument::getInstance()->close(403, 'You are not authorised to perform this request');
 		}
 
@@ -496,6 +496,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function tac_bsync_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$crono = new VikChannelManagerCrono();
 		$crono->start();
 		
@@ -514,6 +525,9 @@ class VikchannelmanagerController extends JControllerUI
 		
 		if ($valid) {
 			$channel = VikChannelManager::getChannelCredentials(2);
+			if (!$channel) {
+				VCMHttpDocument::getInstance()->close(400, 'Bad request');
+			}
 			$checkauth = md5($channel['tripadvisorid'].'e4j'.$channel['tripadvisorid']);
 			
 			if ($checkauth == $args['hash']) {
@@ -569,6 +583,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function tac_bcanc_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$crono = new VikChannelManagerCrono();
 		$crono->start();
 		
@@ -588,6 +613,9 @@ class VikchannelmanagerController extends JControllerUI
 		
 		if ($valid) {
 			$channel = VikChannelManager::getChannelCredentials(($args['channel'] == 'trivago' ? VikChannelManagerConfig::TRIVAGO : VikChannelManagerConfig::TRIP_CONNECT));
+			if (!$channel) {
+				VCMHttpDocument::getInstance()->close(400, 'Bad request');
+			}
 			if ($args['channel'] == 'trivago') {
 				$checkauth = md5($channel['trivagoid'].'e4j'.$channel['trivagoid']);
 			} else {
@@ -681,6 +709,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function tac_bv_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$crono = new VikChannelManagerCrono();
 		$crono->start();
 		
@@ -701,6 +740,9 @@ class VikchannelmanagerController extends JControllerUI
 				
 		if ($valid) {
 			$channel = VikChannelManager::getChannelCredentials(($args['channel'] == 'trivago' ? VikChannelManagerConfig::TRIVAGO : VikChannelManagerConfig::TRIP_CONNECT));
+			if (!$channel) {
+				VCMHttpDocument::getInstance()->close(400, 'Bad request');
+			}
 			if ($args['channel'] == 'trivago') {
 				$checkauth = md5($channel['trivagoid'].'e4j'.$channel['trivagoid']);
 			} else {
@@ -1061,6 +1103,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function tac_bs_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$crono = new VikChannelManagerCrono();
 		$crono->start();
 		
@@ -1109,6 +1162,9 @@ class VikchannelmanagerController extends JControllerUI
 		
 		if ($valid) {
 			$channel = VikChannelManager::getChannelCredentials(($args['channel'] == 'trivago' ? VikChannelManagerConfig::TRIVAGO : VikChannelManagerConfig::TRIP_CONNECT));
+			if (!$channel) {
+				VCMHttpDocument::getInstance()->close(400, 'Bad request');
+			}
 			if ($args['channel'] == 'trivago') {
 				$checkauth = md5($channel['trivagoid'].'e4j'.$channel['trivagoid']);
 			} else {
@@ -1748,6 +1804,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function tac_av_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$crono = new VikChannelManagerCrono();
 		$crono->start();
 		
@@ -1792,6 +1859,9 @@ class VikchannelmanagerController extends JControllerUI
 		
 		if ($valid) {
 			$channel = VikChannelManager::getChannelCredentials(VikChannelManagerConfig::TRIP_CONNECT);
+			if (!$channel) {
+				VCMHttpDocument::getInstance()->close(400, 'Bad request');
+			}
 			$checkauth = md5($channel['tripadvisorid'].'e4j'.$channel['tripadvisorid']);
 			
 			if ($checkauth == $args['hash']) {
@@ -1824,6 +1894,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function tri_av_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$crono = new VikChannelManagerCrono();
 		$crono->start();
 		
@@ -1844,6 +1925,9 @@ class VikchannelmanagerController extends JControllerUI
 		
 		if ($valid) {
 			$channel = VikChannelManager::getChannelCredentials(VikChannelManagerConfig::TRIVAGO);
+			if (!$channel) {
+				VCMHttpDocument::getInstance()->close(400, 'Bad request');
+			}
 			$checkauth = md5($channel['trivagoid'].'e4j'.$channel['trivagoid']);
 			
 			if ($checkauth == $args['hash']) {
@@ -2485,6 +2569,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function tac_ri_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$crono = new VikChannelManagerCrono();
 		$crono->start();
 		
@@ -2505,6 +2600,9 @@ class VikchannelmanagerController extends JControllerUI
 				
 		if ($valid) {
 			$channel = VikChannelManager::getChannelCredentials(VikChannelManagerConfig::TRIP_CONNECT);
+			if (!$channel) {
+				VCMHttpDocument::getInstance()->close(400, 'Bad request');
+			}
 			$checkauth = md5($channel['tripadvisorid'].'e4j'.$channel['tripadvisorid']);
 			
 			if ($checkauth == $args['hash']) {
@@ -2653,19 +2751,70 @@ class VikchannelmanagerController extends JControllerUI
 	 * 
 	 * @param 	bool 	$return 	return or output the bookings.
 	 * 
-	 * @since 						1.8.1 introduced $return argument.
-	 * 								shared calendars occupying rooms are taken into account.
+	 * @since 	1.8.1 introduced $return argument, shared calendars occupying rooms are taken into account.
+	 * @since 	1.9.32 added support to configured iCal export URL authentication hash format and privacy-protected fields.
 	 */
 	public function orders_rv_l($return = false)
 	{
+		$app = JFactory::getApplication();
+
 		$response = 'e4j.error';
-		
-		$args = array();
-		$args['hash'] = VikRequest::getString('e4jauth', '', 'request');
-		
+		$args = [
+			'hash'     => VikRequest::getString('e4jauth', '', 'request'),
+			'ids'      => array_map('intval', (array) VikRequest::getVar('ids', [])),
+			'filter'   => VikRequest::getVar('channel_filter', ''),
+			'checkout' => explode('-', (string) VikRequest::getVar('checkout', '')),
+			'id_room'  => VikRequest::getInt('id_room', 0),
+			/**
+			 * A command for some iCal channels to only include the nights
+			 * where a specific room type is fully booked.
+			 * 
+			 * @since 	1.6.21
+			 */
+			'only_full_nights' => VikRequest::getInt('only_full_nights', 0),
+			/**
+			 * Fetch just the bookings for the requested sub-unit
+			 * 
+			 * @since 	1.7.0
+			 */
+			'sub_unit' => VikRequest::getInt('subunit', 0),
+		];
+
+		// authorize the request
+		$throwError = null;
+		$isAuthorized = false;
+
+		// validate iCal export URL configured format
+		if (VCMFactory::getConfig()->getString('ical_export_url_format') === 'listing_hash') {
+			if ($args['id_room'] < 1) {
+				// configured listing-level authentication hash requires unique URLs per listing
+				$throwError = new Exception('iCal URL error - Missing Listing ID - Forbidden', 403);
+			}
+			$listingHash = $app->input->getString('auth', '');
+			if (!$throwError && !hash_equals(VikChannelManager::getIcalListingHash(abs($args['id_room'])), $listingHash)) {
+				// listing-level hash mismatch
+				$throwError = new Exception('iCal URL error - Listing Auth Hash Mismatch - Unauthorized', 401);
+			}
+			// determine authorization status
+			$isAuthorized = ($throwError === null);
+		}
+
+		if ($throwError) {
+			try {
+				// validate the request origin
+				VikChannelManager::isCentralRequest();
+
+				// authorize the request at API-key hash level
+				$throwError = null;
+			} catch (Exception $e) {
+				// propagate the previous error and close the document
+				VCMHttpDocument::getInstance($app)->close($throwError->getCode(), $throwError->getMessage());
+			}
+		}
+
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!$isAuthorized && !hash_equals(md5($api_key), $args['hash'])) {
 			if ($return) {
 				return false;
 			}
@@ -2674,24 +2823,6 @@ class VikchannelmanagerController extends JControllerUI
 		}
 		
 		$dbo = JFactory::getDbo();
-		
-		$args['ids'] = VikRequest::getVar('ids', array());
-		$args['filter'] = VikRequest::getVar('channel_filter', '');
-		$args['checkout'] = explode('-', VikRequest::getVar('checkout'));
-		$args['id_room'] = VikRequest::getInt('id_room', 0);
-		/**
-		 * A command for some iCal channels to only include the nights
-		 * where a specific room type is fully booked.
-		 * 
-		 * @since 	1.6.21
-		 */
-		$args['only_full_nights'] = VikRequest::getInt('only_full_nights', 0);
-		/**
-		 * Fetch just the bookings for the requested sub-unit
-		 * 
-		 * @since 	1.7.0
-		 */
-		$args['sub_unit'] = VikRequest::getInt('subunit', 0);
 		
 		$now00 = mktime(0, 0, 0, date("n"), date("j"), date("Y"));
 		$where_claus = '';
@@ -2708,7 +2839,7 @@ class VikchannelmanagerController extends JControllerUI
 		}
 		
 		if (count($args['checkout']) == 3) {
-			$ts = mktime(0, 0, 0, $args['checkout'][1], $args['checkout'][2], $args['checkout'][0]);
+			$ts = mktime(0, 0, 0, (int) $args['checkout'][1], (int) $args['checkout'][2], (int) $args['checkout'][0]);
 			
 			if (!empty($where_claus)) {
 				$where_claus .= ' AND ';
@@ -2734,7 +2865,7 @@ class VikchannelmanagerController extends JControllerUI
 			$where_claus = 'AND '.$where_claus;
 		}
 		
-		$orders = array();
+		$orders = [];
 
 		if ($args['only_full_nights'] > 0 && $args['id_room'] > 0) {
 			/**
@@ -2743,24 +2874,23 @@ class VikchannelmanagerController extends JControllerUI
 			 * 
 			 * @since 	1.6.21
 			 */
-			$fully_booked_ts = array();
-			$fully_booked_id = array();
+			$fully_booked_ts = [];
+			$fully_booked_id = [];
 			$q = "SELECT `b`.`id`,`b`.`idroom`,`b`.`checkin`,`b`.`checkout`,`r`.`units` FROM `#__vikbooking_busy` AS `b` LEFT JOIN `#__vikbooking_rooms` AS `r` ON `b`.`idroom`=`r`.`id` WHERE `b`.`idroom`=" . $args['id_room'] . " AND `b`.`checkout` >= " . $now00 . " ORDER BY `b`.`id` DESC;";
 			$dbo->setQuery($q);
 			$busy = $dbo->loadAssocList();
 			if (!$busy) {
 				if ($return) {
-					return $orders;
+					return [];
 				}
-				echo json_encode($orders);
-				exit;
+				VCMHttpDocument::getInstance($app)->json([]);
 			}
 			$max_room_units = $busy[0]['units'];
 			$q = "SELECT MIN(`checkin`) AS `mincheckin`, MAX(`checkout`) AS `maxcheckout` FROM `#__vikbooking_busy` WHERE `idroom`=" . $args['id_room'] . " AND `checkout` >= " . $now00 . ";";
 			$dbo->setQuery($q);
 			$minmax = $dbo->loadAssoc();
 			$start = getdate($minmax['mincheckin']);
-			$groupdays = array();
+			$groupdays = [];
 			while ($start[0] < $minmax['maxcheckout']) {
 				array_push($groupdays, $start[0]);
 				$start = getdate(mktime($start['hours'], $start['minutes'], $start['seconds'], $start['mon'], ($start['mday'] + 1), $start['year']));
@@ -2787,13 +2917,12 @@ class VikchannelmanagerController extends JControllerUI
 					}
 				}
 			}
-			if (!count($fully_booked_ts)) {
+			if (!$fully_booked_ts) {
 				// no fully booked nights found
 				if ($return) {
-					return $orders;
+					return [];
 				}
-				echo json_encode($orders);
-				exit;
+				VCMHttpDocument::getInstance($app)->json([]);
 			}
 			// we set one booking for every fully booked night, so one event will always last 1 night
 			foreach ($fully_booked_ts as $full_ts) {
@@ -2809,12 +2938,11 @@ class VikchannelmanagerController extends JControllerUI
 				array_push($orders, $reserved);
 			}
 			
-			// output fully booked nights as an array of orders
+			// output fully booked nights as an array of orders with minimum details
 			if ($return) {
 				return $orders;
 			}
-			echo json_encode($orders);
-			exit;
+			VCMHttpDocument::getInstance($app)->json($orders);
 		}
 
 		if ($args['id_room'] > 0 && $args['sub_unit'] > 0) {
@@ -2832,16 +2960,14 @@ class VikchannelmanagerController extends JControllerUI
 				if ($return) {
 					return false;
 				}
-				echo json_encode(array());
-				die;
+				VCMHttpDocument::getInstance($app)->json([]);
 			}
 			if ($args['sub_unit'] > $room_info['units']) {
 				// not existing room index, exit
 				if ($return) {
 					return false;
 				}
-				echo json_encode(array());
-				die;
+				VCMHttpDocument::getInstance($app)->json([]);
 			}
 			
 			// get all bookings for this room
@@ -2853,13 +2979,12 @@ class VikchannelmanagerController extends JControllerUI
 			if (!$rows) {
 				// no nookings found, exit
 				if ($return) {
-					return array();
+					return [];
 				}
-				echo json_encode(array());
-				die;
+				VCMHttpDocument::getInstance($app)->json([]);
 			}
 			// group rooms booked by booking ID
-			$grouped = array();
+			$grouped = [];
 			foreach ($rows as $k => $r) {
 				if (!isset($grouped[$r['id']])) {
 					$grouped[$r['id']] = array();
@@ -2908,12 +3033,17 @@ class VikchannelmanagerController extends JControllerUI
 				}
 			}
 
-			// output all bookings found for this room
+			// return all bookings found for this room
 			if ($return) {
+				// do not filter privacy-protected fields yet
 				return $orders;
 			}
-			echo json_encode($orders);
-			die;
+
+			// filter privacy-protected fields on all booking records
+			$orders = $this->filterBookingRecordsPrivacy($orders);
+
+			// send final booking records to output
+			VCMHttpDocument::getInstance($app)->json($orders);
 		}
 		
 		$q = "SELECT `o`.*, `or`.`idroom`, `or`.`adults`, `or`.`children`, `or`.`t_first_name`, `or`.`t_last_name`, `or`.`roomindex`, `r`.`name`, `r`.`units` 
@@ -2957,17 +3087,135 @@ class VikchannelmanagerController extends JControllerUI
 			// do nothing as VBO may be outdated
 		}
 
-		// output all bookings found
+		// return all bookings found
 		if ($return) {
+			// do not filter privacy-protected fields yet
 			return $orders;
 		}
 
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=utf-8');
-		}
+		// filter privacy-protected fields on all booking records
+		$orders = $this->filterBookingRecordsPrivacy($orders);
 
-		echo json_encode($orders);
-		die;
+		// send final booking records to output
+		VCMHttpDocument::getInstance($app)->json($orders);
+	}
+
+	/**
+	 * Filters the content of the booking records according to the configured
+	 * privacy-protected fields to be shared with third-parties.
+	 * 
+	 * @param 	array 	$bookingRecords 	List of booking records to filter.
+	 * 
+	 * @return 	array 	The filtered list of booking records.
+	 * 
+	 * @since 	1.9.32
+	 */
+	private function filterBookingRecordsPrivacy(array $bookingRecords)
+	{
+		/**
+		 * Dispatch the event to allow third-party plugins to manipulate the booking records found.
+		 */
+		VCMFactory::getPlatform()->getDispatcher()->trigger('onBeforeParseBookingsRetrieval', [&$bookingRecords]);
+
+		/**
+		 * Get the iCal privacy settings to filter the properties of the booking records.
+		 * We also allow third-party plugins to override such privacy fields at runtime.
+		 */
+		$ical_privacy_fields = VCMFactory::getConfig()->getArray('ical_privacy_fields', []);
+
+		// trigger event
+		VCMFactory::getPlatform()->getDispatcher()->trigger('onApplyCalendarPrivacyFields', [&$ical_privacy_fields]);
+		$ical_privacy_fields = is_array($ical_privacy_fields) ? $ical_privacy_fields : [];
+
+		// apply filtering by preserving array keys in case of associative lists
+		$bookingRecords = array_map(function($bookingRecord) use ($ical_privacy_fields) {
+			// always work with arrays
+			$bookingRecord = (array) $bookingRecord;
+
+			if (empty($bookingRecord['id'])) {
+				// unexpected booking format
+				return $bookingRecord;
+			}
+
+			if ($ical_privacy_fields) {
+				// always delete fields that would lead to booking details
+				unset(
+					$bookingRecord['sid'],
+					$bookingRecord['idorderota'],
+					$bookingRecord['confirmnumber'],
+					$bookingRecord['paymentlog']
+				);
+			}
+
+			if (in_array('bid', $ical_privacy_fields)) {
+				// delete fields
+				unset(
+					$bookingRecord['id'],
+					$bookingRecord['ts'],
+					$bookingRecord['ota_type_data']
+				);
+			}
+
+			if (in_array('email', $ical_privacy_fields)) {
+				// delete field
+				$email = (string) ($bookingRecord['custmail'] ?? '');
+				unset($bookingRecord['custmail']);
+				// check for other occurrences
+				if (strpos((string) ($bookingRecord['custdata'] ?? ''), $email) !== false) {
+					// redact value
+					$bookingRecord['custdata'] = str_replace($email, '---', $bookingRecord['custdata']);
+				}
+			}
+
+			if (in_array('customer', $ical_privacy_fields)) {
+				// delete fields
+				unset(
+					$bookingRecord['custdata'],
+					$bookingRecord['t_first_name'],
+					$bookingRecord['t_last_name'],
+					$bookingRecord['phone'],
+					$bookingRecord['phone_alias'],
+					$bookingRecord['country']
+				);
+			}
+
+			if (in_array('room', $ical_privacy_fields)) {
+				// delete fields
+				unset(
+					$bookingRecord['name'],
+					$bookingRecord['room_name']
+				);
+			}
+
+			if (in_array('guests', $ical_privacy_fields)) {
+				// delete fields
+				unset(
+					$bookingRecord['adults'],
+					$bookingRecord['children'],
+					$bookingRecord['pets']
+				);
+			}
+
+			if (in_array('total', $ical_privacy_fields)) {
+				// delete fields
+				unset(
+					$bookingRecord['total'],
+					$bookingRecord['totpaid'],
+					$bookingRecord['tot_taxes'],
+					$bookingRecord['tot_city_taxes'],
+					$bookingRecord['tot_fees'],
+					$bookingRecord['tot_damage_dep'],
+					$bookingRecord['payable'],
+					$bookingRecord['refund'],
+					$bookingRecord['canc_fee']
+				);
+			}
+
+			// return the array with the applied filters
+			return $bookingRecord;
+		}, $bookingRecords);
+
+		return $bookingRecords;
 	}
 
 	/**
@@ -2975,6 +3223,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function retrieve_stats_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
 		
 		$args = array();
@@ -2982,7 +3241,7 @@ class VikchannelmanagerController extends JControllerUI
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
@@ -3053,7 +3312,7 @@ class VikchannelmanagerController extends JControllerUI
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo 'e4j.error.Authentication';
 			exit;
 		}
@@ -3102,7 +3361,7 @@ class VikchannelmanagerController extends JControllerUI
 		$receivedBearer = VCMAuthHelper::getBearer();
 		$expectedBearer = md5(VikChannelManager::getApiKey());
 		$order_str .= '<br/><hr/><br/><h3>Authorization header (Bearer Token)</h3>';
-		if ($receivedBearer === $expectedBearer) {
+		if (hash_equals($expectedBearer, $receivedBearer)) {
 			$order_str .= 'Validation <strong>Passed</strong>!<br />';
 		} else {
 			$order_str .= 'Validation <strong>Failed</strong>.<br />';
@@ -3136,7 +3395,7 @@ class VikchannelmanagerController extends JControllerUI
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
@@ -3195,6 +3454,111 @@ class VikchannelmanagerController extends JControllerUI
 	}
 
 	/**
+	 * API key rotation endpoint.
+	 * 
+	 * @since   1.9.31
+	 */
+	public function apikey_rotation()
+	{
+		$app = JFactory::getApplication();
+
+		$api_key = VikChannelManager::getApiKey();
+
+		if (!hash_equals(md5($api_key), VCMAuthHelper::getBearer()) && !hash_equals(md5($api_key), $app->input->getString('e4jauth'))) {
+			// unauthorized operation
+			VCMHttpDocument::getInstance($app)->close(403, JText::_('JERROR_ALERTNOAUTHOR'));
+		}
+
+		// request the rotation on Master only
+		$transporter = new E4jConnectRequest('https://e4jconnect.com/channelmanager/v2/users/apikey', false);
+		$transporter->setBearerAuth(VikChannelManager::getApiKey(true), 'application/json');
+		$transporter->setPostFields(['secret' => $app->input->getString('secret', '')]);
+
+		try {
+			// obtain the rotation details
+			$rotation = $transporter->fetch('PUT', 'json')->apikey ?? null;
+
+			if (!is_string($rotation) || !$rotation) {
+				throw new Exception('Unexpected rotation response.', 422);
+			}
+
+			if (!preg_match('/^[A-Za-z0-9]+$/', $rotation) || strlen($rotation) < 12 || strlen($rotation) > 64) {
+				throw new Exception('Invalid rotation format.', 422);
+			}
+
+			// apply rotation details
+			VCMFactory::getConfig()->set('apikey', $rotation);
+
+			// set Airbnb new host connection parameters as expired to force the re-download
+			VCMFactory::getConfig()->set(sprintf('custom_ch_params_reload_%d', VikChannelManagerConfig::AIRBNBAPI), strtotime('-2 weeks'));
+
+			if (VCMPlatformDetection::isWordPress()) {
+				// check if rotation was requested while still using the Trial license
+				$licenseKey = VikBookingLicense::getKey();
+				if ($licenseKey && $licenseKey === VBOFactory::getConfig()->getString('e4jconnect_trial_apikey')) {
+					// update Trial license key as well
+					VikBookingLicense::setKey($rotation);
+					VBOFactory::getConfig()->set('e4jconnect_trial_apikey', $rotation);
+				}
+			}
+		} catch (Exception $e) {
+			// propagate the error
+			VCMHttpDocument::getInstance($app)->close($e->getCode(), $e->getMessage());
+		}
+
+		// process completed
+		VCMHttpDocument::getInstance($app)->json([
+			'success' => true,
+		]);
+	}
+
+	/**
+	 * App accounts list endpoint.
+	 * 
+	 * @since   1.9.32
+	 */
+	public function app_accounts_list()
+	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
+		$app = JFactory::getApplication();
+
+		$api_key = VikChannelManager::getApiKey();
+
+		if (!hash_equals(md5($api_key), VCMAuthHelper::getBearer()) && !hash_equals(md5($api_key), $app->input->getString('e4jauth'))) {
+			// unauthorized operation
+			VCMHttpDocument::getInstance($app)->close(403, JText::_('JERROR_ALERTNOAUTHOR'));
+		}
+
+		$appAccounts = VCMFactory::getConfig()->getArray('app_accounts', []);
+
+		/**
+		 * Filter out reported scam accounts, probably created on older plugin versions
+		 * through guessed API keys.
+		 * 
+		 * @deprecated 	Temporary filtering for reported scam accounts will be removed in future versions.
+		 */
+		$appAccountsFiltered = array_filter($appAccounts, function($email) {
+			return !preg_match('/\.local$/', $email);
+		}, ARRAY_FILTER_USE_KEY);
+		VCMFactory::getConfig()->set('app_accounts', $appAccountsFiltered);
+
+		// send response to output
+		VCMHttpDocument::getInstance($app)->json(
+			array_keys($appAccounts)
+		);
+	}
+
+	/**
 	 * This task returns a JSON object holding all the following information:
 	 * 
 	 * - vcm
@@ -3207,7 +3571,18 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function vcmv()
 	{
-		if (VikRequest::getString('e4jauth', '', 'request') != md5(VikChannelManager::getApiKey())) {
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
+		if (!hash_equals(md5(VikChannelManager::getApiKey()), VikRequest::getString('e4jauth', '', 'request'))) {
 			VCMHttpDocument::getInstance()->close(403, 'Hash mismatch');
 		}
 
@@ -3249,7 +3624,7 @@ class VikchannelmanagerController extends JControllerUI
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
@@ -3283,6 +3658,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function pro_level_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
 		
 		$args = array();
@@ -3290,7 +3676,7 @@ class VikchannelmanagerController extends JControllerUI
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
@@ -3315,6 +3701,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function rooms_mapping_data()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
 		
 		$args = array();
@@ -3322,7 +3719,7 @@ class VikchannelmanagerController extends JControllerUI
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
@@ -3391,16 +3788,28 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function app_auth_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
-		
-		$args = array();
-		$args['hash'] = VikRequest::getString('e4jauth', '', 'request');
-		$args['email'] = VikRequest::getString('email', '', 'request');
-		$args['pwd'] = VikRequest::getString('pwd', '', 'request');
-		
+
+		$args = [];
+		$args['hash']  = VikRequest::getString('e4jauth', '', 'request');
+		$args['email'] = filter_var(preg_replace('/\++/', '', VikRequest::getString('email', '', 'request')), FILTER_SANITIZE_EMAIL);
+		$args['email'] = filter_var(strtolower((string) $args['email']), FILTER_VALIDATE_EMAIL);
+		$args['pwd']   = VikRequest::getString('pwd', '', 'request');
+
 		$api_key = VikChannelManager::getApiKey();
-		
-		if ($args['hash'] != md5($api_key)) {
+
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
@@ -3412,49 +3821,27 @@ class VikchannelmanagerController extends JControllerUI
 			echo $response.'.MissingData2';
 			die;
 		}
-		
-		$args['email'] = trim(strtolower($args['email']));
-		
-		$dbo = JFactory::getDbo();
 
-		$q = "SELECT `setting` FROM `#__vikchannelmanager_config` WHERE `param`='app_accounts' LIMIT 1;";
-		$dbo->setQuery($q);
-		$dbo->execute();
-		if ($dbo->getNumRows() > 0) {
-			$app_accounts = $dbo->loadResult();
-			$app_accounts = json_decode($app_accounts, true);
-			$app_accounts[$args['email']] = $args['pwd'];
-			$q = "UPDATE `#__vikchannelmanager_config` SET `setting`=".$dbo->quote(json_encode($app_accounts))." WHERE `param`='app_accounts';";
-			$dbo->setQuery($q);
-			$dbo->execute();
-		} else {
-			$app_accounts = array($args['email'] => $args['pwd']);
-			$q = "INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES ('app_accounts', ".$dbo->quote(json_encode($app_accounts)).");";
-			$dbo->setQuery($q);
-			$dbo->execute();
+		$args['email'] = trim(strtolower($args['email']));
+
+		// access configuration
+		$config = VCMFactory::getConfig();
+
+		// handle App account creation
+		$appAccounts = $config->getArray('app_accounts', []);
+		$appAccounts[$args['email']] = $args['pwd'];
+		$config->set('app_accounts', $appAccounts);
+
+		// handle App account default ACL
+		$appAccountAcls = $config->getArray('app_acl', []);
+		if (!$appAccountAcls) {
+			// first account ACL
+			$appAccountAcls[$args['email']] = VikChannelManager::getDefaultJoomlaUserGroup(true);
+		} else { 
+			// additional account ACL
+			$appAccountAcls[$args['email']] = VikChannelManager::getDefaultJoomlaUserGroup();
 		}
-		
-		//INSERIMENTO IN ACL
-		$q = "SELECT `setting` FROM `#__vikchannelmanager_config` WHERE `param` = 'app_acl';";
-		$dbo->setQuery($q);
-		$dbo->execute();
-		if ($dbo->getNumRows() > 0) {
-			$aclAccounts = $dbo->loadAssoc();
-			$aclAccounts = json_decode($aclAccounts['setting'], true);
-			if (empty($aclAccounts)) {
-				$aclAccounts[$args['email']] = VikChannelManager::getDefaultJoomlaUserGroup(true);
-			} else { 
-				$aclAccounts[$args['email']] = VikChannelManager::getDefaultJoomlaUserGroup();
-			}
-			$q = "UPDATE `#__vikchannelmanager_config` SET `setting`=".$dbo->quote(json_encode($aclAccounts))." WHERE `param`='app_acl';";
-			$dbo->setQuery($q);
-			$dbo->execute();
-		} else {
-			$aclAccounts = array($args['email'] => VikChannelManager::getDefaultJoomlaUserGroup(true));
-			$q = "INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES ('app_acl', ".$dbo->quote(json_encode($aclAccounts)).");";
-			$dbo->setQuery($q);
-			$dbo->execute();
-		}
+		$config->set('app_acl', $appAccountAcls);
 
 		echo 'e4j.ok.'.$args['email'];
 		die;
@@ -3465,32 +3852,42 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function app_rectify()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
 		
-		$args = array();
+		$args = [];
 		$args['hash'] = VikRequest::getString('e4jauth', '', 'request');
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
 		
 		$dbo = JFactory::getDbo();
-		$rectify = array(0, 0);
 
-		$q = "SELECT `id` FROM `#__vikchannelmanager_channel` WHERE `uniquekey`=".(int)VikChannelManagerConfig::MOBILEAPP." LIMIT 1;";
-		$dbo->setQuery($q);
-		$dbo->execute();
-		if ($dbo->getNumRows() > 0) {
-			$rectify[0] = $dbo->loadResult();
+		$appChannel = VikChannelManager::getChannel(VikChannelManagerConfig::MOBILEAPP);
+
+		$rectify = [($appChannel['id'] ?? 0) ?: 0];
+
+		if ($appChannel) {
 			$q = "DELETE FROM `#__vikchannelmanager_channel` WHERE `uniquekey`=".(int)VikChannelManagerConfig::MOBILEAPP.";";
 			$dbo->setQuery($q);
 			$dbo->execute();
-			$rectify[1] = 1;
+			$rectify[] = 1;
 		}
-		
+
 		echo 'e4j.ok.'.implode('.', $rectify);
 		die;
 	}
@@ -3500,27 +3897,36 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function app_restore()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
-		
-		$args = array();
+
+		$args = [];
 		$args['hash'] = VikRequest::getString('e4jauth', '', 'request');
-		
+
 		$api_key = VikChannelManager::getApiKey();
-		
-		if ($args['hash'] != md5($api_key)) {
+
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
-		
-		$dbo = JFactory::getDbo();
 
-		$q = "DELETE FROM `#__vikchannelmanager_config` WHERE `param` = 'app_accounts';";
-		$dbo->setQuery($q);
-		$dbo->execute();
-		$q = "DELETE FROM `#__vikchannelmanager_config` WHERE `param` = 'app_acl';";
-		$dbo->setQuery($q);
-		$dbo->execute();
-		
+		// access configuration
+		$config = VCMFactory::getConfig();
+
+		// update values
+		$config->set('app_accounts', []);
+		$config->set('app_acl', []);
+
 		echo 'e4j.ok';
 		die;
 	}
@@ -3530,6 +3936,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function vcm_notify_info()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
 		
 		$args = array();
@@ -3540,7 +3957,7 @@ class VikchannelmanagerController extends JControllerUI
 		
 		$api_key = VikChannelManager::getApiKey();
 		
-		if ($args['hash'] != md5($api_key)) {
+		if (!hash_equals(md5($api_key), $args['hash'])) {
 			echo $response.'.HashMismatch';
 			die;
 		}
@@ -3621,7 +4038,7 @@ class VikchannelmanagerController extends JControllerUI
 
 			$apikey = VikChannelManager::getApiKey(true);
 
-			if (md5($apikey) != $pe4jauth) {
+			if (!hash_equals(md5($apikey), $pe4jauth)) {
 				throw new Exception('e4j.error.Authentication', 403);
 			}
 
@@ -3669,9 +4086,20 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function get_reports_data()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$pe4jauth = VikRequest::getString('e4jauth', '', 'request', VIKREQUEST_ALLOWRAW);
 		$apikey   = VikChannelManager::getApiKey(true);
-		if (empty($pe4jauth) || $pe4jauth != md5($apikey)) {
+		if (!hash_equals(md5($apikey), $pe4jauth)) {
 			throw new Exception('Forbidden', 403);
 		}
 
@@ -3698,6 +4126,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function get_notifications_list()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$dbo 		= JFactory::getDbo();
 		$pe4jauth 	= VikRequest::getString('auth', '', 'request', VIKREQUEST_ALLOWRAW);
 		$psearch	= VikRequest::getString('search', '', 'request');
@@ -3705,7 +4144,7 @@ class VikchannelmanagerController extends JControllerUI
 		$poffset 	= VikRequest::getInt('offset', 0, 'request');
 		$plimit 	= VikRequest::getInt('limit', 20, 'request');
 		$apikey   	= VikChannelManager::getApiKey(true);
-		if (empty($pe4jauth) || $pe4jauth != md5($apikey)) {
+		if (!hash_equals(md5($apikey), $pe4jauth)) {
 			throw new Exception('Forbidden', 403);
 		}
 
@@ -3840,6 +4279,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function get_reservations_logs_list()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$dbo 		= JFactory::getDbo();
 		$pe4jauth 	= VikRequest::getString('auth', '', 'request', VIKREQUEST_ALLOWRAW);
 		$psearch	= VikRequest::getString('search', '', 'request');
@@ -3848,7 +4298,7 @@ class VikchannelmanagerController extends JControllerUI
 		$poffset 	= VikRequest::getInt('offset', 0, 'request');
 		$plimit 	= VikRequest::getInt('limit', 20, 'request');
 		$apikey   	= VikChannelManager::getApiKey(true);
-		if (empty($pe4jauth) || $pe4jauth != md5($apikey)) {
+		if (!hash_equals(md5($apikey), $pe4jauth)) {
 			throw new Exception('Forbidden', 403);
 		}
 
@@ -3940,6 +4390,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function get_bookings_list()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$dbo 		= JFactory::getDbo();
 		$pe4jauth 	= VikRequest::getString('auth', '', 'request', VIKREQUEST_ALLOWRAW);
 		$psearch	= VikRequest::getString('search', '', 'request');
@@ -3947,7 +4408,7 @@ class VikchannelmanagerController extends JControllerUI
 		$pstatus	= VikRequest::getString('status', 'confirmed', 'request');
 		$pnumdays	= VikRequest::getInt('numdays', 7, 'request');
 		$apikey   	= VikChannelManager::getApiKey(true);
-		if (empty($pe4jauth) || $pe4jauth != md5($apikey)) {
+		if (!hash_equals(md5($apikey), $pe4jauth)) {
 			throw new Exception('Forbidden', 403);
 		}
 
@@ -4080,7 +4541,7 @@ class VikchannelmanagerController extends JControllerUI
 		$chsettings  = VikRequest::getVar('ch_settings', array());
 		$newsettings = VikRequest::getVar('new_settings', array());
 		$apikey   	 = VikChannelManager::getApiKey(true);
-		if (empty($pe4jauth) || $pe4jauth != md5($apikey) || empty($pchannel)) {
+		if (!hash_equals(md5($apikey), $pe4jauth) || empty($pchannel)) {
 			throw new Exception('e4j.error.Forbidden', 403);
 		}
 
@@ -4176,7 +4637,7 @@ class VikchannelmanagerController extends JControllerUI
 		$pto_date 	 = VikRequest::getString('to_date', '', 'request');
 		$pnights 	 = VikRequest::getInt('nights', 0, 'request');
 
-		if (empty($pe4jauth) || $pe4jauth != md5(VikChannelManager::getApiKey(true))) {
+		if (!hash_equals(md5(VikChannelManager::getApiKey()), $pe4jauth)) {
 			echo 'e4j.error.Forbidden';
 			exit;
 		}
@@ -4328,7 +4789,7 @@ class VikchannelmanagerController extends JControllerUI
 			exit;
 		}
 		$checkauth = md5($api_key);
-		if ($checkauth != $pe4jauth) {
+		if (!hash_equals($checkauth, $pe4jauth)) {
 			echo 'e4j.error.Authentication';
 			exit;
 		}
@@ -4490,7 +4951,7 @@ class VikchannelmanagerController extends JControllerUI
 
 		// authenticate the request
 		$vcm_api_key = VikChannelManager::getApiKey(true);
-		if ($pe4jauth != md5($vcm_api_key)) {
+		if (!hash_equals(md5($vcm_api_key), $pe4jauth)) {
 			echo 'e4j.error.Authentication';
 			exit;
 		}
@@ -4609,12 +5070,31 @@ class VikchannelmanagerController extends JControllerUI
 	 * @uses 	orders_rv_l(true)
 	 * 
 	 * @since 	1.8.1
+	 * @since 	1.9.32 added support to configured iCal export URL authentication hash format.
 	 */
 	public function get_ical()
 	{
+		$app = JFactory::getApplication();
+
 		// website root and base URI
 		$root_uri = JUri::root();
 		$base_uri = JUri::base();
+
+		// get optional room ID (mandatory if iCal export URL authentication hash set to listing-level)
+		$room_id = VikRequest::getInt('id_room', 0);
+
+		// validate iCal export URL configured format
+		if (VCMFactory::getConfig()->getString('ical_export_url_format') === 'listing_hash') {
+			if ($room_id < 1) {
+				// configured listing-level authentication hash requires unique URLs per listing
+				VCMHttpDocument::getInstance($app)->close(403, 'iCal URL error - Missing Listing ID - Forbidden');
+			}
+			$listingHash = $app->input->getString('auth', '');
+			if (!hash_equals(VikChannelManager::getIcalListingHash(abs($room_id)), $listingHash)) {
+				// listing-level hash mismatch
+				VCMHttpDocument::getInstance($app)->close(401, 'iCal URL error - Listing Auth Hash Mismatch - Unauthorized');
+			}
+		}
 
 		/**
 		 * Inject authentication.
@@ -4623,9 +5103,6 @@ class VikchannelmanagerController extends JControllerUI
 		 */
 		VikRequest::setVar('e4jauth', VikRequest::getString('auth', '', 'request'));
 		VikRequest::setVar('e4jauth', VikRequest::getString('auth', '', 'request'), 'request');
-
-		// get (optional) room ID
-		$room_id = VikRequest::getInt('id_room', 0);
 
 		$start_ics = "BEGIN:VCALENDAR\r\n".
 			"PRODID:-//" . $root_uri . "//e4jConnect//EN\r\n".
@@ -4637,6 +5114,14 @@ class VikchannelmanagerController extends JControllerUI
 		// retrieve bookings
 		$bookings = $this->orders_rv_l(true);
 
+		/**
+		 * In case of no bookings, we no longer send a 404 error code, but
+		 * we rather deliver an empty calendar, yet syntactically valid.
+		 * 
+		 * @since 	1.9.6
+		 */
+		$bookings = is_array($bookings) ? $bookings : [];
+
 		if ($bookings) {
 			/**
 			 * Dispatch the event to allow third-party plugins to manipulate the booking records found.
@@ -4645,14 +5130,6 @@ class VikchannelmanagerController extends JControllerUI
 			 */
 			VCMFactory::getPlatform()->getDispatcher()->trigger('onBeforeParseBookingsCalendar', [&$bookings]);
 		}
-
-		/**
-		 * In case of no bookings, we no longer send a 404 error code, but
-		 * we rather deliver an empty calendar, yet syntactically valid.
-		 * 
-		 * @since 	1.9.6
-		 */
-		$bookings = is_array($bookings) ? $bookings : [];
 
 		/**
 		 * Get the iCal privacy settings to filter the properties of the iCal calendar.
@@ -4821,6 +5298,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function update_expiration_details()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = new stdClass;
 		$response->status = 0;
 
@@ -4828,7 +5316,7 @@ class VikchannelmanagerController extends JControllerUI
 		$pdetails  = VikRequest::getString('details', '', 'request', VIKREQUEST_ALLOWRAW);
 		$pdownload = VikRequest::getInt('download', 0, 'request');
 
-		if ($pe4jauth != md5(VikChannelManager::getApiKey(true))) {
+		if (!hash_equals(md5(VikChannelManager::getApiKey()), $pe4jauth)) {
 			if (!headers_sent()) {
 				// set error code
 				header('HTTP/1.1 403 Forbidden');
@@ -4875,6 +5363,17 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function payout_l()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$response = 'e4j.error';
 		$pe4jauth = VikRequest::getString('e4jauth', '', 'request', VIKREQUEST_ALLOWRAW);
 		$pbooking = VikRequest::getString('booking', '', 'request', VIKREQUEST_ALLOWRAW);
@@ -4887,7 +5386,7 @@ class VikchannelmanagerController extends JControllerUI
 
 		// validate authentication signature
 		$checkauth = md5(VikChannelManager::getApiKey());
-		if ($checkauth != $pe4jauth) {
+		if (!hash_equals($checkauth, $pe4jauth)) {
 			$response = 'e4j.error.Authentication';
 			echo $response;
 			exit;
@@ -5017,7 +5516,7 @@ class VikchannelmanagerController extends JControllerUI
 		$e4j_auth = VikRequest::getString('e4j_auth', '', 'request', VIKREQUEST_ALLOWRAW);
 
 		// the behavior will depend on the authentication of the request (redirect or JSON output)
-		$is_authenticated = (md5($api_key) == $e4j_auth);
+		$is_authenticated = hash_equals(md5($api_key), $e4j_auth);
 
 		// build default response object
 		$response = new stdClass;
@@ -5280,7 +5779,7 @@ class VikchannelmanagerController extends JControllerUI
 		$e4j_auth = $app->input->getRaw('e4j_auth');
 		$uniquekey = $app->input->getUInt('uniquekey', VikChannelManagerConfig::GOOGLEHOTEL);
 
-		if (md5($api_key) != $e4j_auth) {
+		if (!hash_equals(md5($api_key), $e4j_auth)) {
 			VCMHttpDocument::getInstance()->close(401, 'Unauthorized');
 		}
 
@@ -5319,12 +5818,23 @@ class VikchannelmanagerController extends JControllerUI
 	 */
 	public function update_pricing_model()
 	{
+		/**
+		 * Accept only central requests.
+		 * 
+		 * @since 	1.9.32
+		 */
+		try {
+			VikChannelManager::isCentralRequest();
+		} catch (Exception $e) {
+			VCMHttpDocument::getInstance()->close($e->getCode(), $e->getMessage());
+		}
+
 		$dbo = JFactory::getDbo();
 
 		$api_key = VikChannelManager::getApiKey();
 		$e4j_auth = VikRequest::getString('e4j_auth', '', 'request', VIKREQUEST_ALLOWRAW);
 
-		if (md5($api_key) != $e4j_auth) {
+		if (!hash_equals(md5($api_key), $e4j_auth)) {
 			VCMHttpDocument::getInstance()->close(401, 'Unauthorized');
 		}
 
@@ -5409,7 +5919,7 @@ class VikchannelmanagerController extends JControllerUI
 		$listing_id = VikRequest::getString('listing_id', '', 'request');
 		$channel 	= VikChannelManager::getChannel($channel_id);
 
-		if (md5($api_key) != $hash) {
+		if (!hash_equals(md5($api_key), $hash)) {
 			// trigger event to allow third party plugins to perform the authorization
 			$authorized = VCMFactory::getPlatform()->getDispatcher()->filter('onAuthorizeXmlListingVikChannelManager', [$hash, $x_type]);
 			if (!is_array($authorized) || !isset($authorized[0]) || $authorized[0] !== true) {
@@ -5468,7 +5978,7 @@ class VikchannelmanagerController extends JControllerUI
 		$api_key = VikChannelManager::getApiKey();
 		$hash 	 = VikRequest::getString('hash', '', 'request', VIKREQUEST_ALLOWRAW);
 
-		if (md5($api_key) != $hash) {
+		if (!hash_equals(md5($api_key), $hash)) {
 			VCMHttpDocument::getInstance()->close(401, 'Unauthorized');
 		}
 

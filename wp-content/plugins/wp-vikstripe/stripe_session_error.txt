@@ -1,0 +1,13 @@
+Error: Array
+(
+    [timestamp] => 2026-12-21T17:53:17+01:00
+    [order_id] => 760051344
+    [session_id] => 
+    [user_agent] => Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+    [request_method] => GET
+    [request_uri] => /zimmer-neu/?task=notifypayment&sid=0e9fb9da-f138-4a46-b6c7-5c0bbed01289&ts=1797871572&tmpl=component
+    [remote_address] => 127.0.0.1
+    [server_protocol] => HTTP/1.1
+    [error_details] => Missing session ID. This may be a duplicate execution. Aborting.
+)
+

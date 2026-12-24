@@ -12,6 +12,16 @@ final class Finance {
 		return ( '-' === $parts[1] ? -1 : 1 ) * ( 100 * (int) $parts[2] + (int) str_pad( $parts[3] ?? '', 2, '0' ) );
 	}
 
+	public static function due_cents( array $row ): ?int {
+		if ( 'cancelled' !== $row['status'] ) {
+			return self::cents( $row['total'] );
+		}
+		if ( isset( $row['canc_fee'] ) ) {
+			return self::cents( $row['canc_fee'] );
+		}
+		return CancellationPolicy::inferred_fee( $row );
+	}
+
 	public static function analyse( array $row ): array {
 		$issues   = array();
 		$seen     = array();
@@ -23,7 +33,7 @@ final class Finance {
 		$recorded = self::cents( $row['totpaid'] ?? 0 );
 		$returned = self::cents( $row['refund'] ?? 0 );
 		$total    = self::cents( $row['total'] );
-		$due      = 'cancelled' === $row['status'] ? self::cents( $row['canc_fee'] ) : $total;
+		$due      = self::due_cents( $row );
 		if ( ! in_array( $row['status'], array( 'confirmed', 'cancelled' ), true ) || null === $due || $due < 0 || null === $total ) {
 			$issues[] = 'Zahlbarer Betrag oder Stornoentgelt ungeklärt';
 		}

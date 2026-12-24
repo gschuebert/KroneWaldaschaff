@@ -8,6 +8,10 @@ final class Admin {
 	private const CAP = 'com_vikbooking_vbo_bookings';
 
 	public static function register_settings(): void {
+		register_setting( 'krone_finance_settings', CancellationPolicy::OPTION, array(
+			'type'              => 'array',
+			'sanitize_callback' => array( CancellationPolicy::class, 'sanitize' ),
+		) );
 		register_setting( 'krone_finance_settings', 'krone_finance_mail', array(
 			'sanitize_callback' => array( DocumentMail::class, 'sanitize' ),
 		) );
@@ -29,6 +33,7 @@ final class Admin {
 			add_submenu_page( 'vikbooking', 'Krone Finance', 'Krone Finance', self::CAP, 'krone-finance', array( self::class, 'dashboard' ) );
 			add_submenu_page( 'vikbooking', 'Finanzjournal', 'Finanzjournal', self::CAP, 'krone-finance-journal', array( self::class, 'journal' ) );
 			add_submenu_page( 'vikbooking', 'Dokumentenarchiv', 'Dokumentenarchiv', self::CAP, 'krone-finance-archive', array( self::class, 'archive' ) );
+			add_submenu_page( 'vikbooking', 'Finanzberichte', 'Finanzberichte', self::CAP, 'krone-finance-reports', array( self::class, 'reports' ) );
 		}, 99 );
 		add_action( 'admin_enqueue_scripts', static function () {
 			$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
@@ -39,6 +44,7 @@ final class Admin {
 		add_filter( 'vikbooking_display_view_editorder_sidebar', array( self::class, 'sidebar' ), 20, 2 );
 		add_action( 'admin_post_krone_finance_mail', array( self::class, 'send_document' ) );
 		add_action( 'admin_post_krone_finance_download', array( self::class, 'download' ) );
+		add_action( 'admin_post_krone_finance_export', array( self::class, 'export_report' ) );
 		add_action( 'admin_post_krone_finance_preview', array( self::class, 'preview_pdf' ) );
 		add_action( 'admin_post_krone_finance_issue', array( self::class, 'issue' ) );
 		add_action( 'admin_post_krone_finance_refund', array( self::class, 'refund' ) );
@@ -70,12 +76,12 @@ final class Admin {
 		exit;
 	}
 
-	private static function refund_form( string $payload ): void {
-		add_action( 'admin_footer', static function () use ( $payload ) {
-			echo '<form method="post" id="kf-refund-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	private static function refund_form( string $payload, string $form = 'kf-refund-form' ): void {
+		add_action( 'admin_footer', static function () use ( $payload, $form ) {
+			echo '<form method="post" id="' . esc_attr( $form ) . '" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			echo '<input type="hidden" name="action" value="krone_finance_refund">';
 			echo '<input type="hidden" name="kf_request" value="' . esc_attr( $payload ) . '">';
-			wp_nonce_field( 'kf_refund_' . $payload, 'kf_refund_nonce', false );
+			echo '<input type="hidden" name="kf_refund_nonce" value="' . esc_attr( wp_create_nonce( 'kf_refund_' . $payload ) ) . '">';
 			echo '</form>';
 		} );
 	}
@@ -84,7 +90,8 @@ final class Admin {
 		$payload = is_string( $_POST['kf_request'] ?? null ) ? wp_unslash( $_POST['kf_request'] ) : '';
 		$nonce = is_string( $_POST['kf_refund_nonce'] ?? null ) ? sanitize_text_field( wp_unslash( $_POST['kf_refund_nonce'] ) ) : '';
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! current_user_can( self::CAP ) ||
-			! preg_match( '/^(execute|reconcile):([1-9]\d*):([a-f0-9-]{36}):([1-9]\d*):([1-9]\d*):([a-f0-9]{64})$/D', $payload, $parts ) ||
+			! preg_match( '/^(execute|reconcile|import):([1-9]\d*):([a-f0-9-]{36}):([1-9]\d*):([1-9]\d*):([a-f0-9]{64})(?::(re_[A-Za-z0-9]{1,188}))?$/D', $payload, $parts ) ||
+			( 'import' === $parts[1] ) !== isset( $parts[7] ) ||
 			! wp_verify_nonce( $nonce, 'kf_refund_' . $payload ) || $parts[1] !== ( $_POST['kf_confirm'] ?? null ) ) {
 			throw new \RuntimeException( 'Ungültige Bestätigung.' );
 		}
@@ -94,25 +101,35 @@ final class Admin {
 	public static function refund(): void {
 		global $wpdb;
 		try {
-			[ , $mode, $booking, $key, $payment, $amount, $snapshot ] = self::refund_request();
+			$request = self::refund_request();
+			[ , $mode, $booking, $key, $payment, $amount, $snapshot ] = $request;
 		} catch ( \RuntimeException $error ) {
 			wp_die( 'Bestätigung ungültig. Bitte Buchung erneut öffnen.', '', array( 'response' => 403 ) );
 		}
 		$id = (int) $booking;
 		$result = 'check';
+		$notice = 'unknown';
 		try {
 			$method = $wpdb->get_var( $wpdb->prepare( "SELECT idpayment FROM {$wpdb->prefix}vikbooking_orders WHERE id = %d", $id ) );
 			$client = StripeReadOnly::sandbox( (string) $method );
 			if ( $client ) {
 				if ( 'execute' === $mode ) {
 					StripeRefund::execute( $client, $id, $key, (int) $payment, (int) $amount, $snapshot );
+				} elseif ( 'import' === $mode ) {
+					StripeRefund::import( $client, $id, $key, (int) $payment, (int) $amount, $snapshot, $request[7] );
 				} else {
 					StripeRefund::reconcile( $client, $id, $key );
 				}
 				$result = wp_create_nonce( 'kf_refund_posted_' . $id );
+				$notice = 'success';
 			}
+		} catch ( ConfirmedRefundFailure $error ) {
+			$notice = 'failed';
 		} catch ( \Throwable $error ) {
 			// A lost response must never cause a second create request.
+		}
+		if ( 'import' !== $mode ) {
+			DocumentMail::refund_notice( $id, $key, $notice );
 		}
 		wp_safe_redirect( add_query_arg( 'kf_refund', $result, self::booking_url( $id ) ) . '#kf-refunds', 303 );
 		exit;
@@ -121,6 +138,9 @@ final class Admin {
 	private static function line_status( array $doc, bool $valid, array &$lines ): string {
 		if ( ! $valid ) {
 			return 'Abweichung';
+		}
+		if ( 'fee' === $doc['document_type'] ) {
+			return 'Gebührenbeleg archiviert';
 		}
 		if ( 'invoice' !== $doc['document_type'] ) {
 			if ( ! empty( $doc['original_document_id'] ) ) {
@@ -191,7 +211,78 @@ final class Admin {
 		return array( 'drafts' => $context['drafts'], 'company' => $context['company'] );
 	}
 
+	private static function fee_context( array $chain ): ?array {
+		$original = $chain[0];
+		$cancel = end( $chain );
+		$id = (int) $original['booking_id'];
+		if ( ! $id || 'cancellation' !== $cancel['document_type'] || (int) $cancel['booking_id'] !== $id ||
+			0 !== Documents::next_version( $original ) || DocumentIssue::pending( (int) $original['id'] ) ||
+			Documents::fee_for( (int) $cancel['id'] ) ) {
+			return null;
+		}
+		$row = VikBooking::bookings( $id )[0] ?? null;
+		if ( 'cancelled' !== ( $row['status'] ?? null ) ) {
+			return null;
+		}
+		$finance = $row['finance'];
+		$details = CancellationPolicy::booking_details( $row );
+		if ( ! $details ) {
+			if ( 0 === $finance['due'] ) {
+				return null;
+			}
+			throw new \DomainException( 'Historische Gebührenberechnung nicht eindeutig verfügbar.' );
+		}
+		if ( $details['total'] !== $finance['due'] || null === $finance['balance'] ||
+			'EUR' !== $row['currency'] || $cancel['currency'] !== $row['currency'] ) {
+			throw new \DomainException( 'Stornoentgelt, Zahlungsstand oder Währung prüfen.' );
+		}
+		if ( 0 === $details['total'] ) {
+			return null;
+		}
+		if ( 'damages' !== $details['tax'] ) {
+			throw new \DomainException( 'Keine Vorschau für Schadensersatz ohne entsprechende historische Steuerzuordnung.' );
+		}
+		if ( ! $original['issued_at'] || ! $cancel['service_from'] || ! $cancel['service_to'] ) {
+			throw new \DomainException( 'Rechnungsdatum oder Aufenthalt fehlt.' );
+		}
+		$data = array(
+			'date' => wp_date( 'd.m.Y' ),
+			'recipient' => VikBooking::preview_recipient( $original ),
+			'original' => $original['invoice_number'],
+			'original_date' => DocumentPdf::period_text( array( substr( $original['issued_at'], 0, 10 ) ) ),
+			'previous' => $cancel['invoice_number'],
+			'stay' => DocumentPdf::period_text( array( $cancel['service_from'], $cancel['service_to'] ) ),
+			'currency' => $row['currency'],
+			'paid' => $finance['net'],
+		);
+		$resources = VikBooking::pdf_resources();
+		$company = $resources['company'] . ( '' === $resources['issuer'] ? '' : "\n" . $resources['issuer'] );
+		$data['type'] = 'fee';
+		$action = 'kf_fee_issue_' . hash( 'sha256', serialize( array( $cancel['id'], $data, $details, $company ) ) );
+		return compact( 'data', 'details', 'company', 'action' );
+	}
+
 	private static function preview_bytes(): string {
+		if ( 'fee_preview' === ( $_POST['kf_pdf'] ?? null ) ) {
+			$id = filter_var( $_POST['kf_document'] ?? null, FILTER_VALIDATE_INT );
+			if ( ! current_user_can( self::CAP ) || $id < 1 || ! is_string( $_POST['kf_nonce'] ?? null ) ||
+				! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kf_nonce'] ) ), 'kf_fee_' . $id ) ) {
+				throw new \DomainException( 'Zugriff verweigert oder Vorschau abgelaufen.', 403 );
+			}
+			$doc = Documents::find( array( 'id' => $id ) )[0] ?? null;
+			$chain = $doc ? Documents::chain( $doc ) : array();
+			if ( ! $chain || (int) end( $chain )['id'] !== $id || Corrections::remaining( $chain ) ) {
+				throw new \DomainException( 'Keine vollständig stornierte Rechnung.' );
+			}
+			foreach ( $chain as $member ) {
+				Archive::verified( $member );
+			}
+			$fee = self::fee_context( $chain );
+			if ( ! $fee ) {
+				throw new \DomainException( 'Keine Gebührenvorschau verfügbar.' );
+			}
+			return DocumentPdf::fee_draft( $fee['data'], $fee['details'] );
+		}
 		$context = self::checked_drafts();
 		$type = is_string( $_POST['kf_pdf'] ?? null ) ? sanitize_key( wp_unslash( $_POST['kf_pdf'] ) ) : '';
 		if ( ! isset( $context['drafts'][ $type ] ) ) {
@@ -200,7 +291,7 @@ final class Admin {
 		return DocumentPdf::draft( ...$context['drafts'][ $type ] );
 	}
 
-	private static function confirmed_issue(): int {
+	private static function confirmed_issue( bool $fee = false ): int {
 		$id = filter_var( $_POST['kf_document'] ?? null, FILTER_VALIDATE_INT );
 		$resume = filter_var( $_POST['kf_resume'] ?? 0, FILTER_VALIDATE_INT );
 		if ( ! current_user_can( self::CAP ) || ! current_user_can( 'manage_options' ) ||
@@ -211,19 +302,37 @@ final class Admin {
 		if ( '1' !== ( $_POST['kf_confirm'] ?? null ) ) {
 			throw new \DomainException( 'Bitte die verbindliche Erstellung ausdrücklich bestätigen.' );
 		}
+		if ( $fee ) {
+			return DocumentIssue::run( $id, $resume, static function () use ( $id ) {
+				$original = Documents::find( array( 'id' => $id ) )[0];
+				$context = self::fee_context( Documents::chain( $original ) );
+				if ( ! $context || ! is_string( $_POST['kf_fee_nonce'] ?? null ) ||
+					! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kf_fee_nonce'] ) ), $context['action'] ) ) {
+					throw new \DomainException( 'Gebührenangaben geändert oder Vorschau abgelaufen. Bitte erneut prüfen.' );
+				}
+				return array(
+					'company' => $context['company'],
+					'drafts' => array( 'fee' => array( $context['data'], $context['details'] ) ),
+				);
+			}, true );
+		}
 		return DocumentIssue::run( $id, $resume, static fn() => self::checked_drafts() );
 	}
 
 	public static function issue(): void {
+		$fee = 'fee' === ( $_POST['kf_kind'] ?? null );
 		try {
-			$id = self::confirmed_issue();
+			$id = self::confirmed_issue( $fee );
 		} catch ( \DomainException $error ) {
 			wp_die( esc_html( $error->getMessage() ), '', array( 'response' => 403 === $error->getCode() ? 403 : 409, 'back_link' => true ) );
 		} catch ( \Throwable $error ) {
+			if ( ! $fee ) {
+				DocumentMail::issue_error( absint( $_POST['kf_document'] ?? 0 ) );
+			}
 			wp_die( 'Ausstellung nicht bestätigt. Bitte die Rechnungsdetails im Dokumentenarchiv erneut öffnen und den Vorgang prüfen.', '', array( 'response' => 500, 'back_link' => true ) );
 		}
 		$url = admin_url( 'admin.php?page=krone-finance-archive&document=' . $id );
-		if ( 'local' === wp_get_environment_type() ) {
+		if ( ! $fee && 'local' === wp_get_environment_type() ) {
 			// The operation has committed and released its lock. Mail errors cannot undo issuance.
 			try {
 				$last = Documents::find( array( 'id' => $id ) )[0];
@@ -238,6 +347,7 @@ final class Admin {
 					$url = add_query_arg( 'kf_auto', $failed ? implode( ',', $failed ) : 'ok', $url );
 				}
 			} catch ( \Throwable $error ) {
+				DocumentMail::issue_error( $id );
 				$url = add_query_arg( 'kf_auto', 'check', $url );
 			}
 		}
@@ -348,10 +458,13 @@ final class Admin {
 		$labels = array(
 			'invoice' => 'Originalrechnung', 'partial' => 'Teilweise korrigiert', 'full' => 'Vollständig korrigiert',
 			'cancelled' => 'Storniert', 'replacement' => 'Ersatzrechnung', 'review' => 'Prüfung erforderlich',
+			'fee' => 'Archiviert',
 			'legacy' => 'Ungeklärter Altbestand',
 		);
 		$state = 'review';
-		if ( 'legacy' === $doc['document_type'] && 'Abweichung' !== $status ) {
+		if ( 'fee' === $doc['document_type'] && 'Gebührenbeleg archiviert' === $status && 'archived' === $doc['status'] ) {
+			$state = 'fee';
+		} elseif ( 'legacy' === $doc['document_type'] && 'Abweichung' !== $status ) {
 			$state = 'legacy';
 		} elseif ( 'review' !== $doc['status'] && in_array( $status, array( 'Original geprüft', 'Positionen archiviert' ), true ) ) {
 			try {
@@ -411,6 +524,57 @@ final class Admin {
 		header( 'Content-Disposition: attachment; filename="archiv-' . $id . '.pdf"' );
 		echo $bytes;
 		exit;
+	}
+
+	public static function export_report(): void {
+		if ( ! current_user_can( self::CAP ) || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+			wp_die( 'Zugriff verweigert.', '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'kf_export' );
+		$format = is_string( $_POST['format'] ?? null ) ? sanitize_key( $_POST['format'] ) : '';
+		if ( ! isset( ReportExport::FORMATS[ $format ] ) ) {
+			wp_die( 'Unbekanntes Exportformat.', '', array( 'response' => 400 ) );
+		}
+		try {
+			$filters = array( 'period' => 'custom' );
+			foreach ( array( 'from', 'to' ) as $key ) {
+				$filters[ $key ] = is_string( $_POST[ $key ] ?? null ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+			}
+			[ $from, $to ] = Reports::period( $filters );
+			$report = Reports::load( $from, $to, true );
+			$bytes = ReportExport::build( $format, $report, $from, $to );
+		} catch ( \InvalidArgumentException $error ) {
+			wp_die( 'Ungültiger Zeitraum.', '', array( 'response' => 400 ) );
+		} catch ( \Throwable $error ) {
+			wp_die( 'Export nicht erstellt. Bitte Bericht und Archivbelege prüfen.', '', array( 'response' => 500, 'back_link' => true ) );
+		}
+		nocache_headers();
+		header( 'Content-Type: ' . ReportExport::FORMATS[ $format ] );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Content-Disposition: attachment; filename="Krone-Finanzbericht-' . $from . '_' . $to . '.' . $format . '"' );
+		echo $bytes;
+		exit;
+	}
+
+	public static function reports(): void {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( 'Zugriff verweigert.', '', array( 'response' => 403 ) );
+		}
+		$filters = array( 'period' => 'm' . wp_date( 'n' ), 'year' => wp_date( 'Y' ), 'from' => '', 'to' => '' );
+		foreach ( $filters as $key => $default ) {
+			if ( isset( $_GET[ $key ] ) ) {
+				$filters[ $key ] = is_string( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : '';
+			}
+		}
+		try {
+			[ $from, $to ] = Reports::period( $filters );
+			$report = Reports::load( $from, $to, true );
+		} catch ( \InvalidArgumentException $exception ) {
+			$error = 'Bitte einen gültigen Zeitraum wählen. Das Enddatum darf nicht vor dem Startdatum liegen.';
+		} catch ( \RuntimeException $exception ) {
+			$error = 'Berichtsdaten konnten nicht vollständig geladen werden. Bitte Archiv, Buchungen und Finanzjournal prüfen.';
+		}
+		require __DIR__ . '/views/reports.php';
 	}
 
 	public static function archive(): void {
@@ -477,6 +641,8 @@ final class Admin {
 					// The document remains inspectable even when issue state is unavailable.
 				}
 				$links[ $index ] = array( $label, add_query_arg( 'document', $document, $archive ) . ( 'Ersatzrechnung vorbereiten' === $label ? '#kf-preview' : '' ) );
+			} elseif ( 'fee' === $action ) {
+				$links[ $index ] = array( 'Stornorechnung öffnen', add_query_arg( 'document', $summary['cancellation'], $archive ) );
 			} elseif ( 'payment' === $action && ! empty( $balance['url'] ) ) {
 				$links[ $index ] = array( 'Nachzahlung vorbereiten', '#kf-payment' );
 			} elseif ( 'refund' === $action && $stripe_payments ) {
@@ -517,17 +683,18 @@ final class Admin {
 					$checks[ $doc['id'] ] = 'Positionen nicht verfügbar';
 				}
 			}
-			$effective = $docs;
-			if ( $docs && count( InvoiceSelection::originals( $docs ) ) > 1 ) {
+			$effective = null === $docs ? null : array_values( array_filter( $docs, static fn( $doc ) => 'fee' !== $doc['document_type'] ) );
+			if ( $effective && count( InvoiceSelection::originals( $effective ) ) > 1 ) {
 				try {
 					$context = InvoiceSelection::context( $docs, VikBooking::invoices( $id ), InvoiceSelection::history( $id ) );
-					$effective = FinancialStatus::effective( $docs, $checks, $context['selected'] );
+					$effective = FinancialStatus::effective( $effective, $checks, $context['selected'] );
 				} catch ( \RuntimeException $error ) {
 					// Leave multiple originals unresolved if the decision cannot be verified.
 				}
 			}
 			$invoice = FinancialStatus::invoice( $effective, $checks, (string) $row['currency'] );
-			$summary = FinancialStatus::summary( $row['finance'], $effective, $invoice, $refunds['review'], null !== $pending );
+			$fee = FinancialStatus::fee( (array) $docs, $checks, (array) $effective );
+			$summary = FinancialStatus::summary( $row['finance'], $effective, $invoice, $refunds['review'], null !== $pending, $fee );
 			$confirm = false;
 			if ( $pending ) {
 				self::refund_form( "reconcile:$id:" . $pending['request_key'] . ':' . $pending['payment_id'] . ':' .
@@ -550,6 +717,20 @@ final class Admin {
 					foreach ( $stripe_payments as $entry_id => $payment ) {
 						$data = $client ? StripeReadOnly::read( $client, $payment['reference'], $row['currency'] ) : null;
 						$stripe_results[ $entry_id ] = $data ? $data + Refunds::compare( $payment, $data ) : null;
+						if ( $data && ! $pending && $data['refund'] > $payment['refund'] ) {
+							try {
+								$external = StripeRefund::external( $client, $row, $refunds, $entry_id, $data );
+							} catch ( \Throwable $error ) {
+								$external = array();
+							}
+							foreach ( $external as $refund_id => $amount ) {
+								$key = wp_generate_uuid4();
+								$snapshot = RefundOperations::snapshot( $row, $payment );
+								$form = 'kf-import-' . $key;
+								self::refund_form( "import:$id:$key:$entry_id:$amount:$snapshot:$refund_id", $form );
+								$stripe_results[ $entry_id ]['imports'][ $refund_id ] = compact( 'amount', 'form' );
+							}
+						}
 					}
 					$selection = isset( $_POST['kf_payment'] ) ? sanitize_text_field( wp_unslash( $_POST['kf_payment'] ) ) : null;
 					$input = isset( $_POST['kf_amount'] ) && 'check' === ( $_POST['kf_action'] ?? '' )

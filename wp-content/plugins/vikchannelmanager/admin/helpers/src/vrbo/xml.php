@@ -896,7 +896,14 @@ XML;
 		foreach ($restr_pool as $day_key => $day_restr) {
 			$def_stay_increment = 'D';
 			if ($day_restr && !empty($day_restr['cta']) && !empty($day_restr['ctd'])) {
-				if (count($day_restr['cta']) == 6 && count($day_restr['ctd']) == 6 && ($day_restr['minlos'] % 7) == 0) {
+				if (count($day_restr['cta']) == 6 && count($day_restr['ctd']) == 6 && $day_restr['minlos'] < 7) {
+					/**
+					 * Passing a minimum stay of 7 nights and a "stay increment" of "W" will result into 49 nights
+					 * of minimum stay according to Vrbo. For this reason, the "W" for "stay increment" is only used
+					 * when the minimum stay is less than 7 nights rather than "&& ($day_restr['minlos'] % 7) == 0".
+					 * 
+					 * @since 	1.9.34
+					 */
 					// stay increment must be one week
 					$def_stay_increment = 'W';
 				}

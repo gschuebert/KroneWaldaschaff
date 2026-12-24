@@ -54,7 +54,28 @@ final class FinancialStatus {
 		}
 	}
 
-	public static function summary( array $finance, ?array $docs, ?int $invoice, bool $review, bool $pending ): array {
+	/** Zero means no fee document. An unverified or ambiguous fee stays unresolved. */
+	public static function fee( array $docs, array $checks, array $effective ): ?int {
+		$fees = array_values( array_filter( $docs, static fn( $doc ) => 'fee' === $doc['document_type'] ) );
+		if ( ! $fees ) {
+			return 0;
+		}
+		$fee = $fees[0];
+		$cancel = $effective[0] ?? null;
+		$details = json_decode( (string) ( $fee['details'] ?? '' ), true )['fee'] ?? null;
+		if ( 1 !== count( $fees ) || 'cancellation' !== ( $cancel['document_type'] ?? null ) ||
+			'Gebührenbeleg archiviert' !== ( $checks[ $fee['id'] ] ?? null ) || 'archived' !== $fee['status'] ||
+			(int) $fee['previous_document_id'] !== (int) $cancel['id'] ||
+			(int) $fee['original_document_id'] !== (int) $cancel['original_document_id'] ||
+			(int) $fee['booking_id'] !== (int) $cancel['booking_id'] || $fee['currency'] !== $cancel['currency'] ||
+			'damages' !== ( $details['tax'] ?? null ) || (int) $fee['booking_id'] !== ( $details['booking'] ?? null ) ||
+			(int) $fee['gross_minor'] <= 0 || (int) $fee['gross_minor'] !== ( $details['total'] ?? null ) ) {
+			return null;
+		}
+		return $details['total'];
+	}
+
+	public static function summary( array $finance, ?array $docs, ?int $invoice, bool $review, bool $pending, ?int $fee = 0 ): array {
 		$roots = array_values( array_filter( $docs ?? array(), static fn( $doc ) => 'invoice' === $doc['document_type'] ) );
 		$hints = array();
 		$actions = array();
@@ -75,8 +96,16 @@ final class FinancialStatus {
 			$invoice = null;
 		}
 		$changes = null === $invoice ? null : $invoice - $original;
-		$difference = null === $invoice || null === $finance['due'] ? null : $finance['due'] - $invoice;
-		if ( null !== $difference && 0 !== $difference ) {
+		$cancellation = 'cancellation' === ( $docs[0]['document_type'] ?? null ) ? (int) ( $docs[0]['id'] ?? 0 ) : 0;
+		$difference = null === $invoice || null === $finance['due'] || null === $fee ? null : $finance['due'] - $invoice - $fee;
+		if ( null === $fee ) {
+			$hints[] = 'Gebührenbeleg und Archivzuordnung prüfen.';
+		} elseif ( 0 !== $difference && null !== $difference && $fee > 0 ) {
+			$hints[] = 'Gebührenbeleg und zahlbaren Betrag prüfen.';
+		} elseif ( $cancellation && 0 === $invoice && $difference > 0 ) {
+			$actions[ count( $hints ) ] = 'fee';
+			$hints[] = 'Gebührenbeleg erforderlich.';
+		} elseif ( null !== $difference && 0 !== $difference ) {
 			$latest = $docs[0];
 			$actions[ count( $hints ) ] = 0 === $invoice
 				? ( 'correction' === $latest['document_type'] ? 'followup' : 'chain' )
@@ -97,6 +126,6 @@ final class FinancialStatus {
 			$hints[] = 'Nachzahlung erforderlich.';
 		}
 		$root = 1 === count( $roots ) ? $roots[0] : null;
-		return compact( 'original', 'changes', 'invoice', 'difference', 'hints', 'actions', 'root' );
+		return compact( 'original', 'changes', 'invoice', 'fee', 'cancellation', 'difference', 'hints', 'actions', 'root' );
 	}
 }

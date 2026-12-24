@@ -384,18 +384,19 @@ if ($decoded_accounts) {
             <input type="hidden" name="task" value="app_account_update"/>
             <input type="hidden" name="action" value="Update"/>
             <input type="hidden" name="email" class="vcm-info-overlay-password-email-value"/>
+            <?php echo JHtml::_('form.token'); ?>
             <h3>
-                <span class="vcm-info-overlay-password-email" class="vcm-info-overlay-pass-title-span"></span>
+                <span class="vcm-info-overlay-password-email vcm-info-overlay-pass-title-span"></span>
                 <span>-</span>
                 <span><?php echo JText::_('VCMAPPCHANGEPASS'); ?></span>
             </h3>
             <div class="vcm-info-overlay-pass-element">
                 <label for="vcm-info-overlay-pass-pass" class="vcm-info-overlay-pass-desc"><?php echo JText::_('VCMAPPPASSWORD'); ?></label>
-                <input id="vcm-info-overlay-pass-pass" type="password" name="pass" class="vcm-info-overlay-pass-input"/>
+                <input id="vcm-info-overlay-pass-pass" type="password" name="pass" autocomplete="off" class="vcm-info-overlay-pass-input"/>
             </div>
             <div class="vcm-info-overlay-pass-element">
                 <label for="vcm-info-overlay-pass-conf" class="vcm-info-overlay-pass-desc"><?php echo JText::_('VCMAPPCONFPASSWORD'); ?></label>
-                <input id="vcm-info-overlay-pass-conf" type="password" name="pass-check" class="vcm-info-overlay-pass-confirm"/>
+                <input id="vcm-info-overlay-pass-conf" type="password" name="pass-check" autocomplete="off" class="vcm-info-overlay-pass-confirm"/>
             </div>
             <div class="vcm-info-overlay-pass-error-div" style="display: none;">
                 <span style="color: red;"><?php echo JText::_('VCMAPPPASSERR');?></span>
@@ -646,6 +647,10 @@ function vcmDoImport(act) {
                                     ?>
                                     </div>
                                 </div>
+                                <span class="vcm-param-setting-comment">
+                                    <?php echo JText::_('VCM_REGEN_API_KEY_HELP'); ?>
+                                    <a href="JavaScript: void(0);" class="vcm-regenerate-api-key-trigger"><?php echo JText::_('VCM_REGEN_API_KEY'); ?></a>
+                                </span>
                             </div>
                         </div>
 
@@ -684,9 +689,20 @@ function vcmDoImport(act) {
                         </div>
 
                         <div class="vcm-param-container">
+                            <div class="vcm-param-label"><?php echo JText::_('VCM_SYSTEM'); ?></div>
+                            <div class="vcm-param-setting">
+                                <div>
+                                    <a href="index.php?option=com_vikchannelmanager&amp;task=diagnostic" class="vcm-diagnostic-setting"><?php VikBookingIcons::e('broadcast-tower'); ?> <?php echo JText::_('VCMCONFDIAGNOSTICBTN'); ?></a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="vcm-param-container">
                             <div class="vcm-param-label">&nbsp;</div>
                             <div class="vcm-param-setting">
-                                <a href="index.php?option=com_vikchannelmanager&amp;task=diagnostic" class="vcm-diagnostic-setting"><?php VikBookingIcons::e('broadcast-tower'); ?> <?php echo JText::_('VCMCONFDIAGNOSTICBTN'); ?></a>
+                                <div>
+                                    <a href="index.php?option=com_vikchannelmanager&amp;task=update_program&force_check=1" class="btn btn-small btn-primary"><?php VikBookingIcons::e('download'); ?> <?php echo JText::_('VCM_REDOWN_LATEV'); ?></a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -993,6 +1009,25 @@ function vcmDoImport(act) {
                                     </div>
                                 </div>
                                 <span class="vcm-param-setting-comment"><?php echo JText::_('VCM_ICAL_PRIVACY_FIELDS_HELP'); ?></span>
+                            </div>
+                        </div>
+
+                        <?php
+                        /**
+                         * iCal authorization URL format.
+                         * 
+                         * @since   1.9.32
+                         */
+                        $icalExportUrlFormat = VCMFactory::getConfig()->getString('ical_export_url_format', 'api_hash');
+                        ?>
+                        <div class="vcm-param-container">
+                            <div class="vcm-param-label"><?php echo JText::_('VCM_ICAL_EXPORT_URL_FORMAT'); ?></div>
+                            <div class="vcm-param-setting">
+                                <select name="ical_export_url_format">
+                                    <option value="listing_hash"<?php echo $icalExportUrlFormat === 'listing_hash' ? ' selected="selected"' : ''; ?>><?php echo JText::_('VCM_ICAL_EXPORT_URL_FORMAT_LISTING'); ?></option>
+                                    <option value="api_hash"<?php echo $icalExportUrlFormat === 'api_hash' ? ' selected="selected"' : ''; ?>><?php echo JText::_('VCM_ICAL_EXPORT_URL_FORMAT_API'); ?></option>
+                                </select>
+                                <span class="vcm-param-setting-comment"><?php echo JText::_('VCM_ICAL_AUTH_TYPE_HELP'); ?></span>
                             </div>
                         </div>
 
@@ -1594,42 +1629,49 @@ function vcmDoImport(act) {
                     <a id="appaccounts"></a>
                     <legend class="adminlegend"><?php VikBookingIcons::e('mobile'); ?> <?php echo JText::_('VCMAPPACCTITLE'); ?></legend>
                     <div class="vcm-params-container">
-                        <div class="vcm-param-setting">
-                        <?php
-                        foreach ($decoded_accounts as $key => $value) {
-                            ?>
-                            <div class="vcm-appaccounts-row">
-                                <div class="vcm-appaccounts-element">
-                                    <i class="vboicn-key"></i>
-                                    <span class="vcm-appaccounts-email"><?php echo $key; ?></span>
-                                </div>
-                                <div class="vcm-appaccounts-buttons">
-                                <?php
-                                if ($accountsMfa[$key] ?? null) {
-                                    // pending MFA validation for this App account
-                                    ?>
-                                    <div class="vcm-app-mfa-data badge badge-big badge-icon badge-warning cursor" data-account="<?php echo JHtml::_('esc_attr', $key); ?>">
-                                        <?php VikBookingIcons::e('shield'); ?>
-                                        <?php echo JText::_('VCM_VALIDATION_REQUIRED'); ?>
-                                    </div>
-                                    <?php
-                                }
-                                ?>
-                                    <div class="vcm-appaccounts-element">
-                                        <span class="vcm-appaccounts-edit">
-                                            <a class="btn" onclick="vcmOpenUPModal('<?php echo addslashes($key); ?>', '<?php echo addslashes($value); ?>');"><i class="vboicn-cogs" style="margin:0;"></i></a>
-                                        </span>
-                                    </div>
-                                    <div class="vcm-appaccounts-element">
-                                        <span class="vcm-appaccounts-remove">
-                                            <a class="btn btn-danger" href="index.php?option=com_vikchannelmanager&task=app_account_update&action=Remove&email=<?php echo $key; ?>" onclick="return confirm(Joomla.JText._('VCMREMOVECONFIRM'));">&times;</a>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="vcm-param-container">
+                            <div class="vcm-param-setting">
                             <?php
-                        }
-                        ?>
+                            foreach ($decoded_accounts as $key => $value) {
+                                ?>
+                                <div class="vcm-appaccounts-row">
+                                    <div class="vcm-appaccounts-element">
+                                        <i class="vboicn-key"></i>
+                                        <span class="vcm-appaccounts-email"><?php echo $key; ?></span>
+                                    </div>
+                                    <div class="vcm-appaccounts-buttons">
+                                    <?php
+                                    if ($accountsMfa[$key] ?? null) {
+                                        // pending MFA validation for this App account
+                                        ?>
+                                        <div class="vcm-app-mfa-data badge badge-big badge-icon badge-warning cursor" data-account="<?php echo JHtml::_('esc_attr', $key); ?>">
+                                            <?php VikBookingIcons::e('shield'); ?>
+                                            <?php echo JText::_('VCM_VALIDATION_REQUIRED'); ?>
+                                        </div>
+                                        <?php
+                                    }
+                                    ?>
+                                        <div class="vcm-appaccounts-element">
+                                            <span class="vcm-appaccounts-edit">
+                                                <a class="btn" onclick="vcmOpenUPModal('<?php echo addslashes($key); ?>', '<?php echo addslashes($value); ?>');"><i class="vboicn-cogs" style="margin:0;"></i></a>
+                                            </span>
+                                        </div>
+                                        <div class="vcm-appaccounts-element">
+                                            <span class="vcm-appaccounts-remove">
+                                                <a class="btn btn-danger" href="<?php echo VCMFactory::getPlatform()->getUri()->addCSRF('index.php?option=com_vikchannelmanager&task=app_account_update&action=Remove&email=' . $key); ?>" onclick="return confirm(Joomla.JText._('VCMREMOVECONFIRM'));">&times;</a>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php
+                            }
+                            ?>
+                            </div>
+                        </div>
+                        <div class="vcm-param-container">
+                            <div class="vcm-param-setting">
+                                <a href="index.php?option=com_vikchannelmanager&view=apptranslations" class="btn btn-primary"><?php VikBookingIcons::e('language'); ?> <?php echo JText::_('VCM_CUSTOM_TNS'); ?></a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2127,6 +2169,7 @@ function vcmDoImport(act) {
     ?>
     <input type="hidden" name="task" value="saveconfig">
     <input type="hidden" name="option" value="com_vikchannelmanager">
+    <?php echo JHtml::_('form.token'); ?>
 </form>
 
 <script>
@@ -2227,6 +2270,43 @@ function vcmDoImport(act) {
         if (jQuery('#vcm-config-multiaccount-tip').length && document.cookie.indexOf('vcmHideMultiaccTip=1') < 0) {
             jQuery('#vcm-config-multiaccount-tip').fadeIn();
         }
+
+        /**
+         * Handle regenerate API key trigger.
+         * 
+         * @since   1.9.32
+         */
+        document.querySelector('.vcm-regenerate-api-key-trigger')?.addEventListener('click', () => {
+            // build modal buttons
+            const cancelBtn = document.createElement('button');
+            cancelBtn.setAttribute('type', 'button');
+            cancelBtn.classList.add('btn');
+            cancelBtn.textContent = <?php echo json_encode(JText::_('CANCEL')); ?>;
+            cancelBtn.addEventListener('click', () => {
+                VBOCore.emitEvent('vcm-modal-regen-api-key-dismiss');
+            });
+            const regenBtn = document.createElement('button');
+            regenBtn.setAttribute('type', 'button');
+            regenBtn.classList.add('btn', 'btn-warning');
+            regenBtn.textContent = <?php echo json_encode(JText::_('VCM_REGEN_API_KEY')); ?>;
+            regenBtn.addEventListener('click', () => {
+                if (confirm(<?php echo json_encode(JText::_('VCM_REGEN_API_KEY_CONFIRM')); ?>)) {
+                    VBOCore.emitEvent('vcm-modal-regen-api-key-loading');
+                    document.location.href = '<?php echo VCMFactory::getPlatform()->getUri()->addCSRF('index.php?option=com_vikchannelmanager&task=rotateApiKey'); ?>';
+                }
+            });
+            // display modal
+            VBOCore.displayModal({
+                suffix: 'regen_api_key',
+                extra_class: 'vbo-modal-rounded vbo-modal-prompt',
+                title: <?php echo json_encode(JText::_('VCM_REGEN_API_KEY')); ?>,
+                body: <?php echo json_encode(JText::_('VCM_API_KEY_ROTATE_HELP')); ?>,
+                footer_left: cancelBtn,
+                footer_right: regenBtn,
+                loading_event: 'vcm-modal-regen-api-key-loading',
+                dismiss_event: 'vcm-modal-regen-api-key-dismiss',
+            });
+        });
 
         /**
          * Wrap the keyup debounce event for validating the main channel setting in a try-catch as it relies on VBOCore.

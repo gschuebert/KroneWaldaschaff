@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: VikChannelManager\n"
-"POT-Creation-Date: 2026-10-01 17:58+0200\n"
-"PO-Revision-Date: 2026-10-01 17:58+0200\n"
+"POT-Creation-Date: 2026-11-03 16:23+0100\n"
+"PO-Revision-Date: 2026-11-03 16:23+0100\n"
 "Last-Translator: \n"
 "Language-Team: extensionsforjoomla.com\n"
 "Language: en_US\n"
@@ -12993,12 +12993,10 @@ msgid "%d listings"
 msgstr "%d listings"
 
 #: admin.php:8607
-#| msgid "%d listings"
 msgid "1 listing"
 msgstr "1 listing"
 
 #: admin.php:8610
-#| msgid "%d listings"
 msgid "No listings"
 msgstr "No listings"
 
@@ -13409,7 +13407,6 @@ msgstr ""
 "button."
 
 #: admin.php:8867
-#| msgid "Central Reservations"
 msgid "Restaurant Reservations"
 msgstr "Restaurant Reservations"
 
@@ -13426,12 +13423,10 @@ msgid "Whether the board should include take-away orders or not."
 msgstr "Whether the board should include take-away orders or not."
 
 #: admin.php:8879
-#| msgid "Apartments"
 msgid "Appointments"
 msgstr "Appointments"
 
 #: admin.php:8882
-#| msgid "Business Services"
 msgid "Observed Services"
 msgstr "Observed Services"
 
@@ -13448,7 +13443,6 @@ msgid "Order"
 msgstr "Order"
 
 #: admin.php:8891
-#| msgid "Apartment"
 msgid "Appointment"
 msgstr "Appointment"
 
@@ -13457,7 +13451,6 @@ msgid "- uncategorized -"
 msgstr "- uncategorized -"
 
 #: admin.php:8897
-#| msgid "Service Charge"
 msgid "Service Calendar"
 msgstr "Service Calendar"
 
@@ -13472,18 +13465,15 @@ msgstr ""
 "<code>{service_calendar}</code> tag to inject the booking link."
 
 #: admin.php:8903
-#| msgid "Massage services"
 msgid "- all services -"
 msgstr "- all services -"
 
 #: admin.php:8906
 #, php-format
-#| msgid "Massage services"
 msgid "- all %s services -"
 msgstr "- all %s services -"
 
 #: admin.php:8909
-#| msgid "Service"
 msgid "Service/Group"
 msgstr "Service/Group"
 
@@ -13496,7 +13486,6 @@ msgstr ""
 "of services or the calendar page of a specific service."
 
 #: admin.php:8915 admin.php:8969
-#| msgid "Bookings List"
 msgid "Add Booking Link"
 msgstr "Add Booking Link"
 
@@ -13546,7 +13535,6 @@ msgstr ""
 "ID of the assigned room booking."
 
 #: admin.php:8939
-#| msgid "VikBooking Room ID"
 msgid "VikBooking - Room Relation"
 msgstr "VikBooking - Room Relation"
 
@@ -13556,7 +13544,6 @@ msgstr "Assign"
 
 #: admin.php:8945
 #, php-format
-#| msgid "Bedrooms"
 msgid "%d rooms"
 msgstr "%d rooms"
 
@@ -13565,14 +13552,10 @@ msgid "This appointment does not belong to any room booking."
 msgstr "This appointment does not belong to any room booking."
 
 #: admin.php:8951
-#| msgid ""
-#| "This room will be ignored. It is not assigned to any room of your "
-#| "channels."
 msgid "This appointment is assigned to a room booking."
 msgstr "This appointment is assigned to a room booking."
 
 #: admin.php:8954
-#| msgid "Total Bookings"
 msgid "Table Booking"
 msgstr "Table Booking"
 
@@ -13587,7 +13570,6 @@ msgstr ""
 "booking link."
 
 #: admin.php:8960
-#| msgid "Apply to all rooms"
 msgid "- all rooms -"
 msgstr "- all rooms -"
 
@@ -13608,7 +13590,6 @@ msgstr ""
 "mail template."
 
 #: admin.php:8975
-#| msgid "Food and drinks"
 msgid "Food Ordering"
 msgstr "Food Ordering"
 
@@ -13639,7 +13620,6 @@ msgstr ""
 "under the specified menu."
 
 #: admin.php:8990
-#| msgid "Address Line"
 msgid "Add Ordering Link"
 msgstr "Add Ordering Link"
 
@@ -13694,11 +13674,72 @@ msgid "This order does not belong to any room booking."
 msgstr "This order does not belong to any room booking."
 
 #: admin.php:9014
-#| msgid ""
-#| "This room will be ignored. It is not assigned to any room of your "
-#| "channels."
 msgid "This order is assigned to a room booking."
 msgstr "This order is assigned to a room booking."
+
+#: admin.php:9017
+msgid "If you notice any suspicious activity, regenerate your API key."
+msgstr "If you notice any suspicious activity, regenerate your API key."
+
+#: admin.php:9020
+#| msgid "Regenerate code"
+msgid "Regenerate API key"
+msgstr "Regenerate API key"
+
+#: admin.php:9023
+msgid ""
+"Your API key is a secret token used to authenticate requests, not a "
+"password. Keep it confidential and never share it. It may be rotated "
+"automatically periodically."
+msgstr ""
+"Your API key is a secret token used to authenticate requests, not a "
+"password. Keep it confidential and never share it. It may be rotated "
+"automatically periodically."
+
+#: admin.php:9026
+#| msgid "Do you want to remove this photo from the gallery?"
+msgid "Do you want to regenerate your API key?"
+msgstr "Do you want to regenerate your API key?"
+
+#: admin.php:9029
+msgid ""
+"Your API key was successfully regenerated! No more actions should be taken "
+"from your side."
+msgstr ""
+"Your API key was successfully regenerated! No more actions should be taken "
+"from your side."
+
+#: admin.php:9032
+msgid "iCal Export URL"
+msgstr "iCal Export URL"
+
+#: admin.php:9035
+msgid "iCal Export URL Format"
+msgstr "iCal Export URL Format"
+
+#: admin.php:9038
+msgid "Same authentication for all listings"
+msgstr "Same authentication for all listings"
+
+#: admin.php:9041
+msgid "Per-listing authentication"
+msgstr "Per-listing authentication"
+
+#: admin.php:9044
+msgid "Regenerate Authentication Hash"
+msgstr "Regenerate Authentication Hash"
+
+#: admin.php:9047
+msgid "This action will invalidate the previous iCal export URLs."
+msgstr "This action will invalidate the previous iCal export URLs."
+
+#: admin.php:9050
+msgid ""
+"Choose the required authentication URL data type for allowing third-parties "
+"to access booking data."
+msgstr ""
+"Choose the required authentication URL data type for allowing third-parties "
+"to access booking data."
 
 #: adminsys.php:45
 msgid "Vik Channel Manager"
@@ -13807,7 +13848,6 @@ msgstr ""
 "Mobile App channel to assign the device accounts to a specific User Group."
 
 #: adminsys.php:103
-#| msgid "Rooms Contents Management"
 msgid "App Bookings Management"
 msgstr "App Bookings Management"
 
@@ -13836,7 +13876,6 @@ msgstr ""
 "Allow to access messaging functionalities through the e4jConnect mobile App."
 
 #: adminsys.php:121
-#| msgid "Finance Manager"
 msgid "App Finance Management"
 msgstr "App Finance Management"
 

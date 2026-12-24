@@ -268,7 +268,7 @@ if ($is_editing) {
 							<div class="vcm-airbphotos-gallery-thumb">
 								<div class="vcm-airbphotos-gallery-thumb-inner">
 									<div class="vcm-airbphotos-gallery-thumb-img">
-										<img src="<?php echo $photo; ?>" class="vcm-airbphotos-img check-img-size" data-large-url="<?php echo $this->escape($photo); ?>" data-caption="" data-propgallery="<?php echo $this->listing->id; ?>" />
+										<img src="<?php echo $photo; ?>" class="vcm-airbphotos-img check-img-size" loading="lazy" data-large-url="<?php echo $this->escape($photo); ?>" data-caption="" data-propgallery="<?php echo $this->listing->id; ?>" />
 										<input type="hidden" class="vcm-hidden-inp-photo-url" name="listing[photos][]" value="<?php echo $this->escape($photo); ?>" />
 									</div>
 								</div>

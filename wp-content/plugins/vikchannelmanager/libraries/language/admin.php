@@ -9013,6 +9013,120 @@ class VikChannelManagerLanguageAdmin implements JLanguageHandler
 			case 'VCM_VRE_ORD_ROOM_RELATION_MODAL_EXISTS_MESSAGE':
 				$result = __('This order is assigned to a room booking.', 'vikchannelmanager');
 				break;
+			case 'VCM_REGEN_API_KEY_HELP':
+				$result = __('If you notice any suspicious activity, regenerate your API key.', 'vikchannelmanager');
+				break;
+			case 'VCM_REGEN_API_KEY':
+				$result = __('Regenerate API key', 'vikchannelmanager');
+				break;
+			case 'VCM_API_KEY_ROTATE_HELP':
+				$result = __('Your API key is a secret token used to authenticate requests, not a password. Keep it confidential and never share it. It may be rotated automatically periodically.', 'vikchannelmanager');
+				break;
+			case 'VCM_REGEN_API_KEY_CONFIRM':
+				$result = __('Do you want to regenerate your API key?', 'vikchannelmanager');
+				break;
+			case 'VCM_REGEN_API_KEY_SUCCESS':
+				$result = __('Your API key was successfully regenerated! No more actions should be taken from your side.', 'vikchannelmanager');
+				break;
+			case 'VCM_ICAL_EXPORT_URL':
+				$result = __('iCal Export URL', 'vikchannelmanager');
+				break;
+			case 'VCM_ICAL_EXPORT_URL_FORMAT':
+				$result = __('iCal Export URL Format', 'vikchannelmanager');
+				break;
+			case 'VCM_ICAL_EXPORT_URL_FORMAT_API':
+				$result = __('Same authentication for all listings', 'vikchannelmanager');
+				break;
+			case 'VCM_ICAL_EXPORT_URL_FORMAT_LISTING':
+				$result = __('Per-listing authentication', 'vikchannelmanager');
+				break;
+			case 'VCM_REGEN_ICAL_AUTH_HASH':
+				$result = __('Regenerate Authentication Hash', 'vikchannelmanager');
+				break;
+			case 'VCM_ICAL_PREV_INV_CONF':
+				$result = __('This action will invalidate the previous iCal export URLs.', 'vikchannelmanager');
+				break;
+			case 'VCM_ICAL_AUTH_TYPE_HELP':
+				$result = __('Choose the required authentication URL data type for allowing third-parties to access booking data.', 'vikchannelmanager');
+				break;
+			case 'VCM_SYSTEM':
+				$result = __('System', 'vikchannelmanager');
+				break;
+			case 'VCM_REDOWN_LATEV':
+				$result = __('(Re-)download latest version', 'vikchannelmanager');
+				break;
+			case 'VCM_AI_SETTING_CHATBOT_LABEL':
+				$result = __('Chatbot Auto-Responder', 'vikchannelmanager');
+				break;
+			case 'VCM_AI_SETTING_CHATBOT_DESC':
+				$result = __('Pre-reservation inquiries submitted by guests through the Chatbot will be automatically and instantly processed by AI.', 'vikchannelmanager');
+				break;
+			case 'VCM_APPTN_TITLE':
+				$result = __('Vik Channel Manager - Mobile App Translations', 'vikchannelmanager');
+				break;
+			case 'VCM_CUSTOM_TNS':
+				$result = __('Custom translations', 'vikchannelmanager');
+				break;
+			case 'VCM_CREATED_AT':
+				$result = __('Created at', 'vikchannelmanager');
+				break;
+			case 'VCM_UPDATED_AT':
+				$result = __('Updated at', 'vikchannelmanager');
+				break;
+			case 'VCM_LOCALE_TAG':
+				$result = __('Locale tag', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_SEARCH_PLCHLD':
+				$result = __('Search key, English or translation', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_ALL_STRINGS':
+				$result = __('All strings', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_MISSING':
+				$result = __('Missing', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_NEEDS_REVIEW':
+				$result = __('Need review', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_UNSAVED':
+				$result = __('Unsaved', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_KEY':
+				$result = __('Key', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_TN':
+				$result = __('Translation', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_ENG_CHANGED':
+				$result = __('English text changed.', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_TN_CORRECT':
+				$result = __('Translation is still correct', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_TN_SEARCH_NORES':
+				$result = __('No strings match your search.', 'vikchannelmanager');
+				break;
+			case 'VCM_TN_MISSING':
+				$result = __('Translate missing', 'vikchannelmanager');
+				break;
+			case 'VCM_EXPORT_JSON':
+				$result = __('Export JSON', 'vikchannelmanager');
+				break;
+			case 'VCM_IMPORT_JSON':
+				$result = __('Import JSON', 'vikchannelmanager');
+				break;
+			case 'VCM_INVALID_APP_TN_LOCALE':
+				$result = __('Enter a valid locale tag that the App does not include already, such as pt-BR.', 'vikchannelmanager');
+				break;
+			case 'VCM_APP_ENG_SOURCE_HELP':
+				$result = __('English source file, to translate with your own tool and import back', 'vikchannelmanager');
+				break;
+			case 'VCM_LOCALE_TAG_MAY_INVALID':
+				$result = __('The locale tag "%s" may not be valid.', 'vikchannelmanager');
+				break;
+			case 'VCM_DID_U_MEAN':
+				$result = __('Did you mean "%s"?', 'vikchannelmanager');
+				break;
 		}
 
 		return $result;

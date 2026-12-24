@@ -9,6 +9,7 @@ $next = Documents::next_version( $doc );
 $previous = $doc['previous_document_id'] ?? $meta['prior_copy'] ?? null;
 $author = $doc['created_by'] ? get_userdata( (int) $doc['created_by'] ) : false;
 $issued = ! empty( $doc['original_document_id'] );
+$is_fee = 'fee' === $doc['document_type'];
 $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( substr( $value, 0, 10 ) . ' UTC' ) ) : '—';
 ?>
 <div class="wrap krone-finance">
@@ -23,7 +24,7 @@ $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( sub
 	<?php endif; ?>
 	<?php if ( $valid ) { self::download_link( (int) $doc['id'] ); } ?>
 </div>
-<?php if ( $issued && in_array( $doc['document_type'], array( 'correction', 'replacement' ), true ) ) : ?>
+<?php if ( $issued && in_array( $doc['document_type'], array( 'correction', 'replacement', 'cancellation' ), true ) ) : ?>
 	<section id="kf-mail">
 	<h2>Dokumentenversand · Mailpit</h2>
 	<?php if ( isset( $_GET['kf_auto'] ) && is_string( $_GET['kf_auto'] ) ) : ?>
@@ -44,9 +45,20 @@ $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( sub
 		<p role="status"><strong><?php echo esc_html( DocumentMail::RESULTS[ $mail_result ] ); ?></strong></p>
 	<?php endif; ?>
 	<?php if ( $valid && ! empty( $doc['booking_id'] ) && 'local' === wp_get_environment_type() ) : ?>
-		<p>Testversand an die aktuelle E-Mail-Adresse der Buchung. Anhang: <?php echo esc_html( sanitize_file_name( $doc['invoice_number'] . '.pdf' ) ); ?></p>
+		<?php
+		try {
+			$bundle = DocumentMail::bundle( $doc );
+		} catch ( \Throwable $error ) {
+			$bundle = array();
+		}
+		?>
+		<?php if ( ! $bundle ) : ?>
+			<p>Vorgang unvollständig oder Belegzuordnung ungeklärt. Versand bitte prüfen.</p>
+		<?php else : ?>
+		<p>Testversand an die aktuelle E-Mail-Adresse der Buchung mit
+			<?php echo esc_html( implode( ', ', array_map( static fn( $part ) => sanitize_file_name( $part['invoice_number'] . '.pdf' ), $bundle ) ) ); ?></p>
 		<?php foreach ( array( 'de' => 'Deutsch', 'en' => 'Englisch' ) as $lang => $label ) : ?>
-			<?php $message = DocumentMail::message( $doc, $lang ); ?>
+			<?php $message = DocumentMail::message( $doc, $lang, $bundle ); ?>
 			<details>
 				<summary>Vorschau und Versand · <?php echo esc_html( $label ); ?></summary>
 				<p><strong><?php echo esc_html( $message['subject'] ); ?></strong></p>
@@ -60,21 +72,25 @@ $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( sub
 				</form>
 			</details>
 		<?php endforeach; ?>
+		<?php endif; ?>
 	<?php endif; ?>
 	<h3>Versandhistorie</h3>
 	<?php $history = DocumentMail::history( (int) $doc['id'] ); ?>
 	<?php if ( ! $history ) : ?><p>Noch kein Versandversuch.</p><?php endif; ?>
 	<?php foreach ( array_reverse( $history ) as $entry ) : ?>
+		<?php if ( count( $entry['documents'] ?? array() ) > 1 ) : ?>
+			<strong>Gemeinsamer Versand von Storno und Ersatzrechnung</strong>
+		<?php endif; ?>
 		<p><?php echo esc_html( wp_date( 'd.m.Y H:i:s', $entry['time'] ) . ' · Benutzer #' . $entry['user'] . ( empty( $entry['automatic'] ) ? ' · Manuell · ' : ' · Automatisch · ' ) . strtoupper( $entry['lang'] ) . ' · ' . DocumentMail::RESULTS[ $entry['result'] ] ); ?></p>
 	<?php endforeach; ?>
 	</section>
 <?php endif; ?>
 <table class="widefat striped">
 <?php foreach ( array(
-	'Rechnungsnummer' => $doc['invoice_number'] ?? 'Ungeklärter Altbestand',
+	( $is_fee ? 'Belegnummer' : 'Rechnungsnummer' ) => $doc['invoice_number'] ?? 'Ungeklärter Altbestand',
 	'Dokumentart' => Documents::TYPES[ $doc['document_type'] ] ?? 'Altbestand',
 	( $issued ? 'Erstellt von' : 'Archiviert von' ) => $author ? $author->display_name : ( $doc['created_by'] ? 'Benutzer #' . (int) $doc['created_by'] : '—' ),
-	'Rechnungsdatum' => $calendar_date( $doc['issued_at'] ),
+	( $is_fee ? 'Belegdatum' : 'Rechnungsdatum' ) => $calendar_date( $doc['issued_at'] ),
 ) + ( isset( $meta['periods'] ) ? DocumentPdf::stay_labels( $meta['periods'] ) : array(
 	'Aufenthaltszeitraum laut PDF' => $doc['service_from'] && $doc['service_to'] ? $calendar_date( $doc['service_from'] ) . ' bis ' . $calendar_date( $doc['service_to'] ) : '—',
 ) ) + array(
@@ -91,7 +107,10 @@ $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( sub
 ) as $name => $value ) : ?>
 <tr><th><?php echo esc_html( $name ); ?></th><td><?php echo esc_html( $value ?: '—' ); ?></td></tr>
 <?php endforeach; ?>
-<?php if ( $issued ) : ?>
+<?php if ( $is_fee ) : ?>
+<tr><th>Stornorechnung</th><td><a href="<?php echo esc_url( add_query_arg( 'document', $previous, $base ) ); ?>">Archiv #<?php echo (int) $previous; ?></a></td></tr>
+<tr><th>Gebühr</th><td><?php echo esc_html( self::money( (int) $doc['gross_minor'], $doc['currency'] ) ); ?> · Echter Schadensersatz, nicht umsatzsteuerbar</td></tr>
+<?php elseif ( $issued ) : ?>
 <tr><th>Korrekturgrund</th><td><?php echo nl2br( esc_html( $meta['reason'] ?? '—' ) ); ?></td></tr>
 <?php endif; ?>
 </table>
@@ -105,7 +124,7 @@ $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( sub
 if ( 'invoice' === $doc['document_type'] ) {
 	require __DIR__ . '/document-lines.php';
 }
-if ( isset( Documents::TYPES[ $doc['document_type'] ] ) ) {
+if ( ! $is_fee && isset( Documents::TYPES[ $doc['document_type'] ] ) ) {
 	try {
 		$chain = Documents::chain( $doc );
 		$remaining = $lines;
@@ -125,24 +144,70 @@ if ( isset( Documents::TYPES[ $doc['document_type'] ] ) ) {
 		require __DIR__ . '/document-chain.php';
 		$root = (int) $chain[0]['id'];
 		$pending = DocumentIssue::pending( $root );
-		if ( $pending ) :
+		$last = end( $chain );
+		$archived_fee = 'cancellation' === $last['document_type'] ? Documents::fee_for( (int) $last['id'] ) : null;
+		if ( $archived_fee ) :
+			?>
+			<p>Gebührenbeleg <a href="<?php echo esc_url( add_query_arg( 'document', $archived_fee['id'], $base ) ); ?>"><?php echo esc_html( $archived_fee['invoice_number'] ); ?></a> archiviert.</p>
+			<?php
+		elseif ( $pending ) :
 			?>
 			<div class="kf-issue">
 				<p><strong>Ausstellung unterbrochen.</strong> Vorgang #<?php echo (int) $pending['id']; ?> vom <?php echo esc_html( $pending['approved_at'] ); ?> ist noch offen.</p>
 				<?php if ( current_user_can( 'manage_options' ) && current_user_can( self::CAP ) ) : ?>
 					<?php foreach ( json_decode( $pending['pending'], true )['drafts'] as $type => $draft ) : ?>
-					<p>Noch auszustellen: <?php echo esc_html( Documents::TYPES[ $type ] . ' · ' . self::money( array_sum( array_column( $draft[1], 'gross' ) ), $doc['currency'] ) ); ?></p>
+					<p>Noch auszustellen: <?php echo esc_html( Documents::TYPES[ $type ] . ' · ' . self::money( 'fee' === $type ? $draft[1]['total'] : array_sum( array_column( $draft[1], 'gross' ) ), $doc['currency'] ) ); ?></p>
 					<?php endforeach; ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=krone_finance_issue' ) ); ?>">
 					<?php wp_nonce_field( 'kf_issue_' . $root . '_' . $pending['id'], 'kf_issue_nonce' ); ?>
 					<input type="hidden" name="kf_document" value="<?php echo $root; ?>">
 					<input type="hidden" name="kf_resume" value="<?php echo (int) $pending['id']; ?>">
+					<?php if ( 'fee' === $type ) : ?>
+						<input type="hidden" name="kf_kind" value="fee">
+					<?php endif; ?>
 					<label><input type="checkbox" name="kf_confirm" value="1" required> Ich bestätige die Fortsetzung mit den bereits freigegebenen Daten.</label>
 					<button class="button button-primary" type="submit">Ausstellung fortsetzen</button>
 				</form>
 				<?php endif; ?>
 			</div>
 			<?php
+		elseif ( 'cancellation' === $doc['document_type'] && ! $remaining && $doc['id'] === end( $chain )['id'] ) :
+			try {
+				$fee = self::fee_context( $chain );
+				if ( $fee ) :
+					$details = $fee['details'];
+					$paid = $fee['data']['paid'];
+					?>
+					<h3><?php echo $details['no_show'] ? 'No-Show-Gebühr' : 'Stornierungsgebühr'; ?> · Entwurf</h3>
+					<?php foreach ( $details['lines'] as $line ) : ?>
+						<p>Zimmer <?php echo (int) $line['room']; ?> · Erste Nacht abzüglich Frühstück
+							<?php echo esc_html( self::money( $line['base'], $doc['currency'] ) . ' × ' . str_replace( '.', ',', $details['percent'] ) . ' % = ' . self::money( $line['fee'], $doc['currency'] ) ); ?></p>
+					<?php endforeach; ?>
+					<p>Gebühr <?php echo esc_html( self::money( $details['total'], $doc['currency'] ) ); ?> ·
+						Zahlungsstand <?php echo esc_html( self::money( $paid, $doc['currency'] ) ); ?> ·
+						Erstattungsbedarf <?php echo esc_html( self::money( max( 0, $paid - $details['total'] ), $doc['currency'] ) ); ?></p>
+					<form method="post" target="_blank" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php wp_nonce_field( 'kf_fee_' . $doc['id'], 'kf_nonce' ); ?>
+						<input type="hidden" name="action" value="krone_finance_preview">
+						<input type="hidden" name="kf_document" value="<?php echo (int) $doc['id']; ?>">
+						<button class="button" name="kf_pdf" value="fee_preview">PDF-Vorschau der Gebühr öffnen</button>
+					</form>
+					<?php if ( current_user_can( 'manage_options' ) && current_user_can( self::CAP ) ) : ?>
+					<form class="kf-issue" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=krone_finance_issue' ) ); ?>">
+						<?php wp_nonce_field( 'kf_issue_' . $root . '_0', 'kf_issue_nonce' ); ?>
+						<?php wp_nonce_field( $fee['action'], 'kf_fee_nonce', false ); ?>
+						<input type="hidden" name="kf_document" value="<?php echo $root; ?>">
+						<input type="hidden" name="kf_kind" value="fee">
+						<label><input type="checkbox" name="kf_confirm" value="1" required> Ich bestätige die verbindliche Ausstellung mit Nummernvergabe und Archivierung.</label>
+						<button class="button button-primary" type="submit">Gebührenbeleg verbindlich erstellen</button>
+						<p>Kein Versand und keine Zahlung oder Erstattung.</p>
+					</form>
+					<?php endif; ?>
+					<?php
+				endif;
+			} catch ( \DomainException $error ) {
+				echo '<p>' . esc_html( $error->getMessage() ) . '</p>';
+			}
 		elseif ( 'invoice' === $doc['document_type'] && ( $remaining || 1 === count( $chain ) || 'correction' === end( $chain )['document_type'] ) ) :
 			self::correction_preview( $doc, $remaining, $status, $next );
 		endif;

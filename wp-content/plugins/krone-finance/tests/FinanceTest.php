@@ -6,6 +6,12 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 defined( 'ABSPATH' ) || define( 'ABSPATH', dirname( __DIR__ ) );
 require_once __DIR__ . '/../includes/Finance.php';
+require_once __DIR__ . '/../includes/CancellationPolicy.php';
+require_once __DIR__ . '/../includes/CancellationSnapshot.php';
+
+function get_option( $key, $default = false ) {
+	return $GLOBALS['finance_options'][ $key ] ?? $default;
+}
 
 function event( $type, $total, $amount = null, $ref = null ): array {
 	return array(
@@ -139,6 +145,30 @@ foreach ( array( 'D' => 0, 'E' => 80 ) as $label => $fee ) {
 }
 $d['canc_fee'] = null;
 check( 'Unknown fee', $d, array( 'balance' => null ) );
+$legacy = array(
+	'id' => 17, 'status' => 'cancelled', 'canc_fee' => null, 'total' => 140, 'totpaid' => 140, 'refund' => 70,
+	'channel' => '', 'idorderota' => '', 'currency' => 'EUR',
+	'history' => array(
+		event( 'NP', 140 ), event( 'P0', 140, 140, 'pi_first' ), event( 'MW', 210 ),
+		event( 'PN', 210, 70, 'pi_second' ), event( 'BI', 210 ), event( 'MB', 140 ),
+		event( 'RF', 140, 70 ), array( 'idorder' => 17 ) + event( 'CW', 140 ), event( 'CT', 140 ),
+	),
+);
+check( 'Legacy self-cancellation', $legacy, array(
+	'due' => 0, 'paid' => 21000, 'refund' => 7000, 'net' => 14000, 'balance' => 14000, 'issues' => array(),
+) );
+$finance_options['krone_finance_cancellation_17'] = array(
+	'ota' => false, 'timezone' => 'Europe/Berlin',
+	'rooms' => array( array( 'free_cancellation' => 1, 'last_free_date' => '2025-12-31', 'first_night_cents' => 7000 ) ),
+	'supplement' => array( 'late' => '80', 'base' => 'first_night', 'breakfast' => true, 'extras' => false ),
+);
+check( 'Historical charge', $legacy, array( 'due' => 5600, 'balance' => 8400 ) );
+check( 'Explicit zero', array( 'canc_fee' => '0.00' ) + $legacy, array( 'due' => 0, 'balance' => 14000 ) );
+check( 'Explicit charge', array( 'canc_fee' => '80.00' ) + $legacy, array( 'due' => 8000, 'balance' => 6000 ) );
+$finance_options['krone_finance_cancellation_17']['rooms'][0]['last_free_date'] = '2026-01-01';
+check( 'Historical free day', $legacy, array( 'due' => 0 ) );
+$finance_options['krone_finance_cancellation_17'] = array();
+check( 'Incomplete snapshot', $legacy, array( 'due' => null, 'balance' => null ) );
 $partial = $base;
 $partial['totpaid'] = '100.05';
 $partial['history'][1] = event( 'P0', 330, '100.05', 'pi_d' );

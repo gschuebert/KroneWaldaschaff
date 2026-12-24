@@ -12,7 +12,7 @@
 defined('ABSPATH') or die('No script kiddies please!');
 
 // Software version
-define('VIKCHANNELMANAGER_SOFTWARE_VERSION', '1.9.30');
+define('VIKCHANNELMANAGER_SOFTWARE_VERSION', '1.9.35');
 
 // Base path
 define('VIKCHANNELMANAGER_BASE', dirname(__FILE__));

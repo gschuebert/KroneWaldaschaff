@@ -9,7 +9,20 @@ final class Documents {
 		'correction'   => 'Rechnungskorrektur',
 		'cancellation' => 'Stornorechnung',
 		'replacement'  => 'Ersatzrechnung',
+		'fee'          => 'Gebührenbeleg',
 	);
+
+	public static function fee_for( int $cancellation ): ?array {
+		global $wpdb;
+		$table = Database::documents();
+		$row = $wpdb->get_row( $wpdb->prepare(
+			"SELECT id, invoice_number FROM $table WHERE document_type = 'fee' AND previous_document_id = %d", $cancellation
+		), ARRAY_A );
+		if ( $wpdb->last_error ) {
+			throw new \RuntimeException( 'Gebührenbeleg nicht prüfbar.' );
+		}
+		return $row;
+	}
 
 	/** Only explicit correction links belong here. A prior PDF version is not a correction. */
 	public static function chain( array $doc ): array {
@@ -37,7 +50,14 @@ final class Documents {
 	/** File already verified. Insert together with positions, number and operation progress. */
 	public static function store_issued( array $original, array $op, array $data, array $lines, array $file, string $key ): int {
 		global $wpdb;
-		$details = array( 'operation' => (int) $op['id'], 'reason' => $data['reason'] );
+		$fee = 'fee' === $data['type'];
+		$details = array( 'operation' => (int) $op['id'] );
+		if ( $fee ) {
+			$details['fee'] = $lines;
+			$details['paid'] = $data['paid'];
+		} else {
+			$details['reason'] = $data['reason'];
+		}
 		if ( isset( $data['periods'] ) ) {
 			$details['periods'] = $data['periods'];
 			$dates = $data['periods']['stay'];
@@ -56,14 +76,21 @@ final class Documents {
 			'archived_at' => gmdate( 'Y-m-d H:i:s' ), 'created_by' => $op['approved_by'],
 			'details' => wp_json_encode( $details ),
 		);
-		foreach ( array( 'net', 'tax', 'gross' ) as $field ) {
-			$row[ $field . '_minor' ] = array_sum( array_column( $lines, $field ) );
+		if ( $fee ) {
+			// Non-taxable damages have no VAT breakdown.
+			$row['gross_minor'] = $lines['total'];
+		} else {
+			foreach ( array( 'net', 'tax', 'gross' ) as $field ) {
+				$row[ $field . '_minor' ] = array_sum( array_column( $lines, $field ) );
+			}
 		}
 		if ( 1 !== $wpdb->insert( Database::documents(), $row ) ) {
 			throw new \RuntimeException( 'Archivbeleg konnte nicht gespeichert werden.' );
 		}
 		$id = (int) $wpdb->insert_id;
-		DocumentLines::save_issued( $id, $lines );
+		if ( ! $fee ) {
+			DocumentLines::save_issued( $id, $lines );
+		}
 		DocumentNumbers::link( $key, $file['reference'], $id );
 		Corrections::remaining( self::chain( $original ) );
 		return $id;

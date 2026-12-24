@@ -36,6 +36,9 @@ try {
 		numbers_check( 'E-2026-0001' === DocumentNumbers::reserve( 'replacement', 'third', 1, 3, $new_year ), 'Replacement replay' );
 		DocumentNumbers::link( 'second', 'S-2026-0001', 3 );
 		numbers_check( 'S-2026-0001' === DocumentNumbers::predecessor( 1, 3, 'replacement' ), 'Existing cancellation predecessor' );
+		numbers_check( 'S-2026-0001' === DocumentNumbers::predecessor( 1, 3, 'fee' ), 'Fee references cancellation' );
+		numbers_check( 'G-2026-0001' === DocumentNumbers::reserve( 'fee', 'fee-1', 1, 3, $year_end ), 'Independent fee series' );
+		numbers_check( 'G-2026-0001' === DocumentNumbers::reserve( 'fee', 'fee-1', 1, 3, $new_year ), 'Fee replay across years' );
 		try {
 			DocumentNumbers::predecessor( 1, 3, 'replacement', true );
 			numbers_check( false, 'Unexpected cancellation in standalone mode' );

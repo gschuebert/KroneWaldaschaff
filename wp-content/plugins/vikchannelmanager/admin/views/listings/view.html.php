@@ -21,6 +21,7 @@ class VikChannelManagerViewlistings extends JViewUI
 		$module = VikChannelManager::getActiveModule(true);
 
 		$app = JFactory::getApplication();
+		$dbo = JFactory::getDbo();
 		$lim = $app->getUserStateFromRequest("com_vikchannelmanager.limit", 'limit', $app->get('list_limit'), 'int');
 		$lim0 = VikRequest::getVar('limitstart', 0, '', 'int');
 		$navbut = '';
@@ -30,9 +31,9 @@ class VikChannelManagerViewlistings extends JViewUI
 
 		VCM::load_css_js();
 
-		$api_key = VikChannelManager::getApiKey(true);
+		$icalExportUrlFormat = VCMFactory::getConfig()->getString('ical_export_url_format', 'api_hash');
 
-		$dbo = JFactory::getDbo();
+		$api_key = VikChannelManager::getApiKey(true);
 
 		$q = "SELECT * FROM `#__vikchannelmanager_listings` WHERE `channel`=".$dbo->quote($module['uniquekey'] . (isset($module['ical_channel']) ? '-' . $module['ical_channel']['id'] : '')).";";
 		$dbo->setQuery($q);
@@ -49,15 +50,19 @@ class VikChannelManagerViewlistings extends JViewUI
 		}
 
 		foreach ($vb_rooms as $index => $r) {
-			$vb_rooms[$index]['retrieval_url'] = "";
+			$vb_rooms[$index]['retrieval_url'] = '';
 			$vb_rooms[$index]['id_assoc'] = -1;
+
 			/**
 			 * The download URL points internally.
 			 * 
 			 * @since 	1.8.23
+			 * @since 	1.9.32 added support to "per-listing authentication" iCal export URL
 			 */
-			$vb_rooms[$index]['prev_download_url'] = "https://e4jconnect.com/ical/" . $module['name'] . "/$api_key/" . $r['id'];
 			$vb_rooms[$index]['download_url'] = JUri::root() . 'index.php?option=com_vikchannelmanager&task=get_ical&id_room=' . $r['id'] . '&auth=' . md5($api_key);
+			if ($icalExportUrlFormat === 'listing_hash') {
+				$vb_rooms[$index]['download_url'] = JUri::root() . 'index.php?option=com_vikchannelmanager&task=get_ical&id_room=' . $r['id'] . '&auth=' . VikChannelManager::getIcalListingHash((int) $r['id']);
+			}
 
 			foreach ($properties as $p) {
 				if ($r['id'] == $p['id_vb_room']) {
@@ -67,6 +72,7 @@ class VikChannelManagerViewlistings extends JViewUI
 			}
 		}
 
+		$this->icalExportUrlFormat = $icalExportUrlFormat;
 		$this->listings = $vb_rooms;
 		$this->module = $module;
 		$this->navbut = $navbut;

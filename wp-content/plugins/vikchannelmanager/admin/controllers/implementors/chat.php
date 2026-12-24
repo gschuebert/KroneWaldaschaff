@@ -929,8 +929,8 @@ class VCMControllerImplementorChat extends JControllerAdmin
 				'application/pdf' => '.pdf',
 			];
 
-			// get mime-type from data-uri
-			if (preg_match('/data:(.+);base64,?/', $datauri, $matches) && isset($allowed_mime_types[$matches[1]]))
+			// get mime-type from data-uri by preventing regex errors like "Backtrack limit exhausted" for large files
+			if (preg_match('/data:(.+);base64,?/', substr($datauri, 0, 64), $matches) && isset($allowed_mime_types[$matches[1]]))
 			{
 				do
 				{

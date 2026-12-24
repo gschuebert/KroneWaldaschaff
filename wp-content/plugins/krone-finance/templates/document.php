@@ -31,6 +31,9 @@ $page = static function () use ( $pdf, $resources, $cell, $rule, $data, $gold, $
 		$pdf->Rect( 134, 15, 58, 9, 'F', array(), $cream );
 		$cell( 134, 17, 58, 'ENTWURF  /  MUSTER', 9, 'B', 'C', $gold );
 	}
+	if ( isset( $data['booking_reference'] ) ) {
+		$cell( 84, 18, 108, $data['booking_reference'], 9, '', 'R' );
+	}
 	$cell( 84, 26, 108, $data['reference'], 10, 'B', 'R' );
 	$rule( 36 );
 	$pdf->SetFont( 'times', '', 24 );
@@ -41,7 +44,7 @@ $page = static function () use ( $pdf, $resources, $cell, $rule, $data, $gold, $
 	return 56;
 };
 $y = $page();
-$cell( 18, $y, 85, 'RECHNUNGSEMPFÄNGER', 8, 'B', 'L', $gold );
+$cell( 18, $y, 85, $is_fee ? 'BELEGEMPFÄNGER' : 'RECHNUNGSEMPFÄNGER', 8, 'B', 'L', $gold );
 $cell( 111, $y, 81, 'BEZUG', 8, 'B', 'L', $gold );
 $pdf->SetFont( 'helvetica', '', 10 );
 $pdf->SetTextColorArray( $ink );
@@ -51,7 +54,7 @@ $y += 7;
 $refs = array( 'Rechnung' => $data['original'], 'Vom' => $data['original_date'] );
 $refs += isset( $data['periods'] ) ? DocumentPdf::stay_labels( $data['periods'] ) : array( 'Aufenthalt' => $data['stay'] );
 if ( ! empty( $data['previous'] ) ) {
-	$refs['Vorbeleg'] = $data['previous'];
+	$refs[ $is_fee ? 'Stornorechnung' : 'Vorbeleg' ] = $data['previous'];
 }
 foreach ( $refs as $label => $value ) {
 	$cell( 111, $y, 24, $label, 9, '', 'L', $muted );
@@ -70,6 +73,44 @@ $y = $pdf->GetY() + 8;
 if ( $y > 266 ) {
 	throw new \DomainException( 'Begründung zu lang für das Seitenlayout.' );
 }
+if ( $is_fee ) :
+	$first = true;
+	foreach ( $lines as $item ) {
+		if ( $y + ( $first ? 21 : 11 ) > 268 ) {
+			$y = $page();
+			$first = true;
+		}
+		if ( $first ) {
+			$pdf->Rect( 18, $y, 174, 10, 'F', array(), $ink );
+			foreach ( array( 'Zimmer', 'Erste Nacht', 'Abzug Frühstück', 'Grundlage', 'Gebühr' ) as $i => $label ) {
+				$cell( 21 + 34 * $i, $y + 2.5, 32, $label, 9, 'B', $i ? 'R' : 'L', array( 255, 255, 255 ) );
+			}
+			$first = false;
+			$y += 10;
+		}
+		$cell( 21, $y + 3, 32, (string) $item['room'], 9 );
+		foreach ( array( 'night', 'breakfast', 'base', 'fee' ) as $i => $key ) {
+			$cell( 55 + 34 * $i, $y + 3, 32, $money( 'breakfast' === $key ? -$item[ $key ] : $item[ $key ] ), 9, 'fee' === $key ? 'B' : '', 'R' );
+		}
+		$y += 11;
+		$rule( $y );
+	}
+	if ( $y + 76 > 268 ) {
+		$y = $page();
+	}
+	$cell( 21, $y + 3, 115, 'Gesamtbetrag', 11, 'B' );
+	$cell( 136, $y + 3, 53, $money( $data['fee'] ), 11, 'B', 'R' );
+	$cell( 18, $y + 15, 174, 'Echter Schadensersatz. Der Betrag ist nicht umsatzsteuerbar. Es wird keine Umsatzsteuer ausgewiesen.', 9, '', 'L', $muted );
+	$cell( 18, $y + 29, 174, 'ZAHLUNGSÜBERSICHT', 8, 'B', 'L', $gold );
+	$cell( 18, $y + 37, 115, 'Bereits geleistete Zahlung' );
+	$cell( 136, $y + 37, 53, $money( $data['paid'] ), 10, '', 'R' );
+	$cell( 18, $y + 45, 115, 'Abzüglich Gebühr' );
+	$cell( 136, $y + 45, 53, $money( -$data['fee'] ), 10, '', 'R' );
+	$balance = $data['paid'] - $data['fee'];
+	$pdf->Rect( 18, $y + 55, 174, 13, 'F', array(), $cream );
+	$cell( 21, $y + 59, 115, $balance < 0 ? 'Offener Betrag' : 'Erstattungsbetrag', 11, 'B' );
+	$cell( 136, $y + 59, 53, $money( abs( $balance ) ), 12, 'B', 'R' );
+else :
 $columns = static function ( $y, $values, $style = '', $color = null ) use ( $cell ) {
 	foreach ( array( 100, 121, 145, 169 ) as $index => $x ) {
 		$cell( $x, $y, $index ? 20 : 16, $values[ $index ], 9, $style, 'R', $color );
@@ -143,6 +184,7 @@ foreach ( $summary as $label => $value ) {
 $pdf->Rect( 18, $y, 174, 13, 'F', array(), $cream );
 $cell( 21, $y + 4, 115, 'replacement' === $type ? 'Neuer Rechnungswert' : 'Verbleibender Rechnungswert', 11, 'B' );
 $cell( 136, $y + 4, 53, $money( $remaining ), 12, 'B', 'R' );
+endif;
 $count = $pdf->getNumPages();
 for ( $i = 1; $i <= $count; ++$i ) {
 	$pdf->setPage( $i );

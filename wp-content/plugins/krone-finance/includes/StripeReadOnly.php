@@ -32,6 +32,10 @@ final class StripeReadOnly {
 		}
 	}
 
+	public static function refunds( \Stripe\StripeClient $client, string $reference ): iterable {
+		return $client->refunds->all( array( 'payment_intent' => $reference ) )->autoPagingIterator();
+	}
+
 	public static function amounts( object $list, string $reference, string $currency ): ?array {
 		if ( false !== ( $list->has_more ?? null ) || ! is_array( $list->data ?? null ) ) {
 			return null;
@@ -51,7 +55,7 @@ final class StripeReadOnly {
 				! is_int( $amount ) || $amount <= 0 || ! is_int( $refund ) || $refund < 0 || $refund > $amount ) {
 				return null;
 			}
-			$result = compact( 'amount', 'refund' );
+			$result = compact( 'amount', 'refund' ) + array( 'charge' => $charge->id ?? null );
 		}
 		return $result;
 	}

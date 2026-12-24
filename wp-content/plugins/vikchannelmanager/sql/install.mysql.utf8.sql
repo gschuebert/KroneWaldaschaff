@@ -11,6 +11,39 @@ CREATE TABLE IF NOT EXISTS `#__vikchannelmanager_roomsxref` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_general_ci AUTO_INCREMENT=1 ;
 
+CREATE TABLE IF NOT EXISTS `#__vikchannelmanager_app_tn_strings` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `string_key` varchar(256) NOT NULL,
+  `definition` text NOT NULL,
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `removed_at` datetime DEFAULT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `string_key` (`string_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_general_ci AUTO_INCREMENT=1 ;
+
+CREATE TABLE IF NOT EXISTS `#__vikchannelmanager_app_tn_languages` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `locale` varchar(35) NOT NULL,
+  `published` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `locale` (`locale`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_general_ci AUTO_INCREMENT=1 ;
+
+CREATE TABLE IF NOT EXISTS `#__vikchannelmanager_app_tn_translations` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `language_id` int(10) unsigned NOT NULL,
+  `string_id` int(10) unsigned NOT NULL,
+  `translation` text NOT NULL,
+  `source_hash` char(32) NOT NULL,
+  `origin` varchar(10) NOT NULL DEFAULT 'manual',
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `language_string` (`language_id`, `string_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_general_ci AUTO_INCREMENT=1 ;
+
 CREATE TABLE IF NOT EXISTS `#__vikchannelmanager_balancer_rules` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(64) DEFAULT NULL,
@@ -490,6 +523,9 @@ INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES('tac_accoun
 INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES('tac_api_key', '');
 INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES('pro_level', '15');
 INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES('av_window', '3');
+
+INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES('ical_export_url_format', 'listing_hash');
+INSERT INTO `#__vikchannelmanager_config` (`param`,`setting`) VALUES('ical_privacy_fields', '["email","customer"]');
 
 INSERT INTO `#__vikchannelmanager_hotel_details` (`key`,`value`,`required`) VALUES('name', '', 1);
 INSERT INTO `#__vikchannelmanager_hotel_details` (`key`,`value`,`required`) VALUES('street', '', 1);

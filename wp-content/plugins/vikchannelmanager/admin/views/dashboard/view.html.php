@@ -288,7 +288,7 @@ class VikChannelManagerViewDashboard extends JViewUI
 		 * @since 	1.8.27
 		 */
 		$base_bc_layouts_dir = VCM_ADMIN_PATH . DIRECTORY_SEPARATOR . 'helpers' . DIRECTORY_SEPARATOR . 'bc' . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'layouts';
-		if (!is_dir(VCM_SITE_PATH . DIRECTORY_SEPARATOR . 'layouts') && is_dir($base_bc_layouts_dir))
+		if (!is_dir(VCM_ADMIN_PATH . DIRECTORY_SEPARATOR . 'layouts') && is_dir($base_bc_layouts_dir))
 		{
 			// always attempt to include the Folder class
 			jimport('joomla.filesystem.folder');

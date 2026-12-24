@@ -10242,11 +10242,11 @@ table.vcm-list-table tbody tr .vcm-highlighted-td {
  .vbo-modal-overlay-block .vbo-modal-overlay-content.vbo-modal-prompt {
 	width: 400px;
 	max-width: 70%;
-	height: 200px;
+	height: 220px;
 	
 	.vbo-modal-overlay-content-body-scroll {
 		padding: 20px;
-		height: calc(100% - 120px);
+		height: calc(100% - 160px);
 	}
 }
 .vbo-modal-overlay-block .vbo-modal-overlay-content.vbo-modal-rounded {

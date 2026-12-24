@@ -11,7 +11,7 @@
 // No direct access to this file
 defined('ABSPATH') or die('No script kiddies please!');
 
-JHTML::_('behavior.tooltip');
+JHtml::_('behavior.tooltip');
 
 $vcm_app 	= new VikApplication(VersionListener::getID());
 $module 	= $this->module;
@@ -52,6 +52,44 @@ if ($canpull === true) {
 
 <form action="index.php" name="adminForm" id="adminForm" method="post">
 
+	<div class="vcm-admin-container vcm-admin-container-compact">
+		<div class="vcm-config-maintab-left">
+			<fieldset class="adminform">
+				<div class="vcm-params-wrap">
+					<legend class="adminlegend"><?php echo JText::_('VCMMENUSETTINGS'); ?></legend>
+					<div class="vcm-params-container">
+						<div class="vcm-param-container">
+							<div class="vcm-param-label"><?php echo JText::_('VCM_ICAL_EXPORT_URL_FORMAT'); ?></div>
+							<div class="vcm-param-setting">
+								<select name="ical_export_url_format">
+									<option value="listing_hash"<?php echo $this->icalExportUrlFormat === 'listing_hash' ? ' selected="selected"' : ''; ?>><?php echo JText::_('VCM_ICAL_EXPORT_URL_FORMAT_LISTING'); ?></option>
+									<option value="api_hash"<?php echo $this->icalExportUrlFormat === 'api_hash' ? ' selected="selected"' : ''; ?>><?php echo JText::_('VCM_ICAL_EXPORT_URL_FORMAT_API'); ?></option>
+								</select>
+								<span class="vcm-param-setting-comment"><?php echo JText::_('VCM_ICAL_AUTH_TYPE_HELP'); ?></span>
+							</div>
+						</div>
+					<?php
+					if ($this->icalExportUrlFormat === 'listing_hash') {
+						?>
+						<div class="vcm-param-container">
+							<div class="vcm-param-label">&nbsp;</div>
+							<div class="vcm-param-setting">
+								<a
+									href="<?php echo VCMFactory::getPlatform()->getUri()->addCSRF('index.php?option=com_vikchannelmanager&task=ical_regenerate_auth_hash'); ?>"
+									class="btn btn-small btn-warning"
+									onclick='return confirm(<?php echo $this->escape(json_encode(JText::_('VCM_ICAL_PREV_INV_CONF'))); ?>)'
+								><?php echo JText::_('VCM_REGEN_ICAL_AUTH_HASH'); ?></a>
+							</div>
+						</div>
+						<?php
+					}
+					?>
+					</div>
+				</div>
+			</fieldset>
+		</div>
+	</div>
+
 	<div class="vcmlistingscont">
 		
 		<?php
@@ -83,8 +121,8 @@ if ($canpull === true) {
 						<!-- DETAILS URL -->
 						<div class="vcmpropertydetailsmiddle">
 							<div class="vcmpropertyurle4j">
-								<div class="vcmpropertyinputblock" title="<?php echo $dtitle; ?>">
-									<?php echo JText::_('VCMLISTINGLABELDOWNLOADURL'); ?>
+								<div class="vcmpropertyinputblock" title="<?php echo $this->escape($dtitle); ?>">
+									<?php echo JText::_('VCM_ICAL_EXPORT_URL'); ?>
 								</div>
 								<div class="vcmpropertyinputblock">
 									<input type="text" value="<?php echo $l['download_url']; ?>" onfocus="this.select();" readonly/>
@@ -119,8 +157,8 @@ if ($canpull === true) {
 							</div>
 							
 							<div class="vcmpropertyurlcha">
-								<div class="vcmpropertyinputblock" title="<?php echo $rtitle; ?>">
-									<?php echo JText::sprintf('VCMLISTINGLABELRETRIEVALURL', ucwords($module['name'])); ?>
+								<div class="vcmpropertyinputblock" title="<?php echo $this->escape($rtitle); ?>">
+									<?php echo JText::sprintf('VCMLISTINGLABELRETRIEVALURL', ($module['uniquekey'] == VikChannelManagerConfig::ICAL ? 'iCal' : ucwords($module['name']))); ?>
 								</div>
 								<div class="vcmpropertyinputblock">
 									<input type="text" value="<?php echo $l['retrieval_url']; ?>" name="urls[]" 
@@ -149,13 +187,14 @@ if ($canpull === true) {
 
 	<input type="hidden" name="task" value="listings" />
 	<input type="hidden" name="option" value="com_vikchannelmanager" />
+	<?php echo JHtml::_('form.token'); ?>
 	<?php echo $this->navbut; ?>
 
 </form>
 
 <script>
 	
-	jQuery(document).ready(function() {
+	jQuery(function() {
 		jQuery('.vcmpropertyinputblock').tooltip();
 	});
 	

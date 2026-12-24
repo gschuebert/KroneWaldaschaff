@@ -7,7 +7,7 @@ if ( PHP_SAPI !== 'cli' || defined( 'ABSPATH' ) ) {
 define( 'ABSPATH', __DIR__ );
 require_once __DIR__ . '/../includes/DocumentMail.php';
 
-function get_option( $key, $default ) { return $GLOBALS['options'][ $key ] ?? $default; }
+function get_option( $key, $default = false ) { return $GLOBALS['options'][ $key ] ?? $default; }
 function update_option( $key, $value, $autoload ) { $GLOBALS['options'][ $key ] = $value; return true; }
 function get_bloginfo( $key ) { return 'Testhotel'; }
 function wp_specialchars_decode( $text, $flags ) { return $text; }
@@ -22,17 +22,19 @@ function add_option( $key, $value, $unused, $autoload ) {
 function is_email( $address ) { return $address; }
 function ini_get( $key ) { return ''; } // No SMTP connection in unit tests.
 final class MailBooking {
+	public static function getAdminMail() { return 'admin@example.invalid'; }
 	public static function getBookingInfoFromID( $id ) { return $GLOBALS['order']; }
 }
 class_alias( MailBooking::class, 'VikBooking' );
 
 final class Documents {
-	public const TYPES = array( 'correction' => 'Rechnungskorrektur', 'replacement' => 'Ersatzrechnung' );
+	public const TYPES = array( 'correction' => 'Rechnungskorrektur', 'replacement' => 'Ersatzrechnung', 'cancellation' => 'Stornorechnung' );
+	public static function chain( $doc ) { return $GLOBALS['chain']; }
 	public static function find( $args ) { return array( $GLOBALS['doc'] ); }
 }
 final class Archive {
 	public static function verified( $doc ) {
-		if ( empty( $GLOBALS['valid'] ) ) {
+		if ( empty( $GLOBALS['valid'] ) || ! empty( $doc['broken'] ) ) {
 			throw new \RuntimeException();
 		}
 		return 'test';
@@ -57,6 +59,7 @@ foreach ( array( 'correction', 'replacement' ) as $type ) {
 $environment = 'production';
 mail_check( 'document' === DocumentMail::send( 3, 'de' ) && ! DocumentMail::history( 3 ), 'Nur lokal' );
 $environment = 'local';
+$doc['document_type'] = 'correction';
 mail_check( 'document' === DocumentMail::send( 3, 'de' ), 'Defektes Archiv' );
 $doc['document_type'] = 'invoice';
 mail_check( 'document' === DocumentMail::send( 3, 'en' ), 'Original ausgeschlossen' );
@@ -77,3 +80,29 @@ $order['lang'] = 'fr';
 mail_check( 'language' === DocumentMail::send( 7, 'auto' ), 'Unbekannte Sprache' );
 unset( $order['lang'] );
 mail_check( 'language' === DocumentMail::send( 8, 'auto' ), 'Fehlende Sprache' );
+$order['lang'] = 'de';
+$doc['details'] = '{"operation":3}';
+$doc['document_type'] = 'replacement';
+$doc['id'] = 10;
+$chain = array( array_replace( $doc, array( 'id' => 9, 'document_type' => 'cancellation', 'invoice_number' => 'STORNO' ) ), $doc );
+mail_check( $chain === DocumentMail::bundle( $doc ) && $chain === DocumentMail::bundle( $chain[0] ), 'Beide Archivseiten führen zum gleichen Paar' );
+mail_check( 'mail' === DocumentMail::send( 10, 'auto' ) && DocumentMail::history( 9 ) === DocumentMail::history( 10 ), 'Gemeinsame Historie' );
+$chain[0]['broken'] = true;
+mail_check( 'document' === DocumentMail::send( 10, 'de' ), 'Kein Teilversand' );
+$chain[0]['details'] = '{"operation":2}';
+mail_check( array( $doc ) === DocumentMail::bundle( $doc ), 'Kein fremdes Storno' );
+
+final class RefundOperations {
+	public static function notification_data( $booking, $key ) {
+		return array( 'amount_minor' => 1000, 'currency' => 'EUR', 'completed_at' => $GLOBALS['completed'] );
+	}
+}
+$completed = null;
+DocumentMail::refund_notice( 20, 'test', 'unknown' );
+DocumentMail::refund_notice( 20, 'test', 'unknown' );
+DocumentMail::refund_notice( 20, 'test', 'failed' );
+mail_check( array( 'unknown', 'failed' ) === array_column( get_option( 'kf_notice_history_20' ), 'type' ), 'Nur Verwaltung bei offenen und gescheiterten Erstattungen' );
+$completed = '2026-01-01';
+DocumentMail::refund_notice( 21, 'posted', 'success' );
+DocumentMail::refund_notice( 21, 'posted', 'success' );
+mail_check( array( 'refund', 'delivery', 'success' ) === array_column( get_option( 'kf_notice_history_21' ), 'type' ), 'Versandfehler ohne Wiederholung oder Endlosschleife' );

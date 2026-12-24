@@ -28,7 +28,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -60,7 +60,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
         VCMHttpDocument::getInstance($app)->json($rooms);
     }
 
-	/**
+    /**
      * End-point used to fetch room rates for the AI Assistant.
      * 
      * @return  void
@@ -69,7 +69,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -189,7 +189,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -270,7 +270,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -356,7 +356,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -566,7 +566,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -744,7 +744,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -888,7 +888,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -962,7 +962,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -1135,7 +1135,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -1529,7 +1529,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -1629,7 +1629,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -1765,7 +1765,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -1799,7 +1799,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -1892,7 +1892,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -2070,7 +2070,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -2128,7 +2128,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -2234,7 +2234,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -2322,7 +2322,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }
@@ -2439,7 +2439,7 @@ class VikChannelManagerControllerAitools extends JControllerAdmin
     {
         $app = JFactory::getApplication();
 
-        if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+        if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
             // 401 - Unauthorized
             VCMHttpDocument::getInstance($app)->close(401, JText::_('JERROR_ALERTNOAUTHOR'));
         }

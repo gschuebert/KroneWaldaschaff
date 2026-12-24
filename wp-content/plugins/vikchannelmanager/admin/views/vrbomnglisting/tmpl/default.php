@@ -808,7 +808,7 @@ if ($is_editing) {
 							<div class="vcm-airbphotos-gallery-thumb">
 								<div class="vcm-airbphotos-gallery-thumb-inner">
 									<div class="vcm-airbphotos-gallery-thumb-img">
-										<img src="<?php echo !empty($small_url) ? $small_url : $large_url; ?>" class="vcm-airbphotos-img" data-large-url="<?php echo !empty($large_url) ? $large_url : $small_url; ?>" data-caption="<?php echo $this->escape($caption); ?>" data-propgallery="<?php echo $this->listing->id; ?>" data-index="<?php echo $k; ?>" />
+										<img src="<?php echo !empty($small_url) ? $small_url : $large_url; ?>" class="vcm-airbphotos-img" data-large-url="<?php echo !empty($large_url) ? $large_url : $small_url; ?>" data-caption="<?php echo $this->escape($caption); ?>" data-propgallery="<?php echo $this->listing->id; ?>" data-index="<?php echo $k; ?>" loading="lazy" />
 										<input type="hidden" class="vcm-hidden-inp-photo-id" name="listing[images][<?php echo $k; ?>][id]" value="<?php echo $photo_id; ?>" />
 										<input type="hidden" class="vcm-hidden-inp-photo-url" name="listing[images][<?php echo $k; ?>][url]" value="<?php echo $this->escape($large_url); ?>" />
 										<input type="hidden" class="vcm-hidden-inp-photo-caption" name="listing[images][<?php echo $k; ?>][caption]" value="<?php echo $this->escape($caption); ?>" />
@@ -828,8 +828,15 @@ if ($is_editing) {
 						?>
 						</div>
 						<?php
-
-
+						if ($is_editing) {
+							?>
+						<div class="vcm-param-container">
+							<div class="vcm-param-setting">
+								<a href="index.php?option=com_vikchannelmanager&view=vrbomnglisting&idroomota=<?php echo $this->listing->id; ?>&reload_photos=1" class="btn btn-warning" onclick="return confirm('Listing photos will be reloaded from PMS. Continue?');"><?php VikBookingIcons::e('sync'); ?> Restore PMS Photos</a>
+							</div>
+						</div>
+							<?php
+						}
 					}
 					?>
 

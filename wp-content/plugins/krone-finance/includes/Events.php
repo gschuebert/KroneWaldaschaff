@@ -4,6 +4,15 @@ namespace Krone\Finance;
 defined( 'ABSPATH' ) || exit;
 
 final class Events {
+	public const UNVERIFIED_REFUND = 'Erstattungsreferenz nicht nachgewiesen';
+	private static array $pending_rates = array();
+	private static array $guest_refunds = array();
+
+	public static function remember_rates( $booking, $rooms, $rates ): void {
+		// VikBooking assigns the new ID to this same object after the hook.
+		self::$pending_rates = array( $booking, $rates );
+	}
+
 	public static function before_invoice( $booking, $args ): void {
 		self::archive_invoice( (int) ( $booking['id'] ?? 0 ) );
 	}
@@ -44,6 +53,18 @@ final class Events {
 		if ( ! isset( self::TYPES[ $record->type ?? '' ] ) ) {
 			return;
 		}
+		if ( in_array( $record->type, array( 'NC', 'NP', 'NB', 'NO', 'AN' ), true ) ) {
+			try {
+				$rates = array();
+				if ( self::$pending_rates && (int) ( self::$pending_rates[0]->id ?? 0 ) === (int) $record->idorder ) {
+					$rates = self::$pending_rates[1];
+					self::$pending_rates = array();
+				}
+				CancellationSnapshot::capture( $record, $rates );
+			} catch ( \Throwable $error ) {
+				error_log( 'Krone Finance: Stornierungsbedingungen für Historieneintrag ' . (int) $record->id . ' prüfen.' );
+			}
+		}
 		// BI precedes the final native update. Ignore driver notifications without a number.
 		if ( 'BI' === $record->type && str_starts_with( (string) $record->descr, '#' ) ) {
 			$id = (int) $record->idorder;
@@ -60,10 +81,47 @@ final class Events {
 			if ( ! $rows ) {
 				throw new \RuntimeException();
 			}
-			Journal::save( self::entry( $rows[0], false, $previous ) );
+			$entry = self::entry( $rows[0], false, $previous );
+			$booking = $entry['booking_id'];
+			if ( 'RF' === $entry['event_type'] && isset( self::$guest_refunds[ $booking ] ) &&
+				! $entry['transaction_reference'] && ! $entry['provider'] ) {
+				$context = self::$guest_refunds[ $booking ];
+				unset( self::$guest_refunds[ $booking ] );
+				$entry = StripeRefund::native_receipt( $entry, $context );
+			}
+			if ( ! Journal::save( $entry ) || 'recorded' !== $entry['status'] ) {
+				return;
+			}
+		} catch ( \Throwable $error ) {
+			error_log( 'Krone Finance: Historieneintrag ' . (int) $record->id . ' konnte nicht protokolliert werden.' );
+			return;
+		}
+		if ( ! in_array( $entry['event_type'], array( 'CW', 'CB' ), true ) || 'local' !== wp_get_environment_type() ) {
+			return;
+		}
+		try {
+			if ( 'CW' === $entry['event_type'] ) {
+				$context = StripeRefund::guest_context( $booking );
+				if ( ! $context ) {
+					return;
+				}
+				self::$guest_refunds[ $booking ] = $context;
+				add_action( 'shutdown', static function () use ( $booking ) {
+					$context = self::$guest_refunds[ $booking ] ?? null;
+					unset( self::$guest_refunds[ $booking ] );
+					if ( $context ) {
+						StripeRefund::guest_remainder( $booking, $context );
+					}
+				} );
+			} elseif ( is_admin() ) {
+				// Let VikBooking finish releasing the room before starting a separate refund transaction.
+				add_action( 'shutdown', static function () use ( $booking ) {
+					StripeRefund::backend_cancellation( $booking );
+				} );
+			}
 		} catch ( \Throwable $error ) {
 			// Never abort the native booking or expose transaction data in the log.
-			error_log( 'Krone Finance: Historieneintrag ' . (int) $record->id . ' konnte nicht protokolliert werden.' );
+			error_log( 'Krone Finance: Stornoabgleich für Buchung #' . $booking . ' prüfen.' );
 		}
 	}
 
@@ -131,7 +189,7 @@ final class Events {
 					$parent = RefundOperations::parent_payment( $data['kf_refund'], $row, $reference, $currency, $amount );
 				}
 				if ( ! $parent ) {
-					$issues[] = 'Erstattungsreferenz nicht nachgewiesen';
+					$issues[] = self::UNVERIFIED_REFUND;
 				}
 			} elseif ( ! $reference ) {
 				$issues[] = 'Zahlungsreferenz fehlt';

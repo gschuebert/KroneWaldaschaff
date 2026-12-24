@@ -91,4 +91,53 @@ try {
 } catch ( \DomainException $error ) {
 	draft_check( true, 'Incorrect cents rejected' );
 }
+$fee_data = array( 'previous' => 'MUSTER-S-2026-0001', 'paid' => 24000, 'currency' => 'EUR' ) + $base;
+$fee = array(
+	'booking' => 12345, 'date' => '2026-12-14', 'no_show' => false, 'tax' => 'damages', 'percent' => '80',
+	'lines' => array( array( 'room' => 1, 'night' => 8000, 'breakfast' => 1000, 'base' => 7000, 'fee' => 5600 ) ),
+	'total' => 5600,
+);
+foreach ( array( null, 'taxable' ) as $tax ) {
+	try {
+		DocumentPdf::fee_draft( $fee_data, array( 'tax' => $tax ) + $fee );
+		draft_check( false, 'Unconfirmed damages accepted' );
+	} catch ( \DomainException $error ) {
+		draft_check( true, 'No damages draft for other tax treatment' );
+	}
+}
+foreach ( array( 'Stornierungsgebühr', 'No-Show-Gebühr' ) as $index => $title ) {
+	if ( $index ) {
+		$fee['no_show'] = true;
+		$fee['lines'][] = array( 'room' => 2, 'night' => 12000, 'breakfast' => 2000, 'base' => 10000, 'fee' => 8000 );
+		$fee['total'] = 13600;
+		$fee_data['paid'] = 60000;
+	}
+	$bytes = DocumentPdf::fee_draft( $fee_data, $fee );
+	$parsed = $parser->parseContent( $bytes );
+	$text = preg_replace( '/\s+/u', ' ', $parsed->getText() );
+	draft_check( 1 === count( $parsed->getPages() ) && str_contains( $bytes, '/Subtype /Image' ), "$title layout and logo" );
+	foreach ( array( $title, 'ENTWURF', 'Kein gültiger Rechnungsbeleg', 'Buchung 12345', $fee_data['previous'],
+		$fee_data['original'], '80 %', '80,00', '-10,00', '70,00', '56,00', 'nicht umsatzsteuerbar',
+		$index ? '136,00' : '240,00', $index ? '464,00' : '184,00' ) as $needle ) {
+		draft_check( str_contains( $text, $needle ), "$title $needle" );
+	}
+	draft_check( ! preg_match( '/UMSATZSTEUERÜBERSICHT|USt\.|Netto|Brutto|Umsatzsteuer 0 %/u', $text ), 'No tax table' );
+	$samples[ $title ] = $bytes;
+}
+$fee['no_show'] = false;
+$fee['lines'] = array( $fee['lines'][0] );
+$fee['total'] = 5600;
+$fee_data['paid'] = 14000;
+$invalid_fee = $fee;
+$invalid_fee['total']++;
+try {
+	DocumentPdf::fee_draft( $fee_data, $invalid_fee );
+	draft_check( false, 'Incorrect fee total accepted' );
+} catch ( \DomainException $error ) {
+	draft_check( true, 'Incorrect fee total rejected' );
+}
+$text = $parser->parseContent( DocumentPdf::fee_draft( $fee_data, $fee ) )->getText();
+foreach ( array( '140,00', '56,00', '84,00', $fee_data['previous'], $fee_data['original'] ) as $expected ) {
+	draft_check( str_contains( $text, $expected ), "After partial refund $expected" );
+}
 return $samples;

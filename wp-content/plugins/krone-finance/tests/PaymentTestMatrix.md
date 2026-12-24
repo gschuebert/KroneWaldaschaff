@@ -317,3 +317,17 @@ Nach vollständiger Rücknahme der Positionen durch eine Rechnungskorrektur kann
 Isoliert geprüft wurden zwei Steuersätze, 220 EUR Brutto und 14,96 EUR Steuer, ein einzelner E-Entwurf, PDF-Ausgabe mit temporärer Nummerntabelle, Wiederholung desselben Vorgangs ohne weitere Nummer und Zurückweisung einer zweiten Ersatzrechnung in der Kette. Die Tests für den bisherigen Stornoablauf bestanden ebenfalls.
 
 Für Archiv #59 wurde über den VikBooking-Hook die Vorschau als PDF im Speicher geprüft. Keine dauerhafte Ausstellung oder Nummernvergabe. Die vollständige Bestätigung im Browser und die Archivierung dieses Belegs stehen aus.
+
+## Phase 7b · Referenzfälle C bis E · 22.12.2026
+
+Ausgangslage je Fall war eine bestätigte, vollständig bezahlte Buchung über 330 EUR. RefundOperationsTest.php nutzte verbindungslokale temporäre Tabellen, den VikBooking-Historienhook und den Stripe-SDK-Testclient mit simulierten Antworten. CorrectionsTest.php prüfte die Belegvorschauen separat.
+
+| Fall | Änderung und erwartete Erstattung | Ergebnis Zahlung und Journal | Ergebnis Beleg |
+|---|---|---|---|
+| C | Reduzierung auf 280 EUR, dann 160 EUR. Erwartet 50 und 120 EUR zurück | Zwei zugeordnete Erstattungen. Zahlungsstand zuerst 280, dann 160 EUR. Saldo jeweils 0 EUR | Korrekturen von −50 und −120 EUR. Verbleibend 160 EUR |
+| D | Kostenfreie Stornierung. Erwartet 330 EUR zurück | Eine Erstattung über 330 EUR. Zahlungsstand und Saldo 0 EUR | Vollständige Umkehr des Originals einschließlich Steuer. Restwert 0 EUR |
+| E | Stornierung mit 80 EUR Entgelt. Erwartet 250 EUR zurück | Eine Erstattung über 250 EUR. Zahlungsstand 80 EUR, Saldo 0 EUR | **Offen.** Der Vergleich erkennt −250 EUR. Das Vollstorno nimmt 330 EUR zurück. Für die verbleibenden 80 EUR fehlt ein Beleg. |
+
+Die Wiederholung jeder bestätigten Anforderung wurde abgewiesen. Es wurde kein zusätzlicher Erstattungsauftrag ausgelöst. Im ersten Lauf von C führten unterschiedliche Zeitbasen zur falschen Reihenfolge im Testjournal. Die Testdaten verwenden nun dieselbe Datumsfunktion wie VikBooking in site/helpers/history.php.
+
+Keine echten Anbieteraufrufe, keine dauerhafte Belegerstellung und kein Mailversand in diesen Tests. Die steuerliche Behandlung des Entgelts in E bleibt fachlich zu klären. Der vollständige Ablauf mit Browser und Sandbox ist separat nachzuweisen.

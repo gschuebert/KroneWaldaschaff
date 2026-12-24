@@ -148,7 +148,7 @@ if (is_array($this->listings_data) && count($this->listings_data)) {
 						?>
 						<div class="vcm-param-container">
 							<div class="vcm-param-setting">
-								<img src="<?php echo $main_photo; ?>" class="vcm-nice-picture" />
+								<img src="<?php echo $main_photo; ?>" class="vcm-nice-picture" loading="lazy" />
 							</div>
 						</div>
 						<?php

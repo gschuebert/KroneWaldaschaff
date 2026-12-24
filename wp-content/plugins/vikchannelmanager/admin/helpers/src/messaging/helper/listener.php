@@ -137,18 +137,37 @@ final class VCMMessagingHelperListener
                 $orderId = $otaresid;
                 $idOrderOTA = null;
             } else {
-                // find the VBO reservation ID from the given OTA reservation ID
+                /**
+                 * Find the PMS reservation ID from the given OTA (or PMS) reservation ID.
+                 * Certain channels may not support external IDs and may return the PMS ID.
+                 * 
+                 * @since 1.9.35 added support for PMS reservation ID.
+                 */
                 $query = $db->getQuery(true)
-                    ->select($db->qn('id'))
+                    ->select([
+                        $db->qn('id'),
+                        $db->qn('idorderota')
+                    ])
                     ->from($db->qn('#__vikbooking_orders'))
-                    ->where($db->qn('idorderota') . ' = ' . $db->q($otaresid))
                     ->where($db->qn('channel') . ' LIKE ' . $db->q("%{$this->channel['name']}%"));
-                
+                if (is_numeric($otaresid)) {
+                    // match both OTA and PMS reservation IDs
+                    $query->andWhere([
+                        $db->qn('idorderota') . ' = ' . $db->q($otaresid),
+                        '(' . $db->qn('id') . ' = ' . intval($otaresid) . ' AND ' . $db->qn('idorderota') . ' IS NOT NULL)',
+                    ], 'OR');
+                } else {
+                    // match only OTA reservation ID
+                    $query->where($db->qn('idorderota') . ' = ' . $db->q($otaresid));
+                }
+
                 $db->setQuery($query, 0, 1);
-                $orderId = (int) $db->loadResult();
-                $idOrderOTA = $otaresid;
+                $reservationRecord = $db->loadObject();
+
+                $orderId = (int) ($reservationRecord->id ?? 0);
+                $idOrderOTA = ($reservationRecord->idorderota ?? '') ?: $otaresid;
             }
-            
+
             if (!$orderId) {
                 // order not found, move on
                 continue;

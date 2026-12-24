@@ -18,7 +18,9 @@ final class DocumentIssue {
 				break;
 			}
 			$operation = $current;
-			if ( in_array( $doc['document_type'], array( 'correction', 'replacement' ), true ) ) {
+			// A replacement carries its cancellation as a second attachment.
+			if ( in_array( $doc['document_type'], array( 'correction', 'replacement' ), true ) ||
+				( 'cancellation' === $doc['document_type'] && $id === $last ) ) {
 				$ids[] = $id;
 			}
 		}
@@ -38,7 +40,7 @@ final class DocumentIssue {
 	}
 
 	/** Recalculate under the same lock as the chain update. Resume only by explicit operation ID. */
-	public static function run( int $root, int $resume, callable $calculate ): int {
+	public static function run( int $root, int $resume, callable $calculate, bool $fee = false ): int {
 		global $wpdb;
 		$table = Database::operations();
 		$lock = 'kf_issue_' . md5( DB_NAME . ':' . $table . ':' . $root );
@@ -60,10 +62,18 @@ final class DocumentIssue {
 				Archive::verified( $member );
 			}
 			$previous = (int) end( $chain )['id'];
+			if ( $fee && ( 'cancellation' !== end( $chain )['document_type'] || Corrections::remaining( $chain ) ||
+				Documents::fee_for( $previous ) ) ) {
+				throw new \DomainException( 'Stornorechnung prüfen. Ein Gebührenbeleg kann nur einmal ausgestellt werden.' );
+			}
 			if ( ! $op ) {
 				$payload = $calculate();
-				foreach ( $payload['drafts'] as $args ) {
-					DocumentPdf::draft( ...$args );
+				if ( $fee ) {
+					DocumentPdf::fee_draft( ...$payload['drafts']['fee'] );
+				} else {
+					foreach ( $payload['drafts'] as $args ) {
+						DocumentPdf::draft( ...$args );
+					}
 				}
 				$op = array(
 					'original_id' => $root, 'start_id' => $previous, 'previous_id' => $previous,
@@ -78,6 +88,9 @@ final class DocumentIssue {
 				throw new \DomainException( 'Belegkette hat sich geändert. Bitte manuell prüfen.' );
 			}
 			$payload = json_decode( $op['pending'], true, 512, JSON_THROW_ON_ERROR );
+			if ( $fee !== isset( $payload['drafts']['fee'] ) ) {
+				throw new \DomainException( 'Dokumentart des offenen Vorgangs prüfen.' );
+			}
 			foreach ( $payload['drafts'] as $type => [ $data, $lines ] ) {
 				$key = 'issue:' . $op['id'] . ':' . $type;
 				$where = array( 'id' => $op['id'], 'previous_id' => $op['previous_id'], 'completed_at' => null );

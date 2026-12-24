@@ -40,3 +40,6 @@ DROP TABLE IF EXISTS `#__vikchannelmanager_chat_async_jobs`;
 DROP TABLE IF EXISTS `#__vikchannelmanager_threads_users`;
 DROP TABLE IF EXISTS `#__vikchannelmanager_messaging_accounts`;
 DROP TABLE IF EXISTS `#__vikchannelmanager_booking_relations`;
+DROP TABLE IF EXISTS `#__vikchannelmanager_app_tn_strings`;
+DROP TABLE IF EXISTS `#__vikchannelmanager_app_tn_languages`;
+DROP TABLE IF EXISTS `#__vikchannelmanager_app_tn_translations`;

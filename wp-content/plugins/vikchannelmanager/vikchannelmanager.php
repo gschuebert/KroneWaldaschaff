@@ -3,7 +3,7 @@
 Plugin Name:  VikChannelManager
 Plugin URI:   https://vikwp.com
 Description:  Hotels Channel Manager complementary plugin of Vik Booking.
-Version:      1.9.30
+Version:      1.9.35
 Author:       E4J s.r.l.
 Author URI:   https://vikwp.com
 License:      GPL2
@@ -63,10 +63,6 @@ VikChannelManagerBuilder::setupHtmlHelpers();
 add_action('current_screen', array('VikChannelManagerScreen', 'options'));
 add_filter('set-screen-option', array('VikChannelManagerScreen', 'saveOption'), 10, 3);
 add_filter('set_screen_option_vikchannelmanager_list_limit', array('VikChannelManagerScreen', 'saveOption'), 10, 3);
-
-// init Session
-add_action('init', array('JSessionHandler', 'start'), 1);
-add_action('wp_logout', array('JSessionHandler', 'destroy'));
 
 // filter page link to rewrite URI
 add_action('plugins_loaded', function()

@@ -4235,26 +4235,36 @@ class VikChannelManagerController extends JControllerUI {
 
 	// for any iCal channel
 	
-	public function saveListings() {
-		
-		$mainframe = JFactory::getApplication();
+	public function saveListings()
+	{
+		if (!JSession::checkToken()) {
+			throw new Exception(JText::_('JINVALID_TOKEN'), 403);
+		}
+
+		$app = JFactory::getApplication();
 		$dbo = JFactory::getDbo();
-		
+
+		$setiCalExportUrlFormat = $app->input->getString('ical_export_url_format', '');
+		if ($setiCalExportUrlFormat && in_array($setiCalExportUrlFormat, ['api_hash', 'listing_hash'])) {
+			// update configuration value
+			VCMFactory::getConfig()->set('ical_export_url_format', $setiCalExportUrlFormat);
+		}
+
 		$module = VikChannelManager::getActiveModule(true);
-		
-		$id_vb_rooms    = VikRequest::getVar('id_vb_rooms', array());
-		$id_listings    = VikRequest::getVar('id_assoc', array());
-		$urls           = VikRequest::getVar('urls', array());
-		
+
+		$id_vb_rooms = VikRequest::getVar('id_vb_rooms', array());
+		$id_listings = VikRequest::getVar('id_assoc', array());
+		$urls        = VikRequest::getVar('urls', array());
+
 		$count = 0;
-		
+
 		for( $i = 0; $i < count($id_listings); $i++ ) {
 			if ( empty($id_listings[$i]) ) {
 				$id_listings[$i] = -1;
 			}
-			
+
 			$q = "";
-			
+
 			if ( !empty($urls[$i]) ) {
 				if ( $id_listings[$i] == -1 ) {
 					$q = "INSERT INTO `#__vikchannelmanager_listings` (`id_vb_room`, `retrieval_url`, `channel`) VALUES(".
@@ -4267,26 +4277,67 @@ class VikChannelManagerController extends JControllerUI {
 			} else if ( $id_listings[$i] != -1 ) {
 				$q = "DELETE FROM `#__vikchannelmanager_listings` WHERE `id`=".$id_listings[$i]." LIMIT 1;";
 			}
-			
+
 			if ( !empty($q) ) {
 				$dbo->setQuery($q);
 				$dbo->execute();
 				$count++;
 			}
 		}
-		
+
 		if ( $count > 0 ) {
 			$this->sendListingsRequest();
 
-			$mainframe->enqueueMessage(JText::_('VCMLISTINGSUPDATED'));
+			$app->enqueueMessage(JText::_('VCMLISTINGSUPDATED'));
 		}
-		$mainframe->redirect('index.php?option=com_vikchannelmanager&task=listings');
+		$app->redirect('index.php?option=com_vikchannelmanager&task=listings');
+	}
+
+	/**
+	 * Back-end endpoint for regenerating the iCal authentication hash for each listing.
+	 * 
+	 * @since 	1.9.32
+	 */
+	public function ical_regenerate_auth_hash()
+	{
+		if (!JSession::checkToken() && !JSession::checkToken('get')) {
+			throw new Exception(JText::_('JINVALID_TOKEN'), 403);
+		}
+
+		$app = JFactory::getApplication();
+		$dbo = JFactory::getDbo();
+		$config = VCMFactory::getConfig();
+
+		if ($config->get('ical_export_url_format') !== 'listing_hash') {
+			// do not proceed
+			$app->enqueueMessage('Invalid iCal Export URL format for regenerating the authentication hash.', 'error');
+			$app->redirect('index.php?option=com_vikchannelmanager&task=listings');
+			$app->close();
+		}
+
+		// query all PMS room records
+		$dbo->setQuery(
+			$dbo->getQuery(true)
+				->select($dbo->qn('id'))
+				->from($dbo->qn('#__vikbooking_rooms'))
+		);
+		foreach ($dbo->loadAssocList() as $listingRecord) {
+			// renew iCal listing authentication hash
+			VikChannelManager::getIcalListingHash((int) $listingRecord['id'], $renew = true);
+		}
+
+		$app->enqueueMessage(JText::_('MSG_BASE_SUCCESS'), 'success');
+		$app->redirect('index.php?option=com_vikchannelmanager&task=listings');
 	}
 	
 	// SAVE CONFIGURATION
 
 	public function saveconfig()
 	{
+		if (!JSession::checkToken()) {
+			throw new Exception(JText::_('JINVALID_TOKEN'), 403);
+		}
+
 		$session = JFactory::getSession();
 		$app = JFactory::getApplication();
 		$dbo = JFactory::getDbo();
@@ -4442,6 +4493,13 @@ class VikChannelManagerController extends JControllerUI {
 		$config_obj->set('ical_privacy_fields', (array) $app->input->getString('ical_privacy_fields', []));
 
 		/**
+		 * iCal authorization URL format.
+		 * 
+		 * @since 	1.9.32
+		 */
+		$config_obj->set('ical_export_url_format', $app->input->getString('ical_export_url_format', 'api_hash'));
+
+		/**
 		 * Handle the autoresponder message within the translatable texts of Vik Booking.
 		 * 
 		 * @since 	1.8.21
@@ -4485,6 +4543,65 @@ class VikChannelManagerController extends JControllerUI {
 		}
 
 		$app->redirect("index.php?option=com_vikchannelmanager&task=config");
+		$app->close();
+	}
+
+	/**
+	 * Back-end task that will trigger the regeneration (rotation) of the current API key.
+	 * 
+	 * @since   1.9.32
+	 */
+	public function rotateApiKey()
+	{
+		if (!JSession::checkToken() && !JSession::checkToken('get')) {
+			throw new Exception(JText::_('JINVALID_TOKEN'), 403);
+		}
+
+		$app = JFactory::getApplication();
+
+		$api_key = VikChannelManager::getApiKey(true);
+
+		// request the rotation on Master only
+		$transporter = new E4jConnectRequest('https://e4jconnect.com/channelmanager/v2/users/apikey', false);
+		$transporter->setBearerAuth($api_key, 'application/json');
+
+		try {
+			// obtain the rotation details
+			$rotation = $transporter->fetch('PUT', 'json')->apikey ?? null;
+
+			if (!is_string($rotation) || !$rotation) {
+				throw new Exception('Unexpected rotation response.', 422);
+			}
+
+			if (!preg_match('/^[A-Za-z0-9]+$/', $rotation) || strlen($rotation) < 12 || strlen($rotation) > 64) {
+				throw new Exception('Invalid rotation format.', 422);
+			}
+
+			// apply rotation details
+			VCMFactory::getConfig()->set('apikey', $rotation);
+
+			// set Airbnb new host connection parameters as expired to force the re-download
+			VCMFactory::getConfig()->set(sprintf('custom_ch_params_reload_%d', VikChannelManagerConfig::AIRBNBAPI), strtotime('-2 weeks'));
+
+			if (VCMPlatformDetection::isWordPress()) {
+				// check if rotation was requested while still using the Trial license
+				$licenseKey = VikBookingLicense::getKey();
+				if ($licenseKey && $licenseKey === VBOFactory::getConfig()->getString('e4jconnect_trial_apikey')) {
+					// update Trial license key as well
+					VikBookingLicense::setKey($rotation);
+					VBOFactory::getConfig()->set('e4jconnect_trial_apikey', $rotation);
+				}
+			}
+
+			// display success message
+			$app->enqueueMessage(JText::_('VCM_REGEN_API_KEY_SUCCESS'), 'success');
+		} catch (Exception $e) {
+			// display the error
+			$app->enqueueMessage(sprintf('Error (%d): %s', $e->getCode(), $e->getMessage()), 'error');
+		}
+
+		// process completed
+		$app->redirect('index.php?option=com_vikchannelmanager&task=config');
 		$app->close();
 	}
 
@@ -5325,6 +5442,10 @@ class VikChannelManagerController extends JControllerUI {
 
 	public function savesynch()
 	{
+		if (!JSession::checkToken()) {
+			throw new Exception(JText::_('JINVALID_TOKEN'), 403);
+		}
+
 		$dbo = JFactory::getDbo();
 		$mainframe = JFactory::getApplication();
 		
@@ -6626,107 +6747,104 @@ class VikChannelManagerController extends JControllerUI {
 
 	public function app_account_update() 
 	{
+		if (!JSession::checkToken() && !JSession::checkToken('get')) {
+			VCMHttpDocument::getInstance()->close(403, JText::_('JINVALID_TOKEN'));
+		}
+
+		$app = JFactory::getApplication();
 		$dbo = JFactory::getDbo();
-		$email = VikRequest::getString('email', '');
+		$config = VCMFactory::getConfig();
+
+		$email = filter_var(preg_replace('/\++/', '', VikRequest::getString('email', '')), FILTER_SANITIZE_EMAIL);
+		$email = filter_var(strtolower((string) $email), FILTER_VALIDATE_EMAIL);
 		$action = VikRequest::getString('action', '');
+		$action = in_array($action, ['Remove', 'Update']) ? $action : '';
 		$pass = VikRequest::getString('pass', '');
-		$mainframe = JFactory::getApplication();
 
 		if (empty($pass) && $action == "Remove") {
 			$pass = "-";
 		}
-		if (empty($email) || empty($action) || empty($pass)){
+
+		if (empty($email) || empty($action) || empty($pass)) {
 			if (empty($email)) {
-				$mainframe->enqueueMessage(JText::_('VCMUPAFAILNOEM'), 'error');
+				$app->enqueueMessage(JText::_('VCMUPAFAILNOEM'), 'error');
+			} elseif (empty($action)) {
+				$app->enqueueMessage(JText::_('VCMUPAFAILNOAC'), 'error');
+			} elseif (empty($pass)) {
+				$app->enqueueMessage(JText::_('VCMUPAFAILNOPS'), 'error');
 			}
-			if (empty($action)) {
-				$mainframe->enqueueMessage(JText::_('VCMUPAFAILNOAC'), 'error');
+			$app->redirect('index.php?option=com_vikchannelmanager&task=config');
+			$app->close();
+		}
+
+		// load App accounts
+		$appAccounts = $config->getArray('app_accounts', []);
+
+		// request the account removal
+		$api_key = VikChannelManager::getApiKey(true);
+		$xmlRQ = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+		<!-- APPUPA Request e4jConnect.com - VikChannelManager - VikBooking -->
+		<AppUpdateAccountRQ xmlns=\"http://www.e4jconnect.com/avail/appupa\">
+			<Notify client=\"" . JUri::root() . "\" />
+			<Api key=\"" . $api_key . "\" />
+			<AppUpdateAccount action=\"" . $action . "\">
+				<Email>" . $email . "</Email>
+				<Password>" . strip_tags($pass) . "</Password>
+			</AppUpdateAccount>
+		</AppUpdateAccountRQ>";
+
+		$url = "https://e4jconnect.com/api/app/e4jConnect/upa";
+
+		$e4jC = new E4jConnectRequest($url);
+		$e4jC->setPostFields($xmlRQ);
+		$rs = $e4jC->exec();
+		$xmlResponse = (array) json_decode($rs, true);
+
+		// check operation response
+		if ($action === 'Update') {
+			// account update
+			if (($xmlResponse['res'] ?? '') != 'e4j.ok' || empty($xmlResponse['body']) || empty($appAccounts[$email])) {
+				// raise error and abort
+				$app->enqueueMessage('Could not update App account. Please try again, or delete it and recreate it if the error persists.', 'error');
+				$app->redirect('index.php?option=com_vikchannelmanager&task=config');
+				$app->close();
 			}
-			if (empty($pass)) {
-				$mainframe->enqueueMessage(JText::_('VCMUPAFAILNOPS'), 'error');
+			// update requested and existing App account
+			$appAccounts[$email] = (string) $xmlResponse['body'];
+			$config->set('app_accounts', $appAccounts);
+		} elseif ($action === 'Remove') {
+			// account removal
+			if (!isset($appAccounts[$email])) {
+				// raise error and abort
+				$app->enqueueMessage('Could not remove probably malformed App account because it does not exist.', 'error');
+				$app->redirect('index.php?option=com_vikchannelmanager&task=config');
+				$app->close();
 			}
-		} else {
-			$api_key = VikChannelManager::getApiKey(true);
-			$xmlRQ = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>
-			<!-- APPUPA Request e4jConnect.com - VikChannelManager - VikBooking -->
-			<AppUpdateAccountRQ xmlns=\"http://www.e4jconnect.com/avail/appupa\">
-				<Notify client=\"".JUri::root()."\" />
-				<Api key=\"".$api_key."\" />
-				<AppUpdateAccount action=\"".$action."\">
-					<Email>".$email."</Email>
-					<Password>".$pass."</Password>
-				</AppUpdateAccount>
-			</AppUpdateAccountRQ>";
 
-			$url = "https://e4jconnect.com/api/app/e4jConnect/upa";
-
-			$e4jC = new E4jConnectRequest($url);
-			$e4jC->setPostFields($xmlRQ);
-			$rs = $e4jC->exec();
-			$xmlResponse = json_decode($rs, true);
-
-			//echo "<pre>".$xmlResponse."</pre>";die;
-
-			if (is_array($xmlResponse)) {
-				if (array_key_exists('res', $xmlResponse) && array_key_exists('body', $xmlResponse)) {
-					if ($xmlResponse['res'] == 'e4j.ok') {
-						$q = "SELECT `setting` FROM `#__vikchannelmanager_config` WHERE `param` = 'app_accounts';";
-						$dbo->setQuery($q);
-						$dbo->execute();
-						if ($dbo->getNumRows() > 0) {
-							$appAccounts = $dbo->loadAssoc();
-							$appAccounts = json_decode($appAccounts['setting'], true);
-							if ($action == "Remove") {
-								unset($appAccounts[$email]);
-								$q = "SELECT `setting` 
-									FROM `#__vikchannelmanager_config` 
-									WHERE `param` = 'app_acl'";
-								$dbo->setQuery($q);
-								$dbo->execute();
-								if ($dbo->getNumRows() > 0) {
-									$aclData = $dbo->loadAssoc();
-									$aclData = json_decode($aclData['setting'], true);
-									unset($aclData[$email]);
-									$aclData = json_encode($aclData);
-									$q = "UPDATE `#__vikchannelmanager_config`
-										SET `setting` = ".$dbo->quote($aclData)."
-										WHERE `param` = 'app_acl';";
-									$dbo->setQuery($q);
-									$dbo->execute();
-								}
-							} else if ($action == "Update"){
-								$appAccounts[$email] = $xmlResponse['body'];
-							}
-							$jsonAccounts = json_encode($appAccounts);
-							$q = "UPDATE `#__vikchannelmanager_config` 
-								SET `setting` = ".$dbo->quote($jsonAccounts)." 
-								WHERE `param` = 'app_accounts';";
-							$dbo->setQuery($q);
-							$dbo->execute();
-							$mainframe->enqueueMessage(JText::_('VCMUPASUCC'));
-						}
-						else
-						{
-							$mainframe->enqueueMessage(JText::_('VCMUPAFAILNODB'), 'error');
-						}
-					}
-					else
-					{
-						VikError::raiseWarning('', VikChannelManager::getErrorFromMap($xmlResponse['body']));
-					}
-				}
-				else
-				{
-					$mainframe->enqueueMessage(JText::_('VCMUPAFAILRESERR'), 'error');
-				}
+			if (($xmlResponse['res'] ?? '') != 'e4j.ok') {
+				// raise a warning message, but operation was completed
+				$app->enqueueMessage('The account was partially inactive, but removal will be enforced.', 'warning');
 			}
-			else{
-				$mainframe->enqueueMessage(JText::_('VCMUPAFAILRESERR'), 'error');
+
+			// always unset existing account no matter what was the operation result on the central servers
+			unset($appAccounts[$email]);
+			// update accounts
+			$config->set('app_accounts', $appAccounts);
+
+			// load account ACL settings
+			$appAcls = $config->getArray('app_acl', []);
+			if (isset($appAcls[$email])) {
+				// unset existing ACL rules
+				unset($appAcls[$email]);
+				// update ACL settings
+				$config->set('app_acl', $appAcls);
 			}
 		}
-		$mainframe->redirect('index.php?option=com_vikchannelmanager&task=config');
+
+		$app->enqueueMessage(JText::_('MSG_BASE_SUCCESS'), 'success');
+		$app->redirect('index.php?option=com_vikchannelmanager&task=config');
 	}
-	
+
 	public function appconfig() {
 		VCM::printMenu();
 	

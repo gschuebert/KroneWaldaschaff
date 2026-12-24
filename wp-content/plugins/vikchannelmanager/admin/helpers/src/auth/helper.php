@@ -63,8 +63,13 @@ final class VCMAuthHelper
 
         $digest = base64_decode(end($match));
 
-        // auto-populate client ID and client Secret
-        list($credentials['username'], $credentials['password']) = explode(':', $digest);
+        // split digest in chunks
+        $chunks = explode(':', $digest);
+
+        // populate username with first value in the array
+        $credentials['username'] = array_shift($chunks);
+        // populate password with remaining chunks
+        $credentials['password'] = implode(':', $chunks);
 
         return $credentials;
     }

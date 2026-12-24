@@ -26,7 +26,7 @@ $ota_reporting_allowed = false;
 $ota_reporting_invalid = false;
 $ota_reporting_cancel  = false;
 
-if (stripos($booking['channel'], 'booking.com') !== false) {
+if (stripos((string) $booking['channel'], 'booking.com') !== false) {
     // access the VikBooking history to check if the card was already reported as invalid
     $history = VikBooking::getBookingHistoryInstance($booking['id']);
 

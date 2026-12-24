@@ -1037,7 +1037,7 @@ if ($is_editing) {
 							<div class="vcm-airbphotos-gallery-thumb">
 								<div class="vcm-airbphotos-gallery-thumb-inner">
 									<div class="vcm-airbphotos-gallery-thumb-img">
-										<img src="<?php echo !empty($small_url) ? $small_url : $large_url; ?>" class="vcm-airbphotos-img" data-large-url="<?php echo !empty($large_url) ? $large_url : $small_url; ?>" data-caption="<?php echo $this->escape($caption); ?>" data-propgallery="<?php echo $this->listing->id; ?>" data-index="<?php echo $k; ?>" />
+										<img src="<?php echo !empty($small_url) ? $small_url : $large_url; ?>" class="vcm-airbphotos-img" loading="lazy" data-large-url="<?php echo !empty($large_url) ? $large_url : $small_url; ?>" data-caption="<?php echo $this->escape($caption); ?>" data-propgallery="<?php echo $this->listing->id; ?>" data-index="<?php echo $k; ?>" />
 										<input type="hidden" class="vcm-hidden-inp-photo-id" name="listing[_photos][id][]" value="<?php echo $photo_id; ?>" disabled />
 										<input type="hidden" class="vcm-hidden-inp-photo-caption" name="listing[_photos][caption][]" value="<?php echo $this->escape($caption); ?>" disabled />
 										<input type="hidden" class="vcm-hidden-inp-photo-order" name="listing[_photos][sort_order][]" value="<?php echo $sort_order; ?>" disabled />

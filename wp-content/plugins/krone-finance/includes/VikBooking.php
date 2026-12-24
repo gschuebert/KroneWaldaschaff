@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class VikBooking {
 	/** Called inside the refund transaction with the booking row locked. */
-	public static function record_refund( array $before, array $operation ): void {
+	public static function record_refund( array $before, array $operation, bool $external = false ): void {
 		$id = (int) $before['id'];
 		$amount = (int) $operation['amount_minor'];
 		$update = (object) array(
@@ -25,7 +25,13 @@ final class VikBooking {
 			'payment_intent' => $operation['payment_intent'],
 			'kf_refund'      => $operation['request_key'],
 		) );
-		if ( ! $history->store( 'RF', 'Krone Finance · Stripe-Sandbox' ) ) {
+		$label = $external ? 'Krone Finance · Stripe-Sandbox · Externe Erstattung lokal übernommen' : 'Krone Finance · Stripe-Sandbox';
+		if ( $external && 0 === (int) $operation['approved_by'] ) {
+			$label = 'Krone Finance · Stripe-Sandbox · Externe Erstattung automatisch lokal übernommen (System)';
+		} elseif ( 0 === (int) $operation['approved_by'] ) {
+			$label = 'Krone Finance · Stripe-Sandbox · Automatische Rückerstattung (System)';
+		}
+		if ( ! $history->store( 'RF', $label ) ) {
 			throw new \RuntimeException( 'Erstattungshistorie konnte nicht gespeichert werden.' );
 		}
 	}
@@ -145,7 +151,7 @@ final class VikBooking {
 		global $wpdb;
 		$base = $wpdb->prefix . 'vikbooking_';
 		$row = $wpdb->get_row( $wpdb->prepare(
-			"SELECT o.id, o.status, o.total, o.canc_fee, o.chcurrency, o.checkin, o.checkout, i.number
+			"SELECT o.id, o.status, o.total, o.canc_fee, o.channel, o.idorderota, o.chcurrency, o.checkin, o.checkout, i.number
 			FROM {$base}orders o JOIN {$base}invoices i ON i.idorder = o.id
 			WHERE o.id = %d AND i.id = %d",
 			$doc['booking_id'], $doc['native_invoice_id']
@@ -155,7 +161,16 @@ final class VikBooking {
 		}
 		$currency = $row['chcurrency'] ?: ( is_callable( array( \VikBooking::class, 'getCurrencyCodePp' ) ) ? \VikBooking::getCurrencyCodePp() : '' );
 		$cancelled = 'cancelled' === $row['status'];
-		$total = Finance::cents( $cancelled ? $row['canc_fee'] : $row['total'] );
+		if ( $cancelled && null === $row['canc_fee'] ) {
+			$row['history'] = $wpdb->get_results( $wpdb->prepare(
+				"SELECT idorder,dt,type FROM {$base}orderhistory WHERE idorder=%d ORDER BY dt,id",
+				$row['id']
+			), ARRAY_A );
+			if ( $wpdb->last_error || ! $row['history'] ) {
+				return array();
+			}
+		}
+		$total = Finance::due_cents( $row );
 		if ( strtoupper( (string) $currency ) !== $doc['currency'] || null === $total || $total < 0 ||
 			! in_array( $row['status'], array( 'confirmed', 'cancelled' ), true ) ) {
 			return array();

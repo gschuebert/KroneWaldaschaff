@@ -33,6 +33,10 @@ class VikChannelManagerViewrooms extends JViewUI
 		$dbo->setQuery($q);
 		$roomsxref = $dbo->loadAssocList();
 
+		// check iCal export URL format and build map
+		$icalExportUrlFormat = VCMFactory::getConfig()->getString('ical_export_url_format', 'api_hash');
+		$icalExportUrlHashMap = [];
+
 		/**
 		 * Check for conflicting rooms relations one-to-multi
 		 * 
@@ -41,6 +45,10 @@ class VikChannelManagerViewrooms extends JViewUI
 		$ibe_otas 	= array();
 		$otas_ibe 	= array();
 		foreach ($roomsxref as $xref) {
+			if ($icalExportUrlFormat === 'listing_hash') {
+				// set map value
+				$icalExportUrlHashMap[$xref['idroomvb']] = VikChannelManager::getIcalListingHash((int) $xref['idroomvb']);
+			}
 			$ibe_key = $xref['idroomvb'];
 			$ota_key = $xref['idchannel'] . '_' . $xref['idroomota'];
 			$ota_nm  = $xref['channel'];
@@ -110,7 +118,8 @@ class VikChannelManagerViewrooms extends JViewUI
 		$this->rowsmap = $roomsxrefmap;
 		$this->rows = $roomsxref;
 		$this->first_summary = $first_summary;
-		
+		$this->icalExportUrlHashMap = $icalExportUrlHashMap;
+
 		// Display the template (default.php)
 		parent::display($tpl);
 	}

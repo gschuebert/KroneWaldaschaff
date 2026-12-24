@@ -80,3 +80,30 @@ status_check( ! $settled['hints'] && 3 === $settled['root']['id'], 'Selected doc
 $versions[] = array( 'document_type' => 'correction', 'original_document_id' => 1 );
 status_check( $versions === FinancialStatus::effective( $versions, $checks, 3 ), 'Cannot omit another correction' );
 status_check( 2 === count( FinancialStatus::effective( $versions, $checks, 1 ) ), 'Preserve selected chain' );
+
+$chain = array(
+	array( 'id' => 4, 'document_type' => 'cancellation', 'original_document_id' => 1, 'booking_id' => 9, 'currency' => 'EUR' ),
+	$original,
+);
+$fee_doc = array(
+	'id' => 5, 'document_type' => 'fee', 'original_document_id' => 1, 'previous_document_id' => 4,
+	'booking_id' => 9, 'currency' => 'EUR', 'status' => 'archived', 'gross_minor' => '8000',
+	'details' => '{"fee":{"booking":9,"tax":"damages","total":8000}}',
+);
+$checks = array( 5 => 'Gebührenbeleg archiviert' );
+$finance = array( 'due' => 8000, 'balance' => 0 );
+$missing = FinancialStatus::summary( $finance, $chain, 0, false, false, FinancialStatus::fee( $chain, $checks, $chain ) );
+status_check( 8000 === $missing['difference'] && array( 'fee' ) === $missing['actions'] && 4 === $missing['cancellation'], 'Missing fee links to cancellation' );
+$amount = FinancialStatus::fee( array( $fee_doc ), $checks, $chain );
+$open = FinancialStatus::summary( array( 'due' => 8000, 'balance' => 25000 ), $chain, 0, false, false, $amount );
+status_check( 0 === $open['difference'] && array( 'refund' ) === $open['actions'], 'Fee does not settle outstanding refund' );
+$different = FinancialStatus::summary( array( 'due' => 7500, 'balance' => 0 ), $chain, 0, false, false, $amount );
+status_check( -500 === $different['difference'] && $different['hints'] && ! $different['actions'], 'Fee mismatch needs review without correction' );
+foreach ( array( 'currency' => 'USD', 'original_document_id' => 8, 'previous_document_id' => 7,
+	'booking_id' => 2, 'gross_minor' => 123, 'status' => 'review', 'details' => '{}' ) as $field => $value ) {
+	status_check( null === FinancialStatus::fee( array( array( $field => $value ) + $fee_doc ), $checks, $chain ), "Invalid fee $field" );
+}
+status_check( null === FinancialStatus::fee( array( $fee_doc, $fee_doc ), $checks, $chain ), 'Duplicate fees unresolved' );
+$broken = FinancialStatus::fee( array( $fee_doc ), array( 5 => 'Abweichung' ), $chain );
+$status = FinancialStatus::summary( $finance, $chain, 0, false, false, $broken );
+status_check( null === $status['difference'] && $status['hints'] && ! $status['actions'], 'Broken fee cannot settle or trigger another issue' );

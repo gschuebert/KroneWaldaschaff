@@ -111,10 +111,48 @@ class VikChannelManagerViewVrbomnglisting extends JViewUI
 			}
 		}
 
+		/**
+		 * Sync listing photos with what's configured in the PMS.
+		 * 
+		 * @since 	1.9.35
+		 */
+		if ($app->input->getBool('reload_photos', false) && ($listing_record ?? null) && get_object_vars($listing) && get_object_vars($vbo_listing)) {
+			// update any OTA listing photo
+			if (!empty($vbo_listing->img)) {
+				// update listing main photo
+				$listing->main_photo = VBO_SITE_URI . 'resources/uploads/' . $vbo_listing->img;
+			}
+			// reset listing gallery photos
+			$listing->images = [];
+
+			// access PMS listing photos
+			$vbo_moreimgs = explode(';;', (string) $vbo_listing->moreimgs);
+			$vbo_captions = !empty($vbo_listing->imgcaptions) ? (array) json_decode((string) $vbo_listing->imgcaptions, true) : [];
+			foreach (array_filter($vbo_moreimgs) as $k => $vbo_moreimg) {
+				// set listing photo details
+				$listing->images[] = [
+					'id'      => basename($vbo_moreimg),
+					'url' 	  => VBO_SITE_URI . 'resources/uploads/big_' . $vbo_moreimg,
+					'thumb'	  => VBO_SITE_URI . 'resources/uploads/thumb_' . $vbo_moreimg,
+					'caption' => $vbo_captions[$k] ?? '',
+				];
+			}
+
+			// update listing data object
+			$resetRecord = new stdClass;
+			$resetRecord->id = $listing_record->id;
+			$resetRecord->setting = json_encode($listing);
+			$dbo->updateObject('#__vikchannelmanager_otarooms_data', $resetRecord, 'id');
+
+			// reload page
+			$app->enqueueMessage('Photos reloaded from PMS.', 'info');
+			$app->redirect('index.php?option=com_vikchannelmanager&view=vrbomnglisting&idroomota=' . $idroomota);
+			$app->close();
+		}
+
 		// load countries
 		$q = "SELECT * FROM `#__vikbooking_countries` ORDER BY `#__vikbooking_countries`.`country_name` ASC;";
 		$dbo->setQuery($q);
-		$dbo->execute();
 		$countries = $dbo->loadAssocList();
 
 		$this->channel = $channel;

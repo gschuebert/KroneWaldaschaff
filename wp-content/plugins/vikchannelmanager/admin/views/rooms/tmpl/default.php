@@ -29,6 +29,7 @@ if (!$rows) {
 	<form action="index.php?option=com_vikchannelmanager" method="post" name="adminForm" id="adminForm">
 		<input type="hidden" name="task" value="" />
 		<input type="hidden" name="option" value="com_vikchannelmanager" />
+		<?php echo JHtml::_( 'form.token' ); ?>
 	</form>
 <?php
 } else {
@@ -265,7 +266,7 @@ if (!$rows) {
 		<input type="hidden" name="option" value="com_vikchannelmanager" />
 		<input type="hidden" name="task" value="" />
 		<input type="hidden" name="boxchecked" value="0" />
-		<?php echo JHTML::_( 'form.token' ); ?>
+		<?php echo JHtml::_( 'form.token' ); ?>
 	</form>
 
 	<script type="text/javascript">
@@ -299,7 +300,10 @@ if (!$rows) {
 
 		jQuery('.vcm-room-exportcal-btn').find('i').attr('class', '<?php echo VikBookingIcons::i('check-square'); ?>');
 	}
-	jQuery(document).ready(function() {
+
+	const iCalExportUrlHashMap = <?php echo json_encode($this->icalExportUrlHashMap); ?>;
+
+	jQuery(function() {
 		jQuery(document).mouseup(function(e) {
 			if(!vcm_overlay_on) {
 				return false;
@@ -341,6 +345,10 @@ if (!$rows) {
 			var rinfo_cont_html = "<h3>"+jQuery(this).text()+"</h3>";
 			var id_room = jQuery(this).attr('data-vboid');
 			var base_auth = '<?php echo md5(VikChannelManager::getApiKey(true)); ?>';
+			if (iCalExportUrlHashMap.hasOwnProperty(id_room) && iCalExportUrlHashMap[id_room]) {
+				// set listing-level iCal auth hash
+				base_auth = iCalExportUrlHashMap[id_room];
+			}
 			var share_cal_url = '<?php echo JUri::root(); ?>index.php?option=com_vikchannelmanager&task=get_ical&id_room=' + id_room + '&auth=' + base_auth;
 			rinfo_cont_html += '<h4>' + Joomla.JText._('VCM_EXPORT_ROOM_ICAL') + '</h4>';
 			rinfo_cont_html += '<div class="vcm-room-exportcal-wrap">';

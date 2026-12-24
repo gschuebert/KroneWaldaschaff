@@ -659,23 +659,14 @@ class VikChannelManager
 		return array();
 	}
 
+	/**
+	 * Configuration values are no longer persisted in the session.
+	 * 
+	 * @since 	1.9.32
+	 */
 	protected static function getFieldFromConfig($param, $session_key, $skipsession=false) 
 	{
-		if ($skipsession) {
-			return VCMFactory::getConfig()->get($param, '');
-		}
-
-		$session = JFactory::getSession();
-		$sval = $session->get($session_key, '');
-
-		if (!empty($sval)) {
-			return $sval;
-		}
-
-		$setting = VCMFactory::getConfig()->get($param, '');
-		$session->set($session_key, $setting);
-
-		return $setting;
+		return VCMFactory::getConfig()->get($param, '');
 	}
 
 	/**
@@ -5073,6 +5064,69 @@ class VikChannelManager
 	}
 
 	/**
+	 * Runtime validation of allowed host names against
+	 * client IP address origin for central requests.
+	 * 
+	 * @return 	true
+	 * 
+	 * @throws 	Exception
+	 * 
+	 * @since 	1.9.32
+	 */
+	public static function isCentralRequest()
+	{
+		$clientIP = $_SERVER['REMOTE_ADDR'] ?? '';
+
+		$allowedHosts = [
+			'e4jconnect.com',
+			'slave.e4jconnect.com',
+			'hotels.e4jconnect.com',
+		];
+
+		if (!$clientIP || !filter_var($clientIP, FILTER_VALIDATE_IP)) {
+			throw new Exception('Missing or invalid remote IP address.', 400);
+		}
+
+		foreach ($allowedHosts as $hostname) {
+			$allowedIP = gethostbyname($hostname);
+
+			if ($clientIP === $allowedIP) {
+				return true;
+			}
+		}
+
+		throw new Exception('e4j.error.Allowed host names mismatch', 401);
+	}
+
+	/**
+	 * Returns the iCal authentication hash string at listing-level.
+	 * 
+	 * @param 	int 	$listingId 	The PMS listing ID.
+	 * @param 	bool 	$renew 		True for forcing the hash renewal.
+	 * 
+	 * @return 	string
+	 * 
+	 * @since 	1.9.32
+	 */
+	public static function getIcalListingHash(int $listingId, bool $renew = false)
+	{
+		$config = VCMFactory::getConfig();
+
+		$paramName = sprintf('ical_listing_auth_hash_%d', $listingId);
+
+		$currentHash = $config->getString($paramName, '');
+
+		if (!$currentHash || $renew) {
+			// generate the listing-level hash at runtime for the first time
+			$currentHash = static::uuid();
+			// set configuration value
+			$config->set($paramName, $currentHash);
+		}
+
+		return $currentHash;
+	}
+
+	/**
 	 * Helper method to collect a list of the latest Guest messages and Reviews coming
 	 * from the guests. Useful for the admin widget of VBO or even for the App.
 	 * 
@@ -7062,6 +7116,30 @@ final class E4jConnectRequest
 	}
 
 	/**
+	 * Prepares the headers to establish a connection through Basic authentication.
+	 * 
+	 * @param 	string 	$user 	The Basic Auth username, or fully base64 encoded auth string.
+	 * @param 	string 	?$pwd 	The (optional) Basic Auth password.
+	 * 
+	 * @return 	self
+	 * 
+	 * @since 	1.9.34
+	 */
+	public function setBasicAuth(string $user, ?string $pwd = null)
+	{
+		if ($pwd) {
+			// plain username and password expected
+			$authValue = base64_encode(sprintf('%s:%s', $user, $pwd));
+		} else {
+			// base64 encoded auth value expected from first argument
+			$authValue = $user;
+		}
+
+		// set Basic Auth header without replacing what's already set
+		return $this->setHttpHeader(sprintf('Authorization: Basic %s', $authValue));
+	}
+
+	/**
 	 * Sets the connection timeout seconds.
 	 * 
 	 * @param 	int 	$sec 	number of seconds.
@@ -7345,7 +7423,7 @@ final class E4jConnectRequest
 	 * 
 	 * @since 	1.8.20 				introduced method to quickly fetch a REST response.
 	 */
-	public function fetch($rq_type = 'GET', $cont_type = '')
+	public function fetch(string $rq_type = 'GET', string $cont_type = '')
 	{
 		// execute the request
 		$response = $this->exec($rq_type);
@@ -7456,6 +7534,15 @@ final class E4jConnectRequest
 				}
 			}
 			$this->httpheader = array_values($this->httpheader);
+		}
+
+		/**
+		 * Set a dedicated header value for the CM version.
+		 * 
+		 * @since 	1.9.34
+		 */
+		if (defined('VIKCHANNELMANAGER_SOFTWARE_VERSION')) {
+			$this->httpheader[] = 'X-VCM-Version: ' . VIKCHANNELMANAGER_SOFTWARE_VERSION;
 		}
 
 		// start response headers collector

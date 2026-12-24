@@ -18,10 +18,43 @@ defined( 'ABSPATH' ) || exit;
 				</tr>
 			<?php endforeach; ?>
 		</table>
-		<h2>E-Mail-Vorlagen für den Dokumentenversand</h2>
-		<p>Platzhalter für Betreff und Nachricht: {invoice_number}, {booking_id}, {hotel_name}. Die Vorschau findest du am Archivbeleg.</p>
+		<h2>Stornierung &amp; No-Show</h2>
+		<p>Die Frist in Kalendertagen und der Wortlaut kommen aus dem jeweiligen VikBooking-Tarif.</p>
+		<ul>
+		<?php foreach ( CancellationPolicy::rates() as $rate ) : ?>
+			<li><?php echo esc_html( $rate['name'] . ' – ' . ( $rate['free_cancellation'] ? 'kostenfreie Stornierung, Frist in Tagen ' . $rate['canc_deadline'] : 'nicht erstattbar' ) ); ?></li>
+		<?php endforeach; ?>
+		</ul>
+		<p>Globale Mindestfrist für die Selbststornierung in Tagen <strong><?php echo esc_html( CancellationPolicy::minimum_days() ?? 'unbekannt' ); ?></strong></p>
+		<p>Die Prozentsätze gelten für neue Direktbuchungen und werden je Zimmer angewendet. Die Einstellungen ändern weder die Gastansicht noch die Selbststornierung. Gebühren werden noch nicht verbucht und Erstattungen nicht ausgelöst.</p>
+		<?php $policy = get_option( CancellationPolicy::OPTION, array() ); ?>
+		<?php foreach ( CancellationPolicy::FLAGS as $key => $label ) : ?>
+			<p><label><input type="checkbox" name="krone_finance_cancellation[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( ! empty( $policy[ $key ] ) ); ?>> <?php echo esc_html( $label ); ?></label></p>
+		<?php endforeach; ?>
+		<p><label>Berechnungsgrundlage
+			<select name="krone_finance_cancellation[base]">
+			<?php foreach ( CancellationPolicy::BASES as $key => $label ) : ?>
+				<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $policy['base'] ?? '', $key ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+			</select>
+		</label></p>
+		<?php foreach ( CancellationPolicy::PERCENT as $key => $label ) : ?>
+			<p><label><?php echo esc_html( $label ); ?> <input type="number" min="0" max="100" step="any" name="krone_finance_cancellation[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $policy[ $key ] ?? '' ); ?>"></label></p>
+		<?php endforeach; ?>
+		<?php foreach ( CancellationPolicy::TAX_FIELDS as $key => $label ) : ?>
+			<p><label><?php echo esc_html( $label ); ?>
+				<select name="krone_finance_cancellation[<?php echo esc_attr( $key ); ?>]">
+					<?php foreach ( CancellationPolicy::TAX_TYPES as $value => $description ) : ?>
+						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $policy[ $key ] ?? '', $value ); ?>><?php echo esc_html( $description ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</label></p>
+		<?php endforeach; ?>
+		<h2>E-Mail-Vorlagen für Dokumente und Benachrichtigungen</h2>
+		<p>Verwende {booking_id} und {hotel_name}, bei Belegen zusätzlich {invoice_number} und bei Erstattungen {amount}. Die Verwaltung erhält Nachrichten an die in VikBooking hinterlegte Administratoradresse.</p>
 		<?php foreach ( DocumentMail::templates() as $key => $template ) : ?>
-			<h3><?php echo esc_html( Documents::TYPES[ explode( '_', $key )[0] ] . ' · ' . strtoupper( substr( $key, -2 ) ) ); ?></h3>
+			<?php $type = explode( '_', $key )[0]; ?>
+			<h3><?php echo esc_html( ( DocumentMail::LABELS[ $type ] ?? Documents::TYPES[ $type ] ) . ' · ' . strtoupper( substr( $key, -2 ) ) ); ?></h3>
 			<label>Betreff <input required class="large-text" name="krone_finance_mail[<?php echo esc_attr( $key ); ?>][subject]" value="<?php echo esc_attr( $template['subject'] ); ?>"></label>
 			<label>Nachricht <textarea required rows="6" class="large-text" name="krone_finance_mail[<?php echo esc_attr( $key ); ?>][body]"><?php echo esc_textarea( $template['body'] ); ?></textarea></label>
 		<?php endforeach; ?>

@@ -28,7 +28,7 @@ class VikChannelManagerControllerWebhook extends JControllerAdmin
 		$app = JFactory::getApplication();
 
 		try {
-			if (VCMAuthHelper::getBearer() !== md5(VikChannelManager::getApiKey())) {
+			if (!hash_equals(md5(VikChannelManager::getApiKey()), VCMAuthHelper::getBearer())) {
 				// unauthorized access detected
 				throw new Exception(JText::_('JERROR_ALERTNOAUTHOR'), 401);
 			}

@@ -12,7 +12,7 @@ final class DocumentNumbers {
 		}
 	}
 
-	private const PREFIX = array( 'correction' => 'K', 'cancellation' => 'S', 'replacement' => 'E' );
+	private const PREFIX = array( 'correction' => 'K', 'cancellation' => 'S', 'replacement' => 'E', 'fee' => 'G' );
 
 	/** Resolve the linked predecessor, never a placeholder from the preview. */
 	public static function predecessor( int $original, int $previous, string $type, bool $followup = false ): string {
@@ -38,7 +38,7 @@ final class DocumentNumbers {
 			}
 			return $row['document_number'];
 		}
-		if ( ! $row || ( 'replacement' === $type && 'cancellation' !== $row['document_type'] ) ) {
+		if ( ! $row || ( in_array( $type, array( 'replacement', 'fee' ), true ) && 'cancellation' !== $row['document_type'] ) ) {
 			throw new \DomainException( 'Zugehöriger Vorbeleg fehlt.' );
 		}
 		return $row['document_number'];

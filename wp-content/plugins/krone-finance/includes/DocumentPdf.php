@@ -111,9 +111,56 @@ final class DocumentPdf {
 		return self::render( $data, $lines, null )['pdf'];
 	}
 
+	/** Preview only. Paid is the remaining payment balance in EUR cents. */
+	public static function fee_draft( array $data, array $details ): string {
+		return self::fee_pdf( $data, $details, null )['pdf'];
+	}
+
+	private static function fee_pdf( array $data, array $details, ?array $reservation ): array {
+		if ( 'damages' !== ( $details['tax'] ?? null ) ) {
+			throw new \DomainException( 'Kein bestätigter Schadensersatz. Steuerliche Zuordnung prüfen.' );
+		}
+		foreach ( array( 'date', 'recipient', 'original', 'original_date', 'previous', 'stay' ) as $field ) {
+			if ( ! is_string( $data[ $field ] ?? null ) || '' === trim( $data[ $field ] ) ) {
+				throw new \DomainException( 'Belegangaben unvollständig.' );
+			}
+		}
+		$lines = $details['lines'] ?? array();
+		if ( ! $lines || empty( $details['booking'] ) || empty( $details['date'] ) || ! isset( $details['no_show'] ) ||
+			! is_numeric( $details['percent'] ?? null ) || ! is_int( $data['paid'] ?? null ) || $data['paid'] < 0 ||
+			'EUR' !== ( $data['currency'] ?? null ) || ! is_int( $details['total'] ?? null ) || $details['total'] <= 0 ||
+			array_sum( array_column( $lines, 'fee' ) ) !== $details['total'] ) {
+			throw new \DomainException( 'Gebühr oder Zahlungsbetrag ungeklärt.' );
+		}
+		foreach ( $lines as $item ) {
+			foreach ( array( 'room', 'night', 'breakfast', 'base', 'fee' ) as $key ) {
+				if ( ! is_int( $item[ $key ] ?? null ) || $item[ $key ] < 0 ) {
+					throw new \DomainException( 'Ungültige Gebührenposition.' );
+				}
+			}
+			if ( $item['night'] - $item['breakfast'] !== $item['base'] ) {
+				throw new \DomainException( 'Widersprüchliche Berechnungsgrundlage.' );
+			}
+		}
+		$data['type'] = 'fee';
+		$data['reference'] = 'Buchung ' . $details['booking'];
+		$data['reason'] = $details['no_show'] ? 'Nichtanreise (No-Show)' : 'Verspätete Stornierung';
+		$data['reason'] .= ' am ' . implode( '.', array_reverse( explode( '-', $details['date'] ) ) );
+		$data['reason'] .= ' · ' . str_replace( '.', ',', (string) $details['percent'] ) . ' % der Berechnungsgrundlage je Zimmer';
+		$data['fee'] = $details['total'];
+		$title = $details['no_show'] ? 'No-Show-Gebühr' : 'Stornierungsgebühr';
+		return self::output( $data, $lines, $reservation, $title );
+	}
+
 	/** The caller supplies the same approved operation and issue date on retries. No archive writes. */
 	public static function issue( array $data, array $lines, string $operation, int $original, int $previous, \DateTimeImmutable $issued ): array {
 		$data['date'] = $issued->setTimezone( wp_timezone() )->format( 'd.m.Y' );
+		if ( 'fee' === ( $data['type'] ?? null ) ) {
+			if ( $previous === $original || ( $data['previous'] ?? null ) !== DocumentNumbers::predecessor( $original, $previous, 'fee' ) ) {
+				throw new \DomainException( 'Stornorechnung nicht eindeutig zugeordnet.' );
+			}
+			return self::fee_pdf( $data, $lines, compact( 'operation', 'original', 'previous', 'issued' ) );
+		}
 		unset( $data['previous'], $data['reference'] );
 		if ( $previous !== $original ) {
 			$data['previous'] = DocumentNumbers::predecessor( $original, $previous, $data['type'] ?? '', ! empty( $data['followup'] ) );
@@ -164,9 +211,19 @@ final class DocumentPdf {
 		}
 		$groups = \Steuer2027\Split::totals( $lines );
 		$title = Documents::TYPES[ $type ];
+		return self::output( $data, $lines, $reservation, $title, $groups, $sum, $remaining );
+	}
+
+	private static function output( array $data, array $lines, ?array $reservation, string $title, array $groups = array(), array $sum = array(), int $remaining = 0 ): array {
+		$draft = null === $reservation;
+		$type = $data['type'] ?? '';
+		$is_fee = 'fee' === $type;
 		$resources = VikBooking::pdf_resources();
 		$pdf = new \TCPDF( 'P', 'mm', 'A4', true, 'UTF-8', false );
 		if ( ! $draft ) {
+			if ( $is_fee ) {
+				$data['booking_reference'] = $data['reference'];
+			}
 			$data['reference'] = DocumentNumbers::reserve( $type, ...$reservation );
 		}
 		$pdf->SetTitle( ( $draft ? 'Entwurf · ' : '' ) . $title . ' · ' . $data['reference'] );

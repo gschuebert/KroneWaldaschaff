@@ -9,6 +9,12 @@ require_once __DIR__ . '/../includes/Finance.php';
 require_once __DIR__ . '/../includes/Events.php';
 require_once __DIR__ . '/../includes/Refunds.php';
 require_once __DIR__ . '/../includes/StripeReadOnly.php';
+require_once __DIR__ . '/../includes/CancellationPolicy.php';
+require_once __DIR__ . '/../includes/CancellationSnapshot.php';
+
+function get_option( $key, $default ) {
+	return 'krone_finance_cancellation_1' === $key ? ( $GLOBALS['snapshot'] ?? $default ) : $default;
+}
 
 function wp_json_encode( $data ): string {
 	return json_encode( $data, JSON_THROW_ON_ERROR );
@@ -156,3 +162,92 @@ $overview['review'] = true;
 refund_check( ! isset( Refunds::preview( $overview, $results, '7', null )['amount'] ), 'Journal review' );
 $overview = array( 'need' => 0, 'review' => false );
 refund_check( ! isset( Refunds::preview( $overview, $results, null, null )['amount'] ), 'No overpayment' );
+
+$source = array( 'amount' => 14000, 'refund' => 7000, 'reference' => 'pi_external' );
+$remote = array( 'charge' => 'ch_test', 'amount' => 14000, 'refund' => 12000 );
+$known = (object) array(
+	'id' => 're_known', 'amount' => 7000, 'status' => 'succeeded', 'currency' => 'eur',
+	'payment_intent' => 'pi_external', 'charge' => 'ch_test',
+);
+$missing = (object) ( array( 'id' => 're_external', 'amount' => 5000 ) + (array) $known );
+$matched = array_replace( $remote, array( 'refund' => 7000 ) );
+$pending = (object) ( array( 'status' => 'pending' ) + (array) $missing );
+refund_check( array() === Refunds::verified_receipts( $source, 'EUR', $matched, array( $known ), array( 're_known' => 7000 ) ), 'Prior refund verified' );
+refund_check( null === Refunds::verified_receipts( $source, 'EUR', $matched, array( $known, $pending ), array( 're_known' => 7000 ) ),
+	'Pending native receipt blocks another payout even when totals match' );
+$match = static fn( $items ) => Refunds::external( $source, 'EUR', $remote, $items, array( 're_known' => 7000 ) );
+refund_check( array( 're_external' => 5000 ) === $match( array( $known, $missing ) ), 'External partial refund by ID' );
+$equal = (object) ( array( 'id' => 're_equal', 'amount' => 2500 ) + (array) $missing );
+$other = (object) ( array( 'id' => 're_other' ) + (array) $equal );
+refund_check( array( 're_equal' => 2500, 're_other' => 2500 ) === $match( array( $equal, $known, $other ) ),
+	'Equal external amounts matched by distinct IDs' );
+refund_check( ! $match( array( $known, $equal ) ), 'Missing second receipt blocks batch' );
+refund_check( ! $match( array( $known, $equal, $equal ) ), 'Repeated receipt cannot fill missing amount' );
+refund_check( ! $match( array( $missing ) ) && ! $match( array( $known, $missing, $missing ) ), 'Incomplete or duplicate receipts' );
+foreach ( array(
+	array( 'status' => 'pending' ), array( 'status' => 'failed' ), array( 'currency' => 'usd' ),
+	array( 'amount' => 4999 ), array( 'payment_intent' => 'pi_other' ), array( 'charge' => 'ch_other' ),
+	array( 'livemode' => true ), array( 'metadata' => (object) array( 'kf_request' => 'own' ) ),
+) as $bad ) {
+	refund_check( ! $match( array( $known, (object) ( $bad + (array) $missing ) ) ), 'Reject external ' . key( $bad ) );
+}
+
+// Use the historical rate and actual journal order, without a gateway or database.
+$snapshot = array(
+	'ota' => false, 'timezone' => 'Europe/Berlin',
+	'supplement' => array( 'refund' => true, 'base' => 'first_night', 'breakfast' => true, 'extras' => false, 'late' => '80', 'no_show' => '80' ),
+	'rooms' => array( array( 'first_night_cents' => 8000, 'free_cancellation' => true, 'last_free_date' => '2026-01-01' ) ),
+);
+$automatic = static function ( array $events, int $total, int $paid, int $returned, int $fee ): array {
+	[ $row, $entries ] = refund_case( $events, $total, $paid, $returned, array( 'status' => 'cancelled', 'canc_fee' => $fee ) );
+	foreach ( $entries as &$entry ) {
+		$entry['provider'] = 'stripe.php';
+		if ( 'RF' === $entry['event_type'] ) {
+			// Simulate an already confirmed and posted local refund.
+			$entry['status'] = 'recorded';
+			$entry['parent_event_id'] = 'pi_one' === $entry['transaction_reference'] ? 2 : 3;
+		}
+	}
+	return array( $row, $entries );
+};
+$events = array( array( 'NC', 240 ), array( 'P0', 240, 240, 'pi_one' ), array( 'CW', 240 ) );
+$stripe = array( 'pi_one' => array( 'amount' => 24000, 'refund' => 0 ) );
+[ $row, $entries ] = $automatic( $events, 240, 240, 0, 0 );
+$plan = Refunds::automatic_plan( $row, $entries, $stripe, false );
+refund_check( 0 === $plan['fee'] && array( 2 => 24000 ) === $plan['allocations'], 'Automatic free cancellation' );
+$snapshot['rooms'][0]['last_free_date'] = '2025-12-31';
+refund_check( null === Refunds::automatic_plan( $row, $entries, $stripe, false ), 'Native fee conflicts with snapshot' );
+foreach ( array( 'CB', 'RZ' ) as $type ) {
+	$events[2][0] = $type;
+	[ $row, $entries ] = $automatic( $events, 240, 240, 0, 64 );
+	$plan = Refunds::automatic_plan( $row, $entries, $stripe, false );
+	refund_check( 6400 === $plan['fee'] && 17600 === $plan['need'] && array( 2 => 17600 ) === $plan['allocations'], "Automatic $type" );
+}
+refund_check( null === Refunds::automatic_plan( $row, $entries, $stripe, true ), 'Pending operation' );
+refund_check( null === Refunds::automatic_plan( $row, null, $stripe, false ), 'Missing journal' );
+refund_check( null === Refunds::automatic_plan( $row, $entries, array(), false ), 'Missing Stripe comparison' );
+$snapshot['supplement']['refund'] = false;
+refund_check( null === Refunds::automatic_plan( $row, $entries, $stripe, false ), 'Disabled at booking' );
+$snapshot['supplement']['refund'] = true;
+$events = array( array( 'NC', 210 ), array( 'P0', 210, 140, 'pi_one' ), array( 'PN', 210, 70, 'pi_two' ), array( 'CB', 210 ) );
+$stripe = array( 'pi_two' => array( 'amount' => 7000, 'refund' => 0 ), 'pi_one' => array( 'amount' => 14000, 'refund' => 0 ) );
+[ $row, $entries ] = $automatic( $events, 210, 210, 0, 64 );
+$plan = Refunds::automatic_plan( $row, $entries, $stripe, false );
+refund_check( array( 2 => 14000, 3 => 600 ) === $plan['allocations'], 'Oldest payment first, fee retained once' );
+$snapshot['rooms'][0]['last_free_date'] = '2026-01-01';
+$events[] = array( 'RF', 210, 70, 'pi_one' );
+$events[] = array( 'RF', 210, 70, 'pi_two' );
+[ $row, $entries ] = $automatic( $events, 210, 70, 140, 0 );
+$stripe['pi_one']['refund'] = 7000;
+refund_check( null === Refunds::automatic_plan( $row, $entries, $stripe, false ), 'Mismatch on second payment blocks the whole plan' );
+$stripe['pi_two']['refund'] = 7000;
+$plan = Refunds::automatic_plan( $row, $entries, $stripe, false );
+refund_check( 7000 === $plan['need'] && array( 2 => 7000 ) === $plan['allocations'], 'Only remaining partial payment' );
+$snapshot['rooms'][0]['first_night_cents'] = 10000;
+$events = array( array( 'NC', 330 ), array( 'P0', 330, 330, 'pi_one' ), array( 'RZ', 330 ), array( 'RF', 330, 250, 'pi_one' ) );
+[ $row, $entries ] = $automatic( $events, 330, 80, 250, 80 );
+$stripe = array( 'pi_one' => array( 'amount' => 33000, 'refund' => 25000 ) );
+$plan = Refunds::automatic_plan( $row, $entries, $stripe, false );
+refund_check( 0 === $plan['need'] && array() === $plan['allocations'], 'Settled fee requires no second refund' );
+unset( $snapshot );
+refund_check( null === Refunds::automatic_plan( $row, $entries, $stripe, false ), 'No historical settings' );

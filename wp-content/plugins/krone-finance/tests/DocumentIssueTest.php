@@ -26,6 +26,7 @@ issue_check( array( 2 ) === DocumentIssue::mail_ids( $chain, 2 ), 'Only confirme
 issue_check( array() === DocumentIssue::mail_ids( $chain, 1 ), 'No original invoice mail' );
 $chain[2]['document_type'] = 'cancellation';
 issue_check( array( 4 ) === DocumentIssue::mail_ids( $chain, 4 ), 'No cancellation mail' );
+issue_check( array( 3 ) === DocumentIssue::mail_ids( array_slice( $chain, 0, 3 ), 3 ), 'Standalone cancellation mail' );
 unset( $chain );
 $prefix = $wpdb->prefix;
 $source = Database::numbers();
@@ -87,6 +88,24 @@ try {
 	}
 	$reject( static fn() => DocumentPdf::issue( $replacement, array( $room ), 'e', 9, 3, $issued ), 'Wrong original' );
 	issue_check( 3 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table" ), 'Exactly three reservations' );
+	$fee_data = array( 'type' => 'fee', 'previous' => 'S-2026-0001', 'paid' => 33000, 'currency' => 'EUR' ) + $base;
+	$details = array(
+		'booking' => 12345, 'date' => '2026-12-14', 'no_show' => false, 'tax' => 'damages', 'percent' => '80',
+		'lines' => array( array( 'room' => 1, 'night' => 11000, 'breakfast' => 1000, 'base' => 10000, 'fee' => 8000 ) ),
+		'total' => 8000,
+	);
+	$reject( static fn() => DocumentPdf::issue( $fee_data, $details, 'G', 1, 2, $issued ), 'Fee requires cancellation' );
+	$reject( static fn() => DocumentPdf::issue( $fee_data, array( 'tax' => null ) + $details, 'G', 1, 3, $issued ), 'No unclassified fee' );
+	issue_check( 3 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table" ), 'No fee number for invalid data' );
+	$args = array( $fee_data, $details, 'G', 1, 3, $issued );
+	$result = DocumentPdf::issue( ...$args );
+	$text = $parser->parseContent( $result['pdf'] )->getText();
+	foreach ( array( 'G-2026-0001', 'Buchung 12345', 'TEST-057/WEB', 'S-2026-0001', '80,00', '250,00', 'nicht umsatzsteuerbar' ) as $value ) {
+		issue_check( str_contains( $text, $value ), "Fee $value" );
+	}
+	issue_check( ! preg_match( '/ENTWURF|Entwurf|USt\.|Umsatzsteuer 0 %/', $text ), 'Final non-taxable fee' );
+	issue_check( 'G-2026-0001' === DocumentPdf::issue( ...$args )['reference'] &&
+		4 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table" ), 'One fee reservation after retry' );
 } finally {
 	$wpdb->prefix = $prefix;
 }
