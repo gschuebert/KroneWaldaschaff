@@ -4,10 +4,9 @@ namespace Krone\Finance;
 defined( 'ABSPATH' ) || exit;
 
 final class GuestCancellation {
-	// No public submission until the payout step is connected.
-	public static function isolated(): bool {
-		return 'cli' === PHP_SAPI && defined( 'KRONE_FINANCE_ISOLATED_TEST' ) && true === KRONE_FINANCE_ISOLATED_TEST
-			&& 'local' === wp_get_environment_type();
+	// Guest cancellation stays limited to the local test environment.
+	public static function enabled(): bool {
+		return 'local' === wp_get_environment_type();
 	}
 
 	private static function offer( bool $lock ): ?array {
@@ -48,19 +47,19 @@ final class GuestCancellation {
 	}
 
 	public static function submit(): void {
-		if ( ! self::isolated() || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! isset( $_POST['kf_cancel'] ) ) {
+		if ( ! self::enabled() || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! isset( $_POST['kf_cancel'] ) ) {
 			return;
 		}
 		try {
-			self::confirm( $_POST['kf_cancel'] );
+			$offer = self::confirm( $_POST['kf_cancel'] );
 		} catch ( \Throwable $error ) {
 			wp_die( 'Die Stornierung konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Buchung erneut.', '', array( 'response' => 409 ) );
 			return;
 		}
-		wp_die( 'Ihre Reservierung wurde storniert. Die Rückerstattung steht noch aus.', '', array( 'response' => 200 ) );
+		wp_die( self::receipt( $offer['id'], $offer['preview'] ), '', array( 'response' => 200 ) );
 	}
 
-	private static function confirm( $nonce ): void {
+	private static function confirm( $nonce ): array {
 		global $wpdb;
 		if ( ! is_string( $nonce ) || \JFactory::getDbo()->getPrefix() !== $wpdb->prefix ||
 			'0' !== (string) $wpdb->get_var( 'SELECT @@in_transaction' ) || false === $wpdb->query( 'START TRANSACTION' ) ) {
@@ -84,11 +83,12 @@ final class GuestCancellation {
 			}
 			$entry = Journal::read( $id )[0] ?? null;
 			$row = VikBooking::bookings( $id )[0] ?? null;
-			$history = $row['history'] ?? array();
-			$last = end( $history );
+			// The native cancellation appends further history rows after the CB entry.
+			$history = array_column( is_array( $row['history'] ?? null ) ? $row['history'] : array(), null, 'id' );
+			$last = $history[ $entry['history_id'] ?? 0 ] ?? null;
 			$data = json_decode( $last['data'] ?? '', true );
 			if ( 'CB' !== ( $entry['event_type'] ?? null ) || 'recorded' !== $entry['status'] ||
-				! $last || $last['id'] !== $entry['history_id'] || true !== ( $data['kf_guest'] ?? false ) ||
+				! $last || true !== ( $data['kf_guest'] ?? false ) ||
 				! $row || 'cancelled' !== $row['status'] || Finance::cents( $row['canc_fee'] ) !== $offer['preview']['fee'] ||
 				false === $wpdb->query( 'COMMIT' ) ) {
 				throw new \RuntimeException();
@@ -97,6 +97,34 @@ final class GuestCancellation {
 			$wpdb->query( 'ROLLBACK' );
 			throw $error;
 		}
+		return $offer;
+	}
+
+	private static function money( int $cents, string $currency ): string {
+		return number_format( $cents / 100, 2, ',', '.' ) . ' ' . ( 'EUR' === $currency ? '€' : $currency );
+	}
+
+	/** The cancellation is final. Report the refund state instead of promising a payout. */
+	private static function receipt( int $booking, array $preview ): string {
+		$notice = 'Ihre Reservierung wurde storniert.';
+		if ( $preview['paid'] < $preview['fee'] ) {
+			return $notice . ' Es sind noch ' . self::money( $preview['fee'] - $preview['paid'], $preview['currency'] ) . ' zu zahlen.';
+		}
+		if ( $preview['refund'] < 1 ) {
+			return $notice;
+		}
+		$refund = 'Die Rückerstattung von ' . self::money( $preview['refund'], $preview['currency'] );
+		try {
+			// Without a recorded automatic refund this returns without any provider call.
+			StripeRefund::backend_cancellation( $booking );
+			$row = VikBooking::bookings( $booking )[0] ?? null;
+			if ( $row && 'cancelled' === $row['status'] && 0 === $row['finance']['balance'] ) {
+				return $notice . ' ' . $refund . ' wurde über das ursprünglich verwendete Zahlungsmittel veranlasst.';
+			}
+		} catch ( \Throwable $error ) {
+			error_log( 'Krone Finance: Gaststorno für Buchung #' . $booking . ' prüfen.' );
+		}
+		return $notice . ' ' . $refund . ' wird nach Prüfung über das ursprünglich verwendete Zahlungsmittel veranlasst.';
 	}
 
 	public static function append_preview( $output, $tag ) {
@@ -110,7 +138,7 @@ final class GuestCancellation {
 				return $output;
 			}
 			$preview = $offer['preview'];
-			$confirmable = self::isolated();
+			$confirmable = self::enabled();
 			ob_start();
 			try {
 				require __DIR__ . '/../templates/guest-cancellation.php';
@@ -155,6 +183,8 @@ final class GuestCancellation {
 			'paid'      => $paid,
 			'fee'       => $fee['total'],
 			'refund'    => max( 0, $paid - $fee['total'] ),
+			// Mirrors the opt-in CancellationSnapshot requires for an automatic payout.
+			'automatic' => true === ( $snapshot['supplement']['refund'] ?? null ),
 		);
 	}
 }

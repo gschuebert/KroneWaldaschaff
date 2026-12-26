@@ -77,6 +77,7 @@ $wpdb = new class {
 	}
 };
 $pending = null;
+$env = 'production';
 $request = array( 'view' => 'booking', 'sid' => 'test-link', 'ts' => '123' );
 $now = new \DateTimeImmutable( '2027-01-08 10:00:00 UTC' );
 $order = array(
@@ -102,8 +103,8 @@ $initial_options = $options;
 $html = $preview();
 check_guest( str_starts_with( $html, 'Original' ) && str_contains( $html, '48,00 €' ) && str_contains( $html, '162,00 €' ),
 	'Breakfast excluded, first night only' );
-check_guest( str_contains( $html, 'type="button" disabled' ) && ! str_contains( $html, '<form' ) && ! str_contains( $html, 'test-link' ),
-	'Read-only guest output' );
+check_guest( ! str_contains( $html, '<form' ) && ! str_contains( $html, 'test-link' ) && ! str_contains( $html, 'Vorschau' ),
+	'No confirmation outside the local environment' );
 foreach ( array(
 	'2027-01-07 22:59:59' => false, '2027-01-07 23:00:00' => true,
 	'2027-01-08 22:59:59' => true, '2027-01-08 23:00:00' => false,
@@ -168,21 +169,34 @@ final class Journal {
 		return $GLOBALS['journal_ok'] ? array( array( 'event_type' => 'CB', 'status' => 'recorded', 'history_id' => 3 ) ) : array();
 	}
 }
-function wp_get_environment_type() { return 'local'; }
+final class StripeRefund {
+	public static function backend_cancellation( int $id ): void {
+		$GLOBALS['payout'][] = $id;
+		if ( $GLOBALS['payout_ok'] ) {
+			$GLOBALS['row']['finance']['balance'] = 0;
+		}
+	}
+}
+function wp_get_environment_type() { return $GLOBALS['env']; }
 function wp_nonce_field( $action, $name, $referer ) { $GLOBALS['nonce'] = $action; }
 function wp_verify_nonce( $nonce, $action ) { return $nonce === $action; }
-function wp_die( $message, $title, $args ) { $GLOBALS['response'] = $args['response']; }
+function wp_die( $message, $title, $args ) { $GLOBALS['message'] = $message; $GLOBALS['response'] = $args['response']; }
 
-define( 'KRONE_FINANCE_ISOLATED_TEST', true );
+$env = 'local';
 $options = $initial_options;
 $options['krone_finance_cancellation_1']['rooms'][0]['first_night_cents'] = 10000;
+$options['krone_finance_cancellation_1']['supplement']['refund'] = true;
 $row['finance']['net'] = 22000;
+$confirmed = $row;
 $calls = 0;
 $sync_error = false;
 $journal_ok = true;
+$payout = array();
+$payout_ok = true;
 $html = $preview();
 check_guest( str_contains( $html, '<dialog' ) && str_contains( $html, 'Verbindlich stornieren' ) &&
-	str_contains( $html, '72,00 €' ) && str_contains( $html, '148,00 €' ), 'Confirmation and amounts' );
+	str_contains( $html, '72,00 €' ) && str_contains( $html, '148,00 €' ) &&
+	str_contains( $html, 'erfolgt automatisch über das ursprünglich verwendete Zahlungsmittel' ), 'Confirmation and amounts' );
 $submit = static function ( $token ) {
 	$GLOBALS['response'] = null;
 	$_POST['kf_cancel'] = $token;
@@ -205,6 +219,34 @@ $sync_error = false;
 $journal_ok = false;
 check_guest( 409 === $submit( $nonce ) && 'confirmed' === $row['status'] && ! isset( $row['canc_fee'] ), 'Journal failure rolls back' );
 $journal_ok = true;
+$row['finance']['balance'] = 14800;
 check_guest( 200 === $submit( $nonce ) && 'cancelled' === $row['status'] && '72.00' === $row['canc_fee'] &&
-	22000 === $row['finance']['net'], 'Cancellation preserves payment until payout' );
-check_guest( 409 === $submit( $nonce ) && 3 === $calls, 'Repeated confirmation rejected' );
+	22000 === $row['finance']['net'] && array( 1 ) === $payout && 0 === $row['finance']['balance'] &&
+	str_contains( $GLOBALS['message'], '148,00 €' ) && str_contains( $GLOBALS['message'], 'veranlasst' ) &&
+	! str_contains( $GLOBALS['message'], 'nach Prüfung' ), 'Cancellation with automatic refund' );
+check_guest( 409 === $submit( $nonce ) && 3 === $calls && array( 1 ) === $payout, 'Repeated confirmation rejected' );
+
+// Without the refund opt-in the cancellation stays valid, the payout is left to staff.
+$row = $confirmed;
+$row['finance']['balance'] = 14800;
+$options['krone_finance_cancellation_1']['supplement']['refund'] = false;
+$calls = 0;
+$payout = array();
+$payout_ok = false;
+$preview();
+$manual = $GLOBALS['nonce'];
+check_guest( 200 === $submit( $manual ) && 'cancelled' === $row['status'] && array( 1 ) === $payout &&
+	str_contains( $GLOBALS['message'], 'nach Prüfung' ) && str_contains( $GLOBALS['message'], '148,00 €' ),
+	'Manual refund announced' );
+
+// Paid less than the fee: the cancellation remains valid, the difference stays open.
+$row = $confirmed;
+$row['finance']['net'] = 2000;
+$row['finance']['balance'] = -5200;
+$options['krone_finance_cancellation_1']['supplement']['refund'] = true;
+$calls = 0;
+$payout = array();
+$preview();
+$underpaid = $GLOBALS['nonce'];
+check_guest( 200 === $submit( $underpaid ) && 'cancelled' === $row['status'] && array() === $payout &&
+	str_contains( $GLOBALS['message'], '52,00 €' ), 'Underpayment notice' );

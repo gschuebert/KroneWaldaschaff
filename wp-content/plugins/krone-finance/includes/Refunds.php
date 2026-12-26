@@ -20,7 +20,7 @@ final class Refunds {
 		foreach ( $receipts as $receipt ) {
 			$id = $receipt->id ?? '';
 			$amount = $receipt->amount ?? null;
-			if ( ! preg_match( '/^re_[A-Za-z0-9]{1,188}$/D', $id ) || ( $receipt->livemode ?? false ) ||
+			if ( ! preg_match( '/^(?:re|pyr)_[A-Za-z0-9]{1,188}$/D', $id ) || ( $receipt->livemode ?? false ) ||
 				( $receipt->payment_intent ?? null ) !== $source['reference'] || ( $receipt->charge ?? null ) !== $stripe['charge'] ||
 				( $receipt->currency ?? null ) !== strtolower( $currency ) || ! is_int( $amount ) || $amount <= 0 ) {
 				return null;

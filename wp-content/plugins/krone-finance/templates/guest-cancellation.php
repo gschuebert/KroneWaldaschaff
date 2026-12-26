@@ -8,9 +8,6 @@ $money = static function ( int $cents ) use ( $preview ): string {
 };
 ?>
 <section class="vbo-guest-cancellation-preview" style="margin:2rem 0;padding:clamp(1rem,3vw,2rem);border:1px solid #d8d1c5;border-radius:8px;background:#fff;color:#292722;max-width:42rem">
-	<?php if ( ! $confirmable ) : ?>
-	<p style="color:#785217;font-weight:600;margin:0 0 .4rem">Vorschau · Anreisetag</p>
-	<?php endif; ?>
 	<h2 style="margin:0 0 1rem">Reservierung stornieren</h2>
 	<p>Die Frist für eine kostenfreie Stornierung ist abgelaufen. Die Stornierungsgebühr beträgt
 		<?php echo esc_html( str_replace( '.', ',', (string) $preview['percent'] ) ); ?> % des Übernachtungspreises der ersten Nacht.
@@ -38,6 +35,10 @@ $money = static function ( int $cents ) use ( $preview ): string {
 	</table>
 	<?php if ( $preview['paid'] < $preview['fee'] ) : ?>
 		<p>Bei einer Stornierung wären noch <?php echo esc_html( $money( $preview['fee'] - $preview['paid'] ) ); ?> zu zahlen.</p>
+	<?php elseif ( $preview['refund'] > 0 ) : ?>
+		<p><?php echo esc_html( $preview['automatic']
+			? 'Die Rückerstattung erfolgt automatisch über das ursprünglich verwendete Zahlungsmittel.'
+			: 'Die Rückerstattung wird nach der Stornierung veranlasst.' ); ?></p>
 	<?php endif; ?>
 	<?php if ( $confirmable ) : ?>
 		<button type="button" onclick="this.nextElementSibling.showModal()">Kostenpflichtig stornieren</button>
@@ -56,8 +57,5 @@ $money = static function ( int $cents ) use ( $preview ): string {
 				<button type="button" onclick="this.closest('dialog').close()" autofocus>Abbrechen</button>
 			</form>
 		</dialog>
-	<?php else : ?>
-	<p>Ihre Reservierung bleibt bestehen. In dieser Vorschau können Sie keine Stornierung oder Rückerstattung auslösen.</p>
-	<button type="button" disabled style="cursor:not-allowed;background:#635e56;color:white;padding:.75rem 1rem;border:0;border-radius:4px">Kostenpflichtig stornieren</button>
 	<?php endif; ?>
 </section>

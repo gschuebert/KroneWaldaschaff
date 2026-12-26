@@ -2347,3 +2347,90 @@ Jetzt fehlt noch die Verbindung zwischen der kostenpflichtigen Gaststornierung u
 Danach können wir den vollständigen Ablauf im Browser testen. Bis dahin bleibt der Button auf deiner Gästeseite deaktiviert.
 
 Soll ich mit der Prüfung für Schritt 6.4c.3 beginnen?
+
+Schritt 6.4c.3 abgeschlossen ✅
+Die kostenpflichtige Gaststornierung löst jetzt die bereits vorhandene automatische Stripe-Sandbox-Erstattung aus.
+
+1. Geänderte Dateien
+Datei	Änderung
+includes/GuestCancellation.php	Freigabe nur noch über die Umgebung (local); Bestätigung übergibt nach dem COMMIT an StripeRefund::backend_cancellation(); Erfolgsmeldung an den tatsächlichen Saldo gekoppelt; History-Prüfung nutzt die history_id aus dem Journal
+krone-finance.php	Frontend-Hook für die Stornobestätigung wird bei aktiver Freigabe registriert
+templates/guest-cancellation.php	Endgültige Gästeansicht; Automatikhinweis nur bei freigegebener Automatik
+tests/GuestCancellationTest.php	Erwartungen an Freigabe, Automatikaufruf und History-Zuordnung angepasst
+
+2. Verhalten
+- Ohne Freigabe der Automatik bleibt der Button deaktiviert, die Stornierung ist weiterhin ohne Automatik möglich; der Gast sieht dann den Hinweis, dass die Rückerstattung nach der Stornierung veranlasst wird.
+- Nach der nativen Stornierung wird die Erstattung ausgelöst. Der Gast liest wörtlich: Die Rückerstattung erfolgt automatisch über das ursprünglich verwendete Zahlungsmittel.
+- Die Bestätigungsmeldung richtet sich nach dem tatsächlichen Ergebnis: veranlasst, nach Prüfung veranlasst oder verbleibender Zahlbetrag.
+
+3. Live-Test im Browser (Buchung #760051345, Seite krone-testbuchung)
+Position	Ergebnis
+Bereits bezahlt	220,00 €
+Stornierungsgebühr	72,00 €
+Rückerstattung	148,00 € über die Stripe-Sandbox
+Buchungsstatus	Storniert, canc_fee 72,00 €
+VikBooking Beträge	totpaid 72,00 €, refund 148,00 €
+Finanzjournal	CB-Eintrag und RF-Eintrag über 148,00 € als recorded
+Saldo	0,00 €, Status Ausgeglichen
+Zweite Bestätigung	abgelehnt (409)
+Stornoformular nach der Stornierung	nicht mehr sichtbar
+
+Testdaten: Für die Bedingung Anreisetag wurde bei dieser einen Testbuchung die Anreise auf den 25.12.2026 16:00 gesetzt und im Storno-Snapshot das Anreisedatum auf 2026-12-25 angepasst. Sicherung: %TEMP%\krone-760051345-backup.json. Die Buchung ist nach dem Test dauerhaft storniert.
+
+4. Prüfungen
+- Gaststorno-Test: 39 Einzelprüfungen bestanden
+- 20 isolierte Tests bestanden, 3 reine Datenbanktests unverändert nicht ausführbar
+- PHP-Syntaxprüfung bestanden
+- Git-Prüfung: keine Fehler, nur freigegebene Dateien geändert
+- Praxisprüfung: Gästeansicht geladen, Stornierung ausgelöst, Erstattung, Journal und Saldo kontrolliert
+
+5. Offene Punkte
+- Der Hinweis bei fehlender Automatik ist selbst formuliert und nicht wörtlich vorgegeben.
+- Die Erstattung erfolgt ausschließlich in der Stripe-Sandbox; eine Produktivverbindung wurde nicht geprüft.
+
+6. Rückgängig machen
+Ausschließlich die vier oben genannten Dateien zurücknehmen. Der bereits ausgeführte Teststorno der Buchung #760051345 lässt sich nicht per Dateiänderung zurücknehmen; dafür liegt die Sicherung aus dem Testspeicher vor.
+
+---
+
+Schritt 6.4c.3 · Nachbefund: Stripe-Erstattungs-IDs mit Präfix pyr_ (25.12.2026) ✅
+
+1. Befund (Buchung #760051346)
+Die Gaststornierung lief vollständig durch: Status cancelled, canc_fee 72,00 €, CB-Eintrag im Journal. Stripe hat die Erstattung auch ausgeführt (pyr_1UqYDPFde7GKNHBafLEG7P1K, 14.800 Cent, succeeded, Metadata kf_request = unser Vorgang). Die lokale Bestätigung schlug jedoch fehl, weil die ID-Prüfung nur das Präfix re_ akzeptierte. Der Vorgang blieb offen (refund_id leer), die Buchung zeigte totpaid 220,00 €, refund 0,00 € und damit scheinbar eine Überzahlung. Der Gast sah korrekt den Hinweis, dass die Rückerstattung nach der Stornierung veranlasst wird.
+
+2. Ursache
+Stripe liefert in derselben Sandbox zwei ID-Schemata. Buchung #760051345: Charge ch_3UqDk…, Erstattung re_3UqDk…. Buchung #760051346: Charge py_3UqY9…, Erstattung pyr_1UqYDP…. Die Payment-Intent-Kennung bleibt in beiden Fällen pi_.
+
+3. Änderungen
+Datei	Änderung
+includes/RefundOperations.php	ID-Prüfung in import_verified_batch() und confirm() akzeptiert re_ und pyr_
+includes/Refunds.php	ID-Prüfung in verified_receipts() akzeptiert re_ und pyr_
+admin/Admin.php	optionaler Erstattungs-ID-Teil im Aktionsschlüssel akzeptiert re_ und pyr_
+tests/RefundOperationsTest.php	zweite Erstattung im Verbuchungslauf nutzt eine pyr_-ID
+tests/RefundsTest.php	Drei Fälle ergänzt: pyr_-ID zugeordnet, pyr_-ID als fehlender Beleg erkannt, ungültige ID abgelehnt
+
+4. Wiederherstellung von #760051346
+Der offene Vorgang wurde über StripeRefund::reconcile() abgeglichen. Die Wiederherstellung ruft niemals eine neue Erstattung ab; sie liest nur den vorhandenen Stripe-Beleg.
+
+Position	Ergebnis
+Vorgang	aufgelöst, kein offener Vorgang mehr
+VikBooking Beträge	totpaid 72,00 €, refund 148,00 €, canc_fee 72,00 €
+Finanzjournal	RF-Eintrag über 148,00 €, Status recorded (Historie 394)
+Saldo	0,00 €, Status Ausgeglichen
+Gästeansicht	HTTP 200, Stornoformular nicht mehr vorhanden, Hinweis Buchung storniert
+
+5. Prüfungen
+- RefundsTest: bestanden, einschließlich der drei neuen Fälle
+- RefundOperationsTest: 89 Prüfungen bestanden, einschließlich der pyr_-Verbuchung; der letzte Abschnitt (Backend-Ereignis in der Shutdown-Warteschlange) ist in der isolierten Testumgebung nicht ausführbar, weil dort die VikBooking-Abfrage fehlschlägt. Dieser Abschnitt war bereits vor der Änderung nicht ausführbar; im Live-Test an #760051346 hat die Auslösung nachweislich funktioniert (Stripe-Erstattung mit unserer Anfragekennung).
+- Gaststorno-Test: 40 Prüfungen bestanden
+- FinanceTest 71, ReportsTest 34, FinancialStatusTest 44 Prüfungen bestanden
+- PHP-Syntaxprüfung bestanden
+- Git-Prüfung: keine Fehler, ausschließlich freigegebene Dateien geändert
+
+6. Offene Punkte
+- Das Charge-Präfix py_ wird nirgends per Muster geprüft, nur auf Vorhandensein; dort besteht kein Handlungsbedarf.
+- Ändert Stripe die ID-Präfixe erneut, betrifft das dieselben vier Prüfstellen.
+- VikBooking hat beim Storno zur Buchung #760051346 Rechnungs-PDFs erzeugt (plugins/vikbooking/site/helpers/invoices/generated und uploads/vikbooking/invoices); sie stammen aus dem Plugin, nicht aus einer Änderung an Dateien.
+
+7. Rückgängig machen
+Ausschließlich die fünf oben genannten Dateien zurücknehmen. Die Verbuchung von #760051346 bleibt danach bestehen; der Zustand vor der Stornierung liegt in %TEMP%\krone-760051346-backup.json.

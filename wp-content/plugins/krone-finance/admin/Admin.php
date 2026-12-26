@@ -90,7 +90,7 @@ final class Admin {
 		$payload = is_string( $_POST['kf_request'] ?? null ) ? wp_unslash( $_POST['kf_request'] ) : '';
 		$nonce = is_string( $_POST['kf_refund_nonce'] ?? null ) ? sanitize_text_field( wp_unslash( $_POST['kf_refund_nonce'] ) ) : '';
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! current_user_can( self::CAP ) ||
-			! preg_match( '/^(execute|reconcile|import):([1-9]\d*):([a-f0-9-]{36}):([1-9]\d*):([1-9]\d*):([a-f0-9]{64})(?::(re_[A-Za-z0-9]{1,188}))?$/D', $payload, $parts ) ||
+			! preg_match( '/^(execute|reconcile|import):([1-9]\d*):([a-f0-9-]{36}):([1-9]\d*):([1-9]\d*):([a-f0-9]{64})(?::((?:re|pyr)_[A-Za-z0-9]{1,188}))?$/D', $payload, $parts ) ||
 			( 'import' === $parts[1] ) !== isset( $parts[7] ) ||
 			! wp_verify_nonce( $nonce, 'kf_refund_' . $payload ) || $parts[1] !== ( $_POST['kf_confirm'] ?? null ) ) {
 			throw new \RuntimeException( 'Ungültige Bestätigung.' );

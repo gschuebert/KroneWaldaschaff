@@ -135,7 +135,7 @@ final class RefundOperations {
 	public static function import_verified_batch( int $booking, array $overview, array $receipts ): void {
 		$items = array();
 		foreach ( $receipts as $refund => [ $payment, $amount ] ) {
-			if ( ! is_string( $refund ) || ! preg_match( '/^re_[A-Za-z0-9]{1,188}$/D', $refund ) ) {
+			if ( ! is_string( $refund ) || ! preg_match( '/^(?:re|pyr)_[A-Za-z0-9]{1,188}$/D', $refund ) ) {
 				throw new \RuntimeException( 'Ungültige Erstattungsreferenz.' );
 			}
 			$items[] = array( wp_generate_uuid4(), $payment, $amount, null, $refund );
@@ -198,7 +198,7 @@ final class RefundOperations {
 		$table = Database::refund_operations();
 		if ( false !== ( $refund->livemode ?? null ) || 'succeeded' !== ( $refund->status ?? null ) ||
 			$key !== ( $refund->metadata->kf_request ?? null ) || ! is_int( $refund->amount ?? null ) ||
-			! preg_match( '/^re_[A-Za-z0-9]{1,188}$/D', $refund->id ?? '' ) ) {
+			! preg_match( '/^(?:re|pyr)_[A-Za-z0-9]{1,188}$/D', $refund->id ?? '' ) ) {
 			throw new \RuntimeException( 'Keine bestätigte Sandbox-Erstattung.' );
 		}
 		$sql = $wpdb->prepare(

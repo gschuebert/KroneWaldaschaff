@@ -97,7 +97,7 @@ try {
 	$receipt->amount = 575;
 	RefundOperations::reserve( $key, 1, 2, 575 );
 	$reject( fn() => RefundOperations::confirm( $key, $receipt ), 'Duplicate Stripe refund ID' );
-	$receipt->id = 're_second';
+	$receipt->id = 'pyr_second';
 	RefundOperations::confirm( $key, $receipt );
 	RefundOperations::post( $key );
 	$f = VikBooking::bookings( 1 )[0]['finance'];

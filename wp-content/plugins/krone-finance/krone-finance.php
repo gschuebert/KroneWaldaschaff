@@ -38,7 +38,7 @@ if ( is_admin() || 'local' === wp_get_environment_type() ) {
 if ( ! is_admin() && 'local' === wp_get_environment_type() ) {
 	require_once __DIR__ . '/includes/GuestCancellation.php';
 	add_filter( 'do_shortcode_tag', array( GuestCancellation::class, 'append_preview' ), 10, 2 );
-	if ( GuestCancellation::isolated() ) {
+	if ( GuestCancellation::enabled() ) {
 		add_action( 'template_redirect', array( GuestCancellation::class, 'submit' ) );
 	}
 }

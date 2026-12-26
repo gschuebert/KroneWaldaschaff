@@ -177,6 +177,15 @@ refund_check( null === Refunds::verified_receipts( $source, 'EUR', $matched, arr
 	'Pending native receipt blocks another payout even when totals match' );
 $match = static fn( $items ) => Refunds::external( $source, 'EUR', $remote, $items, array( 're_known' => 7000 ) );
 refund_check( array( 're_external' => 5000 ) === $match( array( $known, $missing ) ), 'External partial refund by ID' );
+$intent_refund = (object) ( array( 'id' => 'pyr_1UqYDPFde7GKNHBafLEG7P1K' ) + (array) $missing );
+refund_check( array( 'pyr_1UqYDPFde7GKNHBafLEG7P1K' => 5000 ) === $match( array( $known, $intent_refund ) ),
+	'PaymentIntent refund prefix matched' );
+refund_check( array( 'pyr_1UqYDPFde7GKNHBafLEG7P1K' => 5000 ) ===
+	Refunds::verified_receipts( $source, 'EUR', $remote, array( $known, $intent_refund ), array( 're_known' => 7000 ) ),
+	'PaymentIntent refund prefix verified' );
+refund_check( null === Refunds::verified_receipts( $source, 'EUR', $remote,
+	array( $known, (object) ( array( 'id' => 'pyr_bad-id' ) + (array) $missing ) ), array( 're_known' => 7000 ) ),
+	'Invalid refund identifier rejected' );
 $equal = (object) ( array( 'id' => 're_equal', 'amount' => 2500 ) + (array) $missing );
 $other = (object) ( array( 'id' => 're_other' ) + (array) $equal );
 refund_check( array( 're_equal' => 2500, 're_other' => 2500 ) === $match( array( $equal, $known, $other ) ),
