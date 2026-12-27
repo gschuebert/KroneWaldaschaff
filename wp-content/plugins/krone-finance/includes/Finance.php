@@ -13,7 +13,7 @@ final class Finance {
 	}
 
 	public static function due_cents( array $row ): ?int {
-		if ( 'cancelled' !== $row['status'] ) {
+		if ( ! CancellationPolicy::closed( $row ) ) {
 			return self::cents( $row['total'] );
 		}
 		if ( isset( $row['canc_fee'] ) ) {
@@ -101,7 +101,7 @@ final class Finance {
 		if ( $net !== $recorded || $refund !== $returned || $net < 0 ) {
 			$issues[] = 'Historie und gespeicherte Beträge abgleichen';
 		}
-		if ( $refund && 'confirmed' === $row['status'] ) {
+		if ( $refund && 'confirmed' === $row['status'] && ! CancellationPolicy::is_no_show( $row ) ) {
 			// A gateway refund may reduce both native totals. Require a matching independent value.
 			if ( null === $changed_value || $changed_value !== $total ) {
 				$issues[] = 'Buchungswert nach Erstattung prüfen';
@@ -119,6 +119,9 @@ final class Finance {
 		if ( null !== $balance ) {
 			$status = $balance > 0 ? 'Überzahlung' : ( $balance < 0 ? 'Offene Forderung' : 'Ausgeglichen' );
 		}
-		return compact( 'original', 'total', 'due', 'paid', 'refund', 'recorded', 'returned', 'net', 'balance', 'status', 'issues', 'timeline' );
+		// The booking status is reported separately from the financial status label.
+		$booking_status = (string) ( $row['status'] ?? '' );
+		$no_show = CancellationPolicy::is_no_show( $row );
+		return compact( 'original', 'total', 'due', 'paid', 'refund', 'recorded', 'returned', 'net', 'balance', 'status', 'booking_status', 'no_show', 'issues', 'timeline' );
 	}
 }

@@ -173,6 +173,7 @@ final class Reports {
 			'difference' => $summary['difference'],
 			'open' => $review || $pending ? null : $finance['balance'],
 			'hints' => $summary['hints'],
+			'notices' => $summary['notices'],
 		);
 	}
 

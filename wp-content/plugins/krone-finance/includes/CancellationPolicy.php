@@ -31,6 +31,7 @@ final class CancellationPolicy {
 		'first_night' => 'Erste Übernachtung',
 		'stay'        => 'Gesamter Aufenthalt',
 	);
+	public const NO_SHOW_HOURS_DEFAULT = 24;
 
 	public static function sanitize( $input ): array {
 		$values = array();
@@ -57,7 +58,42 @@ final class CancellationPolicy {
 			}
 			$values[ $key ] = $value;
 		}
+		$hours = $input['no_show_hours'] ?? '';
+		$hours = is_int( $hours ) || is_string( $hours ) ? (string) $hours : '';
+		if ( '' === $hours ) {
+			$hours = (string) self::NO_SHOW_HOURS_DEFAULT;
+		}
+		if ( ! ctype_digit( $hours ) || (int) $hours > 720 ) {
+			add_settings_error( 'general', 'kf_cancellation_hours', 'Wartezeit bis zur Nichtanreise muss eine ganze Zahl zwischen 0 und 720 Stunden sein.' );
+			return get_option( self::OPTION, array() );
+		}
+		$values['no_show_hours'] = (string) (int) $hours;
+		$values['no_show_reason'] = isset( $input['no_show_reason'] ) && is_string( $input['no_show_reason'] )
+			? sanitize_text_field( $input['no_show_reason'] )
+			: '';
 		return $values;
+	}
+
+	/** VikBooking records a no-show with checked = -1 and keeps the booking confirmed. */
+	public static function is_no_show( array $row ): bool {
+		return 'confirmed' === ( $row['status'] ?? null ) && -1 === (int) ( $row['checked'] ?? 0 );
+	}
+
+	/** A booking that ended with a fee: cancelled or recorded as no-show. */
+	public static function closed( array $row ): bool {
+		return 'cancelled' === ( $row['status'] ?? null ) || self::is_no_show( $row );
+	}
+
+	public static function no_show_hours(): int {
+		$option = get_option( self::OPTION, array() );
+		$value = is_array( $option ) ? ( $option['no_show_hours'] ?? '' ) : '';
+		return is_numeric( $value ) && $value >= 0 ? (int) $value : self::NO_SHOW_HOURS_DEFAULT;
+	}
+
+	public static function no_show_reason(): string {
+		$option = get_option( self::OPTION, array() );
+		$value = is_array( $option ) ? ( $option['no_show_reason'] ?? '' ) : '';
+		return is_string( $value ) ? $value : '';
 	}
 
 	public static function tax_type( array $snapshot, string $type ): ?string {
@@ -84,9 +120,49 @@ final class CancellationPolicy {
 		return $event ? CancellationSnapshot::details_for_event( $event ) : null;
 	}
 
+	/**
+	 * Channel-reported cancellation amount. Only the amount VikBooking stores is taken over,
+	 * never a calculation, and its origin is kept with the document.
+	 */
+	public static function channel_fee( array $row ): ?array {
+		$id = (int) ( $row['id'] ?? 0 );
+		$channel = trim( (string) ( $row['channel'] ?? '' ) );
+		$ota = trim( (string) ( $row['idorderota'] ?? '' ) );
+		if ( $id < 1 || ! self::closed( $row ) || ( '' === $channel && '' === $ota ) ) {
+			return null;
+		}
+		$fee = Finance::cents( $row['canc_fee'] ?? null );
+		if ( null === $fee || $fee <= 0 ) {
+			return null;
+		}
+		$event = null;
+		foreach ( (array) ( $row['history'] ?? array() ) as $entry ) {
+			if ( in_array( $entry['type'] ?? '', array( 'CB', 'CW', 'AR', 'RZ', 'CC', 'CA' ), true ) &&
+				( ! isset( $entry['idorder'] ) || (int) $entry['idorder'] === $id ) ) {
+				$event = $entry;
+			}
+		}
+		$stamp = $event ? strtotime( (string) ( $event['dt'] ?? '' ) . ' UTC' ) : false;
+		if ( false === $stamp ) {
+			return null;
+		}
+		return array(
+			'booking'  => $id,
+			'date'     => wp_date( 'Y-m-d', $stamp ),
+			'no_show'  => 'RZ' === ( $event['type'] ?? '' ),
+			'percent'  => null,
+			'total'    => $fee,
+			'tax'      => null,
+			'source'   => 'channel',
+			'origin'   => '' !== $channel ? $channel : 'OTA ' . $ota,
+			'reported' => (string) $row['canc_fee'],
+			'lines'    => array(),
+		);
+	}
+
 	/** Only a recorded opt-in qualifies. A confirmed zero fee is distinct from missing rules. */
 	public static function automatic_fee( array $row ): ?int {
-		if ( 'cancelled' !== ( $row['status'] ?? null ) ) {
+		if ( ! self::closed( $row ) ) {
 			return null;
 		}
 		$event = self::direct_event( $row );

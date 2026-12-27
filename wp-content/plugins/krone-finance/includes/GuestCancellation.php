@@ -50,13 +50,65 @@ final class GuestCancellation {
 		if ( ! self::enabled() || 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! isset( $_POST['kf_cancel'] ) ) {
 			return;
 		}
+		// Redirect to the booking page so the answer stays inside the site's own layout.
+		[ $status ] = self::cancel( $_POST['kf_cancel'] );
+		wp_safe_redirect( self::booking_url( $status ), 303 );
+		exit;
+	}
+
+	/** Returns the result status and the message for the guest. */
+	public static function cancel( $nonce ): array {
 		try {
-			$offer = self::confirm( $_POST['kf_cancel'] );
+			$offer = self::confirm( $nonce );
 		} catch ( \Throwable $error ) {
-			wp_die( 'Die Stornierung konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Buchung erneut.', '', array( 'response' => 409 ) );
-			return;
+			return array( 'error', 'Die Stornierung konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Buchung erneut.' );
 		}
-		wp_die( self::receipt( $offer['id'], $offer['preview'] ), '', array( 'response' => 200 ) );
+		return array( 'ok', self::receipt( $offer['id'] ) );
+	}
+
+	private static function booking_url( string $status ): string {
+		$page = get_queried_object_id();
+		$url = $page ? get_permalink( $page ) : home_url( '/' );
+		$view = \VikRequest::getString( 'view', '', 'request' );
+		return add_query_arg( array(
+			'view'         => '' === $view ? 'booking' : $view,
+			'sid'          => \VikRequest::getString( 'sid', '', 'request' ),
+			'ts'           => \VikRequest::getString( 'ts', '', 'request' ),
+			'kf_cancelled' => $status,
+		), $url );
+	}
+
+	private static function notice(): string {
+		$status = \VikRequest::getString( 'kf_cancelled' );
+		if ( ! in_array( $status, array( 'ok', 'error' ), true ) ) {
+			return '';
+		}
+		$message = 'error' === $status
+			? 'Die Stornierung konnte nicht bestätigt werden. Bitte prüfen Sie Ihre Buchung erneut.'
+			: self::receipt( self::cancelled_booking() );
+		if ( '' === $message ) {
+			return '';
+		}
+		return '<section class="vbo-guest-cancellation-preview" role="status" style="margin:2rem 0;padding:clamp(1rem,3vw,2rem);border:1px solid #d8d1c5;border-radius:8px;background:#fff;color:#292722;max-width:42rem">'
+			. '<p style="margin:0">' . esc_html( $message ) . '</p></section>';
+	}
+
+	private static function cancelled_booking(): int {
+		global $wpdb;
+		if ( 'booking' !== \VikRequest::getString( 'view' ) ) {
+			return 0;
+		}
+		$sid = \VikRequest::getString( 'sid', '', 'request' );
+		$ts = \VikRequest::getString( 'ts', '', 'request' );
+		if ( empty( $sid ) || ! ctype_digit( $ts ) || (int) $ts < 1 ) {
+			return 0;
+		}
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT id FROM {$wpdb->prefix}vikbooking_orders
+			 WHERE BINARY sid = %s AND ts = %d AND status = 'cancelled' LIMIT 2",
+			$sid, (int) $ts
+		), ARRAY_A );
+		return 1 === count( (array) $rows ) ? (int) $rows[0]['id'] : 0;
 	}
 
 	private static function confirm( $nonce ): array {
@@ -105,26 +157,39 @@ final class GuestCancellation {
 	}
 
 	/** The cancellation is final. Report the refund state instead of promising a payout. */
-	private static function receipt( int $booking, array $preview ): string {
+	private static function receipt( int $booking ): string {
 		$notice = 'Ihre Reservierung wurde storniert.';
-		if ( $preview['paid'] < $preview['fee'] ) {
-			return $notice . ' Es sind noch ' . self::money( $preview['fee'] - $preview['paid'], $preview['currency'] ) . ' zu zahlen.';
-		}
-		if ( $preview['refund'] < 1 ) {
+		$row = VikBooking::bookings( $booking )[0] ?? null;
+		if ( ! $row || 'cancelled' !== $row['status'] ) {
 			return $notice;
 		}
-		$refund = 'Die Rückerstattung von ' . self::money( $preview['refund'], $preview['currency'] );
+		$currency = (string) ( $row['currency'] ?? '' );
+		$fee = Finance::cents( $row['canc_fee'] ?? null );
+		$paid = $row['finance']['net'] ?? null;
+		if ( null === $fee || ! is_int( $paid ) || ! preg_match( '/^[A-Z]{3}$/D', $currency ) ) {
+			return $notice;
+		}
+		if ( $paid < $fee ) {
+			return $notice . ' Es sind noch ' . self::money( $fee - $paid, $currency ) . ' zu zahlen.';
+		}
+		$refund = $paid - $fee;
+		if ( $refund < 1 ) {
+			return $notice;
+		}
+		$text = 'Die Rückerstattung von ' . self::money( $refund, $currency );
 		try {
-			// Without a recorded automatic refund this returns without any provider call.
-			StripeRefund::backend_cancellation( $booking );
-			$row = VikBooking::bookings( $booking )[0] ?? null;
+			if ( 0 !== $row['finance']['balance'] ) {
+				// Without a recorded automatic refund this returns without any provider call.
+				StripeRefund::backend_cancellation( $booking );
+				$row = VikBooking::bookings( $booking )[0] ?? null;
+			}
 			if ( $row && 'cancelled' === $row['status'] && 0 === $row['finance']['balance'] ) {
-				return $notice . ' ' . $refund . ' wurde über das ursprünglich verwendete Zahlungsmittel veranlasst.';
+				return $notice . ' ' . $text . ' wurde über das ursprünglich verwendete Zahlungsmittel veranlasst.';
 			}
 		} catch ( \Throwable $error ) {
 			error_log( 'Krone Finance: Gaststorno für Buchung #' . $booking . ' prüfen.' );
 		}
-		return $notice . ' ' . $refund . ' wird nach Prüfung über das ursprünglich verwendete Zahlungsmittel veranlasst.';
+		return $notice . ' ' . $text . ' wird nach Prüfung über das ursprünglich verwendete Zahlungsmittel veranlasst.';
 	}
 
 	public static function append_preview( $output, $tag ) {
@@ -133,6 +198,10 @@ final class GuestCancellation {
 		}
 
 		try {
+			$notice = self::notice();
+			if ( '' !== $notice ) {
+				return $output . $notice;
+			}
 			$offer = self::offer( false );
 			if ( ! $offer ) {
 				return $output;

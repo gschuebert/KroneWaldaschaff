@@ -8,15 +8,16 @@ $status = self::line_status( $doc, $valid, $lines );
 $next = Documents::next_version( $doc );
 $previous = $doc['previous_document_id'] ?? $meta['prior_copy'] ?? null;
 $author = $doc['created_by'] ? get_userdata( (int) $doc['created_by'] ) : false;
-$issued = ! empty( $doc['original_document_id'] );
 $is_fee = 'fee' === $doc['document_type'];
+$root_fee = $is_fee && empty( $doc['original_document_id'] ) && empty( $doc['previous_document_id'] );
+$issued = ! empty( $doc['original_document_id'] ) || $root_fee;
 $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( substr( $value, 0, 10 ) . ' UTC' ) ) : '—';
 ?>
 <div class="wrap krone-finance">
 <h1>Archivdokument #<?php echo (int) $doc['id']; ?></h1>
 <div class="kf-document-actions">
 	<a class="button" href="<?php echo esc_url( $base ); ?>">Zur Übersicht</a>
-	<?php if ( $issued ) : ?>
+	<?php if ( $issued && ! $root_fee ) : ?>
 	<a class="button" href="<?php echo esc_url( add_query_arg( 'document', $doc['original_document_id'], $base ) ); ?>">Originalrechnung #<?php echo (int) $doc['original_document_id']; ?></a>
 	<?php endif; ?>
 	<?php if ( $doc['booking_id'] ) : ?>
@@ -108,8 +109,19 @@ $calendar_date = static fn( $value ) => $value ? gmdate( 'd.m.Y', strtotime( sub
 <tr><th><?php echo esc_html( $name ); ?></th><td><?php echo esc_html( $value ?: '—' ); ?></td></tr>
 <?php endforeach; ?>
 <?php if ( $is_fee ) : ?>
+<?php if ( $previous ) : ?>
 <tr><th>Stornorechnung</th><td><a href="<?php echo esc_url( add_query_arg( 'document', $previous, $base ) ); ?>">Archiv #<?php echo (int) $previous; ?></a></td></tr>
+<?php else : ?>
+<tr><th>Belegart</th><td>Gebührenbeleg ohne Rechnungskette</td></tr>
+<?php endif; ?>
 <tr><th>Gebühr</th><td><?php echo esc_html( self::money( (int) $doc['gross_minor'], $doc['currency'] ) ); ?> · Echter Schadensersatz, nicht umsatzsteuerbar</td></tr>
+<?php if ( ! empty( $meta['decision'] ) ) : ?>
+<tr><th>Steuerliche Einordnung</th><td>Echter Schadensersatz, nicht umsatzsteuerbar bei Ausstellung bestätigt<br>
+	Begründung: <?php echo esc_html( (string) ( $meta['decision']['reason'] ?? '—' ) ); ?><br>
+	Bestätigt: <?php echo esc_html( (string) ( $meta['decision']['at'] ?? '—' ) ); ?> · Benutzer #<?php echo (int) ( $meta['decision']['by'] ?? 0 ); ?>
+	<?php if ( isset( $meta['decision']['snapshot'] ) ) : ?><br>Historische Zuordnung beim Buchungszeitpunkt: <?php echo esc_html( CancellationPolicy::TAX_TYPES[ (string) $meta['decision']['snapshot'] ] ?? 'Nicht festgelegt' ); ?><?php endif; ?>
+	<?php if ( ! empty( $meta['decision']['origin'] ) ) : ?><br>Herkunft: Stornogebühr laut Kanal <?php echo esc_html( (string) $meta['decision']['origin'] ); ?> übernommen<?php if ( isset( $meta['decision']['reported'] ) ) : ?> (VikBooking-Betrag <?php echo esc_html( (string) $meta['decision']['reported'] ); ?>)<?php endif; ?><?php endif; ?></td></tr>
+<?php endif; ?>
 <?php elseif ( $issued ) : ?>
 <tr><th>Korrekturgrund</th><td><?php echo nl2br( esc_html( $meta['reason'] ?? '—' ) ); ?></td></tr>
 <?php endif; ?>
@@ -179,10 +191,14 @@ if ( ! $is_fee && isset( Documents::TYPES[ $doc['document_type'] ] ) ) {
 					$paid = $fee['data']['paid'];
 					?>
 					<h3><?php echo $details['no_show'] ? 'No-Show-Gebühr' : 'Stornierungsgebühr'; ?> · Entwurf</h3>
+					<?php if ( 'channel' === ( $details['source'] ?? '' ) ) : ?>
+						<p>Stornogebühr laut Kanal <?php echo esc_html( (string) $details['origin'] ); ?> übernommen. Keine eigene Berechnung.</p>
+					<?php else : ?>
 					<?php foreach ( $details['lines'] as $line ) : ?>
 						<p>Zimmer <?php echo (int) $line['room']; ?> · Erste Nacht abzüglich Frühstück
 							<?php echo esc_html( self::money( $line['base'], $doc['currency'] ) . ' × ' . str_replace( '.', ',', $details['percent'] ) . ' % = ' . self::money( $line['fee'], $doc['currency'] ) ); ?></p>
 					<?php endforeach; ?>
+					<?php endif; ?>
 					<p>Gebühr <?php echo esc_html( self::money( $details['total'], $doc['currency'] ) ); ?> ·
 						Zahlungsstand <?php echo esc_html( self::money( $paid, $doc['currency'] ) ); ?> ·
 						Erstattungsbedarf <?php echo esc_html( self::money( max( 0, $paid - $details['total'] ), $doc['currency'] ) ); ?></p>

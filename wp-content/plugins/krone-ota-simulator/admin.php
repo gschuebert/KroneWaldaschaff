@@ -65,6 +65,7 @@ function krone_ota_details($id){
         if (in_array($key,['expected','payout'],true) && $d['model']!=='ota') $amount='–';
         $html.='<span style="display:inline-block;margin:0 20px 10px 0">'.esc_html($name).'<br><b>'.esc_html($amount).'</b></span>';
     }
+    if ($o['status']==='cancelled' && !empty($o['canc_fee'])) $html.='<p>Stornogebühr (canc_fee): <b>'.esc_html(Krone_OTA::eur(Krone_OTA::cents($o['canc_fee']))).'</b></p>';
     if ($d['payout'] && $d['expected']!==$d['payout']) $html.='<p>Abweichende Auszahlung prüfen. Keine automatische Gastforderung.</p>';
     if ($d['guest'] && $d['guest']!==$d['gross']) $html.='<p>Preis nach Zahlung geändert. Beträge prüfen.</p>';
     return $html.'<p>Alle Zahlungsdaten sind simuliert. Den Abrechnungsstatus zeigt VikBooking unter „Rechnung und Zahlung“.</p></div>';
@@ -115,6 +116,7 @@ function krone_ota_screen(){
         echo '<button class="button">Letztes Ereignis erneut übertragen</button></form>';
         if ($active){
             krone_ota_form('cancel',$id,$d['event']);
+            krone_ota_input('fee','Stornogebühr (€, optional)','','text',false);
             echo '<button class="button" onclick="return confirm(&quot;Diese Testbuchung stornieren und Zimmer freigeben?&quot;)">Testbuchung stornieren</button></form>';
         }
         echo '</div><details><summary>Ereignisreferenz</summary>'.esc_html($d['event']).'</details></section>';

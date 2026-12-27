@@ -23,8 +23,10 @@ $status = FinancialStatus::summary( $finance, $docs, 0, false, false );
 status_check( -16000 === $status['changes'] && 32000 === $status['difference'] && 1 === count( $status['hints'] ), 'Full correction with payment settled' );
 foreach ( array( null, array(), array( $original, $original ), array( $docs[0] ) ) as $index => $missing ) {
 	$status = FinancialStatus::summary( $finance, $missing, null, false, false );
-	status_check( $status['hints'] && null === $status['invoice'] && null === $status['difference'], "Unclear documents $index" );
+	status_check( ( $status['hints'] || $status['notices'] ) && null === $status['invoice'] && null === $status['difference'], "Unclear documents $index" );
 }
+$expected = FinancialStatus::summary( $finance, array(), null, false, false );
+status_check( ! $expected['hints'] && $expected['notices'] && ! $expected['actions'], 'Missing invoice before checkout is expected' );
 status_check( null === FinancialStatus::invoice( array( $original ), array( 1 => 'Abweichung' ), 'EUR' ), 'Invalid archive' );
 status_check( null === FinancialStatus::invoice( array( $original ), array( 1 => 'Original geprüft' ), 'USD' ), 'Wrong currency' );
 foreach ( array( 1000 => 'Rückerstattung', -1000 => 'Nachzahlung' ) as $balance => $hint ) {
@@ -56,7 +58,7 @@ status_check( array( 'chain' ) === $cancelled['actions'] && 1 === $cancelled['ro
 $status = FinancialStatus::summary( $finance, array( $original, $original ), null, false, false );
 status_check( array( 'compare' ) === $status['actions'] && null === $status['root'], 'Compare ambiguous originals' );
 $status = FinancialStatus::summary( $finance, array(), null, false, false );
-status_check( ! $status['actions'] && str_contains( $status['hints'][0], 'Rechnung erstellen' ), 'Native invoice guidance only' );
+status_check( ! $status['actions'] && ! $status['hints'] && str_contains( $status['notices'][0], 'Checkout' ), 'Invoice at checkout is expected' );
 foreach ( array( -1000 => 'payment', 1000 => 'refund' ) as $balance => $action ) {
 	$finance['balance'] = $balance;
 	$status = FinancialStatus::summary( $finance, $docs, 32000 + $balance, false, false );
@@ -107,3 +109,20 @@ status_check( null === FinancialStatus::fee( array( $fee_doc, $fee_doc ), $check
 $broken = FinancialStatus::fee( array( $fee_doc ), array( 5 => 'Abweichung' ), $chain );
 $status = FinancialStatus::summary( $finance, $chain, 0, false, false, $broken );
 status_check( null === $status['difference'] && $status['hints'] && ! $status['actions'], 'Broken fee cannot settle or trigger another issue' );
+
+// A fee root belongs to a cancelled booking without an invoice.
+$root_fee = array(
+	'id' => 7, 'document_type' => 'fee', 'original_document_id' => null, 'previous_document_id' => null,
+	'booking_id' => 12, 'currency' => 'EUR', 'status' => 'archived', 'gross_minor' => '8000',
+	'details' => '{"fee":{"booking":12,"tax":null,"total":8000},"decision":{"type":"damages","reason":"Test"}}',
+);
+$root_checks = array( 7 => 'Gebührenbeleg archiviert' );
+$cancelled_finance = array( 'booking_status' => 'cancelled', 'due' => 8000, 'balance' => 0 );
+$root_amount = FinancialStatus::fee( array( $root_fee ), $root_checks, array() );
+status_check( 8000 === $root_amount, 'Fee root without invoice chain' );
+status_check( null === FinancialStatus::fee( array( $root_fee ), $root_checks, array( $original ) ), 'Fee root conflicts with invoice' );
+status_check( null === FinancialStatus::fee( array( $root_fee ), array( 7 => 'Abweichung' ), array() ), 'Fee root needs verified archive' );
+$root_open = FinancialStatus::summary( $cancelled_finance, array(), null, false, false, 0 );
+status_check( 8000 === $root_open['difference'] && array( 'fee' ) === $root_open['actions'] && 0 === $root_open['cancellation'], 'Cancelled booking without invoice requires a fee root' );
+$root_settled = FinancialStatus::summary( $cancelled_finance, array(), null, false, false, $root_amount );
+status_check( 0 === $root_settled['difference'] && ! $root_settled['actions'] && ! $root_settled['hints'] && ! $root_settled['notices'], 'Fee root settles cancelled booking' );

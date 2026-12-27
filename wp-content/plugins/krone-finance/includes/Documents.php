@@ -24,6 +24,20 @@ final class Documents {
 		return $row;
 	}
 
+	/** One fee document per booking when no invoice exists. */
+	public static function fee_for_booking( int $booking ): ?array {
+		global $wpdb;
+		$table = Database::documents();
+		$row = $wpdb->get_row( $wpdb->prepare(
+			"SELECT id, invoice_number FROM $table WHERE document_type = 'fee' AND booking_id = %d AND original_document_id IS NULL",
+			$booking
+		), ARRAY_A );
+		if ( $wpdb->last_error ) {
+			throw new \RuntimeException( 'Gebührenbeleg nicht prüfbar.' );
+		}
+		return $row;
+	}
+
 	/** Only explicit correction links belong here. A prior PDF version is not a correction. */
 	public static function chain( array $doc ): array {
 		global $wpdb;
@@ -51,10 +65,22 @@ final class Documents {
 	public static function store_issued( array $original, array $op, array $data, array $lines, array $file, string $key ): int {
 		global $wpdb;
 		$fee = 'fee' === $data['type'];
+		// A fee root has no invoice: both chain references stay empty.
+		$root = $fee && empty( $original['id'] );
 		$details = array( 'operation' => (int) $op['id'] );
 		if ( $fee ) {
 			$details['fee'] = $lines;
 			$details['paid'] = $data['paid'];
+			$details['decision'] = array(
+				'type'     => (string) ( $data['decision']['type'] ?? ( $lines['tax'] ?? '' ) ),
+				'reason'   => (string) ( $data['decision']['reason'] ?? '' ),
+				'snapshot' => $lines['tax'] ?? null,
+				'source'   => (string) ( $lines['source'] ?? 'snapshot' ),
+				'origin'   => isset( $lines['origin'] ) ? (string) $lines['origin'] : null,
+				'reported' => isset( $lines['reported'] ) ? (string) $lines['reported'] : null,
+				'by'       => (int) $op['approved_by'],
+				'at'       => $op['approved_at'],
+			);
 		} else {
 			$details['reason'] = $data['reason'];
 		}
@@ -67,8 +93,8 @@ final class Documents {
 		}
 		$row = array(
 			'document_key' => hash( 'sha256', $key ), 'document_type' => $data['type'],
-			'invoice_number' => $file['reference'], 'original_document_id' => $original['id'],
-			'previous_document_id' => $op['previous_id'], 'booking_id' => $original['booking_id'],
+			'invoice_number' => $file['reference'], 'original_document_id' => $root ? null : $original['id'],
+			'previous_document_id' => $root ? null : $op['previous_id'], 'booking_id' => $original['booking_id'],
 			'customer_id' => $original['customer_id'], 'booking_source' => $original['booking_source'],
 			'issued_at' => $op['approved_at'], 'service_from' => $dates[0] ?? null, 'service_to' => $dates[1] ?? null,
 			'currency' => $original['currency'], 'storage_reference' => $file['storage_reference'],
@@ -92,7 +118,9 @@ final class Documents {
 			DocumentLines::save_issued( $id, $lines );
 		}
 		DocumentNumbers::link( $key, $file['reference'], $id );
-		Corrections::remaining( self::chain( $original ) );
+		if ( ! $root ) {
+			Corrections::remaining( self::chain( $original ) );
+		}
 		return $id;
 	}
 

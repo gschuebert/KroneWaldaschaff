@@ -2434,3 +2434,74 @@ Gästeansicht	HTTP 200, Stornoformular nicht mehr vorhanden, Hinweis Buchung sto
 
 7. Rückgängig machen
 Ausschließlich die fünf oben genannten Dateien zurücknehmen. Die Verbuchung von #760051346 bleibt danach bestehen; der Zustand vor der Stornierung liegt in %TEMP%\krone-760051346-backup.json.
+
+---
+
+# Go-Live-Regeln, No-Show-Verarbeitung und Gaststorno-Layout · 27.12.2026
+
+## 1. Auftrag
+
+VikBooking auf die Go-Live-Regeln einstellen (keine Teilzahlung, Rechnung bei Check-out, kostenfreie Stornierung bis einen Tag vor Anreise, verspätete Stornierung und Nichtanreise kostenpflichtig), die manuelle No-Show-Verarbeitung im Backend ergänzen und die Gaststorno-Seite im normalen Seitenlayout ausgeben.
+
+## 2. VikBooking-Konfiguration (Datenbank)
+
+| Parameter | Vorher | Jetzt | Wirkung |
+|---|---|---|---|
+| `multipay` | 1 | 0 | Keine Teilzahlungen mehr, fälliger Betrag wird vollständig verlangt |
+| `payaccpercent` | 50 | 100 | Anzahlung entspricht dem vollen Betrag, falls `typedeposit=pcent` genutzt wird |
+
+Unverändert: `typedeposit=pcent`, `paytotal=1`, `resmodcanc=4`, `resmodcancmin=0`, `currencyname=EUR` sowie Tarif „Standard Rate“ (`free_cancellation=1`, `canc_deadline=1`, Wortlaut mit 80 % No-Show-Gebühr). Die native Rechnung bei Check-out kommt weiterhin aus dem VikBooking-Cronjob „Send Invoices“ (`published=1`, `checktype=checkout`, `skipotas=ON`, `emailsend=ON`); er wurde nicht geändert.
+
+Rückgängig: `multipay=1`, `payaccpercent=50` in `wp_vikbooking_config` setzen.
+
+## 3. No-Show-Verarbeitung (Krone Finance)
+
+- Neuer Zustand: VikBooking führt eine Nichtanreise als `status=confirmed` mit `checked=-1` und Historieneintrag `RZ`. `CancellationPolicy::is_no_show()` und `closed()` fassen „storniert oder No-Show“ zusammen.
+- Neuer Handler `admin_post_krone_finance_noshow` (`Admin::noshow()`, Berechtigung `com_vikbooking_vbo_bookings` und `manage_options`, Nonce, Bestätigungspflicht). Er ruft `NoShow::record()`: Buchung sperren, Vorbedingungen prüfen (`NoShow::allowed()`: `confirmed`, `checked=0`, `closure=0`, Anreise plus Wartezeit überschritten, kein offener Erstattungs- oder Belegvorgang), `checked=-1` setzen und `RZ` schreiben – identisch zum nativen VikBooking-Status. Danach löst `StripeRefund::backend_cancellation()` eine automatische Erstattung nur aus, wenn der Snapshot die Freigabe `refund` enthält.
+- Neuer Abschnitt „Nichtanreise (No-Show) erfassen“ in der Buchungsseitenleiste (`admin/views/booking-finance.php`), sichtbar nur bei erfüllten Vorbedingungen.
+- Die Belege bleiben die bestätigten Schritte des Panels: ohne native Rechnung der Gebührenbeleg (`fee`-Wurzel), mit nativer Rechnung die Storno- und Korrekturkette im Dokumentenarchiv. Neu ist, dass beide Wege auch für No-Show-Buchungen angeboten werden (vorher nur `status=cancelled`).
+- Neue Einstellungen in „Krone Finance – Einstellungen“: `no_show_hours` (Wartezeit nach Anreise, Standard 24, 0–720) und `no_show_reason` (vorbelegte Begründung der steuerlichen Einordnung im Gebührenbeleg). Beide werden über `CancellationPolicy::sanitize()` validiert.
+- Entscheidung des Auftraggebers zur nativen Check-out-Rechnung: **nichts blockieren**. `closure=1` ist ungeeignet, weil VikBooking damit eine Kalenderblockade kennzeichnet (Buchung verschwindet aus Buchungsliste und aus Krone-Finance-Übersichten). Erzeugt der VikBooking-Cron später doch eine native Rechnung zu einer Buchung mit Gebührenbeleg, zeigt Krone Finance „Gebührenbeleg und Archivzuordnung prüfen“ als Handlungsbedarf an.
+
+## 4. Gaststorno im Seitenlayout
+
+`GuestCancellation::submit()` beendete den Request mit `wp_die()`; dadurch erschien die WordPress-Fehlerseite statt der Website. Neu: `submit()` ruft `cancel()` auf, leitet mit `303` auf die Buchungsseite zurück (`kf_cancelled=ok|error`), und `append_preview()` zeigt die Quittung oder den Fehlerhinweis als Abschnitt im normalen Layout. Die Quittung (`receipt()`) liest den gespeicherten Zustand (`canc_fee`, Zahlungsstand, Saldo), damit sie auch nach dem Redirect identisch ist.
+
+## 5. Geänderte Dateien (Krone Finance)
+
+- `includes/CancellationPolicy.php` (No-Show-Zustand, Einstellungen, `closed()` für Kanäle und Automatik)
+- `includes/Finance.php` (`due_cents` für No-Show, `no_show`-Kennzeichen, Refund-Prüfung nicht mehr für No-Show)
+- `includes/VikBooking.php` (`checked`, `closure`, `checkin` in der Buchungsabfrage; Korrekturbasis für No-Show)
+- `includes/FinancialStatus.php` (No-Show wie eine beendete Buchung behandeln)
+- `includes/NoShow.php` (neu)
+- `includes/GuestCancellation.php` (Redirect, Quittung, Hinweis)
+- `admin/Admin.php` (Handler, Freigaben für No-Show, Vorbelegung der Begründung)
+- `admin/views/booking-finance.php`, `admin/views/settings.php`
+- `krone-finance.php` (NoShow laden)
+- `tests/GuestCancellationTest.php` (Aufrufpfad Redirect/`cancel()`, zusätzliche Prüfungen), `tests/NoShowTest.php` (neu)
+
+## 6. Prüfungen
+
+- `php -l` für alle geänderten Dateien: keine Syntaxfehler.
+- CLI-Tests: FinanceTest, CancellationPolicyTest, FinancialStatusTest, FeeDocumentTest, GuestCancellationTest (inklusive neuer Fälle), NoShowTest, CorrectionsTest, CancellationSnapshotTest, DocumentPdfTest, DocumentPreviewTest, DocumentIssueTest, DocumentMailTest, RefundsTest, ReportsTest – alle bestanden. (DocumentChainTest benötigt WP-CLI und ist hier nicht ausführbar.)
+- Live im lokalen Backend (Handler mit Nonce, Rechten und Transaktion aufgerufen):
+
+| Buchung | Fall | Ergebnis |
+|---|---|---|
+| 760051900 (Website, 330 EUR bezahlt, keine Rechnung, Check-out offen) | No-Show ohne Rechnung | `checked=-1`, `RZ`, Gebühr 72 EUR (80 % der ersten Nacht ohne Frühstück), Beleg `G-2026-0001`, Status „Überzahlung 258 EUR“; kein Zahlungseingang im Journal nachweisbar, weil die Testbuchung keine Stripe-Zahlung hat |
+| 760051901 (OTA, Kanalgebühr 72 EUR) | No-Show mit Kanalgebühr | `checked=-1`, `RZ`, Gebühr 72 EUR unverändert übernommen, Beleg `G-2026-0002`, keine Automatik (Kanal zuständig) |
+| 760051348 (Website, 110 EUR per Stripe-Sandbox, native Rechnung 63/WEB) | No-Show mit Rechnung | `checked=-1`, `RZ`, Gebühr 72 EUR, Erstattung 38 EUR in der Sandbox ausgeführt und verbucht (`totpaid` 72, `refund` 38, `RF`-Historie, Saldo 0), Korrekturvorschau „Storno −110 EUR, Rest 0“, Korrekturangebot in der Seitenleiste |
+
+- Beim ersten Lauf von 760051348 blieb der Erstattungsvorgang offen (Stripe hatte 38 EUR bereits erstattet). Die Wiederaufnahme über `StripeRefund::reconcile()` hat den Vorgang ohne neue Anforderung verbucht; das entspricht dem Button „Erstattungsstatus erneut prüfen“.
+- `git diff --check`: keine neuen Whitespace-Fehler (die eine Meldung betrifft eine bestehende Sprachdatei).
+
+## 7. Offene Punkte
+
+- Sichtprüfung der Gaststorno-Seite im Browser (Erfolgs- und Fehlerhinweis nach dem Redirect) steht aus; geprüft sind Redirect-Logik und Hinweistext per Test.
+- Für Bestandsbuchungen ohne `krone_finance_cancellation_<id>`-Snapshot bleibt die Gebühr ungeklärt („Zahlbarer Betrag oder Stornoentgelt ungeklärt“) – wie bisher bei Stornierungen.
+- No-Show bei OTA-Buchungen ohne gemeldete `canc_fee` ergibt keine Gebühr (kein eigener OTA-No-Show-Anteil).
+- Testbuchungen 760051900 und 760051901 bleiben als Testdaten im Bestand; ihre Belege sind archiviert und werden nicht gelöscht.
+
+## 8. Rückgängig machen
+
+Ausschließlich die oben genannten Dateien zurücknehmen (bzw. `includes/NoShow.php` und `tests/NoShowTest.php` löschen) und `multipay=1`, `payaccpercent=50` zurücksetzen. Die No-Show-Statusänderungen an 760051348, 760051900 und 760051901, die Belege G-2026-0001/G-2026-0002 sowie die Sandbox-Erstattung über 38 EUR bleiben danach bestehen und müssen bei Bedarf separat geklärt werden.

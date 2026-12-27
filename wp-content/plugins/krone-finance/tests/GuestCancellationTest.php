@@ -198,13 +198,14 @@ check_guest( str_contains( $html, '<dialog' ) && str_contains( $html, 'Verbindli
 	str_contains( $html, '72,00 €' ) && str_contains( $html, '148,00 €' ) &&
 	str_contains( $html, 'erfolgt automatisch über das ursprünglich verwendete Zahlungsmittel' ), 'Confirmation and amounts' );
 $submit = static function ( $token ) {
-	$GLOBALS['response'] = null;
-	$_POST['kf_cancel'] = $token;
-	GuestCancellation::submit();
-	return $GLOBALS['response'];
+	$GLOBALS['message'] = null;
+	$result = GuestCancellation::cancel( $token );
+	$GLOBALS['message'] = $result[1];
+	return 'ok' === $result[0] ? 200 : 409;
 };
 $_SERVER['REQUEST_METHOD'] = 'GET';
-check_guest( null === $submit( $nonce ), 'GET ignored' );
+GuestCancellation::submit();
+check_guest( 0 === $calls && 'confirmed' === $row['status'], 'GET ignored' );
 $_SERVER['REQUEST_METHOD'] = 'POST';
 check_guest( 409 === $submit( 'invalid' ), 'Invalid confirmation' );
 $row['finance']['net'] = 21000;
@@ -250,3 +251,18 @@ $preview();
 $underpaid = $GLOBALS['nonce'];
 check_guest( 200 === $submit( $underpaid ) && 'cancelled' === $row['status'] && array() === $payout &&
 	str_contains( $GLOBALS['message'], '52,00 €' ), 'Underpayment notice' );
+
+// After the redirect the booking page shows the result inside the site's own layout.
+$row = $confirmed;
+$row['status'] = 'cancelled';
+$row['canc_fee'] = '72.00';
+$row['finance']['net'] = 22000;
+$row['finance']['balance'] = 0;
+$request['kf_cancelled'] = 'ok';
+$after = $preview();
+check_guest( str_starts_with( $after, 'Original' ) && str_contains( $after, 'Ihre Reservierung wurde storniert' ) &&
+	str_contains( $after, '148,00 €' ) && str_contains( $after, 'veranlasst' ) &&
+	! str_contains( $after, '<form' ), 'Result notice after redirect' );
+$request['kf_cancelled'] = 'error';
+check_guest( str_contains( $preview(), 'konnte nicht bestätigt werden' ), 'Failure notice after redirect' );
+unset( $request['kf_cancelled'] );

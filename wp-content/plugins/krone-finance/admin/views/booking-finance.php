@@ -6,7 +6,10 @@ $currency = (string) $row['currency'];
 ?>
 <div class="krone-finance">
 <div class="kf-summary <?php echo $summary['hints'] ? 'kf-review' : 'kf-balanced'; ?>">
-	<strong>Finanzstatus · <?php echo $summary['hints'] ? 'Handlungsbedarf' : 'Ausgeglichen'; ?></strong>
+	<strong>Finanzstatus · <?php echo $summary['hints'] ? 'Handlungsbedarf' : ( $summary['notices'] ? 'Hinweis' : 'Ausgeglichen' ); ?></strong>
+	<?php foreach ( $summary['notices'] as $notice ) : ?>
+	<p class="kf-note"><?php echo esc_html( $notice ); ?></p>
+	<?php endforeach; ?>
 	<?php foreach ( $summary['hints'] as $index => $hint ) : ?>
 	<p><?php echo esc_html( $hint ); ?></p>
 	<?php if ( isset( $finance_links[ $index ] ) ) : ?>
@@ -14,6 +17,79 @@ $currency = (string) $row['currency'];
 	<?php endif; ?>
 	<?php endforeach; ?>
 </div>
+<?php if ( 'ok' === ( $_GET['kf_noshow'] ?? '' ) ) : ?>
+<p class="kf-note">Nichtanreise wurde erfasst. Gebührenbeleg oder Rechnungskorrektur und die Rückerstattung bleiben die nächsten, hier bestätigten Schritte.</p>
+<?php endif; ?>
+<?php if ( $noshow ) : ?>
+<details id="kf-noshow" class="kf-noshow">
+	<summary>Nichtanreise (No-Show) erfassen</summary>
+	<p>Die Anreise liegt länger als <?php echo (int) CancellationPolicy::no_show_hours(); ?> Stunden zurück und die Buchung ist nicht eingecheckt. Die Nichtanreise wird wie in VikBooking gespeichert: Status „Nichtanreise“ und Historieneintrag, ohne Stornierung der Buchung.</p>
+	<p>Der Zahlungsanspruch bleibt bestehen. Rechnungskorrektur oder Gebührenbeleg werden im nächsten Schritt ausdrücklich bestätigt; eine automatische Rückerstattung erfolgt nur bei hinterlegter Freigabe.</p>
+	<form class="kf-issue" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=krone_finance_noshow' ) ); ?>">
+		<?php wp_nonce_field( 'kf_noshow_' . $id, 'kf_noshow_nonce' ); ?>
+		<input type="hidden" name="kf_booking" value="<?php echo (int) $id; ?>">
+		<label><input type="checkbox" name="kf_confirm" value="1" required> Ich bestätige, dass der Gast nicht angereist ist.</label>
+		<button class="button button-primary" type="submit">Nichtanreise verbindlich erfassen</button>
+	</form>
+</details>
+<?php endif; ?>
+<?php if ( $fee_error ) : ?>
+<p class="kf-note"><?php echo esc_html( $fee_error ); ?></p>
+<?php endif; ?>
+<?php if ( $fee_draft ) : ?>
+<?php $fee_details = $fee_draft['details']; $fee_paid = $fee_draft['data']['paid']; ?>
+<details id="kf-fee" class="kf-fee" <?php if ( $fee_pending ) : ?>open<?php endif; ?>>
+	<summary>Gebührenbeleg · <?php echo $fee_details['no_show'] ? 'No-Show-Gebühr' : 'Stornierungsgebühr'; ?></summary>
+	<p>Stornierte Buchung ohne Rechnung. Der Beleg wird mit eigener Belegnummer archiviert und ist nicht umsatzsteuerbar.</p>
+	<?php if ( 'channel' === ( $fee_details['source'] ?? '' ) ) : ?>
+		<p>Stornogebühr laut Kanal <?php echo esc_html( (string) $fee_details['origin'] ); ?> übernommen:
+			<?php echo esc_html( self::money( $fee_details['total'], $currency ) ); ?>
+			(VikBooking-Betrag <?php echo esc_html( (string) $fee_details['reported'] ); ?>). Keine eigene Berechnung.</p>
+	<?php else : ?>
+	<?php foreach ( $fee_details['lines'] as $line ) : ?>
+		<p>Zimmer <?php echo (int) $line['room']; ?> · Erste Nacht abzüglich Frühstück
+			<?php echo esc_html( self::money( $line['base'], $currency ) . ' × ' . str_replace( '.', ',', $fee_details['percent'] ) . ' % = ' . self::money( $line['fee'], $currency ) ); ?></p>
+	<?php endforeach; ?>
+	<?php endif; ?>
+	<p>Gebühr <?php echo esc_html( self::money( $fee_details['total'], $currency ) ); ?> ·
+		Zahlungsstand <?php echo esc_html( self::money( $fee_paid, $currency ) ); ?> ·
+		Erstattungsbedarf <?php echo esc_html( self::money( max( 0, $fee_paid - $fee_details['total'] ), $currency ) ); ?></p>
+	<form method="post" target="_blank" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php wp_nonce_field( 'kf_fee_booking_' . $id, 'kf_nonce' ); ?>
+		<input type="hidden" name="action" value="krone_finance_preview">
+		<input type="hidden" name="kf_booking" value="<?php echo (int) $id; ?>">
+		<button class="button" name="kf_pdf" value="fee_booking_preview">PDF-Vorschau der Gebühr öffnen</button>
+	</form>
+	<?php if ( $fee_pending ) : ?>
+	<p><strong>Ausstellung unterbrochen.</strong> Vorgang #<?php echo (int) $fee_pending['id']; ?> vom <?php echo esc_html( $fee_pending['approved_at'] ); ?> ist noch offen.</p>
+	<?php if ( current_user_can( 'manage_options' ) && current_user_can( self::CAP ) ) : ?>
+	<form class="kf-issue" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=krone_finance_issue' ) ); ?>">
+		<?php wp_nonce_field( 'kf_issue_fee_' . $id . '_' . (int) $fee_pending['id'], 'kf_issue_nonce' ); ?>
+		<?php wp_nonce_field( $fee_draft['action'], 'kf_fee_nonce', false ); ?>
+		<input type="hidden" name="kf_document" value="0">
+		<input type="hidden" name="kf_booking" value="<?php echo (int) $id; ?>">
+		<input type="hidden" name="kf_resume" value="<?php echo (int) $fee_pending['id']; ?>">
+		<input type="hidden" name="kf_kind" value="fee">
+		<label><input type="checkbox" name="kf_confirm" value="1" required> Ich bestätige die Fortsetzung mit den bereits freigegebenen Daten.</label>
+		<button class="button button-primary" type="submit">Ausstellung fortsetzen</button>
+	</form>
+	<?php endif; ?>
+	<?php elseif ( current_user_can( 'manage_options' ) && current_user_can( self::CAP ) ) : ?>
+	<form class="kf-issue" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=krone_finance_issue' ) ); ?>">
+		<?php wp_nonce_field( 'kf_issue_fee_' . $id . '_0', 'kf_issue_nonce' ); ?>
+		<?php wp_nonce_field( $fee_draft['action'], 'kf_fee_nonce', false ); ?>
+		<input type="hidden" name="kf_document" value="0">
+		<input type="hidden" name="kf_booking" value="<?php echo (int) $id; ?>">
+		<input type="hidden" name="kf_kind" value="fee">
+		<label>Steuerliche Einordnung: echter Schadensersatz, nicht umsatzsteuerbar.<br>
+			<textarea name="kf_decision" rows="2" required placeholder="Begründung oder Quelle der Einordnung"><?php echo esc_textarea( (string) ( $fee_draft['data']['decision']['reason'] ?? '' ) ); ?></textarea></label>
+		<label><input type="checkbox" name="kf_confirm" value="1" required> Ich bestätige die verbindliche Ausstellung mit Nummernvergabe und Archivierung.</label>
+		<button class="button button-primary" type="submit">Gebührenbeleg verbindlich erstellen</button>
+		<p>Kein Versand und keine Zahlung oder Erstattung.</p>
+	</form>
+	<?php endif; ?>
+</details>
+<?php endif; ?>
 <table class="widefat striped"><tbody>
 <?php foreach ( array(
 	'Aktueller Buchungswert' => $f['total'],

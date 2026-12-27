@@ -39,32 +39,54 @@ final class DocumentIssue {
 		return $row;
 	}
 
-	/** Recalculate under the same lock as the chain update. Resume only by explicit operation ID. */
-	public static function run( int $root, int $resume, callable $calculate, bool $fee = false ): int {
+	/** An open fee root of one booking. Roots keep original_id 0 and use the booking as start_id. */
+	public static function pending_fee( int $booking ): ?array {
 		global $wpdb;
 		$table = Database::operations();
-		$lock = 'kf_issue_' . md5( DB_NAME . ':' . $table . ':' . $root );
+		$row = $wpdb->get_row( $wpdb->prepare(
+			"SELECT * FROM $table WHERE original_id = 0 AND start_id = %d AND completed_at IS NULL", $booking
+		), ARRAY_A );
+		if ( $wpdb->last_error ) {
+			throw new \RuntimeException( 'Vorgang nicht lesbar.' );
+		}
+		return $row;
+	}
+
+	/** Recalculate under the same lock as the chain update. Resume only by explicit operation ID. */
+	public static function run( int $root, int $resume, callable $calculate, bool $fee = false, int $booking = 0 ): int {
+		global $wpdb;
+		$table = Database::operations();
+		$lock = 'kf_issue_' . md5( DB_NAME . ':' . $table . ':' . ( $booking ? 'fee:' . $booking : $root ) );
 		if ( '0' !== (string) $wpdb->get_var( 'SELECT @@in_transaction' ) ||
 			'1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s,5)', $lock ) ) ) {
 			throw new \RuntimeException( 'Vorgang belegt.' );
 		}
 		try {
-			$op = self::pending( $root );
+			// A fee root has no invoice chain: the booking identifies the operation instead.
+			$op = $booking ? self::pending_fee( $booking ) : self::pending( $root );
 			if ( $resume !== (int) ( $op['id'] ?? 0 ) ) {
 				throw new \DomainException( 'Vorgangsstand geändert. Bitte die Rechnungsdetails erneut öffnen.' );
 			}
-			$original = Documents::find( array( 'id' => $root ) )[0] ?? null;
-			if ( ! $original || 'invoice' !== $original['document_type'] ) {
-				throw new \DomainException( 'Originalrechnung fehlt.' );
-			}
-			$chain = Documents::chain( $original );
-			foreach ( $chain as $member ) {
-				Archive::verified( $member );
-			}
-			$previous = (int) end( $chain )['id'];
-			if ( $fee && ( 'cancellation' !== end( $chain )['document_type'] || Corrections::remaining( $chain ) ||
-				Documents::fee_for( $previous ) ) ) {
-				throw new \DomainException( 'Stornorechnung prüfen. Ein Gebührenbeleg kann nur einmal ausgestellt werden.' );
+			$original = null;
+			$previous = 0;
+			if ( $booking ) {
+				if ( ! $fee ) {
+					throw new \DomainException( 'Vorgangsart des offenen Belegs prüfen.' );
+				}
+			} else {
+				$original = Documents::find( array( 'id' => $root ) )[0] ?? null;
+				if ( ! $original || 'invoice' !== $original['document_type'] ) {
+					throw new \DomainException( 'Originalrechnung fehlt.' );
+				}
+				$chain = Documents::chain( $original );
+				foreach ( $chain as $member ) {
+					Archive::verified( $member );
+				}
+				$previous = (int) end( $chain )['id'];
+				if ( $fee && ( 'cancellation' !== end( $chain )['document_type'] || Corrections::remaining( $chain ) ||
+					Documents::fee_for( $previous ) ) ) {
+					throw new \DomainException( 'Stornorechnung prüfen. Ein Gebührenbeleg kann nur einmal ausgestellt werden.' );
+				}
 			}
 			if ( ! $op ) {
 				$payload = $calculate();
@@ -75,8 +97,12 @@ final class DocumentIssue {
 						DocumentPdf::draft( ...$args );
 					}
 				}
+				if ( $booking && ( empty( $payload['original']['booking_id'] ) || empty( $payload['original']['customer_id'] ) ||
+					empty( $payload['original']['currency'] ) || Documents::fee_for_booking( $booking ) ) ) {
+					throw new \DomainException( 'Gebührenbeleg nicht eindeutig zuordenbar.' );
+				}
 				$op = array(
-					'original_id' => $root, 'start_id' => $previous, 'previous_id' => $previous,
+					'original_id' => $booking ? 0 : $root, 'start_id' => $booking ?: $previous, 'previous_id' => $previous,
 					'approved_by' => get_current_user_id(), 'approved_at' => current_time( 'mysql' ),
 					'pending' => json_encode( $payload, JSON_THROW_ON_ERROR ), 'staged' => null,
 				);
@@ -90,6 +116,12 @@ final class DocumentIssue {
 			$payload = json_decode( $op['pending'], true, 512, JSON_THROW_ON_ERROR );
 			if ( $fee !== isset( $payload['drafts']['fee'] ) ) {
 				throw new \DomainException( 'Dokumentart des offenen Vorgangs prüfen.' );
+			}
+			if ( $booking ) {
+				$original = $payload['original'] ?? null;
+				if ( ! is_array( $original ) ) {
+					throw new \DomainException( 'Buchungsdaten des Belegs fehlen.' );
+				}
 			}
 			foreach ( $payload['drafts'] as $type => [ $data, $lines ] ) {
 				$key = 'issue:' . $op['id'] . ':' . $type;

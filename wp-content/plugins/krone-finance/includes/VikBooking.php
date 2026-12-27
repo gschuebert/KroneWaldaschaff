@@ -151,7 +151,7 @@ final class VikBooking {
 		global $wpdb;
 		$base = $wpdb->prefix . 'vikbooking_';
 		$row = $wpdb->get_row( $wpdb->prepare(
-			"SELECT o.id, o.status, o.total, o.canc_fee, o.channel, o.idorderota, o.chcurrency, o.checkin, o.checkout, i.number
+			"SELECT o.id, o.status, o.checked, o.total, o.canc_fee, o.channel, o.idorderota, o.chcurrency, o.checkin, o.checkout, i.number
 			FROM {$base}orders o JOIN {$base}invoices i ON i.idorder = o.id
 			WHERE o.id = %d AND i.id = %d",
 			$doc['booking_id'], $doc['native_invoice_id']
@@ -160,7 +160,8 @@ final class VikBooking {
 			return array();
 		}
 		$currency = $row['chcurrency'] ?: ( is_callable( array( \VikBooking::class, 'getCurrencyCodePp' ) ) ? \VikBooking::getCurrencyCodePp() : '' );
-		$cancelled = 'cancelled' === $row['status'];
+		// A no-show keeps the booking confirmed, so both ended states share the fee chain.
+		$cancelled = CancellationPolicy::closed( $row );
 		if ( $cancelled && null === $row['canc_fee'] ) {
 			$row['history'] = $wpdb->get_results( $wpdb->prepare(
 				"SELECT idorder,dt,type FROM {$base}orderhistory WHERE idorder=%d ORDER BY dt,id",
@@ -181,6 +182,29 @@ final class VikBooking {
 		) : null;
 		$stay = $period ? DocumentPdf::period_text( $period ) : '';
 		return compact( 'total', 'cancelled', 'lines', 'stay', 'period' );
+	}
+
+	/** Basis eines Gebührenbelegs ohne Rechnung: Buchung, Kunde, Aufenthalt und Währung. */
+	public static function fee_original( array $row ): array {
+		global $wpdb;
+		$base = $wpdb->prefix . 'vikbooking_';
+		$order = $wpdb->get_row( $wpdb->prepare(
+			"SELECT id, channel, checkin, checkout FROM {$base}orders WHERE id = %d", (int) ( $row['id'] ?? 0 )
+		), ARRAY_A );
+		$customer = \VikBooking::getCPinInstance()->getCustomerFromBooking( (int) ( $row['id'] ?? 0 ) );
+		if ( ! $order || $wpdb->last_error || empty( $customer['id'] ) || empty( $order['checkin'] ) || empty( $order['checkout'] ) ) {
+			throw new \DomainException( 'Buchungsdaten für den Beleg nicht eindeutig verfügbar.' );
+		}
+		return array(
+			'booking_id'     => (int) $row['id'],
+			'customer_id'    => (int) $customer['id'],
+			'booking_source' => (string) $order['channel'],
+			'currency'       => (string) $row['currency'],
+			'period'         => array(
+				wp_date( 'Y-m-d', (int) $order['checkin'] ),
+				wp_date( 'Y-m-d', (int) $order['checkout'] ),
+			),
+		);
 	}
 
 	/** Use the same booking and room data as VikBooking's editorder view. */
@@ -227,7 +251,7 @@ final class VikBooking {
 	public static function bookings( int $id, int $offset = 0 ): array {
 		global $wpdb;
 		$base = $wpdb->prefix . 'vikbooking_';
-		$fields = 'id, status, total, totpaid, refund, canc_fee, payable, tot_damage_dep, channel, idorderota, idpayment, chcurrency';
+		$fields = 'id, status, checked, closure, checkin, total, totpaid, refund, canc_fee, payable, tot_damage_dep, channel, idorderota, idpayment, chcurrency';
 		$where = $id ? $wpdb->prepare( 'id = %d', $id ) : 'closure = 0';
 		$rows = $wpdb->get_results(
 			$wpdb->prepare( "SELECT $fields FROM {$base}orders WHERE $where ORDER BY id DESC LIMIT 26 OFFSET %d", $offset ),

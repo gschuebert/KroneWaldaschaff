@@ -135,7 +135,7 @@ $columns = static function (): void {
 		<?php foreach ( array( 'total', 'due', 'invoice', 'fee', 'net', 'difference', 'open' ) as $field ) : ?>
 			<td style="text-align:right;white-space:nowrap"><?php echo esc_html( self::money( $balance[ $field ], $balance['currency'] ) ); ?></td>
 		<?php endforeach; ?>
-		<td><?php if ( $balance['hints'] ) : ?><strong>Prüfen</strong><br><?php echo esc_html( implode( ' ', $balance['hints'] ) ); ?><?php else : ?>Ausgeglichen<?php endif; ?></td></tr>
+		<td><?php if ( $balance['hints'] ) : ?><strong>Prüfen</strong><br><?php echo esc_html( implode( ' ', $balance['hints'] ) ); ?><?php elseif ( $balance['notices'] ) : ?>Hinweis<br><?php echo esc_html( implode( ' ', $balance['notices'] ) ); ?><?php else : ?>Ausgeglichen<?php endif; ?></td></tr>
 	<?php endforeach; ?>
 	</tbody></table>
 	</div>

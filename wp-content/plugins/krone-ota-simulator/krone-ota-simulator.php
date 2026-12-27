@@ -45,6 +45,11 @@ final class Krone_OTA {
         return (int)round((float)$v*100);
     }
 
+    static function fee($value){
+        $v=trim((string)$value);
+        return $v===''?null:self::cents($v);
+    }
+
     static function eur($c){return number_format($c/100,2,',','.').' €';}
 
     static function read($id){
@@ -148,6 +153,11 @@ final class Krone_OTA {
                 if ($op==='new'||$op==='edit'){
                     [$id,$d,$m]=self::book($in,$id,$ext,$d);
                 } elseif ($op==='cancel'){
+                    $d['fee']=self::fee($in['fee']??'');
+                    if ($d['fee']!==null){
+                        self::check($d['fee']>0,'Stornobetrag größer als 0 eingeben.');
+                        self::check($wpdb->update(self::table('orders'),['canc_fee'=>number_format($d['fee']/100,2,'.','')],['id'=>$id,'status'=>'confirmed'])===1,'Stornogebühr nicht gespeichert.');
+                    }
                     self::check($m->delete(['booking_id'=>$id,'cancellation_reason'=>'OTA-Teststorno','purge_remove'=>false]),$m->getError()?:'Storno fehlgeschlagen.');
                 } else {
                     $d=self::transition($d,$in['state'],$in['payout']??'');
@@ -168,7 +178,8 @@ final class Krone_OTA {
             } finally {remove_filter('vikbooking_before_save_booking_history',$hook,1);}
             [$saved,$rr,$meta]=self::read($id);
             self::check($meta['event']===$event && self::cents($saved['total'])===$d['gross'] &&
-                self::cents($saved['totpaid']?:0)===($d['refund']?0:$d['received']) && self::cents($saved['refund']?:0)===$d['refund'],
+                self::cents($saved['totpaid']?:0)===($d['refund']?0:$d['received']) && self::cents($saved['refund']?:0)===$d['refund'] &&
+                (empty($saved['canc_fee'])?0:self::cents($saved['canc_fee']))===($d['fee']??0),
                 'VikBooking meldet abweichende Beträge.');
             $log=wp_json_encode(['id'=>$id,'hash'=>hash('sha256',serialize($in))]);
             self::check($wpdb->insert($wpdb->options,['option_name'=>$key,'option_value'=>$log,'autoload'=>'no'])===1,'Ereignis nicht gespeichert.');

@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php endforeach; ?>
 		</ul>
 		<p>Globale Mindestfrist für die Selbststornierung in Tagen <strong><?php echo esc_html( CancellationPolicy::minimum_days() ?? 'unbekannt' ); ?></strong></p>
-		<p>Die Prozentsätze gelten für neue Direktbuchungen und werden je Zimmer angewendet. Die Einstellungen ändern weder die Gastansicht noch die Selbststornierung. Gebühren werden noch nicht verbucht und Erstattungen nicht ausgelöst.</p>
+		<p>Die Prozentsätze gelten für neue Direktbuchungen und werden je Zimmer angewendet. Die Einstellungen ändern weder die Gastansicht noch die Selbststornierung. Ausgelöst werden keine Erstattungen; der Beleg wird erst bei Bedarf manuell in der Buchung erstellt.</p>
 		<?php $policy = get_option( CancellationPolicy::OPTION, array() ); ?>
 		<?php foreach ( CancellationPolicy::FLAGS as $key => $label ) : ?>
 			<p><label><input type="checkbox" name="krone_finance_cancellation[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( ! empty( $policy[ $key ] ) ); ?>> <?php echo esc_html( $label ); ?></label></p>
@@ -41,6 +41,11 @@ defined( 'ABSPATH' ) || exit;
 		<?php foreach ( CancellationPolicy::PERCENT as $key => $label ) : ?>
 			<p><label><?php echo esc_html( $label ); ?> <input type="number" min="0" max="100" step="any" name="krone_finance_cancellation[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $policy[ $key ] ?? '' ); ?>"></label></p>
 		<?php endforeach; ?>
+		<p><label>Wartezeit bis zur Nichtanreise (Stunden)
+			<input type="number" min="0" max="720" step="1" name="krone_finance_cancellation[no_show_hours]" value="<?php echo esc_attr( $policy['no_show_hours'] ?? CancellationPolicy::NO_SHOW_HOURS_DEFAULT ); ?>"></label></p>
+		<p><label>Vorbelegte Begründung zur steuerlichen Einordnung bei Nichtanreise
+			<input type="text" class="large-text" name="krone_finance_cancellation[no_show_reason]" value="<?php echo esc_attr( $policy['no_show_reason'] ?? '' ); ?>"></label></p>
+		<p>Die Wartezeit legt fest, ab wann nach der Anreise eine Nichtanreise im Backend erfasst werden darf. Die Begründung wird bei einem Gebührenbeleg für eine Nichtanreise vorgeschlagen und bleibt dort änderbar.</p>
 		<?php foreach ( CancellationPolicy::TAX_FIELDS as $key => $label ) : ?>
 			<p><label><?php echo esc_html( $label ); ?>
 				<select name="krone_finance_cancellation[<?php echo esc_attr( $key ); ?>]">

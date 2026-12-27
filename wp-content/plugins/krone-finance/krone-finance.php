@@ -48,6 +48,7 @@ if ( is_admin() ) {
 	require_once __DIR__ . '/includes/FinancialStatus.php';
 	require_once __DIR__ . '/includes/InvoiceSelection.php';
 	require_once __DIR__ . '/includes/DocumentIssue.php';
+	require_once __DIR__ . '/includes/NoShow.php';
 	require_once __DIR__ . '/includes/DocumentMail.php';
 	require_once __DIR__ . '/includes/Reports.php';
 	require_once __DIR__ . '/includes/ReportExport.php';

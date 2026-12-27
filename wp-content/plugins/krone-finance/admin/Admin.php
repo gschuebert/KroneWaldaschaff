@@ -47,6 +47,7 @@ final class Admin {
 		add_action( 'admin_post_krone_finance_export', array( self::class, 'export_report' ) );
 		add_action( 'admin_post_krone_finance_preview', array( self::class, 'preview_pdf' ) );
 		add_action( 'admin_post_krone_finance_issue', array( self::class, 'issue' ) );
+		add_action( 'admin_post_krone_finance_noshow', array( self::class, 'noshow' ) );
 		add_action( 'admin_post_krone_finance_refund', array( self::class, 'refund' ) );
 		add_action( 'admin_post_krone_finance_select_invoice', array( self::class, 'select_invoice' ) );
 	}
@@ -221,26 +222,26 @@ final class Admin {
 			return null;
 		}
 		$row = VikBooking::bookings( $id )[0] ?? null;
-		if ( 'cancelled' !== ( $row['status'] ?? null ) ) {
+		if ( ! $row || ! CancellationPolicy::closed( $row ) ) {
 			return null;
 		}
 		$finance = $row['finance'];
-		$details = CancellationPolicy::booking_details( $row );
+		// A channel reported amount is taken over unchanged; its origin stays with the document.
+		$details = CancellationPolicy::booking_details( $row ) ?? CancellationPolicy::channel_fee( $row );
 		if ( ! $details ) {
 			if ( 0 === $finance['due'] ) {
 				return null;
 			}
 			throw new \DomainException( 'Historische Gebührenberechnung nicht eindeutig verfügbar.' );
 		}
-		if ( $details['total'] !== $finance['due'] || null === $finance['balance'] ||
+		// The channel keeps payment responsibility, so a channel fee has no balanced account to check.
+		if ( $details['total'] !== $finance['due'] ||
+			( 'channel' !== ( $details['source'] ?? '' ) && null === $finance['balance'] ) ||
 			'EUR' !== $row['currency'] || $cancel['currency'] !== $row['currency'] ) {
 			throw new \DomainException( 'Stornoentgelt, Zahlungsstand oder Währung prüfen.' );
 		}
 		if ( 0 === $details['total'] ) {
 			return null;
-		}
-		if ( 'damages' !== $details['tax'] ) {
-			throw new \DomainException( 'Keine Vorschau für Schadensersatz ohne entsprechende historische Steuerzuordnung.' );
 		}
 		if ( ! $original['issued_at'] || ! $cancel['service_from'] || ! $cancel['service_to'] ) {
 			throw new \DomainException( 'Rechnungsdatum oder Aufenthalt fehlt.' );
@@ -258,11 +259,73 @@ final class Admin {
 		$resources = VikBooking::pdf_resources();
 		$company = $resources['company'] . ( '' === $resources['issuer'] ? '' : "\n" . $resources['issuer'] );
 		$data['type'] = 'fee';
-		$action = 'kf_fee_issue_' . hash( 'sha256', serialize( array( $cancel['id'], $data, $details, $company ) ) );
+		// The tax treatment is confirmed at issue time, never derived from the frozen snapshot alone.
+		$data['decision'] = array( 'type' => 'damages', 'reason' => $details['no_show'] ? CancellationPolicy::no_show_reason() : '' );
+		// The issue date is not part of the confirmation: a form kept open over midnight stays valid.
+		$confirmation = $data;
+		unset( $confirmation['date'] );
+		$action = 'kf_fee_issue_' . hash( 'sha256', serialize( array( $cancel['id'], $confirmation, $details, $company ) ) );
 		return compact( 'data', 'details', 'company', 'action' );
 	}
 
+	/** Fee document for a cancelled booking without an invoice. */
+	private static function fee_booking_context( int $booking ): ?array {
+		$row = VikBooking::bookings( $booking )[0] ?? null;
+		if ( ! $row || ! CancellationPolicy::closed( $row ) ) {
+			return null;
+		}
+		$finance = $row['finance'];
+		// A channel reported amount is taken over unchanged; its origin stays with the document.
+		$details = CancellationPolicy::booking_details( $row ) ?? CancellationPolicy::channel_fee( $row );
+		if ( ! $details ) {
+			if ( 0 === $finance['due'] ) {
+				return null;
+			}
+			throw new \DomainException( 'Historische Gebührenberechnung nicht eindeutig verfügbar.' );
+		}
+		// The channel keeps payment responsibility, so a channel fee has no balanced account to check.
+		if ( $details['total'] !== $finance['due'] ||
+			( 'channel' !== ( $details['source'] ?? '' ) && null === $finance['balance'] ) || 'EUR' !== $row['currency'] ) {
+			throw new \DomainException( 'Stornoentgelt, Zahlungsstand oder Währung prüfen.' );
+		}
+		if ( 0 === $details['total'] ) {
+			return null;
+		}
+		$original = VikBooking::fee_original( $row );
+		if ( $original['currency'] !== $row['currency'] ) {
+			throw new \DomainException( 'Währung der Buchung prüfen.' );
+		}
+		$data = array(
+			'date' => wp_date( 'd.m.Y' ),
+			'recipient' => VikBooking::preview_recipient( array( 'booking_id' => $booking, 'customer_id' => $original['customer_id'] ) ),
+			'stay' => DocumentPdf::period_text( $original['period'] ),
+			'currency' => $row['currency'],
+			'paid' => $finance['net'],
+			'type' => 'fee',
+			'decision' => array( 'type' => 'damages', 'reason' => $details['no_show'] ? CancellationPolicy::no_show_reason() : '' ),
+		);
+		$resources = VikBooking::pdf_resources();
+		$company = $resources['company'] . ( '' === $resources['issuer'] ? '' : "\n" . $resources['issuer'] );
+		// The issue date is not part of the confirmation: a form kept open over midnight stays valid.
+		$confirmation = $data;
+		unset( $confirmation['date'] );
+		$action = 'kf_fee_issue_' . hash( 'sha256', serialize( array( 'booking', $booking, $confirmation, $details, $company ) ) );
+		return compact( 'data', 'details', 'company', 'action', 'original' );
+	}
+
 	private static function preview_bytes(): string {
+		if ( 'fee_booking_preview' === ( $_POST['kf_pdf'] ?? null ) ) {
+			$booking = filter_var( $_POST['kf_booking'] ?? null, FILTER_VALIDATE_INT );
+			if ( ! current_user_can( self::CAP ) || $booking < 1 || ! is_string( $_POST['kf_nonce'] ?? null ) ||
+				! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kf_nonce'] ) ), 'kf_fee_booking_' . $booking ) ) {
+				throw new \DomainException( 'Zugriff verweigert oder Vorschau abgelaufen.', 403 );
+			}
+			$fee = self::fee_booking_context( $booking );
+			if ( ! $fee ) {
+				throw new \DomainException( 'Keine Gebührenvorschau verfügbar.' );
+			}
+			return DocumentPdf::fee_draft( $fee['data'], $fee['details'] );
+		}
 		if ( 'fee_preview' === ( $_POST['kf_pdf'] ?? null ) ) {
 			$id = filter_var( $_POST['kf_document'] ?? null, FILTER_VALIDATE_INT );
 			if ( ! current_user_can( self::CAP ) || $id < 1 || ! is_string( $_POST['kf_nonce'] ?? null ) ||
@@ -291,9 +354,43 @@ final class Admin {
 		return DocumentPdf::draft( ...$context['drafts'][ $type ] );
 	}
 
+	/** The tax treatment is confirmed by the operator at issue time and stored with the document. */
+	private static function fee_decision( array $data ): array {
+		$reason = is_string( $_POST['kf_decision'] ?? null ) ? sanitize_textarea_field( wp_unslash( $_POST['kf_decision'] ) ) : '';
+		if ( '' === trim( $reason ) ) {
+			throw new \DomainException( 'Bitte die steuerliche Einordnung mit einer Begründung bestätigen.' );
+		}
+		$data['decision'] = array( 'type' => 'damages', 'reason' => $reason );
+		return $data;
+	}
+
 	private static function confirmed_issue( bool $fee = false ): int {
 		$id = filter_var( $_POST['kf_document'] ?? null, FILTER_VALIDATE_INT );
+		$booking = filter_var( $_POST['kf_booking'] ?? null, FILTER_VALIDATE_INT );
 		$resume = filter_var( $_POST['kf_resume'] ?? 0, FILTER_VALIDATE_INT );
+		if ( $fee && 0 === $id && $booking ) {
+			// A fee root is issued for the booking itself and has no invoice chain.
+			if ( ! current_user_can( self::CAP ) || ! current_user_can( 'manage_options' ) ||
+				false === $resume || $resume < 0 || ! is_string( $_POST['kf_issue_nonce'] ?? null ) ||
+				! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kf_issue_nonce'] ) ), "kf_issue_fee_{$booking}_{$resume}" ) ) {
+				throw new \DomainException( 'Zugriff verweigert oder Bestätigung abgelaufen.', 403 );
+			}
+			if ( '1' !== ( $_POST['kf_confirm'] ?? null ) ) {
+				throw new \DomainException( 'Bitte die verbindliche Erstellung ausdrücklich bestätigen.' );
+			}
+			return DocumentIssue::run( 0, $resume, static function () use ( $booking ) {
+				$context = self::fee_booking_context( $booking );
+				if ( ! $context || ! is_string( $_POST['kf_fee_nonce'] ?? null ) ||
+					! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kf_fee_nonce'] ) ), $context['action'] ) ) {
+					throw new \DomainException( 'Gebührenangaben geändert oder Vorschau abgelaufen. Bitte erneut prüfen.' );
+				}
+				return array(
+					'company' => $context['company'],
+					'original' => $context['original'],
+					'drafts' => array( 'fee' => array( self::fee_decision( $context['data'] ), $context['details'] ) ),
+				);
+			}, true, $booking );
+		}
 		if ( ! current_user_can( self::CAP ) || ! current_user_can( 'manage_options' ) ||
 			$id < 1 || false === $resume || $resume < 0 || ! is_string( $_POST['kf_issue_nonce'] ?? null ) ||
 			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kf_issue_nonce'] ) ), "kf_issue_{$id}_{$resume}" ) ) {
@@ -312,7 +409,7 @@ final class Admin {
 				}
 				return array(
 					'company' => $context['company'],
-					'drafts' => array( 'fee' => array( $context['data'], $context['details'] ) ),
+					'drafts' => array( 'fee' => array( self::fee_decision( $context['data'] ), $context['details'] ) ),
 				);
 			}, true );
 		}
@@ -352,6 +449,30 @@ final class Admin {
 			}
 		}
 		wp_safe_redirect( $url, 303 );
+		exit;
+	}
+
+	/** Records a no-show. Documents and refunds remain the separate, confirmed steps of this panel. */
+	public static function noshow(): void {
+		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! current_user_can( self::CAP ) ||
+			! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Zugriff verweigert.', '', array( 'response' => 403 ) );
+		}
+		$booking = filter_var( $_POST['kf_booking'] ?? null, FILTER_VALIDATE_INT );
+		if ( $booking < 1 || '1' !== ( $_POST['kf_confirm'] ?? null ) || ! is_string( $_POST['kf_noshow_nonce'] ?? null ) ||
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['kf_noshow_nonce'] ) ), 'kf_noshow_' . $booking ) ) {
+			wp_die( 'Bitte die Nichtanreise ausdrücklich bestätigen.', '', array( 'response' => 403, 'back_link' => true ) );
+		}
+		try {
+			NoShow::record( $booking );
+		} catch ( \DomainException $error ) {
+			wp_die( esc_html( $error->getMessage() ), '', array( 'response' => 409, 'back_link' => true ) );
+		} catch ( \Throwable $error ) {
+			wp_die( 'Nichtanreise konnte nicht gespeichert werden. Bitte die Buchung erneut öffnen und prüfen.', '', array( 'response' => 500, 'back_link' => true ) );
+		}
+		// Only a recorded automatic refund opt-in reaches the payment provider.
+		StripeRefund::backend_cancellation( $booking );
+		wp_safe_redirect( add_query_arg( 'kf_noshow', 'ok', self::booking_url( $booking ) ), 303 );
 		exit;
 	}
 
@@ -642,7 +763,9 @@ final class Admin {
 				}
 				$links[ $index ] = array( $label, add_query_arg( 'document', $document, $archive ) . ( 'Ersatzrechnung vorbereiten' === $label ? '#kf-preview' : '' ) );
 			} elseif ( 'fee' === $action ) {
-				$links[ $index ] = array( 'Stornorechnung öffnen', add_query_arg( 'document', $summary['cancellation'], $archive ) );
+				$links[ $index ] = $summary['cancellation']
+					? array( 'Stornorechnung öffnen', add_query_arg( 'document', $summary['cancellation'], $archive ) )
+					: array( 'Gebührenbeleg vorbereiten', self::booking_url( $id ) . '#kf-fee' );
 			} elseif ( 'payment' === $action && ! empty( $balance['url'] ) ) {
 				$links[ $index ] = array( 'Nachzahlung vorbereiten', '#kf-payment' );
 			} elseif ( 'refund' === $action && $stripe_payments ) {
@@ -684,6 +807,19 @@ final class Admin {
 				}
 			}
 			$effective = null === $docs ? null : array_values( array_filter( $docs, static fn( $doc ) => 'fee' !== $doc['document_type'] ) );
+			$fee_draft = null;
+			$fee_error = '';
+			$fee_pending = null;
+			// A cancelled or no-show booking without an invoice: the fee document is issued for the booking itself.
+			if ( null !== $docs && CancellationPolicy::closed( $row ) && ! Documents::fee_for_booking( $id ) &&
+				! array_filter( $effective, static fn( $doc ) => 'invoice' === $doc['document_type'] ) ) {
+				try {
+					$fee_draft = self::fee_booking_context( $id );
+					$fee_pending = DocumentIssue::pending_fee( $id );
+				} catch ( \DomainException | \RuntimeException $error ) {
+					$fee_error = $error->getMessage();
+				}
+			}
 			if ( $effective && count( InvoiceSelection::originals( $effective ) ) > 1 ) {
 				try {
 					$context = InvoiceSelection::context( $docs, VikBooking::invoices( $id ), InvoiceSelection::history( $id ) );
@@ -744,6 +880,7 @@ final class Admin {
 				}
 			}
 			$balance = VikBooking::payment_balance( $row['finance'], $view->row, (array) $view->rooms );
+			$noshow = NoShow::allowed( $row, current_datetime(), null !== $pending );
 			$finance_links = self::finance_links( $id, $summary, $balance, $stripe_payments );
 			if ( ! empty( $balance['url'] ) ) {
 				wp_enqueue_script( 'krone-finance-copy', plugins_url( '../assets/admin.js', __FILE__ ), array(), '0.4.0', true );

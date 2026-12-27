@@ -51,7 +51,10 @@ $pdf->SetTextColorArray( $ink );
 $pdf->MultiCell( 84, 5, $data['recipient'], 0, 'L', false, 1, 18, $y + 7 );
 $bottom = $pdf->GetY();
 $y += 7;
-$refs = array( 'Rechnung' => $data['original'], 'Vom' => $data['original_date'] );
+$refs = array();
+if ( ! empty( $data['original'] ) && ! empty( $data['original_date'] ) ) {
+	$refs = array( 'Rechnung' => $data['original'], 'Vom' => $data['original_date'] );
+}
 $refs += isset( $data['periods'] ) ? DocumentPdf::stay_labels( $data['periods'] ) : array( 'Aufenthalt' => $data['stay'] );
 if ( ! empty( $data['previous'] ) ) {
 	$refs[ $is_fee ? 'Stornorechnung' : 'Vorbeleg' ] = $data['previous'];
@@ -74,6 +77,8 @@ if ( $y > 266 ) {
 	throw new \DomainException( 'Begründung zu lang für das Seitenlayout.' );
 }
 if ( $is_fee ) :
+	// A channel reported fee has no room position; it is shown as a single reported amount.
+	$channel_layout = 'channel' === ( $data['fee_layout'] ?? '' );
 	$first = true;
 	foreach ( $lines as $item ) {
 		if ( $y + ( $first ? 21 : 11 ) > 268 ) {
@@ -82,15 +87,25 @@ if ( $is_fee ) :
 		}
 		if ( $first ) {
 			$pdf->Rect( 18, $y, 174, 10, 'F', array(), $ink );
-			foreach ( array( 'Zimmer', 'Erste Nacht', 'Abzug Frühstück', 'Grundlage', 'Gebühr' ) as $i => $label ) {
-				$cell( 21 + 34 * $i, $y + 2.5, 32, $label, 9, 'B', $i ? 'R' : 'L', array( 255, 255, 255 ) );
+			if ( $channel_layout ) {
+				$cell( 21, $y + 2.5, 115, 'KANALMELDUNG', 9, 'B', 'L', array( 255, 255, 255 ) );
+				$cell( 136, $y + 2.5, 53, 'Betrag', 9, 'B', 'R', array( 255, 255, 255 ) );
+			} else {
+				foreach ( array( 'Zimmer', 'Erste Nacht', 'Abzug Frühstück', 'Grundlage', 'Gebühr' ) as $i => $label ) {
+					$cell( 21 + 34 * $i, $y + 2.5, 32, $label, 9, 'B', $i ? 'R' : 'L', array( 255, 255, 255 ) );
+				}
 			}
 			$first = false;
 			$y += 10;
 		}
-		$cell( 21, $y + 3, 32, (string) $item['room'], 9 );
-		foreach ( array( 'night', 'breakfast', 'base', 'fee' ) as $i => $key ) {
-			$cell( 55 + 34 * $i, $y + 3, 32, $money( 'breakfast' === $key ? -$item[ $key ] : $item[ $key ] ), 9, 'fee' === $key ? 'B' : '', 'R' );
+		if ( $channel_layout ) {
+			$cell( 21, $y + 3, 115, (string) $item['label'], 9 );
+			$cell( 136, $y + 3, 53, $money( $item['fee'] ), 9, 'B', 'R' );
+		} else {
+			$cell( 21, $y + 3, 32, (string) $item['room'], 9 );
+			foreach ( array( 'night', 'breakfast', 'base', 'fee' ) as $i => $key ) {
+				$cell( 55 + 34 * $i, $y + 3, 32, $money( 'breakfast' === $key ? -$item[ $key ] : $item[ $key ] ), 9, 'fee' === $key ? 'B' : '', 'R' );
+			}
 		}
 		$y += 11;
 		$rule( $y );

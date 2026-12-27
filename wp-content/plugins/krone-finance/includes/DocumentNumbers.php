@@ -50,7 +50,10 @@ final class DocumentNumbers {
 	 */
 	public static function reserve( string $type, string $operation, int $original, int $previous, \DateTimeImmutable $issued ): string {
 		global $wpdb;
-		if ( ! isset( self::PREFIX[ $type ] ) || '' === trim( $operation ) || strlen( $operation ) > 191 || $original < 1 || $previous < 1 ) {
+		// A fee document without an invoice is its own root and has no predecessor.
+		$root = 'fee' === $type && 0 === $original && 0 === $previous;
+		if ( ! isset( self::PREFIX[ $type ] ) || '' === trim( $operation ) || strlen( $operation ) > 191 ||
+			( ! $root && ( $original < 1 || $previous < 1 ) ) ) {
 			throw new \DomainException( 'Ungültige Nummernanforderung.' );
 		}
 		$table = Database::numbers();

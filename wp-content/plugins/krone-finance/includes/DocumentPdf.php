@@ -117,36 +117,56 @@ final class DocumentPdf {
 	}
 
 	private static function fee_pdf( array $data, array $details, ?array $reservation ): array {
-		if ( 'damages' !== ( $details['tax'] ?? null ) ) {
+		// The tax treatment is confirmed at issue time. The historical snapshot value is only the basis.
+		$tax = $data['decision']['type'] ?? ( $details['tax'] ?? null );
+		if ( 'damages' !== $tax ) {
 			throw new \DomainException( 'Kein bestätigter Schadensersatz. Steuerliche Zuordnung prüfen.' );
 		}
-		foreach ( array( 'date', 'recipient', 'original', 'original_date', 'previous', 'stay' ) as $field ) {
+		// An invoice reference is only required when the fee follows a cancellation document.
+		foreach ( array( 'date', 'recipient', 'stay' ) as $field ) {
 			if ( ! is_string( $data[ $field ] ?? null ) || '' === trim( $data[ $field ] ) ) {
 				throw new \DomainException( 'Belegangaben unvollständig.' );
 			}
 		}
+		$channel = 'channel' === ( $details['source'] ?? '' );
 		$lines = $details['lines'] ?? array();
-		if ( ! $lines || empty( $details['booking'] ) || empty( $details['date'] ) || ! isset( $details['no_show'] ) ||
-			! is_numeric( $details['percent'] ?? null ) || ! is_int( $data['paid'] ?? null ) || $data['paid'] < 0 ||
-			'EUR' !== ( $data['currency'] ?? null ) || ! is_int( $details['total'] ?? null ) || $details['total'] <= 0 ||
+		if ( empty( $details['booking'] ) || empty( $details['date'] ) || ! isset( $details['no_show'] ) ||
+			! is_int( $data['paid'] ?? null ) || $data['paid'] < 0 || 'EUR' !== ( $data['currency'] ?? null ) ||
+			! is_int( $details['total'] ?? null ) || $details['total'] <= 0 ) {
+			throw new \DomainException( 'Gebühr oder Zahlungsbetrag ungeklärt.' );
+		}
+		if ( $channel ) {
+			// A channel reported the amount: nothing was calculated, so no room position is shown.
+			if ( ! is_string( $details['origin'] ?? null ) || '' === trim( $details['origin'] ) ) {
+				throw new \DomainException( 'Herkunft der Kanalgebühr fehlt.' );
+			}
+			$lines = array( array( 'label' => 'Stornogebühr laut Kanal ' . $details['origin'], 'fee' => $details['total'] ) );
+		} elseif ( ! $lines || ! is_numeric( $details['percent'] ?? null ) ||
 			array_sum( array_column( $lines, 'fee' ) ) !== $details['total'] ) {
 			throw new \DomainException( 'Gebühr oder Zahlungsbetrag ungeklärt.' );
 		}
-		foreach ( $lines as $item ) {
-			foreach ( array( 'room', 'night', 'breakfast', 'base', 'fee' ) as $key ) {
-				if ( ! is_int( $item[ $key ] ?? null ) || $item[ $key ] < 0 ) {
-					throw new \DomainException( 'Ungültige Gebührenposition.' );
+		if ( ! $channel ) {
+			foreach ( $lines as $item ) {
+				foreach ( array( 'room', 'night', 'breakfast', 'base', 'fee' ) as $key ) {
+					if ( ! is_int( $item[ $key ] ?? null ) || $item[ $key ] < 0 ) {
+						throw new \DomainException( 'Ungültige Gebührenposition.' );
+					}
 				}
-			}
-			if ( $item['night'] - $item['breakfast'] !== $item['base'] ) {
-				throw new \DomainException( 'Widersprüchliche Berechnungsgrundlage.' );
+				if ( $item['night'] - $item['breakfast'] !== $item['base'] ) {
+					throw new \DomainException( 'Widersprüchliche Berechnungsgrundlage.' );
+				}
 			}
 		}
 		$data['type'] = 'fee';
 		$data['reference'] = 'Buchung ' . $details['booking'];
 		$data['reason'] = $details['no_show'] ? 'Nichtanreise (No-Show)' : 'Verspätete Stornierung';
 		$data['reason'] .= ' am ' . implode( '.', array_reverse( explode( '-', $details['date'] ) ) );
-		$data['reason'] .= ' · ' . str_replace( '.', ',', (string) $details['percent'] ) . ' % der Berechnungsgrundlage je Zimmer';
+		$data['reason'] .= $channel
+			? ' · Stornogebühr laut Kanal ' . $details['origin'] . ' übernommen, nicht berechnet'
+			: ' · ' . str_replace( '.', ',', (string) $details['percent'] ) . ' % der Berechnungsgrundlage je Zimmer';
+		if ( $channel ) {
+			$data['fee_layout'] = 'channel';
+		}
 		$data['fee'] = $details['total'];
 		$title = $details['no_show'] ? 'No-Show-Gebühr' : 'Stornierungsgebühr';
 		return self::output( $data, $lines, $reservation, $title );
@@ -156,7 +176,9 @@ final class DocumentPdf {
 	public static function issue( array $data, array $lines, string $operation, int $original, int $previous, \DateTimeImmutable $issued ): array {
 		$data['date'] = $issued->setTimezone( wp_timezone() )->format( 'd.m.Y' );
 		if ( 'fee' === ( $data['type'] ?? null ) ) {
-			if ( $previous === $original || ( $data['previous'] ?? null ) !== DocumentNumbers::predecessor( $original, $previous, 'fee' ) ) {
+			// 0/0 marks a fee root without an invoice chain, so there is no predecessor to resolve.
+			if ( 0 !== $original && ( $previous === $original ||
+				( $data['previous'] ?? null ) !== DocumentNumbers::predecessor( $original, $previous, 'fee' ) ) ) {
 				throw new \DomainException( 'Stornorechnung nicht eindeutig zugeordnet.' );
 			}
 			return self::fee_pdf( $data, $lines, compact( 'operation', 'original', 'previous', 'issued' ) );

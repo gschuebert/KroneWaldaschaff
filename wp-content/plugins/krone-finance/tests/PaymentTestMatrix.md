@@ -331,3 +331,17 @@ Ausgangslage je Fall war eine bestätigte, vollständig bezahlte Buchung über 3
 Die Wiederholung jeder bestätigten Anforderung wurde abgewiesen. Es wurde kein zusätzlicher Erstattungsauftrag ausgelöst. Im ersten Lauf von C führten unterschiedliche Zeitbasen zur falschen Reihenfolge im Testjournal. Die Testdaten verwenden nun dieselbe Datumsfunktion wie VikBooking in site/helpers/history.php.
 
 Keine echten Anbieteraufrufe, keine dauerhafte Belegerstellung und kein Mailversand in diesen Tests. Die steuerliche Behandlung des Entgelts in E bleibt fachlich zu klären. Der vollständige Ablauf mit Browser und Sandbox ist separat nachzuweisen.
+
+## Phase 8 · No-Show, Go-Live-Konfiguration und Gaststorno-Layout · 27.12.2026
+
+NoShowTest.php prüft die No-Show-Zustände isoliert in der PHP-CLI: Erkennung (`checked=-1` bei `status=confirmed`), Abgrenzung zu Storno und Check-in, Gebühr aus dem `RZ`-Eintrag (80 % der ersten Nacht ohne Frühstück), Erstattung ohne Beanstandung, Gebührenbeleg ohne Rechnung, Korrektur bei bestehender Rechnung, Kanalgebühr, Automatik nur mit Freigabe sowie Wartezeit und Validierung der neuen Einstellungen. 21 Prüfungen bestanden.
+
+GuestCancellationTest.php prüft zusätzlich den Hinweis nach dem Redirect (`kf_cancelled=ok|error`) im normalen Seitenlayout; die Storno-Prüfungen selbst bleiben unverändert und rufen nun `GuestCancellation::cancel()` auf.
+
+| Fall | Ausgangslage | Ergebnis |
+|---|---|---|
+| 760051900 | Website, 330 EUR bezahlt, keine Rechnung, Check-out offen | `checked=-1`, `RZ`, Gebühr 72 EUR, Gebührenbeleg `G-2026-0001` archiviert |
+| 760051901 | OTA, Kanalgebühr 72 EUR | `checked=-1`, `RZ`, Gebühr 72 EUR übernommen, Gebührenbeleg `G-2026-0002`, keine Automatik |
+| 760051348 | Website, 110 EUR Stripe-Sandbox, native Rechnung 63/WEB | `checked=-1`, `RZ`, Gebühr 72 EUR, 38 EUR erstattet und verbucht (`RF`, Saldo 0), Korrektur „Storno −110 EUR, Rest 0“ |
+
+Die VikBooking-Konfiguration wurde auf `multipay=0` und `payaccpercent=100` gesetzt; `resmodcanc`, `resmodcancmin` und die Tarifregeln blieben unverändert. Die native Rechnung bei Check-out erzeugt weiterhin der VikBooking-Cronjob; Krone Finance blockiert ihn nicht und meldet Handlungsbedarf, wenn zu einer Buchung mit Gebührenbeleg später eine native Rechnung entsteht.
